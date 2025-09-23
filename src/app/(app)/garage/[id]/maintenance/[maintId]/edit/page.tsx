@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from "lucide-react"
-import { bikes, maintenanceItems } from '@/lib/data';
+import { bikes, maintenanceItems, workshops } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -35,6 +35,7 @@ const formSchema = z.object({
   dueAtOrKm: z.string().min(1, "Due date or mileage is required"),
   lastDoneAtOrKm: z.string(),
   notes: z.string().optional(),
+  workshopId: z.string().optional(),
 });
 
 export default function EditMaintenancePage({ params }: { params: { id: string, maintId: string } }) {
@@ -60,6 +61,7 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
       dueAtOrKm: String(formattedDue || ''),
       lastDoneAtOrKm: String(formattedLastDone || ''),
       notes: log?.notes,
+      workshopId: log?.workshopId,
     },
   });
 
@@ -80,6 +82,7 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
             notes: values.notes,
             dueAtOrKm: isKmSubmit ? Number(values.dueAtOrKm) : values.dueAtOrKm,
             lastDoneAtOrKm: isKmSubmit ? Number(values.lastDoneAtOrKm) : values.lastDoneAtOrKm,
+            workshopId: values.workshopId,
         } as any;
     }
     
@@ -176,6 +179,29 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
                     
                      <FormField
                         control={form.control}
+                        name="workshopId"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Workshop (Optional)</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a workshop" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                {workshops.map(ws => (
+                                    <SelectItem key={ws.id} value={ws.id}>{ws.name}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                     <FormField
+                        control={form.control}
                         name="notes"
                         render={({ field }) => (
                             <FormItem>
@@ -203,5 +229,3 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
     </div>
   )
 }
-
-    

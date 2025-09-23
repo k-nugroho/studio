@@ -5,11 +5,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { bikes, maintenanceItems as allMaintenanceItems } from '@/lib/data';
+import { bikes, maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
 import type { Bike, Maintenance } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, HardHat } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,6 +60,11 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
     if (diff < 1000) return 'bg-yellow-500';
     return 'bg-green-500';
   }
+  
+  const getWorkshopName = (workshopId?: string) => {
+    if (!workshopId) return null;
+    return workshops.find(w => w.id === workshopId)?.name;
+  }
 
   return (
     <div className="space-y-8">
@@ -91,19 +96,28 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
         <CardContent>
           {maintenanceItems.length > 0 ? (
             <div className="space-y-4">
-              {maintenanceItems.map(item => (
+              {maintenanceItems.map(item => {
+                const workshopName = getWorkshopName(item.workshopId);
+                return (
                 <div key={item.id} className="flex items-center gap-4 border p-4 rounded-lg">
                     <div className={`w-3 h-16 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
-                    <div className="flex-1">
+                    <div className="flex-1 space-y-1">
                         <p className="font-semibold">{item.type}</p>
-                        {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
+                        
                         {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
                             <>
-                                <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2 mt-2" />
-                                <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {item.lastDoneAtOrKm.toLocaleString()} km)</p>
+                                <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2" />
+                                <p className="text-xs text-muted-foreground text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {item.lastDoneAtOrKm.toLocaleString()} km)</p>
                             </>
                         ) : (
-                            <p className="text-xs text-muted-foreground mt-1">Due on {format(new Date(item.dueAtOrKm as string), 'MMM d, yyyy')}</p>
+                            <p className="text-xs text-muted-foreground">Due on {format(new Date(item.dueAtOrKm as string), 'MMM d, yyyy')}</p>
+                        )}
+                        {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
+                        {workshopName && (
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <HardHat className="w-3 h-3" />
+                                <span>{workshopName}</span>
+                            </div>
                         )}
                     </div>
                     <div className="flex gap-2">
@@ -135,7 +149,8 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
                         </AlertDialog>
                     </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           ) : (
             <div className="text-center py-12">
@@ -166,4 +181,3 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
   
   return <ManageMaintenanceClient bike={bike} initialItems={initialItems} />;
 }
-    
