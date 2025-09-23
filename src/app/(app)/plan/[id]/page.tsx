@@ -1,3 +1,4 @@
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -8,15 +9,10 @@ import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share } from 'l
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import MapView from '@/components/plan/map-view';
+import type { SavedRoute } from '@/lib/types';
 
-export default function PlanDetailPage({ params }: { params: { id: string } }) {
-  const routeId = params.id;
-  const route = savedRoutes.find(r => r.id === routeId);
+function PlanDetailClient({ route }: { route: SavedRoute }) {
   const router = useRouter();
-
-  if (!route) {
-    notFound();
-  }
 
   const waypoints = route.mapPoints.split(',').map(p => p.trim());
 
@@ -137,4 +133,16 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
       </div>
     </div>
   );
+}
+
+
+export default function PlanDetailPage({ params }: { params: { id: string } }) {
+  const routeId = params.id;
+  const route = savedRoutes.find(r => r.id === routeId);
+
+  if (!route) {
+    notFound();
+  }
+
+  return <PlanDetailClient route={route} />;
 }
