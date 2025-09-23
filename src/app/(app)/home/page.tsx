@@ -2,13 +2,11 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Bell, Play, Map, Bot, Route, ChevronRight } from "lucide-react"
 import { maintenanceItems, adventurePosts } from "@/lib/data"
-import AdventureCard from "@/components/community/adventure-card"
 import Link from "next/link"
 
 export default function HomePage() {
   const nextMaintenance = maintenanceItems[0];
   const lastRide = adventurePosts[0];
-  const communityHighlight = adventurePosts[1];
 
   return (
     <div className="space-y-8">
@@ -79,13 +77,6 @@ export default function HomePage() {
             </Button>
           </CardContent>
         </Card>
-      </div>
-
-      <div>
-        <h2 className="text-2xl font-bold mb-4">Community Highlight</h2>
-        <div className="max-w-2xl">
-            <AdventureCard post={communityHighlight} />
-        </div>
       </div>
     </div>
   )
