@@ -27,11 +27,21 @@ import { notFound } from 'next/navigation';
 import FormattedDate from '@/components/FormattedDate';
 
 
-export default function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; initialItems: Maintenance[] }) {
+export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>(initialItems);
+  const vehicle = vehicles.find(b => b.id === vehicleId);
+
+  if (!vehicle) {
+    notFound();
+  }
+
+  const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>(
+    maintenanceItems
+    .filter(m => m.vehicleId === vehicleId)
+    .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime())
+  );
 
   const activeItems = maintenanceLogs.filter(item => item.status !== 'Done');
   const historyItems = maintenanceLogs.filter(item => item.status === 'Done');
