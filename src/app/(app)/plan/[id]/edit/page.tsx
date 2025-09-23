@@ -5,9 +5,9 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
-import { savedRoutes } from '@/lib/data';
+import { savedRoutes, bikes } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as BikeIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { DragDropContext, Droppable, Draggable, type DropResult } from 'react-beautiful-dnd';
 import { Wrapper } from "@googlemaps/react-wrapper";
 import AutocompleteInput from '@/components/plan/autocomplete-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Plan name must be at least 3 characters.'),
@@ -30,6 +31,7 @@ const formSchema = z.object({
   waypoints: z.array(z.object({ value: z.string().min(1, "Waypoint can't be empty.") })),
   plannedDate: z.date().optional(),
   hasReminder: z.boolean().optional(),
+  bikeId: z.string().optional(),
 });
 
 function EditPlanForm({ routeId }: { routeId: string}) {
@@ -45,6 +47,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
       waypoints: route?.mapPoints.split(',').map(p => ({ value: p.trim() })) || [{ value: '' }, {value: ''}],
       plannedDate: route?.plannedDate ? new Date(route.plannedDate) : undefined,
       hasReminder: route?.hasReminder || false,
+      bikeId: route?.bikeId,
     },
   });
 
@@ -73,6 +76,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
             mapPoints: mapPoints,
             plannedDate: values.plannedDate?.toISOString(),
             hasReminder: values.hasReminder,
+            bikeId: values.bikeId,
             distanceKm: Math.floor(Math.random() * 50) + 100,
             estimatedTimeMin: Math.floor(Math.random() * 60) + 120,
         };
@@ -165,72 +169,105 @@ function EditPlanForm({ routeId }: { routeId: string}) {
                         </CardContent>
                     </Card>
                     <Card>
-                    <CardHeader>
-                        <CardTitle>Scheduling</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <FormField
-                            control={form.control}
-                            name="plannedDate"
-                            render={({ field }) => (
-                                <FormItem className="flex flex-col">
-                                <FormLabel>Planned Date</FormLabel>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                    <FormControl>
-                                        <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                            "w-full pl-3 text-left font-normal",
-                                            !field.value && "text-muted-foreground"
-                                        )}
-                                        >
-                                        {field.value ? (
-                                            format(field.value, "PPP")
-                                        ) : (
-                                            <span>Pick a date</span>
-                                        )}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                        </Button>
-                                    </FormControl>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        selected={field.value}
-                                        onSelect={field.onChange}
-                                        disabled={(date) =>
-                                        date < new Date()
-                                        }
-                                        initialFocus
-                                    />
-                                    </PopoverContent>
-                                </Popover>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="hasReminder"
-                            render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                                    <div className="space-y-0.5">
-                                        <FormLabel>Set Reminder</FormLabel>
-                                        <FormDescription>
-                                            Get a notification before the ride.
-                                        </FormDescription>
-                                    </div>
-                                    <FormControl>
-                                        <Switch
-                                        checked={field.value}
-                                        onCheckedChange={field.onChange}
+                        <CardHeader>
+                            <CardTitle>Scheduling</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <FormField
+                                control={form.control}
+                                name="plannedDate"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                    <FormLabel>Planned Date</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? (
+                                                format(field.value, "PPP")
+                                            ) : (
+                                                <span>Pick a date</span>
+                                            )}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={field.onChange}
+                                            disabled={(date) =>
+                                            date < new Date()
+                                            }
+                                            initialFocus
                                         />
-                                    </FormControl>
-                                </FormItem>
-                            )}
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
                             />
-                    </CardContent>
+                            <FormField
+                                control={form.control}
+                                name="hasReminder"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                        <div className="space-y-0.5">
+                                            <FormLabel>Set Reminder</FormLabel>
+                                            <FormDescription>
+                                                Get a notification before the ride.
+                                            </FormDescription>
+                                        </div>
+                                        <FormControl>
+                                            <Switch
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                                />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <BikeIcon className="w-5 h-5 text-primary" /> Assign to Bike
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <FormField
+                                control={form.control}
+                                name="bikeId"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Select which bike you'll use for this route.</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select a bike..." />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {bikes.map(bike => (
+                                                    <SelectItem key={bike.id} value={bike.id}>
+                                                        {bike.brand} {bike.model} ({bike.year})
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </CardContent>
                     </Card>
                 </div>
                 <Card>
