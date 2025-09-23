@@ -1,4 +1,5 @@
 
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, bikes as allBikes } from "@/lib/data"
 import Image from "next/image"
@@ -433,5 +434,3 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   
   return <BikeDetailClient bike={bike} />;
 }
-
-    
