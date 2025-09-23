@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -28,7 +29,7 @@ import { CalendarIcon, ArrowLeft } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { vehicles, customizations } from '@/lib/data';
-import { notFound, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,74 +38,68 @@ const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
   type: z.enum(['performance', 'cosmetic', 'accessory']),
   installedAt: z.date({
-    required_error: "An installation date is required.",
+    required_error: "A purchase date is required.",
   }),
   price: z.coerce.number().min(0).optional(),
   storeName: z.string().optional(),
   buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   notes: z.string().optional(),
   photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  vehicleId: z.string().optional(),
 });
 
-function EditCustomizationClient({ vehicleId, custId }: { vehicleId: string, custId: string }) {
-  const vehicle = vehicles.find(b => b.id === vehicleId);
-  const customization = customizations.find(c => c.id === custId);
+export default function AddCustomizationPage() {
   const router = useRouter();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: customization?.name || '',
-      type: customization?.type || 'accessory',
-      installedAt: customization ? new Date(customization.installedAt) : new Date(),
-      price: customization?.price || 0,
-      storeName: customization?.storeName || '',
-      buyURL: customization?.buyURL || '',
-      notes: customization?.notes || '',
-      photoURL: customization?.photoURL || '',
+      name: '',
+      type: 'accessory',
+      notes: '',
+      price: 0,
+      storeName: '',
+      buyURL: '',
+      photoURL: `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
     },
   });
 
-  if (!vehicle || !customization) {
-    notFound();
-  }
-
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const custIndex = customizations.findIndex(c => c.id === custId);
-    if (custIndex !== -1) {
-        customizations[custIndex] = {
-            ...customizations[custIndex],
-            ...values,
-            installedAt: values.installedAt.toISOString(),
-        }
-    }
+    const newCustomization = {
+      id: `cust-${Date.now()}`,
+      status: values.vehicleId ? 'Installed' as const : 'Available' as const,
+      ...values,
+      installedAt: values.installedAt.toISOString(),
+    };
+    
+    customizations.push(newCustomization);
 
     toast({
-      title: "Customization Updated",
-      description: "The customization details have been saved.",
+      title: "Part Added",
+      description: "The new part has been added to your inventory.",
     });
-    router.push(`/garage/${vehicleId}/customizations`);
+    router.push(`/garage/customizations`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicleId}/customizations`}>
+                <Link href={`/garage/customizations`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Edit Customization</h1>
-                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
+                <h1 className="text-2xl font-bold">Add Part to Inventory</h1>
+                <p className="text-muted-foreground">Add a new customization part you own.</p>
             </div>
         </div>
         <Card>
             <CardHeader>
-                <CardTitle>Edit Customization Details</CardTitle>
+                <CardTitle>New Part Details</CardTitle>
                 <CardDescription>
-                    Update the information for your customization.
+                    Fill out the form below to add a new part to your inventory.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -115,7 +110,7 @@ function EditCustomizationClient({ vehicleId, custId }: { vehicleId: string, cus
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Customization Name</FormLabel>
+                            <FormLabel>Part Name</FormLabel>
                             <FormControl>
                                 <Input placeholder="e.g., Akrapovič Exhaust" {...field} />
                             </FormControl>
@@ -155,7 +150,7 @@ function EditCustomizationClient({ vehicleId, custId }: { vehicleId: string, cus
                             name="installedAt"
                             render={({ field }) => (
                                 <FormItem className="flex flex-col">
-                                <FormLabel>Installation Date</FormLabel>
+                                <FormLabel>Purchase Date</FormLabel>
                                 <Popover>
                                     <PopoverTrigger asChild>
                                     <FormControl>
@@ -249,6 +244,31 @@ function EditCustomizationClient({ vehicleId, custId }: { vehicleId: string, cus
                             </FormItem>
                         )}
                     />
+
+                    <FormField
+                        control={form.control}
+                        name="vehicleId"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Install on Vehicle (Optional)</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Keep in inventory" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="">None (Keep in inventory)</SelectItem>
+                                    {vehicles.map(v => (
+                                        <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
                      <FormField
                         control={form.control}
                         name="notes"
@@ -269,7 +289,7 @@ function EditCustomizationClient({ vehicleId, custId }: { vehicleId: string, cus
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit">Save Part</Button>
                     </div>
                 </form>
                 </Form>
@@ -277,8 +297,4 @@ function EditCustomizationClient({ vehicleId, custId }: { vehicleId: string, cus
         </Card>
     </div>
   )
-}
-
-export default function EditCustomizationPage({ params }: { params: { id: string, custId: string } }) {
-    return <EditCustomizationClient vehicleId={params.id} custId={params.custId} />;
 }

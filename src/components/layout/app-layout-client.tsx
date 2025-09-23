@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -30,6 +30,7 @@ const menuItems = [
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage', label: 'My Vehicles', icon: Bike },
+    { href: '/garage/customizations', label: 'Customizations', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
   { href: '/spots', label: 'Favorite Spots', icon: Heart },
@@ -41,11 +42,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   const isGarageActive = () => {
-    return pathname === '/garage' || /^\/garage\/(vehicle-\d+|workshops.*)$/.test(pathname);
+    return pathname.startsWith('/garage');
   }
 
   const isMyVehiclesActive = () => {
-    return pathname === '/garage' || /^\/garage\/vehicle-\d+.*$/.test(pathname) && !pathname.startsWith('/garage/workshops');
+    return pathname === '/garage' || /^\/garage\/vehicle-\d+.*$/.test(pathname) && !pathname.startsWith('/garage/workshops') && !pathname.startsWith('/garage/customizations');
   }
 
   return (
