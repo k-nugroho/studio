@@ -24,7 +24,7 @@ import { users } from '@/lib/data';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { Sheet, SheetContent, SheetHeader, SheetTrigger } from '../ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
 
 const menuItems = [
@@ -93,6 +93,7 @@ function MobileHeader() {
                         </SheetTrigger>
                         <SheetContent side="left" className="w-3/4 p-0">
                             <SheetHeader className="p-4 border-b">
+                                <SheetTitle className="sr-only">Main Menu</SheetTitle>
                                 <div className="flex flex-col items-start gap-2">
                                      <Avatar className="w-12 h-12">
                                         <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
