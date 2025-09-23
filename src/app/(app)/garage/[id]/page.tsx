@@ -105,9 +105,11 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                             </div>
                             <div className="flex-1">
                                 <p className="font-semibold">{customization.name}</p>
+                                {customization.notes && (
                                 <p className="text-sm text-muted-foreground">
                                     {customization.notes}
                                 </p>
+                                )}
                             </div>
                             <div className="text-right">
                                 <Badge variant="outline" className="capitalize mb-1">{customization.type}</Badge>
@@ -176,7 +178,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                           <div className={`w-3 h-10 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
                           <div className="flex-1">
                               <p className="font-semibold">{item.type}</p>
-                              <p className="text-sm text-muted-foreground">{item.notes}</p>
+                              {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
                               {typeof item.dueAtOrKm === 'number' ? (
                                   <>
                                       <Progress value={((bike.odometer - Number(item.lastDoneAtOrKm)) / (item.dueAtOrKm - Number(item.lastDoneAtOrKm))) * 100} className="h-2 mt-2" />
