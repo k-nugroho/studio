@@ -214,25 +214,24 @@ export default function HomePage() {
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="flex flex-col sm:flex-row items-start gap-4">
-                    <div className="flex items-center gap-4 w-full">
-                        <Avatar>
-                            <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint="profile person" />
-                            <AvatarFallback>{latestCommunityPost.author.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                                <p className="font-semibold">{latestCommunityPost.author.name}</p>
-                            </div>
-                            <p className="text-sm mt-1">{latestCommunityPost.caption}</p>
-                             <p className="text-xs text-muted-foreground sm:hidden mt-2"><FormattedDate dateString={latestCommunityPost.createdAt} format="PP" /></p>
-                        </div>
+                <div className="flex items-center gap-3 mb-4">
+                    <Avatar>
+                        <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint="profile person" />
+                        <AvatarFallback>{latestCommunityPost.author.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <p className="font-semibold">{latestCommunityPost.author.name}</p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">{latestCommunityPost.caption}</p>
                     </div>
-                    <div className="flex items-start justify-between w-full sm:w-auto">
-                        <p className="text-xs text-muted-foreground hidden sm:block"><FormattedDate dateString={latestCommunityPost.createdAt} format="PP" /></p>
-                        <div className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 ml-auto sm:ml-4">
+                    <div className="space-y-4">
+                        <div className="relative aspect-video rounded-lg overflow-hidden flex-shrink-0">
                             <Image src={latestCommunityPost.mediaURL} alt={latestCommunityPost.caption} fill className="object-cover" data-ai-hint="coastal road" />
                         </div>
+                        <p className="text-xs text-muted-foreground text-right">
+                            <FormattedDate dateString={latestCommunityPost.createdAt} format="PP" />
+                        </p>
                     </div>
                 </div>
             </CardContent>
