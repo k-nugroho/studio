@@ -1,3 +1,4 @@
+
 'use client';
 
 import { savedRoutes } from "@/lib/data";
@@ -42,8 +43,10 @@ export default function PlanList() {
                   <Play className="w-4 h-4 mr-2" />
                   Start Ride
                 </Button>
-                 <Button size="sm" variant="outline">
-                  <Pencil className="w-4 h-4" />
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/plan/${route.id}/edit`}>
+                    <Pencil className="w-4 h-4" />
+                  </Link>
                 </Button>
                 <Button size="sm" variant="destructive">
                   <Trash2 className="w-4 h-4" />
