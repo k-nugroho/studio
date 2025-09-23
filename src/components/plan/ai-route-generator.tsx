@@ -20,7 +20,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -34,36 +33,65 @@ import { getAiRouteSuggestion } from "@/app/actions"
 import type { GenerateRouteSuggestionOutput } from "@/ai/flows/ai-route-suggestion"
 import AiRouteSuggestion from "./ai-route-suggestion"
 import { useToast } from "@/hooks/use-toast"
+import { bikes, users } from "@/lib/data"
+import { Textarea } from "../ui/textarea"
+import type { Bike } from "@/lib/types"
 
 const formSchema = z.object({
-  distance: z.coerce.number().min(10, "Must be at least 10km").max(1000, "Must be 1000km or less"),
-  terrain: z.enum(["flat", "hilly", "mountainous"]),
-  difficulty: z.enum(["easy", "moderate", "hard"]),
-  time: z.coerce.number().min(30, "Must be at least 30 minutes"),
-  weather: z.enum(["sunny", "cloudy", "rainy"]),
+  prompt: z.string().min(10, "Please describe the ride you're looking for."),
+  bikeId: z.string({ required_error: "Please select a bike."}),
 })
 
 export default function AiRouteGenerator() {
   const [isLoading, setIsLoading] = useState(false)
   const [suggestion, setSuggestion] = useState<GenerateRouteSuggestionOutput | null>(null)
   const { toast } = useToast()
+  const [userBikes] = useState<Bike[]>(bikes);
+  const [currentUser] = useState(users[0]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      distance: 100,
-      terrain: "hilly",
-      difficulty: "moderate",
-      time: 180,
-      weather: "sunny",
+      prompt: "",
+      bikeId: userBikes.length > 0 ? userBikes[0].id : undefined,
     },
   })
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     setSuggestion(null)
+    
+    const selectedBike = userBikes.find(b => b.id === values.bikeId);
+    if (!selectedBike) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Selected bike not found.",
+        });
+        setIsLoading(false);
+        return;
+    }
+
+    const bikeDetails = `
+        Brand: ${selectedBike.brand} ${selectedBike.model} (${selectedBike.year})
+        Odometer: ${selectedBike.odometer} km
+        Fuel Type: ${selectedBike.fuelType}
+        Engine: ${selectedBike.specs?.engine || 'N/A'}
+        Average Speed: ${selectedBike.specs?.avgSpeed || 'N/A'} km/h
+        Fuel Consumption: ${selectedBike.specs?.fuelConsumption || 'N/A'} km/L
+    `;
+
+    const riderProfile = `
+        Name: ${currentUser.name}
+        Riding Style: ${currentUser.ridingStyle || 'N/A'}
+    `;
+
     try {
-      const result = await getAiRouteSuggestion(values)
+      const result = await getAiRouteSuggestion({
+          prompt: values.prompt,
+          bikeDetails: bikeDetails,
+          riderProfile: riderProfile,
+      })
       setSuggestion(result)
     } catch (error) {
       console.error("Failed to get AI route suggestion:", error)
@@ -78,7 +106,7 @@ export default function AiRouteGenerator() {
   }
 
   if (suggestion) {
-    return <AiRouteSuggestion suggestion={suggestion} onReset={() => setSuggestion(null)} />
+    return <AiRouteSuggestion suggestion={suggestion} onReset={() => { setSuggestion(null); form.reset(); }} />
   }
 
   return (
@@ -88,106 +116,51 @@ export default function AiRouteGenerator() {
           <CardHeader>
             <CardTitle>AI Route Generator</CardTitle>
             <CardDescription>
-              Tell us your preferences, and we'll suggest an exciting route for you.
+              Describe your ideal ride, and our AI will create a personalized route for you.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                control={form.control}
-                name="distance"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Distance (km)</FormLabel>
-                    <FormControl>
-                        <Input type="number" placeholder="e.g., 150" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="time"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Time (minutes)</FormLabel>
-                    <FormControl>
-                        <Input type="number" placeholder="e.g., 240" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <FormField
-                control={form.control}
-                name="terrain"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Terrain</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select terrain" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        <SelectItem value="flat">Flat</SelectItem>
-                        <SelectItem value="hilly">Hilly</SelectItem>
-                        <SelectItem value="mountainous">Mountainous</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="difficulty"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Difficulty</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select difficulty" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        <SelectItem value="easy">Easy</SelectItem>
-                        <SelectItem value="moderate">Moderate</SelectItem>
-                        <SelectItem value="hard">Hard</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="weather"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Weather</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select weather" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        <SelectItem value="sunny">Sunny</SelectItem>
-                        <SelectItem value="cloudy">Cloudy</SelectItem>
-                        <SelectItem value="rainy">Rainy</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-            </div>
+            <FormField
+              control={form.control}
+              name="bikeId"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Select Your Bike</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Which bike are you riding?" />
+                      </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {userBikes.map(bike => (
+                            <SelectItem key={bike.id} value={bike.id}>
+                                {bike.brand} {bike.model} ({bike.year})
+                            </SelectItem>
+                        ))}
+                      </SelectContent>
+                  </Select>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="prompt"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>What kind of ride are you looking for?</FormLabel>
+                  <FormControl>
+                      <Textarea 
+                        placeholder="e.g., 'A short, scenic ride for this afternoon with some nice coffee spots.' or 'A challenging full-day trip through mountain roads.'" 
+                        className="resize-none"
+                        rows={4}
+                        {...field} />
+                  </FormControl>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
           </CardContent>
           <CardFooter>
             <Button type="submit" disabled={isLoading} className="bg-accent hover:bg-accent/90 text-accent-foreground">

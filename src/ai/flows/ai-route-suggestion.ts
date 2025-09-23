@@ -12,21 +12,13 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateRouteSuggestionInputSchema = z.object({
-  distance: z
-    .number()
-    .describe('The desired distance of the route in kilometers.'),
-  terrain: z
+  prompt: z.string().describe('The user\'s request for a route suggestion.'),
+  bikeDetails: z
     .string()
-    .describe(
-      'The type of terrain for the route (e.g., flat, hilly, mountainous).'
-    ),
-  difficulty: z
+    .describe('The details of the bike that will be used for the ride.'),
+  riderProfile: z
     .string()
-    .describe('The difficulty level of the route (e.g., easy, moderate, hard).'),
-  time: z.number().describe('The estimated time for the route in minutes.'),
-  weather: z
-    .string()
-    .describe('The weather conditions for the route (e.g., sunny, rainy, windy).'),
+    .describe('The profile of the rider requesting the route.'),
 });
 export type GenerateRouteSuggestionInput = z.infer<typeof GenerateRouteSuggestionInputSchema>;
 
@@ -58,14 +50,17 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateRouteSuggestionOutputSchema},
   prompt: `You are a route suggestion expert for Indonesian bikers.
 
-  Based on the rider's preferences, suggest an interesting route.
+  Based on the rider's preferences and bike, suggest an interesting route.
 
-  Preferences:
-  - Distance: {{distance}} km
-  - Terrain: {{terrain}}
-  - Difficulty: {{difficulty}}
-  - Time: {{time}} minutes
-  - Weather: {{weather}}
+  Rider's request: {{prompt}}
+
+  Rider's Profile:
+  {{riderProfile}}
+
+  Bike Details:
+  {{bikeDetails}}
+  
+  Please tailor the route based on all this information. For example, if the bike is a sports bike, suggest routes with more winding roads. If the rider prefers a relaxed pace, suggest scenic and less challenging routes.
 
   Provide a detailed routeDescription, list of comma separated mapPoints, estimatedFuelConsumption, and notableSpots.`,
 });
