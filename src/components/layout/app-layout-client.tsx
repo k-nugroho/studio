@@ -1,4 +1,5 @@
 
+
 'use client';
 import {
   SidebarProvider,
@@ -37,12 +38,12 @@ const menuItems = [
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  const isGarageActive = (item: (typeof menuItems)[0]) => {
-    if (item.href !== '/garage') return false;
-    // Activate garage parent if on /garage and not on a sub-item, or if on /garage/[id]
-    const isGarageRoot = pathname === '/garage';
-    const isBikeDetail = /^\/garage\/bike-\d+$/.test(pathname);
-    return isGarageRoot || isBikeDetail;
+  const isGarageActive = () => {
+    return pathname === '/garage' || /^\/garage\/(bike-\d+|workshops.*)$/.test(pathname);
+  }
+
+  const isMyBikesActive = () => {
+    return pathname === '/garage' || /^\/garage\/bike-\d+.*$/.test(pathname) && !pathname.startsWith('/garage/workshops');
   }
 
   return (
@@ -65,9 +66,9 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton
                   asChild
                   isActive={
-                    pathname === item.href ||
-                    (item.href !== '/home' && pathname.startsWith(item.href) && !item.subItems) ||
-                    (item.href === '/garage' && pathname.startsWith('/garage') && !pathname.startsWith('/garage/workshops'))
+                    item.href === '/garage' 
+                        ? isGarageActive() && !item.subItems
+                        : (pathname === item.href || (item.href !== '/home' && pathname.startsWith(item.href) && !item.subItems))
                   }
                   tooltip={{children: item.label, side: 'right'}}
                 >
@@ -83,7 +84,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <SidebarMenuButton
                           asChild
                           size="sm"
-                          isActive={subItem.href === '/garage' ? isGarageActive(subItem) : pathname.startsWith(subItem.href)}
+                          isActive={subItem.href === '/garage' ? isMyBikesActive() : pathname.startsWith(subItem.href)}
                           tooltip={{children: subItem.label, side: 'right'}}
                         >
                           <Link href={subItem.href}>
