@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.hondacommunity.net',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
