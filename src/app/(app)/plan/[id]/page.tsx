@@ -5,8 +5,9 @@ import { savedRoutes } from '@/lib/data';
 import type { SavedRoute } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Map, Clock, Milestone } from 'lucide-react';
+import { ArrowLeft, Bot, User, Map, Clock, Milestone, Pencil, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
 export default function PlanDetailPage({ params }: { params: { id: string } }) {
   const routeId = params.id;
@@ -16,6 +17,8 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
   if (!route) {
     notFound();
   }
+
+  const waypoints = route.mapPoints.split(',').map(p => p.trim());
 
   return (
     <div className="space-y-8">
@@ -34,52 +37,76 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
             </div>
           </div>
         </div>
-        <Button>Start Ride</Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline">
+            <Link href={`/plan/${route.id}/edit`}>
+              <Pencil className="w-4 h-4 mr-2" />
+              Edit
+            </Link>
+          </Button>
+          <Button>Start Ride</Button>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Route Details</CardTitle>
-          <CardDescription>{route.description}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="h-96 bg-muted rounded-lg flex items-center justify-center mb-6">
-            <p className="text-muted-foreground">Map showing: {route.mapPoints}</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6 text-center">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center justify-center gap-2">
-                    <Milestone className="w-5 h-5 text-primary" /> Distance
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">{route.distanceKm} km</p>
-              </CardContent>
+                <CardHeader>
+                <CardTitle>Route Details</CardTitle>
+                <CardDescription>{route.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                <div className="h-96 bg-muted rounded-lg flex items-center justify-center mb-6">
+                    <p className="text-muted-foreground">Map placeholder for route</p>
+                </div>
+                 <div className="grid md:grid-cols-2 gap-6 text-center">
+                    <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center justify-center gap-2">
+                            <Milestone className="w-5 h-5 text-primary" /> Distance
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-2xl font-bold">{route.distanceKm} km</p>
+                    </CardContent>
+                    </Card>
+                    <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center justify-center gap-2">
+                            <Clock className="w-5 h-5 text-primary" /> Est. Time
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-2xl font-bold">{route.estimatedTimeMin} min</p>
+                    </CardContent>
+                    </Card>
+                </div>
+                </CardContent>
             </Card>
+        </div>
+        <div className="lg:col-span-1">
              <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center justify-center gap-2">
-                    <Clock className="w-5 h-5 text-primary" /> Est. Time
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">{route.estimatedTimeMin} min</p>
-              </CardContent>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                       <MapPin className="w-5 h-5 text-primary" /> Waypoints
+                    </CardTitle>
+                    <CardDescription>{waypoints.length} points of interest along the route.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                   <div className="space-y-4">
+                        {waypoints.map((point, index) => (
+                            <div key={index} className="flex items-center gap-3">
+                                <div className="flex-shrink-0 bg-primary/20 text-primary h-8 w-8 rounded-full flex items-center justify-center font-bold text-sm">
+                                    {index + 1}
+                                </div>
+                                <p className="font-medium text-sm">{point}</p>
+                            </div>
+                        ))}
+                   </div>
+                </CardContent>
             </Card>
-             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center justify-center gap-2">
-                    <Map className="w-5 h-5 text-primary" /> Waypoints
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                 <p className="text-sm text-muted-foreground">{route.mapPoints.split(',').length} waypoints</p>
-              </CardContent>
-            </Card>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
