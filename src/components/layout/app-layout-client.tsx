@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, Plus, User, Settings, ArrowLeft } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -42,7 +42,7 @@ const menuItems = [
 const mobileMenuItems = [
   { href: '/home', label: 'Home', icon: Home },
   { href: '/plan', label: 'Plan', icon: Map },
-  { href: '/ride', label: 'Ride', icon: Plus },
+  { href: '/ride', label: 'Ride', icon: Bike },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench },
 ];
@@ -55,15 +55,6 @@ function MobileBottomNav() {
       <div className="relative flex justify-around items-center h-full">
         {mobileMenuItems.map((item) => {
           const isActive = pathname === item.href || (item.href !== '/home' && pathname.startsWith(item.href));
-           if (item.label === 'Ride') {
-            return (
-              <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
-                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground">
-                  <item.icon className="w-6 h-6" />
-                </div>
-              </Link>
-            )
-          }
           return (
             <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
               {isActive ? (
