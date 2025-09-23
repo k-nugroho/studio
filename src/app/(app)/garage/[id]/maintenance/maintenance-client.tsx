@@ -89,7 +89,7 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
     return (
         <Card key={item.id} className="flex flex-col">
             <div className="flex-grow">
-              <Link href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="block hover:bg-muted/50 rounded-t-lg">
+              <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`} className="block hover:bg-muted/50 rounded-t-lg">
                 <CardHeader className="p-4">
                     <div className="flex justify-between items-start">
                         <div>
@@ -162,7 +162,7 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
   const MaintenanceHistoryItem = ({ item }: { item: Maintenance }) => {
     const vehicle = getVehicleById(item.vehicleId);
     return (
-      <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}`}>
+      <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}/edit`}>
         <div className="border p-3 rounded-lg hover:bg-muted/50">
           <div className="flex justify-between items-start">
               <div>
