@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Bot, User, Map, Clock, Milestone, Pencil, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function PlanDetailPage({ params }: { params: { id: string } }) {
   const routeId = params.id;
@@ -56,8 +57,14 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
                 <CardDescription>{route.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                <div className="h-96 bg-muted rounded-lg flex items-center justify-center mb-6">
-                    <p className="text-muted-foreground">Map placeholder for route</p>
+                <div className="relative h-96 rounded-lg overflow-hidden mb-6">
+                    <Image 
+                        src={`https://picsum.photos/seed/map-${route.id}/800/600`}
+                        alt={`Map for ${route.name}`}
+                        fill
+                        className="object-cover"
+                        data-ai-hint="map route"
+                    />
                 </div>
                  <div className="grid md:grid-cols-2 gap-6 text-center">
                     <Card>
