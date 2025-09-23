@@ -164,43 +164,17 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                     <CardTitle>Customizations</CardTitle>
-                    <CardDescription>Track all modifications and accessories on your bike.</CardDescription>
+                    <CardDescription>Track all modifications and accessories on your bike. You have {customizations.length} customizations.</CardDescription>
                 </div>
                 <Button asChild>
-                  <Link href={`/garage/${bikeId}/customizations/add`}>
+                  <Link href={`/garage/${bikeId}/customizations`}>
                     <Settings className="w-4 h-4 mr-2" />
-                    Add Customization
+                    Manage Customizations
                   </Link>
                 </Button>
             </CardHeader>
             <CardContent>
-                {customizations.length > 0 ? (
-                <div className="space-y-4">
-                    {customizations.map(customization => (
-                        <div key={customization.id} className="flex items-center gap-4">
-                            <div className="p-2 bg-muted rounded-md">
-                                <Settings className="w-5 h-5 text-muted-foreground" />
-                            </div>
-                            <div className="flex-1">
-                                <p className="font-semibold">{customization.name}</p>
-                                {customization.notes && (
-                                <p className="text-sm text-muted-foreground">
-                                    {customization.notes}
-                                </p>
-                                )}
-                            </div>
-                            <div className="text-right">
-                                <Badge variant="outline" className="capitalize mb-1">{customization.type}</Badge>
-                                <p className="text-xs text-muted-foreground">
-                                    Installed: {format(new Date(customization.installedAt), 'MMM yyyy')}
-                                </p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-                ) : (
-                <p className="text-muted-foreground">No customizations added for this bike yet.</p>
-                )}
+                <p className="text-muted-foreground">View and manage all your bike's customizations on a dedicated page.</p>
             </CardContent>
         </Card>
 

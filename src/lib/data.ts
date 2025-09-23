@@ -173,7 +173,8 @@ export const customizations: Customization[] = [
         name: 'Akrapovič Racing Line Exhaust',
         type: 'performance',
         installedAt: '2023-01-15',
-        notes: 'Full system exhaust, increased horsepower.'
+        notes: 'Full system exhaust, increased horsepower.',
+        photoURL: 'https://picsum.photos/seed/cust1/400/300'
     },
     {
         id: 'cust-2',
@@ -181,7 +182,8 @@ export const customizations: Customization[] = [
         name: 'Custom Windshield',
         type: 'cosmetic',
         installedAt: '2023-02-20',
-        notes: 'Taller and wider for better wind protection.'
+        notes: 'Taller and wider for better wind protection.',
+        photoURL: 'https://picsum.photos/seed/cust2/400/300'
     },
     {
         id: 'cust-3',
@@ -189,6 +191,7 @@ export const customizations: Customization[] = [
         name: 'Quad Lock Phone Mount',
         type: 'accessory',
         installedAt: '2023-03-01',
+        photoURL: 'https://picsum.photos/seed/cust3/400/300'
     },
 ];
 

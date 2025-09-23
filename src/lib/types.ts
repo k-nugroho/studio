@@ -54,6 +54,7 @@ export type Customization = {
   type: 'performance' | 'cosmetic' | 'accessory';
   notes?: string;
   installedAt: string;
+  photoURL?: string;
 };
 
 export type AdventureLog = {

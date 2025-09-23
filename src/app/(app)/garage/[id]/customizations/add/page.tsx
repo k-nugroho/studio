@@ -39,6 +39,7 @@ const formSchema = z.object({
     required_error: "An installation date is required.",
   }),
   notes: z.string().optional(),
+  photoURL: z.string().url('Must be a valid URL').optional(),
 });
 
 export default function AddCustomizationPage({ params }: { params: { id: string } }) {
@@ -53,6 +54,7 @@ export default function AddCustomizationPage({ params }: { params: { id: string 
       name: '',
       type: 'accessory',
       notes: '',
+      photoURL: `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
     },
   });
 
@@ -68,21 +70,20 @@ export default function AddCustomizationPage({ params }: { params: { id: string 
       installedAt: values.installedAt.toISOString(),
     };
     
-    // In a real app, you would save this to a database
     customizations.push(newCustomization);
 
     toast({
       title: "Customization Added",
       description: "The new customization has been saved.",
     });
-    router.push(`/garage/${bikeId}`);
+    router.push(`/garage/${bikeId}/customizations`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}`}>
+                <Link href={`/garage/${bikeId}/customizations`}>
                     <ArrowLeft />
                 </Link>
             </Button>
@@ -184,6 +185,19 @@ export default function AddCustomizationPage({ params }: { params: { id: string 
                         />
                     </div>
                     
+                     <FormField
+                        control={form.control}
+                        name="photoURL"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Photo URL</FormLabel>
+                            <FormControl>
+                                <Input placeholder="https://example.com/photo.jpg" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                      <FormField
                         control={form.control}
                         name="notes"
