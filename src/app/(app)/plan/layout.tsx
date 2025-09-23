@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const subNavItems = [
-  { href: '/plan', label: 'AI Generator' },
+  { href: '/plan/ai', label: 'AI Generator' },
   { href: '/plan/builder', label: 'Route Builder' },
   { href: '/plan/list', label: 'Plan List' },
 ];
@@ -19,7 +19,7 @@ function PlanSubNav() {
       <div className="fixed top-16 left-0 right-0 z-30 bg-subnav border-b border-subnav md:hidden">
         <div className="flex items-center justify-around">
           {subNavItems.map((item) => {
-            const isActive = item.href === '/plan' ? pathname === item.href : pathname.startsWith(item.href);
+            const isActive = pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
@@ -46,11 +46,14 @@ function PlanSubNav() {
 export default function PlanLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Don't show subnav on the detail/edit pages
-  const hideSubNav = pathname.startsWith('/plan/') && (pathname.endsWith('/edit') || pathname.split('/').length > 2 && !pathname.endsWith('/list') && !pathname.endsWith('/builder'));
+  const hideSubNav = pathname.startsWith('/plan/') && (pathname.split('/').length > 2 && !pathname.endsWith('/list') && !pathname.endsWith('/builder') && !pathname.endsWith('/ai'));
+  
+  // Only show subnav on deeper garage pages
+  const showSubNav = pathname !== '/plan';
 
   return (
     <>
-      {!hideSubNav && <PlanSubNav />}
+      {showSubNav && !hideSubNav && <PlanSubNav />}
       {children}
     </>
   );

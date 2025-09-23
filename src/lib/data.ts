@@ -120,7 +120,7 @@ export const vehicles: Vehicle[] = [
     }
 ];
 
-export const maintenanceItems: Maintenance[] = [
+export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-1',
         vehicleId: 'vehicle-1',
@@ -161,7 +161,7 @@ export const maintenanceItems: Maintenance[] = [
     }
 ];
 
-export const todos: Todo[] = [
+export let todos: Todo[] = [
     {
         id: 'todo-1',
         vehicleId: 'vehicle-1',
@@ -187,7 +187,7 @@ export const todos: Todo[] = [
     }
 ];
 
-export const customizations: Customization[] = [
+export let customizations: Customization[] = [
     {
         id: 'cust-1',
         vehicleId: 'vehicle-1',
