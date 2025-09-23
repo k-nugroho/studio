@@ -330,38 +330,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <CardTitle>Related Adventures</CardTitle>
-                    <CardDescription>See all the trips you've taken with this vehicle.</CardDescription>
-                </div>
-            </CardHeader>
-            <CardContent>
-                {relatedAdventures.length > 0 ? (
-                    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                        {relatedAdventures.map(post => {
-                          const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
-                          return (
-                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
-                                <Card className="overflow-hidden h-full group">
-                                    <div className="relative aspect-video">
-                                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
-                                    </div>
-                                    <CardContent className="p-3">
-                                        <p className="font-semibold text-sm truncate">{post.caption}</p>
-                                        <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
-                                    </CardContent>
-                                </Card>
-                            </Link>
-                        )})}
-                    </div>
-                ) : (
-                    <p className="text-muted-foreground">No adventures logged with this vehicle yet.</p>
-                )}
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
                     <CardTitle>Related Route Plans</CardTitle>
                     <CardDescription>Routes you have planned for this vehicle.</CardDescription>
                 </div>
@@ -392,6 +360,38 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                 ) : (
                     <p className="text-muted-foreground">No routes planned for this vehicle yet.</p>
+                )}
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <CardTitle>Related Adventures</CardTitle>
+                    <CardDescription>See all the trips you've taken with this vehicle.</CardDescription>
+                </div>
+            </CardHeader>
+            <CardContent>
+                {relatedAdventures.length > 0 ? (
+                    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        {relatedAdventures.map(post => {
+                          const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
+                          return (
+                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
+                                <Card className="overflow-hidden h-full group">
+                                    <div className="relative aspect-video">
+                                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
+                                    </div>
+                                    <CardContent className="p-3">
+                                        <p className="font-semibold text-sm truncate">{post.caption}</p>
+                                        <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
+                                    </CardContent>
+                                </Card>
+                            </Link>
+                        )})}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">No adventures logged with this vehicle yet.</p>
                 )}
             </CardContent>
         </Card>
