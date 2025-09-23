@@ -35,9 +35,7 @@ const formSchema = z.object({
   mechanics: z.array(mechanicSchema).optional(),
 });
 
-export default function EditWorkshopPage({ params }: { params: { id: string } }) {
-  const workshopId = params.id;
-  const workshop = workshops.find(w => w.id === workshopId);
+function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
   const router = useRouter();
   const { toast } = useToast();
 
@@ -59,12 +57,8 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     name: "mechanics",
   });
 
-  if (!workshop) {
-    notFound();
-  }
-
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const workshopIndex = workshops.findIndex(w => w.id === workshopId);
+    const workshopIndex = workshops.findIndex(w => w.id === workshop.id);
     if (workshopIndex !== -1) {
         (workshops[workshopIndex] as Workshop) = {
             ...workshops[workshopIndex],
@@ -77,7 +71,7 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
         description: "The workshop details have been successfully saved.",
     });
 
-    router.push(`/garage/workshops/${workshopId}`);
+    router.push(`/garage/workshops/${workshop.id}`);
     router.refresh();
   }
 
@@ -85,7 +79,7 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     <div className="space-y-8">
       <div className="flex items-center gap-4">
         <Button variant="outline" size="icon" asChild>
-          <Link href={`/garage/workshops/${workshopId}`}>
+          <Link href={`/garage/workshops/${workshop.id}`}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -279,4 +273,14 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
       </Form>
     </div>
   );
+}
+
+export default function EditWorkshopPage({ params }: { params: { id: string } }) {
+    const workshop = workshops.find(w => w.id === params.id);
+
+    if (!workshop) {
+        notFound();
+    }
+    
+    return <EditWorkshopClient workshop={workshop} />;
 }
