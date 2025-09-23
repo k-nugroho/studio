@@ -42,7 +42,7 @@ const menuItems = [
 const mobileMenuItems = [
   { href: '/home', label: 'Home', icon: Home },
   { href: '/plan', label: 'Plan', icon: Map },
-  { href: '/ride', label: 'Ride', icon: Plus, isCentral: true },
+  { href: '/ride', label: 'Ride', icon: Plus },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/profile', label: 'Profile', icon: User },
 ];
@@ -55,15 +55,6 @@ function MobileBottomNav() {
       <div className="flex justify-around items-center h-full">
         {mobileMenuItems.map((item) => {
           const isActive = pathname.startsWith(item.href);
-          if (item.isCentral) {
-            return (
-              <Button key={item.href} asChild size="lg" className="w-16 h-16 rounded-full absolute -top-8 shadow-lg bg-primary hover:bg-primary/90">
-                 <Link href={item.href}>
-                    <item.icon className="w-8 h-8 text-primary-foreground" />
-                 </Link>
-              </Button>
-            );
-          }
           return (
             <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
                 <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} fill={isActive ? 'currentColor' : 'none'} />
