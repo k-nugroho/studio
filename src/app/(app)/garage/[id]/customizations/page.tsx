@@ -85,7 +85,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                     </div>
                   )}
                   <CardHeader>
-                    <CardTitle>{customization.name}</CardTitle>
+                    <CardTitle className="text-xl">{customization.name}</CardTitle>
                     <CardDescription>
                         <Badge variant="secondary" className="capitalize">{customization.type}</Badge>
                     </CardDescription>

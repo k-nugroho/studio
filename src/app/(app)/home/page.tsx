@@ -205,12 +205,12 @@ export default function HomePage() {
        </div>
        <Card>
             <CardHeader>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
                         <CardTitle>Community Spotlight</CardTitle>
                         <CardDescription>See what other riders are up to.</CardDescription>
                     </div>
-                    <Button asChild variant="outline">
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link href="/community">
                             <Users className="w-4 h-4 mr-2" />
                             View Feed

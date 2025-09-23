@@ -74,11 +74,11 @@ function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; 
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
-                        <CardTitle>{item.type}</CardTitle>
+                        <CardTitle className="text-xl">{item.type}</CardTitle>
                         <CardDescription>
                             {item.status !== 'Done' 
                                 ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
-                                : `Completed on: ${format(new Date(item.completionDate!), 'MMM d, yyyy')}`
+                                : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
                             }
                         </CardDescription>
                     </div>

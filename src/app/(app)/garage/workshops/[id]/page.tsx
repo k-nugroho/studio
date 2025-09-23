@@ -19,7 +19,7 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
 
     const relatedMaintenance = maintenanceItems.filter(
         (m) => m.workshopId === workshop.id && m.status === 'Done'
-    ).sort((a,b) => new Date(b.completionDate!).getTime() - new Date(a.completionDate!).getTime());
+    ).sort((a,b) => (b.completionDate ? new Date(b.completionDate) : new Date(0)).getTime() - (a.completionDate ? new Date(a.completionDate) : new Date(0)).getTime());
 
     const handleWhatsAppClick = (number: string) => {
         if (number) {
@@ -31,7 +31,7 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
 
     return (
         <div className="space-y-8">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon" onClick={() => router.back()}>
                     <ArrowLeft />
@@ -41,13 +41,13 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                     <Badge variant="secondary" className="capitalize mt-1">{workshop.category.replace('_', ' ')}</Badge>
                 </div>
                 </div>
-                <div className="flex gap-2">
-                    <Button asChild variant="outline">
+                <div className="flex gap-2 w-full sm:w-auto">
+                    <Button asChild variant="outline" className="flex-1">
                         <Link href={`/garage/workshops/${workshop.id}/edit`}>
                           <Pencil className="w-4 h-4 mr-2" /> Edit
                         </Link>
                     </Button>
-                     <Button variant="destructive">
+                     <Button variant="destructive" className="flex-1">
                         <Trash2 className="w-4 h-4 mr-2" /> Delete
                     </Button>
                 </div>
@@ -60,7 +60,7 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                             <CardTitle>Location & Contact</CardTitle>
                             <CardDescription>{workshop.address}</CardDescription>
                         </CardHeader>
-                        <CardContent className="flex gap-2">
+                        <CardContent className="flex flex-col sm:flex-row gap-2">
                              <Button asChild className="w-full">
                                 <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
                                     <MapPin className="w-4 h-4 mr-2" />
@@ -127,7 +127,7 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                                                     <CheckCircle2 className="w-3 h-3 mr-1"/>Done
                                                 </Badge>
                                             </div>
-                                            <p className="text-xs text-muted-foreground mb-2">Completed on: {format(new Date(item.completionDate!), 'MMM d, yyyy')}</p>
+                                            <p className="text-xs text-muted-foreground mb-2">Completed on: {item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}</p>
                                             {item.experienceNotes && <p className="text-sm text-muted-foreground">"{item.experienceNotes}"</p>}
                                         </div>
                                     ))}

@@ -98,43 +98,47 @@ export default function ManageTodosPage({ params }: { params: { id: string } }) 
           {todos.length > 0 ? (
             <div className="space-y-4">
               {todos.map(todo => (
-                <div key={todo.id} className="flex items-center gap-4 border p-4 rounded-lg">
-                    <Checkbox id={`todo-manage-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id)} />
-                    <div className="flex-1">
-                        <label htmlFor={`todo-manage-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                            {todo.title}
-                        </label>
-                        {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
+                <div key={todo.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
+                    <div className="flex items-center gap-4 flex-1">
+                        <Checkbox id={`todo-manage-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id)} />
+                        <div className="flex-1">
+                            <label htmlFor={`todo-manage-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                {todo.title}
+                            </label>
+                            {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
+                        </div>
                     </div>
-                    {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
+                    <div className="flex items-center gap-4 w-full sm:w-auto">
+                        {todo.isUrgent && !todo.isDone && <Badge variant="destructive" className="w-full justify-center sm:w-auto">Urgent</Badge>}
 
-                    <div className="flex gap-2">
-                        <Button variant="outline" size="icon" asChild>
-                            <Link href={`/garage/${vehicleId}/todos/${todo.id}/edit`}>
-                                <Pencil className="w-4 h-4" />
-                            </Link>
-                        </Button>
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="icon">
-                                    <Trash2 className="w-4 h-4" />
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete this todo item.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(todo.id)}>
-                                    Delete
-                                </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                        <div className="flex gap-2 ml-auto">
+                            <Button variant="outline" size="icon" asChild>
+                                <Link href={`/garage/${vehicleId}/todos/${todo.id}/edit`}>
+                                    <Pencil className="w-4 h-4" />
+                                </Link>
+                            </Button>
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="destructive" size="icon">
+                                        <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This action cannot be undone. This will permanently delete this todo item.
+                                    </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDelete(todo.id)}>
+                                        Delete
+                                    </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
                     </div>
                 </div>
               ))}
@@ -155,7 +159,3 @@ export default function ManageTodosPage({ params }: { params: { id: string } }) 
     </div>
   );
 }
-
-    
-
-    

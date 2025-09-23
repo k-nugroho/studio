@@ -18,7 +18,7 @@ export default function WorkshopsPage() {
 
     return (
         <div className="space-y-8">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                  <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" onClick={() => router.back()}>
                         <ArrowLeft />
@@ -28,7 +28,7 @@ export default function WorkshopsPage() {
                         <p className="text-muted-foreground">Your list of trusted service centers.</p>
                     </div>
                 </div>
-                <Button>
+                <Button className="w-full sm:w-auto">
                     <Plus className="w-4 h-4 mr-2" />
                     Add Workshop
                 </Button>
@@ -48,7 +48,7 @@ export default function WorkshopsPage() {
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <p className="text-sm text-muted-foreground">{workshop.address}</p>
+                                    <p className="text-sm text-muted-foreground line-clamp-2">{workshop.address}</p>
                                 </CardContent>
                             </Link>
                             <CardFooter>

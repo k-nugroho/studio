@@ -175,106 +175,107 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </CardContent>
         </Card>
 
-        <Card>
-            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <CardTitle>Customizations</CardTitle>
-                    <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
-                </div>
-                <Button asChild>
-                  <Link href={`/garage/${vehicle.id}/customizations`}>
-                    <Settings className="w-4 h-4 mr-2" />
-                    Manage
-                  </Link>
-                </Button>
-            </CardHeader>
-            <CardContent>
-                 {customizations.length > 0 ? (
-                    <div className="space-y-4">
-                        {customizationsToShow.map(customization => (
-                             <div key={customization.id} className="flex items-center gap-4">
-                                <div className="relative w-16 h-12 rounded-md overflow-hidden">
-                                    {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint="motorcycle part"/>}
-                                </div>
-                                <div>
-                                    <p className="font-semibold">{customization.name}</p>
-                                    <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
-                                </div>
-                            </div>
-                        ))}
-                        {customizations.length > customizationsToShow.length && (
-                            <div className="pt-2">
-                                 <Link href={`/garage/${vehicle.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
-                                    <MoreHorizontal className="w-4 h-4 mr-1" />
-                                    View all {customizations.length} customizations
-                                </Link>
-                            </div>
-                        )}
+        <div className="grid lg:grid-cols-2 gap-8">
+            <Card>
+                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <CardTitle>Customizations</CardTitle>
+                        <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                     </div>
-                ) : (
-                     <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                        <p className="text-muted-foreground mb-2">No customizations added yet.</p>
-                        <Button asChild variant="outline">
-                            <Link href={`/garage/${vehicle.id}/customizations/add`}>
-                                <Plus className="w-4 h-4 mr-2" />
-                                Add First Customization
-                            </Link>
-                        </Button>
-                    </div>
-                )}
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <CardTitle>Fixing Todos</CardTitle>
-                    <CardDescription>Track urgent and non-urgent repairs for your vehicle.</CardDescription>
-                </div>
-                <div className="flex gap-2 w-full sm:w-auto">
-                     <Button asChild className="flex-1 sm:flex-none">
-                        <Link href={`/garage/${vehicle.id}/todos/add`}>
-                            <Plus className="w-4 h-4 mr-2" />
-                            Add Todo
-                        </Link>
+                    <Button asChild>
+                    <Link href={`/garage/${vehicle.id}/customizations`}>
+                        <Settings className="w-4 h-4 mr-2" />
+                        Manage
+                    </Link>
                     </Button>
-                    <Button asChild variant="outline" className="flex-1 sm:flex-none">
+                </CardHeader>
+                <CardContent>
+                    {customizations.length > 0 ? (
+                        <div className="space-y-4">
+                            {customizationsToShow.map(customization => (
+                                <div key={customization.id} className="flex items-center gap-4">
+                                    <div className="relative w-16 h-12 rounded-md overflow-hidden">
+                                        {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint="motorcycle part"/>}
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">{customization.name}</p>
+                                        <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
+                                    </div>
+                                </div>
+                            ))}
+                            {customizations.length > customizationsToShow.length && (
+                                <div className="pt-2">
+                                    <Link href={`/garage/${vehicle.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                        <MoreHorizontal className="w-4 h-4 mr-1" />
+                                        View all {customizations.length} customizations
+                                    </Link>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="text-center py-4 border-2 border-dashed rounded-lg">
+                            <p className="text-muted-foreground mb-2">No customizations added yet.</p>
+                            <Button asChild variant="outline">
+                                <Link href={`/garage/${vehicle.id}/customizations/add`}>
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Add First Customization
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <CardTitle>Fixing Todos</CardTitle>
+                        <CardDescription>Track urgent and non-urgent repairs.</CardDescription>
+                    </div>
+                     <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/todos`}>
                             <Hammer className="w-4 h-4 mr-2" />
                             Manage Todos
                         </Link>
                     </Button>
-                </div>
-            </CardHeader>
-            <CardContent>
-                {todos.length > 0 ? (
-                <div className="space-y-4">
-                    {todos.map(todo => (
-                        <div key={todo.id} className="flex items-center gap-4">
-                            <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id)} />
-                            <div className="flex-1">
-                                <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                                    {todo.title}
-                                </label>
-                                {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
+                </CardHeader>
+                <CardContent>
+                    {todos.length > 0 ? (
+                    <div className="space-y-4">
+                        {todos.slice(0, 3).map(todo => (
+                            <div key={todo.id} className="flex items-center gap-4">
+                                <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id)} />
+                                <div className="flex-1">
+                                    <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                        {todo.title}
+                                    </label>
+                                </div>
+                                {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
                             </div>
-                            {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
-                        </div>
-                    ))}
-                </div>
-                ) : (
-                    <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                        <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
-                         <Button asChild>
-                            <Link href={`/garage/${vehicle.id}/todos/add`}>
-                                <Plus className="w-4 h-4 mr-2" />
-                                Add First Todo
-                            </Link>
-                        </Button>
+                        ))}
+                         {todos.length > 3 && (
+                                <div className="pt-2">
+                                    <Link href={`/garage/${vehicle.id}/todos`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                        <MoreHorizontal className="w-4 h-4 mr-1" />
+                                        View all {todos.length} todos
+                                    </Link>
+                                </div>
+                            )}
                     </div>
-                )}
-            </CardContent>
-        </Card>
+                    ) : (
+                        <div className="text-center py-4 border-2 border-dashed rounded-lg">
+                            <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
+                            <Button asChild>
+                                <Link href={`/garage/${vehicle.id}/todos/add`}>
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Add First Todo
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
 
         <Card>
           <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -282,7 +283,7 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                   <CardTitle>Maintenance Plans</CardTitle>
                   <CardDescription>Keep track of all your vehicle's service needs.</CardDescription>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <Button asChild className="flex-1 sm:flex-none">
                     <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                         <Plus className="w-4 h-4 mr-2" />
