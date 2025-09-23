@@ -216,7 +216,7 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
         <div>
            <h2 className="text-xl font-semibold flex items-center gap-2 mb-4"><History className="w-5 h-5"/>Maintenance History</h2>
             {historyItems.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-4">
                     {historyItems.map(item => <MaintenanceHistoryItem key={item.id} item={item} />)}
                 </div>
             ) : (
