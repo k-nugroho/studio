@@ -63,9 +63,8 @@ function MobileBottomNav() {
             );
           }
           return (
-            <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center text-xs gap-1 flex-1 h-full">
+            <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
                 <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} />
-                <span className={cn("text-xs", isActive ? "text-primary font-semibold" : "text-muted-foreground")}>{item.label}</span>
             </Link>
           );
         })}
