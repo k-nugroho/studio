@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -23,9 +24,13 @@ interface AiRouteSuggestionProps {
 }
 
 export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSuggestionProps) {
-  const waypoints = suggestion.mapPoints.split(',').map(p => p.trim());
   const router = useRouter();
   const { toast } = useToast();
+
+  const allWaypoints = suggestion.mapPoints.split(',').map(p => p.trim());
+  const mapWaypoints = allWaypoints.length > 1 
+    ? [allWaypoints[0], allWaypoints[allWaypoints.length - 1]]
+    : allWaypoints;
 
   const handleSaveRoute = () => {
     const newRoute = {
@@ -67,7 +72,7 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
         </div>
 
         <div className="h-64 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-          <MapView waypoints={waypoints} />
+          <MapView waypoints={mapWaypoints} />
         </div>
         
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
