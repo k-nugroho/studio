@@ -206,7 +206,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         <div className="text-center py-4 border-2 border-dashed rounded-lg">
                             <p className="text-muted-foreground mb-2">No customizations added yet.</p>
                             <Button asChild variant="outline">
-                                <Link href={`/garage/${vehicle.id}/customizations/add`}>
+                                <Link href={`/garage/customizations/add`}>
                                     <Plus className="w-4 h-4 mr-2" />
                                     Add First Customization
                                 </Link>

@@ -29,7 +29,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
   const { toast } = useToast();
   const [installedCustomizations, setInstalledCustomizations] = useState<Customization[]>(initialCustomizations);
-  const [availableCustomizations] = useState<Customization[]>(allCustomizations.filter(c => c.status === 'Available'));
+  const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>(allCustomizations.filter(c => c.status === 'Available'));
   const [open, setOpen] = useState(false);
 
   const handleAssignCustomization = (customizationId: string) => {
@@ -40,6 +40,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
 
         const updatedInstalled = [...installedCustomizations, allCustomizations[custIndex]];
         setInstalledCustomizations(updatedInstalled);
+        setAvailableCustomizations(prev => prev.filter(c => c.id !== customizationId));
     }
     
     setOpen(false);
@@ -54,6 +55,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
     if (custIndex > -1) {
       allCustomizations[custIndex].vehicleId = undefined;
       allCustomizations[custIndex].status = 'Available';
+       setAvailableCustomizations(prev => [...prev, allCustomizations[custIndex]]);
     }
      setInstalledCustomizations(prev => prev.filter(c => c.id !== customizationId));
      toast({
@@ -86,7 +88,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
           <Button asChild variant="outline" className="w-full sm:w-auto">
               <Link href={`/garage/customizations`}>
                   <Package className="w-4 h-4 mr-2" />
-                  View All Parts
+                  View Inventory
               </Link>
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
@@ -110,7 +112,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                             <SelectItem key={c.id} value={c.id}>
                                 {c.name} ({c.type})
                             </SelectItem>
-                        )) : <p className="p-2 text-sm text-muted-foreground">No available parts.</p>}
+                        )) : <SelectItem value="none" disabled>No available parts in inventory.</SelectItem>}
                     </SelectContent>
                 </Select>
                 <DialogFooter>
@@ -171,7 +173,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                                 )}
                             </div>
                             <div>
-                                <p className="text-muted-foreground">Installed</p>
+                                <p className="text-muted-foreground">Purchased</p>
                                 <p className="font-semibold">{format(new Date(customization.installedAt), 'MMM d, yyyy')}</p>
                             </div>
                         </div>
