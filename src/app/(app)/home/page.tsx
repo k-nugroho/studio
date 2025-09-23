@@ -39,6 +39,8 @@ import { useState, useEffect } from 'react';
 
 export default function HomePage() {
   const [greeting, setGreeting] = useState('Welcome back');
+  const [formattedDate, setFormattedDate] = useState('');
+
   const primaryBike = bikes[0];
   const upcomingMaintenance = maintenanceItems
     .filter((item) => item.bikeId === primaryBike.id)
@@ -70,7 +72,12 @@ export default function HomePage() {
     } else {
       setGreeting('Good evening');
     }
-  }, []);
+    
+    if (latestCommunityPost) {
+        setFormattedDate(format(new Date(latestCommunityPost.createdAt), 'PP'));
+    }
+
+  }, [latestCommunityPost]);
 
   return (
     <div className="space-y-8">
@@ -221,7 +228,7 @@ export default function HomePage() {
                     <div className="flex-1">
                         <div className="flex items-center gap-2">
                             <p className="font-semibold">{latestCommunityPost.author.name}</p>
-                            <p className="text-xs text-muted-foreground">{format(new Date(latestCommunityPost.createdAt), 'PP')}</p>
+                            <p className="text-xs text-muted-foreground">{formattedDate}</p>
                         </div>
                         <p className="text-sm mt-1">{latestCommunityPost.caption}</p>
                     </div>
