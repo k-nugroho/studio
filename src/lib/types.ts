@@ -101,3 +101,14 @@ export type FavoriteSpot = {
     };
     createdAt: string;
 }
+
+export type SavedRoute = {
+  id: string;
+  name: string;
+  description: string;
+  distanceKm: number;
+  estimatedTimeMin: number;
+  mapPoints: string;
+  createdBy: 'user' | 'ai';
+  createdAt: string;
+}

@@ -1,4 +1,4 @@
-import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization } from './types';
+import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute } from './types';
 
 export const users: User[] = [
   {
@@ -230,5 +230,38 @@ export const favoriteSpots: FavoriteSpot[] = [
             photoURL: 'https://picsum.photos/seed/spot3/200/200',
         },
         createdAt: new Date().toISOString()
+    }
+];
+
+export const savedRoutes: SavedRoute[] = [
+    {
+        id: 'route-1',
+        name: 'Puncak Weekend Loop',
+        description: 'A classic scenic ride to Puncak Pass, great for a weekend morning.',
+        distanceKm: 120,
+        estimatedTimeMin: 180,
+        mapPoints: 'Bogor, Cisarua, Puncak Pass, Cianjur, Bogor',
+        createdBy: 'user',
+        createdAt: '2024-07-20T10:00:00Z',
+    },
+    {
+        id: 'route-2',
+        name: 'Coastal Cruise to Anyer',
+        description: 'A relaxing ride along the coast to Anyer beach.',
+        distanceKm: 85,
+        estimatedTimeMin: 150,
+        mapPoints: 'Jakarta, Serang, Anyer',
+        createdBy: 'ai',
+        createdAt: '2024-07-19T11:00:00Z',
+    },
+    {
+        id: 'route-3',
+        name: 'Short City Escape',
+        description: 'A quick ride around the city to unwind after a long day.',
+        distanceKm: 45,
+        estimatedTimeMin: 90,
+        mapPoints: 'Central Jakarta, SCBD, Monas, Old Town',
+        createdBy: 'user',
+        createdAt: '2024-07-18T12:00:00Z',
     }
 ];

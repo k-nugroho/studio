@@ -1,7 +1,8 @@
 import AiRouteGenerator from "@/components/plan/ai-route-generator"
+import SavedRoutes from "@/components/plan/saved-routes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Map, Bot } from "lucide-react"
+import { Map, Bot, List } from "lucide-react"
 
 export default function PlanPage() {
   return (
@@ -14,16 +15,23 @@ export default function PlanPage() {
       </div>
 
       <Tabs defaultValue="ai-generator">
-        <TabsList className="grid w-full grid-cols-2 max-w-md">
-          <TabsTrigger value="manual-builder">
-            <Map className="w-4 h-4 mr-2" />
-            Route Builder
-          </TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 max-w-lg">
           <TabsTrigger value="ai-generator">
             <Bot className="w-4 h-4 mr-2" />
             AI Route Generator
           </TabsTrigger>
+          <TabsTrigger value="manual-builder">
+            <Map className="w-4 h-4 mr-2" />
+            Route Builder
+          </TabsTrigger>
+          <TabsTrigger value="saved-routes">
+            <List className="w-4 h-4 mr-2" />
+            Saved Routes
+          </TabsTrigger>
         </TabsList>
+        <TabsContent value="ai-generator">
+          <AiRouteGenerator />
+        </TabsContent>
         <TabsContent value="manual-builder">
             <Card>
                 <CardHeader>
@@ -35,8 +43,8 @@ export default function PlanPage() {
                 </CardContent>
             </Card>
         </TabsContent>
-        <TabsContent value="ai-generator">
-          <AiRouteGenerator />
+        <TabsContent value="saved-routes">
+          <SavedRoutes />
         </TabsContent>
       </Tabs>
     </div>
