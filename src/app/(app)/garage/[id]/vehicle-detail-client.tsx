@@ -405,7 +405,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                         <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
                                     </div>
                                     <CardContent className="p-3">
-                                        <p className="font-semibold text-sm truncate">{post.caption}</p>
+                                        <p className="font-semibold text-sm truncate break-words">{post.caption}</p>
                                         <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
                                     </CardContent>
                                 </Card>
