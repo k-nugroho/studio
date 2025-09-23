@@ -104,6 +104,7 @@ export type FavoriteSpot = {
 
 export type SavedRoute = {
   id: string;
+  bikeId?: string;
   name: string;
   description: string;
   distanceKm: number;

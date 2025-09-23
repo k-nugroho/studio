@@ -2,13 +2,13 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts } from "@/lib/data"
+import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, savedRoutes as allSavedRoutes } from "@/lib/data"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft, Images, MoreHorizontal } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft, Images, MoreHorizontal, Bot, User } from "lucide-react"
 import type { Bike } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -31,6 +31,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const todos = allTodos.filter(t => t.bikeId === bikeId);
   const customizations = allCustomizations.filter(c => c.bikeId === bikeId);
   const relatedAdventures = adventurePosts.filter(p => p.bikeId === bikeId);
+  const relatedRoutes = allSavedRoutes.filter(r => r.bikeId === bikeId);
   
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
   const customizationsToShow = customizations.slice(0, 3);
@@ -158,6 +159,43 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                     </div>
                 ) : (
                     <p className="text-muted-foreground">No adventures logged with this bike yet.</p>
+                )}
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Related Route Plans</CardTitle>
+                    <CardDescription>Routes you have planned for this bike.</CardDescription>
+                </div>
+                 <Button asChild>
+                    <Link href="/plan">
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Plan
+                    </Link>
+                </Button>
+            </CardHeader>
+            <CardContent>
+                {relatedRoutes.length > 0 ? (
+                    <div className="space-y-4">
+                        {relatedRoutes.map(route => (
+                            <Link key={route.id} href={`/plan/${route.id}`}>
+                                <div className="border p-4 rounded-lg hover:bg-muted/50">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <h3 className="font-semibold">{route.name}</h3>
+                                        <Badge variant={route.createdBy === 'ai' ? 'default' : 'secondary'} className="text-xs">
+                                            {route.createdBy === 'ai' ? <Bot className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
+                                            {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
+                                        </Badge>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground truncate">{route.description}</p>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">No routes planned for this bike yet.</p>
                 )}
             </CardContent>
         </Card>

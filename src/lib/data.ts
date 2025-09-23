@@ -236,6 +236,7 @@ export const favoriteSpots: FavoriteSpot[] = [
 export const savedRoutes: SavedRoute[] = [
     {
         id: 'route-1',
+        bikeId: 'bike-1',
         name: 'Puncak Weekend Loop',
         description: 'A classic scenic ride to Puncak Pass, great for a weekend morning.',
         distanceKm: 120,
@@ -246,6 +247,7 @@ export const savedRoutes: SavedRoute[] = [
     },
     {
         id: 'route-2',
+        bikeId: 'bike-1',
         name: 'Coastal Cruise to Anyer',
         description: 'A relaxing ride along the coast to Anyer beach.',
         distanceKm: 85,
