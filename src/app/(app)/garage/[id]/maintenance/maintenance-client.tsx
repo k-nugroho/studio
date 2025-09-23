@@ -73,41 +73,45 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
     const workshop = getWorkshop(item.workshopId);
     return (
         <Card key={item.id} className="flex flex-col">
-            <Link href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="flex-grow">
-              <CardHeader>
-                  <div className="flex justify-between items-start">
-                      <div>
-                          <CardTitle className="text-xl">{item.type}</CardTitle>
-                          <CardDescription>
-                              {item.status !== 'Done' 
-                                  ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
-                                  : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
-                              }
-                          </CardDescription>
-                      </div>
-                      {getStatusBadge(item.status)}
-                  </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                  {item.status !== 'Done' ? (
-                      item.planNotes && <p className="text-sm text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
-                  ) : (
-                      item.experienceNotes && <p className="text-sm text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
-                  )}
-                  {workshop && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-                          <HardHat className="w-3 h-3" />
-                          <span>{workshop.name}</span>
-                          <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs" onClick={(e) => e.stopPropagation()}>
-                              <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
-                                  <MapPin className="w-3 h-3 mr-1" />
-                                  Go Now
-                              </a>
-                          </Button>
-                      </div>
-                  )}
-              </CardContent>
-            </Link>
+            <div className="flex-grow">
+              <Link href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="block hover:bg-muted/50 rounded-t-lg">
+                <CardHeader>
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <CardTitle className="text-xl">{item.type}</CardTitle>
+                            <CardDescription>
+                                {item.status !== 'Done' 
+                                    ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
+                                    : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
+                                }
+                            </CardDescription>
+                        </div>
+                        {getStatusBadge(item.status)}
+                    </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {item.status !== 'Done' ? (
+                        item.planNotes && <p className="text-sm text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
+                    ) : (
+                        item.experienceNotes && <p className="text-sm text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
+                    )}
+                </CardContent>
+              </Link>
+               {workshop && (
+                <CardContent className="pb-4">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
+                        <HardHat className="w-3 h-3" />
+                        <span>{workshop.name}</span>
+                        <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs" onClick={(e) => e.stopPropagation()}>
+                            <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
+                                <MapPin className="w-3 h-3 mr-1" />
+                                Go Now
+                            </a>
+                        </Button>
+                    </div>
+                </CardContent>
+                )}
+            </div>
             <CardFooter className="flex justify-end gap-2">
                  <Button variant="outline" size="sm" asChild>
                     <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`}>
