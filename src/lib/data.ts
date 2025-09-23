@@ -105,8 +105,8 @@ export const bikes: Bike[] = [
         ],
         specs: {
             engine: '155cc, Liquid-cooled, 4-stroke, SOHC, VVA',
-            horsepower: 15.2,
-            torque: '13.9 Nm @ 6500 rpm'
+            avgSpeed: 60,
+            fuelConsumption: 45
         },
         manufacturedDate: '2022-01-15',
         purchasedDate: '2022-03-20',

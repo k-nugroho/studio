@@ -43,8 +43,8 @@ const formSchema = z.object({
   manufacturedDate: z.date().optional(),
   purchasedDate: z.date().optional(),
   engine: z.string().optional(),
-  horsepower: z.coerce.number().optional(),
-  torque: z.string().optional(),
+  avgSpeed: z.coerce.number().optional(),
+  fuelConsumption: z.coerce.number().optional(),
 });
 
 export default function EditBikePage({ params }: { params: { id: string } }) {
@@ -67,8 +67,8 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
       manufacturedDate: bike?.manufacturedDate ? new Date(bike.manufacturedDate) : undefined,
       purchasedDate: bike?.purchasedDate ? new Date(bike.purchasedDate) : undefined,
       engine: bike?.specs?.engine,
-      horsepower: bike?.specs?.horsepower,
-      torque: bike?.specs?.torque,
+      avgSpeed: bike?.specs?.avgSpeed,
+      fuelConsumption: bike?.specs?.fuelConsumption,
     },
   });
 
@@ -84,8 +84,8 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
       purchasedDate: values.purchasedDate?.toISOString(),
       specs: {
         engine: values.engine || '',
-        horsepower: values.horsepower || 0,
-        torque: values.torque || '',
+        avgSpeed: values.avgSpeed || 0,
+        fuelConsumption: values.fuelConsumption || 0,
       }
     };
     // In a real app, you would save this to a database
@@ -319,10 +319,10 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
                             />
                              <FormField
                             control={form.control}
-                            name="horsepower"
+                            name="avgSpeed"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Horsepower (HP)</FormLabel>
+                                <FormLabel>Average Speed (km/h)</FormLabel>
                                 <FormControl>
                                     <Input type="number" {...field} />
                                 </FormControl>
@@ -332,12 +332,12 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
                             />
                              <FormField
                             control={form.control}
-                            name="torque"
+                            name="fuelConsumption"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Torque</FormLabel>
+                                <FormLabel>Fuel Consumption (km/L)</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g., 13.9 Nm @ 6500 rpm" {...field} />
+                                    <Input type="number" {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>

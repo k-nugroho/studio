@@ -106,12 +106,12 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                                 <p className="font-semibold">{bike.specs?.engine || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-muted-foreground">Horsepower</p>
-                                <p className="font-semibold">{bike.specs?.horsepower ? `${bike.specs.horsepower} HP` : 'N/A'}</p>
+                                <p className="text-muted-foreground">Avg. Speed</p>
+                                <p className="font-semibold">{bike.specs?.avgSpeed ? `${bike.specs.avgSpeed} km/h` : 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-muted-foreground">Torque</p>
-                                <p className="font-semibold">{bike.specs?.torque || 'N/A'}</p>
+                                <p className="text-muted-foreground">Fuel Consumption</p>
+                                <p className="font-semibold">{bike.specs?.fuelConsumption ? `${bike.specs.fuelConsumption} km/L` : 'N/A'}</p>
                             </div>
                              <div>
                                 <p className="text-muted-foreground">Urgent Fixes</p>

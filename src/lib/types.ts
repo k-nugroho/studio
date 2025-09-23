@@ -21,8 +21,8 @@ export type Bike = {
   gallery?: string[];
   specs?: {
     engine: string;
-    horsepower: number;
-    torque: string;
+    avgSpeed: number; // in km/h
+    fuelConsumption: number; // in km/L
   };
   manufacturedDate?: string;
   purchasedDate?: string;
