@@ -6,7 +6,7 @@ import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizati
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, ListChecks, History, Notebook } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, ListChecks, History, Notebook, ChevronRight } from "lucide-react"
 import type { Vehicle, SavedRoute, Todo, Workshop, Maintenance } from "@/lib/types";
 import { useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +17,7 @@ import { db } from "@/lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
+import { Separator } from "@/components/ui/separator";
 
 export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const router = useRouter();
@@ -82,6 +83,37 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   }
 
   const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
+
+  const summaryItems = [
+    { 
+      href: `/garage/${vehicle.id}/todos`, 
+      icon: ListChecks, 
+      title: "Todos", 
+      stat: `${todos.length}`, 
+      subtitle: `${urgentTodosCount} urgent, ${doneTodosCount} done` 
+    },
+    { 
+      href: `/garage/${vehicle.id}/maintenance`, 
+      icon: Wrench, 
+      title: "Maintenance", 
+      stat: `${maintenanceItems.length}`, 
+      subtitle: `${activeMaintenance.length} upcoming, ${historyMaintenanceCount} done` 
+    },
+    { 
+      href: `/garage/${vehicle.id}/customizations`, 
+      icon: Settings, 
+      title: "Customizations", 
+      stat: `${customizations.length}`, 
+      subtitle: "parts installed" 
+    },
+    { 
+      href: `/logbook`, 
+      icon: Notebook, 
+      title: "Adventures", 
+      stat: `${relatedAdventures.length}`, 
+      subtitle: "journeys taken" 
+    },
+  ];
 
   return (
     <div className="space-y-8">
@@ -164,27 +196,24 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 <CardTitle>Vehicle Summary</CardTitle>
                 <CardDescription>An overview of everything related to your {vehicle.brand} {vehicle.model}.</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Link href={`/garage/${vehicle.id}/todos`} className="block p-4 border rounded-lg hover:bg-muted/50">
-                    <h3 className="font-semibold flex items-center gap-2"><ListChecks className="w-5 h-5 text-primary"/>Todos</h3>
-                    <p className="text-2xl font-bold mt-2">{todos.length}</p>
-                    <p className="text-xs text-muted-foreground">{urgentTodosCount} urgent, {doneTodosCount} done</p>
-                </Link>
-                <Link href={`/garage/${vehicle.id}/maintenance`} className="block p-4 border rounded-lg hover:bg-muted/50">
-                    <h3 className="font-semibold flex items-center gap-2"><Wrench className="w-5 h-5 text-primary"/>Maintenance</h3>
-                     <p className="text-2xl font-bold mt-2">{maintenanceItems.length}</p>
-                     <p className="text-xs text-muted-foreground">{activeMaintenance.length} upcoming, {historyMaintenanceCount} done</p>
-                </Link>
-                <Link href={`/garage/${vehicle.id}/customizations`} className="block p-4 border rounded-lg hover:bg-muted/50">
-                    <h3 className="font-semibold flex items-center gap-2"><Settings className="w-5 h-5 text-primary"/>Customizations</h3>
-                     <p className="text-2xl font-bold mt-2">{customizations.length}</p>
-                     <p className="text-xs text-muted-foreground">parts installed</p>
-                </Link>
-                <Link href={`/logbook`} className="block p-4 border rounded-lg hover:bg-muted/50">
-                     <h3 className="font-semibold flex items-center gap-2"><Notebook className="w-5 h-5 text-primary"/>Adventures</h3>
-                     <p className="text-2xl font-bold mt-2">{relatedAdventures.length}</p>
-                     <p className="text-xs text-muted-foreground">journeys taken</p>
-                </Link>
+            <CardContent className="p-0">
+                <div className="divide-y">
+                    {summaryItems.map((item, index) => (
+                        <Link key={index} href={item.href} className="block hover:bg-muted/50">
+                            <div className="flex items-center p-4">
+                                <item.icon className="w-6 h-6 mr-4 text-primary"/>
+                                <div className="flex-grow">
+                                    <h3 className="font-semibold">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">{item.subtitle}</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <p className="text-lg font-bold">{item.stat}</p>
+                                    <ChevronRight className="w-4 h-4 text-muted-foreground"/>
+                                </div>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
             </CardContent>
         </Card>
 
