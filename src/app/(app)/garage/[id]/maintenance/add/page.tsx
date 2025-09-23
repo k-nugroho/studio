@@ -38,8 +38,7 @@ const formSchema = z.object({
   workshopId: z.string().optional(),
 });
 
-export default function AddMaintenancePage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
   const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
@@ -216,4 +215,9 @@ export default function AddMaintenancePage({ params }: { params: { id: string } 
         </Card>
     </div>
   )
+}
+
+export default function AddMaintenancePage({ params }: { params: { id: string } }) {
+  const vehicleId = params.id;
+  return <AddMaintenanceClient vehicleId={vehicleId} />;
 }
