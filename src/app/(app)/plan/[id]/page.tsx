@@ -31,7 +31,7 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
         .map(wp => encodeURIComponent(wp))
         .join('|');
 
-    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=two_wheeler`;
 
     if (intermediateWaypoints) {
         url += `&waypoints=${intermediateWaypoints}`;
