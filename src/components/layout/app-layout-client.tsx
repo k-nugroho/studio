@@ -15,7 +15,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 
@@ -25,7 +25,9 @@ const menuItems = [
   { href: '/plan', label: 'Plan', icon: Map },
   { href: '/logbook', label: 'Logbook', icon: BookOpen },
   { href: '/community', label: 'Community', icon: Users },
-  { href: '/garage', label: 'Garage', icon: Wrench },
+  { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
+    { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
+  ] },
   { href: '/spots', label: 'Favorite Spots', icon: Heart },
 ];
 
@@ -51,7 +53,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname.startsWith(item.href)}
+                  isActive={pathname === item.href || (item.href !== '/garage' && pathname.startsWith(item.href)) || (item.href === '/garage' && pathname.startsWith('/garage') && !item.subItems?.some(si => pathname.startsWith(si.href)))}
                   tooltip={{children: item.label, side: 'right'}}
                 >
                   <Link href={item.href}>
@@ -59,6 +61,25 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                     <span>{item.label}</span>
                   </Link>
                 </SidebarMenuButton>
+                 {item.subItems && (
+                  <SidebarMenuSub>
+                    {item.subItems.map(subItem => (
+                       <SidebarMenuItem key={subItem.href}>
+                        <SidebarMenuButton
+                          asChild
+                          size="sm"
+                          isActive={pathname.startsWith(subItem.href)}
+                          tooltip={{children: subItem.label, side: 'right'}}
+                        >
+                          <Link href={subItem.href}>
+                            <subItem.icon />
+                            <span>{subItem.label}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenuSub>
+                )}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>

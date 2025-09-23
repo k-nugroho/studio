@@ -115,3 +115,14 @@ export type SavedRoute = {
   plannedDate?: string;
   hasReminder?: boolean;
 }
+
+export type Workshop = {
+  id: string;
+  name: string;
+  address: string;
+  category: 'general' | 'custom' | 'official_dealer' | 'paint';
+  geo: { lat: number; lng: number };
+  photoURL: string;
+  whatsapp?: string;
+  notes?: string;
+};

@@ -3,6 +3,7 @@
 import { APIProvider, Map, AdvancedMarker } from '@vis.gl/react-google-maps';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { workshops } from '@/lib/data';
 
 interface MapViewProps {
   waypoints: string[];
@@ -10,7 +11,7 @@ interface MapViewProps {
 
 // Dummy coordinates for demonstration.
 // In a real app, you would geocode the waypoints to get lat/lng.
-const dummyCoordinates = {
+const dummyCoordinates: {[key: string]: { lat: number; lng: number }} = {
   "Bogor": { lat: -6.5950, lng: 106.8167 },
   "Cisarua": { lat: -6.6889, lng: 106.9383 },
   "Puncak Pass": { lat: -6.7118, lng: 106.9936 },
@@ -21,7 +22,12 @@ const dummyCoordinates = {
   "Central Jakarta": { lat: -6.1751, lng: 106.8650 },
   "SCBD": { lat: -6.2246, lng: 106.8074 },
   "Monas": { lat: -6.1754, lng: 106.8272 },
-  "Old Town": { lat: -6.1352, lng: 106.8133 }
+  "Old Town": { lat: -6.1352, lng: 106.8133 },
+  // Add workshops to coordinates
+  ...workshops.reduce((acc, workshop) => {
+    acc[workshop.address] = workshop.geo;
+    return acc;
+  }, {} as {[key: string]: { lat: number; lng: number }})
 };
 
 

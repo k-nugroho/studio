@@ -1,14 +1,14 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { bikes as initialBikes, maintenanceItems, todos, customizations } from "@/lib/data"
+import { bikes as initialBikes, maintenanceItems, todos, customizations, workshops } from "@/lib/data"
 import Image from "next/image"
 import { useState } from "react";
 import AddBikeDialog from "@/components/garage/add-bike-dialog";
 import type { Bike } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
-import { Settings, Wrench, CircleAlert } from "lucide-react";
+import { Settings, Wrench, CircleAlert, HardHat } from "lucide-react";
 
 export default function GaragePage() {
   const [bikes, setBikes] = useState<Bike[]>(initialBikes);
@@ -75,6 +75,30 @@ export default function GaragePage() {
             </CardFooter>
           </Card>
         )})}
+         <Card className="h-full flex flex-col">
+            <Link href="/garage/workshops" className="flex-grow">
+                <CardHeader>
+                  <CardTitle>Favorite Workshops</CardTitle>
+                  <CardDescription>
+                    Your trusted list of mechanics and service centers.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="relative aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center">
+                    <HardHat className="w-20 h-20 text-muted-foreground" />
+                  </div>
+                </CardContent>
+            </Link>
+            <CardFooter className="flex-col items-start gap-4">
+                <Separator />
+                <div className="flex justify-start w-full text-xs text-muted-foreground">
+                    <span className="flex items-center gap-2">
+                        <HardHat className="w-4 h-4" />
+                        <span>{workshops.length} Workshops Saved</span>
+                    </span>
+                </div>
+            </CardFooter>
+          </Card>
       </div>
     </div>
   )

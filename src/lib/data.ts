@@ -1,4 +1,4 @@
-import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute } from './types';
+import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 
 export const users: User[] = [
   {
@@ -258,6 +258,7 @@ export const savedRoutes: SavedRoute[] = [
     },
     {
         id: 'route-3',
+        bikeId: 'bike-1',
         name: 'Short City Escape',
         description: 'A quick ride around the city to unwind after a long day.',
         distanceKm: 45,
@@ -266,4 +267,36 @@ export const savedRoutes: SavedRoute[] = [
         createdBy: 'user',
         createdAt: '2024-07-18T12:00:00Z',
     }
+];
+
+export const workshops: Workshop[] = [
+    {
+        id: 'ws-1',
+        name: 'Bengkel Maju Jaya',
+        category: 'general',
+        address: 'Jl. Raya Bogor No. 123, Jakarta Timur',
+        geo: { lat: -6.28, lng: 106.88 },
+        photoURL: 'https://picsum.photos/seed/ws1/600/400',
+        whatsapp: '6281234567890',
+        notes: 'General service, tire change, and spare parts.'
+    },
+    {
+        id: 'ws-2',
+        name: 'Cat Custom Paint',
+        category: 'paint',
+        address: 'Jl. Panjang Arteri, Jakarta Barat',
+        geo: { lat: -6.18, lng: 106.76 },
+        photoURL: 'https://picsum.photos/seed/ws2/600/400',
+        whatsapp: '6281234567891',
+        notes: 'Specializes in custom airbrush and body painting.'
+    },
+    {
+        id: 'ws-3',
+        name: 'Dealer Resmi Honda',
+        category: 'official_dealer',
+        address: 'Jl. Dewi Sartika No. 255, Cawang',
+        geo: { lat: -6.24, lng: 106.86 },
+        photoURL: 'https://picsum.photos/seed/ws3/600/400',
+        notes: 'Official Honda dealer and service center.'
+    },
 ];
