@@ -224,7 +224,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         <CardTitle>Customizations</CardTitle>
                         <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                     </div>
-                    <Button asChild>
+                    <Button asChild className="w-full sm:w-auto">
                     <Link href={`/garage/${vehicle.id}/customizations`}>
                         <Settings className="w-4 h-4 mr-2" />
                         Manage
@@ -259,7 +259,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     ) : (
                         <div className="text-center py-4 border-2 border-dashed rounded-lg">
                             <p className="text-muted-foreground mb-2">No customizations added yet.</p>
-                            <Button asChild variant="outline">
+                            <Button asChild variant="outline" className="w-full sm:w-auto">
                                 <Link href={`/garage/customizations/add`}>
                                     <Plus className="w-4 h-4 mr-2" />
                                     Add First Customization
@@ -309,7 +309,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     ) : (
                         <div className="text-center py-4 border-2 border-dashed rounded-lg">
                             <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
-                            <Button asChild>
+                            <Button asChild className="w-full sm:w-auto">
                                 <Link href={`/garage/${vehicle.id}/todos/add`}>
                                     <Plus className="w-4 h-4 mr-2" />
                                     Add First Todo
@@ -372,7 +372,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
               ) : (
                 <div className="text-center py-4 border-2 border-dashed rounded-lg">
                     <p className="text-muted-foreground mb-2">No active maintenance plans.</p>
-                     <Button asChild>
+                     <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                             <Plus className="w-4 h-4 mr-2" />
                             Create First Plan
@@ -389,7 +389,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     <CardTitle>Route Plans</CardTitle>
                     <CardDescription>You have {relatedRoutes.length} routes planned for this vehicle.</CardDescription>
                 </div>
-                 <Button asChild>
+                 <Button asChild className="w-full sm:w-auto">
                     <Link href="/plan">
                         <Plus className="w-4 h-4 mr-2" />
                         New Plan
@@ -400,10 +400,12 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 {relatedRoutes.length > 0 ? (
                     <div className="space-y-4">
                         {relatedRoutes.map(route => (
-                            <Link key={route.id} href={`/plan/${route.id}`}>
-                                <div className="border p-4 rounded-lg hover:bg-muted/50">
+                            <div key={route.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div className="flex-grow">
                                     <div className="flex items-center gap-2 mb-1">
-                                        <h3 className="font-semibold">{route.name}</h3>
+                                        <Link href={`/plan/${route.id}`} className="hover:underline">
+                                            <h3 className="font-semibold">{route.name}</h3>
+                                        </Link>
                                         <Badge variant={route.createdBy === 'ai' ? 'default' : 'secondary'} className="text-xs">
                                             {route.createdBy === 'ai' ? <Bot className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
                                             {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
@@ -411,11 +413,23 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                     </div>
                                     <p className="text-sm text-muted-foreground truncate">{route.description}</p>
                                 </div>
-                            </Link>
+                                <div className="flex gap-2 w-full sm:w-auto flex-shrink-0">
+                                    <Button asChild variant="outline" className="flex-1">
+                                        <Link href={`/plan/${route.id}`}>
+                                            View
+                                        </Link>
+                                    </Button>
+                                    <Button asChild className="flex-1">
+                                         <Link href={`/ride?routeId=${route.id}`}>
+                                            Start
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
                         ))}
                     </div>
                 ) : (
-                    <p className="text-muted-foreground">No routes planned for this vehicle yet.</p>
+                    <p className="text-muted-foreground text-center py-4 border-2 border-dashed rounded-lg">No routes planned for this vehicle yet.</p>
                 )}
             </CardContent>
         </Card>
@@ -426,7 +440,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     <CardTitle>Adventures</CardTitle>
                     <CardDescription>You've taken this vehicle on {relatedAdventures.length} logged adventures.</CardDescription>
                 </div>
-                 <Button asChild variant="outline">
+                 <Button asChild variant="outline" className="w-full sm:w-auto">
                     <Link href="/logbook">
                         <Notebook className="w-4 h-4 mr-2" />
                         View Logbook
@@ -439,7 +453,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         {relatedAdventures.map(post => {
                           const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
                           return (
-                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="flex-grow basis-full sm:basis-1/3 lg:basis-1/4">
+                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="flex-grow basis-full sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.33%-1rem)]">
                                 <Card className="overflow-hidden h-full group">
                                     <div className="relative aspect-video">
                                         <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
@@ -453,14 +467,10 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         )})}
                     </div>
                 ) : (
-                    <p className="text-muted-foreground">No adventures logged with this vehicle yet.</p>
+                     <p className="text-muted-foreground text-center py-4 border-2 border-dashed rounded-lg">No adventures logged with this vehicle yet.</p>
                 )}
             </CardContent>
         </Card>
     </div>
   )
-
-    
-
-
-    
+}
