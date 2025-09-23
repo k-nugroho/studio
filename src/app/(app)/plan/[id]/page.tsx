@@ -2,13 +2,12 @@
 
 import { notFound, useRouter } from 'next/navigation';
 import { savedRoutes } from '@/lib/data';
-import type { SavedRoute } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Map, Clock, Milestone, Pencil, MapPin } from 'lucide-react';
+import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import Image from 'next/image';
+import MapView from '@/components/plan/map-view';
 
 export default function PlanDetailPage({ params }: { params: { id: string } }) {
   const routeId = params.id;
@@ -58,13 +57,7 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
                 </CardHeader>
                 <CardContent>
                 <div className="relative h-96 rounded-lg overflow-hidden mb-6">
-                    <Image 
-                        src={`https://picsum.photos/seed/map-${route.id}/800/600`}
-                        alt={`Map for ${route.name}`}
-                        fill
-                        className="object-cover"
-                        data-ai-hint="map route"
-                    />
+                    <MapView waypoints={waypoints} />
                 </div>
                  <div className="grid md:grid-cols-2 gap-6 text-center">
                     <Card>
