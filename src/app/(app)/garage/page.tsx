@@ -1,12 +1,14 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes as initialBikes } from "@/lib/data"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { bikes as initialBikes, maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
 import { useState } from "react";
 import AddBikeDialog from "@/components/garage/add-bike-dialog";
 import type { Bike } from "@/lib/types";
 import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
+import { Settings, Wrench, CircleAlert } from "lucide-react";
 
 export default function GaragePage() {
   const [bikes, setBikes] = useState<Bike[]>(initialBikes);
@@ -33,24 +35,46 @@ export default function GaragePage() {
         <AddBikeDialog onAddBike={handleAddBike} />
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {bikes.map((currentBike) => (
-          <Link href={`/garage/${currentBike.id}`} key={currentBike.id}>
-            <Card className="h-full hover:border-primary transition-colors">
-              <CardHeader>
-                <CardTitle>{currentBike.brand} {currentBike.model} ({currentBike.year})</CardTitle>
-                <CardDescription>
-                  Odometer: {currentBike.odometer.toLocaleString()} km
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="relative aspect-video rounded-lg overflow-hidden">
-                  <Image src={currentBike.photoURL} alt={`${currentBike.brand} ${currentBike.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+      <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
+        {bikes.map((currentBike) => {
+          const bikeCustomizations = customizations.filter(c => c.bikeId === currentBike.id);
+          const bikeMaintenance = maintenanceItems.filter(m => m.bikeId === currentBike.id);
+          const bikeTodos = todos.filter(t => t.bikeId === currentBike.id && t.isUrgent && !t.isDone);
+
+          return (
+          <Card key={currentBike.id} className="h-full flex flex-col">
+            <Link href={`/garage/${currentBike.id}`} className="flex-grow">
+                <CardHeader>
+                  <CardTitle>{currentBike.brand} {currentBike.model} ({currentBike.year})</CardTitle>
+                  <CardDescription>
+                    Odometer: {currentBike.odometer.toLocaleString()} km
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="relative aspect-video rounded-lg overflow-hidden">
+                    <Image src={currentBike.photoURL} alt={`${currentBike.brand} ${currentBike.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                  </div>
+                </CardContent>
+            </Link>
+            <CardFooter className="flex-col items-start gap-4">
+                <Separator />
+                <div className="flex justify-around w-full text-xs text-muted-foreground">
+                    <Link href={`/garage/${currentBike.id}`} className="flex items-center gap-2 hover:text-primary">
+                        <Wrench className="w-4 h-4" />
+                        <span>{bikeMaintenance.length} Maintenance Items</span>
+                    </Link>
+                    <Link href={`/garage/${currentBike.id}`} className="flex items-center gap-2 hover:text-primary">
+                        <Settings className="w-4 h-4" />
+                        <span>{bikeCustomizations.length} Customizations</span>
+                    </Link>
+                    <Link href={`/garage/${currentBike.id}`} className={`flex items-center gap-2 ${bikeTodos.length > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                        <CircleAlert className="w-4 h-4" />
+                        <span>{bikeTodos.length} Urgent Todos</span>
+                    </Link>
                 </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+            </CardFooter>
+          </Card>
+        )})}
       </div>
     </div>
   )
