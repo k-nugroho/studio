@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import type { Vehicle, Maintenance, Workshop } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin, CheckCircle2, History, Settings } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin, CheckCircle2, History, Settings, Bike } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,8 +22,9 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { maintenanceItems, workshops } from '@/lib/data';
+import { maintenanceItems, workshops, vehicles } from '@/lib/data';
 import { notFound } from 'next/navigation';
+import FormattedDate from '@/components/FormattedDate';
 
 
 export default function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; initialItems: Maintenance[] }) {
@@ -63,6 +64,10 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
   const getWorkshop = (workshopId?: string): Workshop | undefined => {
     if (!workshopId) return undefined;
     return workshops.find(w => w.id === workshopId);
+  }
+  
+  const getVehicleById = (vehicleId: string): Vehicle | undefined => {
+    return vehicles.find(v => v.id === vehicleId);
   }
 
   const generateGoogleMapsUrl = (address: string) => {
@@ -144,6 +149,27 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
     );
   }
 
+  const MaintenanceHistoryItem = ({ item }: { item: Maintenance }) => {
+    const vehicle = getVehicleById(item.vehicleId);
+    return (
+      <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}`}>
+        <div className="border p-4 rounded-lg hover:bg-muted/50">
+          <div className="flex justify-between items-start">
+              <div>
+                  <p className="font-semibold">{item.type}</p>
+                   {vehicle && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {vehicle.brand} {vehicle.model}</p>}
+              </div>
+              <Badge className="bg-green-600 hover:bg-green-700">
+                  <CheckCircle2 className="w-3 h-3 mr-1"/>Done
+              </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground mb-2">Completed on: <FormattedDate dateString={item.completionDate} /></p>
+          {item.experienceNotes && <p className="text-sm text-muted-foreground italic">"{item.experienceNotes}"</p>}
+        </div>
+      </Link>
+    )
+  }
+
 
   return (
     <div className="space-y-8">
@@ -171,7 +197,7 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2 mb-4"><Settings className="w-5 h-5"/>Upcoming & Ongoing Plans</h2>
            {activeItems.length > 0 ? (
-                <div className="grid sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {activeItems.map(item => <MaintenanceCard key={item.id} item={item} />)}
                 </div>
            ) : (
@@ -190,8 +216,8 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
         <div>
            <h2 className="text-xl font-semibold flex items-center gap-2 mb-4"><History className="w-5 h-5"/>Maintenance History</h2>
             {historyItems.length > 0 ? (
-                <div className="grid sm:grid-cols-2 gap-6">
-                    {historyItems.map(item => <MaintenanceCard key={item.id} item={item} />)}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {historyItems.map(item => <MaintenanceHistoryItem key={item.id} item={item} />)}
                 </div>
             ) : (
                 <p className="text-sm text-muted-foreground text-center py-8">No completed maintenance logs yet.</p>
