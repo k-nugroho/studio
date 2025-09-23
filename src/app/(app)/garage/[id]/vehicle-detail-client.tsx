@@ -270,13 +270,13 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                   <CardDescription>{activeMaintenance.length} upcoming plans and {historyMaintenanceCount} logs in history.</CardDescription>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <Button asChild className="flex-1 sm:flex-none">
+                <Button asChild className="w-full sm:w-auto">
                     <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                         <Plus className="w-4 h-4 mr-2" />
                         Add Plan
                     </Link>
                 </Button>
-                <Button asChild variant="outline" className="flex-1 sm:flex-none">
+                <Button asChild variant="outline" className="w-full sm:w-auto">
                     <Link href={`/garage/${vehicle.id}/maintenance`}>
                         <Wrench className="w-4 h-4 mr-2" />
                         Manage Plans
