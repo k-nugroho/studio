@@ -27,4 +27,3 @@ export default async function GaragePage() {
   // Pass the server-fetched data to the client component as a prop
   return <GarageClient initialVehicles={initialVehicles} />;
 }
-

@@ -29,7 +29,7 @@ const menuItems = [
   { href: '/logbook', label: 'Logbook', icon: BookOpen },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
-    { href: '/garage', label: 'My Vehicles', icon: Bike },
+    { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
     { href: '/garage/customizations', label: 'Customizations', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
@@ -40,14 +40,6 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const user = users[0];
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
-
-  const isGarageActive = () => {
-    return pathname.startsWith('/garage');
-  }
-
-  const isMyVehiclesActive = () => {
-    return pathname === '/garage' || /^\/garage\/vehicle-\d+.*$/.test(pathname) && !pathname.startsWith('/garage/workshops') && !pathname.startsWith('/garage/customizations');
-  }
 
   return (
     <SidebarProvider>
@@ -68,11 +60,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={
-                    item.href === '/garage' 
-                        ? isGarageActive() && !item.subItems
-                        : (pathname === item.href || (item.href !== '/home' && pathname.startsWith(item.href) && !item.subItems))
-                  }
+                  isActive={pathname.startsWith(item.href) && (!item.subItems || pathname === item.href)}
                   tooltip={{children: item.label, side: 'right'}}
                 >
                   <Link href={item.href}>
@@ -87,7 +75,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <SidebarMenuButton
                           asChild
                           size="sm"
-                          isActive={subItem.href === '/garage' ? isMyVehiclesActive() : pathname.startsWith(subItem.href)}
+                          isActive={pathname.startsWith(subItem.href)}
                           tooltip={{children: subItem.label, side: 'right'}}
                         >
                           <Link href={subItem.href}>
