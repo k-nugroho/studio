@@ -20,6 +20,8 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { DragDropContext, Droppable, Draggable, type DropResult } from 'react-beautiful-dnd';
+import { Wrapper } from "@googlemaps/react-wrapper";
+import AutocompleteInput from '@/components/plan/autocomplete-input';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Plan name must be at least 3 characters.'),
@@ -29,8 +31,7 @@ const formSchema = z.object({
   hasReminder: z.boolean().optional(),
 });
 
-export default function EditPlanPage({ params }: { params: { id: string } }) {
-  const routeId = params.id;
+function EditPlanForm({ routeId }: { routeId: string}) {
   const route = savedRoutes.find(r => r.id === routeId);
   const router = useRouter();
   const { toast } = useToast();
@@ -95,6 +96,10 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
     if (index === 0) return 'Start';
     if (index === fields.length - 1) return 'End';
     return `Stop ${index}`;
+  };
+
+  const handleSelect = (index: number, address: string) => {
+    form.setValue(`waypoints.${index}.value`, address);
   };
 
 
@@ -255,7 +260,10 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
                                                     <GripVertical className="h-5 w-5 text-muted-foreground" />
                                                     <FormLabel className="w-16 pt-2 text-sm text-muted-foreground">{getWaypointLabel(index)}</FormLabel>
                                                     <FormControl>
-                                                    <Input {...field} placeholder="e.g., Jakarta" />
+                                                        <AutocompleteInput
+                                                            defaultValue={field.value}
+                                                            onSelect={(address) => handleSelect(index, address)}
+                                                            />
                                                     </FormControl>
                                                     <Button
                                                         type="button"
@@ -302,5 +310,19 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
         </form>
       </Form>
     </div>
+  );
+}
+
+export default function EditPlanPage({ params }: { params: { id: string } }) {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+  if (!apiKey) {
+    return <div>API Key for Google Maps is missing.</div>;
+  }
+
+  return (
+    <Wrapper apiKey={apiKey} libraries={["places"]}>
+      <EditPlanForm routeId={params.id} />
+    </Wrapper>
   );
 }
