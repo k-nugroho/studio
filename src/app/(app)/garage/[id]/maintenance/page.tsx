@@ -3,11 +3,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { notFound, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { vehicles, maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
 import type { Vehicle, Maintenance, Workshop } from '@/lib/types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin, CheckCircle2, History, Settings } from 'lucide-react';
 import {
@@ -23,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
 
 function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; initialItems: Maintenance[] }) {
   const router = useRouter();
@@ -70,40 +70,42 @@ function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; 
   const MaintenanceCard = ({ item }: { item: Maintenance }) => {
     const workshop = getWorkshop(item.workshopId);
     return (
-        <Card key={item.id}>
-            <CardHeader>
-                <div className="flex justify-between items-start">
-                    <div>
-                        <CardTitle className="text-xl">{item.type}</CardTitle>
-                        <CardDescription>
-                            {item.status !== 'Done' 
-                                ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
-                                : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
-                            }
-                        </CardDescription>
-                    </div>
-                    {getStatusBadge(item.status)}
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                 {item.status !== 'Done' ? (
-                     item.planNotes && <p className="text-sm text-muted-foreground">Notes: {item.planNotes}</p>
-                 ) : (
-                     item.experienceNotes && <p className="text-sm text-muted-foreground">Feedback: {item.experienceNotes}</p>
-                 )}
-                 {workshop && (
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-                        <HardHat className="w-3 h-3" />
-                        <span>{workshop.name}</span>
-                        <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs">
-                            <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
-                                <MapPin className="w-3 h-3 mr-1" />
-                                Go Now
-                            </a>
-                        </Button>
-                    </div>
-                )}
-            </CardContent>
+        <Card key={item.id} className="flex flex-col">
+            <Link href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="flex-grow">
+              <CardHeader>
+                  <div className="flex justify-between items-start">
+                      <div>
+                          <CardTitle className="text-xl">{item.type}</CardTitle>
+                          <CardDescription>
+                              {item.status !== 'Done' 
+                                  ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
+                                  : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
+                              }
+                          </CardDescription>
+                      </div>
+                      {getStatusBadge(item.status)}
+                  </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  {item.status !== 'Done' ? (
+                      item.planNotes && <p className="text-sm text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
+                  ) : (
+                      item.experienceNotes && <p className="text-sm text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
+                  )}
+                  {workshop && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
+                          <HardHat className="w-3 h-3" />
+                          <span>{workshop.name}</span>
+                          <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs">
+                              <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
+                                  <MapPin className="w-3 h-3 mr-1" />
+                                  Go Now
+                              </a>
+                          </Button>
+                      </div>
+                  )}
+              </CardContent>
+            </Link>
             <CardFooter className="flex justify-end gap-2">
                  <Button variant="outline" size="sm" asChild>
                     <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`}>
@@ -195,6 +197,9 @@ function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; 
 }
 
 
+import { notFound } from 'next/navigation';
+import { vehicles, maintenanceItems as allMaintenanceItemsData } from '@/lib/data';
+
 export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
   const vehicle = vehicles.find(b => b.id === params.id);
   
@@ -202,7 +207,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
     notFound();
   }
 
-  const initialItems = allMaintenanceItems
+  const initialItems = allMaintenanceItemsData
     .filter(m => m.vehicleId === params.id)
     .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
   
