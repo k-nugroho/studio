@@ -11,7 +11,7 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">Welcome back, Budi!</h1>
+        <h1 className="text-3xl font-bold">Welcome back, Weekend Rider!</h1>
         <p className="text-muted-foreground">Here's your daily riding summary.</p>
       </div>
 

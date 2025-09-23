@@ -24,7 +24,7 @@ export default function LoginPage() {
     setError("")
 
     // Dummy user credentials
-    const dummyEmail = "budi@rouerider.com"
+    const dummyEmail = "rider@rouerider.com"
     const dummyPassword = "password"
 
     if (email === dummyEmail && password === dummyPassword) {

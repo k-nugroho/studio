@@ -68,11 +68,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-2">
                     <Avatar className="w-8 h-8">
                         <AvatarImage src="https://picsum.photos/seed/user1/100/100" data-ai-hint="profile person" />
-                        <AvatarFallback>B</AvatarFallback>
+                        <AvatarFallback>WR</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                         <span className="text-sm font-semibold text-sidebar-foreground">
-                        Budi Santoso
+                        Weekend Rider
                         </span>
                         <Link href="#" className="text-xs text-muted-foreground hover:underline">
                         View Profile

@@ -3,9 +3,9 @@ import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Custom
 export const users: User[] = [
   {
     uid: 'user-1',
-    name: 'Budi Santoso',
+    name: 'Weekend Rider',
     photoURL: 'https://picsum.photos/seed/user1/200/200',
-    email: 'budi@rouerider.com',
+    email: 'rider@rouerider.com',
     ridingStyle: 'Touring',
     followers: [],
     following: [],
