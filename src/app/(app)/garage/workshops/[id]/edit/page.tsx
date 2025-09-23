@@ -15,12 +15,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Workshop } from '@/lib/types';
 
 const mechanicSchema = z.object({
     id: z.string(),
     name: z.string().min(2, 'Mechanic name is required'),
     whatsapp: z.string().optional(),
-    thumbsUp: z.number(),
+    thumbsUp: z.coerce.number().min(0),
 });
 
 const formSchema = z.object({
@@ -64,7 +65,7 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
   function onSubmit(values: z.infer<typeof formSchema>) {
     const workshopIndex = workshops.findIndex(w => w.id === workshopId);
     if (workshopIndex !== -1) {
-        workshops[workshopIndex] = {
+        (workshops[workshopIndex] as Workshop) = {
             ...workshops[workshopIndex],
             ...values,
         };
@@ -221,6 +222,17 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
                                         </FormItem>
                                     )}
                                 />
+                                <FormField
+                                    control={form.control}
+                                    name={`mechanics.${index}.thumbsUp`}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Thumbs Up</FormLabel>
+                                            <FormControl><Input type="number" {...field} /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
                             </div>
                         ))}
                         <Button
@@ -248,3 +260,5 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     </div>
   );
 }
+
+    

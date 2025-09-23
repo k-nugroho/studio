@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { workshops } from "@/lib/data";
@@ -105,12 +106,6 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                                                 <User className="w-5 h-5 text-muted-foreground" />
                                                 <div>
                                                     <p className="font-semibold">{mechanic.name}</p>
-                                                    {mechanic.thumbsUp > 0 && 
-                                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                                            <ThumbsUp className="w-3 h-3 text-green-500" /> 
-                                                            Recommended by {mechanic.thumbsUp} rider(s)
-                                                        </span>
-                                                    }
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2">
@@ -176,3 +171,5 @@ export default function WorkshopDetailPage({ params }: { params: { id: string } 
 
   return <WorkshopDetailClient workshopData={workshop} />;
 }
+
+    
