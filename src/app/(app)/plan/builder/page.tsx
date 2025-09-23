@@ -14,7 +14,7 @@ export default function RouteBuilderPage() {
             </p>
         </div>
         <Card>
-            <CardContent className="h-96 md:h-[calc(100vh-18rem)] bg-muted flex items-center justify-center rounded-b-lg overflow-hidden p-0">
+            <CardContent className="h-[calc(100vh-16rem)] md:h-[calc(100vh-18rem)] bg-muted flex items-center justify-center rounded-lg overflow-hidden p-0">
                 <MapView waypoints={["Jakarta", "Bogor", "Puncak Pass"]} />
             </CardContent>
         </Card>

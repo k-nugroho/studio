@@ -12,13 +12,7 @@ export default function PlanList() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Your Plan List</CardTitle>
-        <CardDescription>
-          Here are the plans you've created or saved from AI suggestions.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 pt-6">
         {savedRoutes.length > 0 ? (
           savedRoutes.map(route => (
             <Card key={route.id} className="p-4 flex flex-col justify-between items-start gap-4">

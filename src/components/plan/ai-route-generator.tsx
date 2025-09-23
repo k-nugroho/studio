@@ -114,13 +114,7 @@ export default function AiRouteGenerator() {
     <Card>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardHeader>
-            <CardTitle>AI Route Generator</CardTitle>
-            <CardDescription>
-              Describe your ideal ride, and our AI will create a personalized route for you.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 pt-6">
             <FormField
               control={form.control}
               name="vehicleId"
