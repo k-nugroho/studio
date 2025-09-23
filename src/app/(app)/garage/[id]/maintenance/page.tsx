@@ -24,17 +24,11 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 
-export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
+function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialItems: Maintenance[] }) {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [bike] = useState<Bike | undefined>(bikes.find(b => b.id === bikeId));
-  const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>(allMaintenanceItems.filter(m => m.bikeId === bikeId));
-
-  if (!bike) {
-    notFound();
-  }
+  const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>(initialItems);
 
   const handleDelete = (maintId: string) => {
     const newItems = maintenanceItems.filter(m => m.id !== maintId);
@@ -72,7 +66,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
       <div className="flex items-center justify-between">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}`}>
+                <Link href={`/garage/${bike.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
@@ -82,7 +76,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
             </div>
         </div>
         <Button asChild>
-          <Link href={`/garage/${bikeId}/maintenance/add`}>
+          <Link href={`/garage/${bike.id}/maintenance/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Log
           </Link>
@@ -103,18 +97,18 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
                     <div className="flex-1">
                         <p className="font-semibold">{item.type}</p>
                         {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
-                        {typeof item.dueAtOrKm === 'number' ? (
+                        {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
                             <>
-                                <Progress value={((bike.odometer - Number(item.lastDoneAtOrKm)) / (item.dueAtOrKm - Number(item.lastDoneAtOrKm))) * 100} className="h-2 mt-2" />
-                                <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {Number(item.lastDoneAtOrKm).toLocaleString()} km)</p>
+                                <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2 mt-2" />
+                                <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {item.lastDoneAtOrKm.toLocaleString()} km)</p>
                             </>
                         ) : (
-                            <p className="text-xs text-muted-foreground mt-1">Due on {format(new Date(item.dueAtOrKm), 'MMM d, yyyy')}</p>
+                            <p className="text-xs text-muted-foreground mt-1">Due on {format(new Date(item.dueAtOrKm as string), 'MMM d, yyyy')}</p>
                         )}
                     </div>
                     <div className="flex gap-2">
                         <Button variant="outline" size="sm" asChild>
-                            <Link href={`/garage/${bikeId}/maintenance/${item.id}/edit`}>
+                            <Link href={`/garage/${bike.id}/maintenance/${item.id}/edit`}>
                                 <Pencil className="w-4 h-4 mr-2" /> Edit
                             </Link>
                         </Button>
@@ -147,7 +141,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">No maintenance logs added for this bike yet.</p>
               <Button asChild>
-                <Link href={`/garage/${bikeId}/maintenance/add`}>
+                <Link href={`/garage/${bike.id}/maintenance/add`}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Your First Log
                 </Link>
@@ -160,4 +154,16 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
   );
 }
 
+
+export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
+  const bike = bikes.find(b => b.id === params.id);
+  
+  if (!bike) {
+    notFound();
+  }
+
+  const initialItems = allMaintenanceItems.filter(m => m.bikeId === params.id);
+  
+  return <ManageMaintenanceClient bike={bike} initialItems={initialItems} />;
+}
     
