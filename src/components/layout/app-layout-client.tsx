@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -29,7 +29,11 @@ import { Separator } from '../ui/separator';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/plan', label: 'Plan', icon: Map },
+  { href: '/plan', label: 'Plan', icon: Map, subItems: [
+    { href: '/plan/ai', label: 'AI Generator', icon: Bot },
+    { href: '/plan/builder', label: 'Route Builder', icon: Construction },
+    { href: '/plan/list', label: 'Plan List', icon: List },
+  ] },
   { href: '/ride', label: 'Ride', icon: Bike, isCentral: true },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
@@ -254,3 +258,5 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    
