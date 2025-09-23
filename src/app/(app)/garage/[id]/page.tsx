@@ -275,5 +275,3 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
     </div>
   )
 }
-
-    

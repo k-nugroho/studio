@@ -63,5 +63,3 @@ export default function BikeGalleryPage({ params }: { params: { id: string } }) 
     </div>
   );
 }
-
-    
