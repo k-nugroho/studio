@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -11,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import type { GenerateRouteSuggestionOutput } from "@/ai/flows/ai-route-suggestion"
 import { Map, Pin, Fuel, GlassWater, ArrowLeft, Bot } from "lucide-react"
+import MapView from "./map-view";
 
 interface AiRouteSuggestionProps {
   suggestion: GenerateRouteSuggestionOutput;
@@ -18,6 +20,8 @@ interface AiRouteSuggestionProps {
 }
 
 export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSuggestionProps) {
+  const waypoints = suggestion.mapPoints.split(',').map(p => p.trim());
+
   return (
     <Card>
       <CardHeader>
@@ -35,8 +39,8 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
           <p className="text-sm text-muted-foreground">{suggestion.routeDescription}</p>
         </div>
 
-        <div className="h-64 bg-muted rounded-lg flex items-center justify-center">
-          <p className="text-muted-foreground">Map with points: {suggestion.mapPoints}</p>
+        <div className="h-64 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
+          <MapView waypoints={waypoints} />
         </div>
 
         <div className="grid grid-cols-2 gap-4">

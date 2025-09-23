@@ -1,13 +1,28 @@
-import { adventurePosts, users } from "@/lib/data";
+
+'use client';
+
+import { adventurePosts, users, savedRoutes } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UserPlus, Map, Image as ImageIcon, Video, ThumbsUp } from "lucide-react";
+import { UserPlus, Image as ImageIcon, Video, ThumbsUp } from "lucide-react";
 import Image from "next/image";
+import MapView from "@/components/plan/map-view";
+import { notFound } from "next/navigation";
+import { useState } from "react";
 
 export default function AdventureLogPage({ params }: { params: { id: string } }) {
-  const log = adventurePosts.find(p => p.adventureLogId === params.id) ?? adventurePosts[0];
+  const [log] = useState(() => adventurePosts.find(p => p.adventureLogId === params.id));
+
+  if (!log) {
+    notFound();
+  }
+
+  // Find a related route to display on map. This is a mock association.
+  const route = savedRoutes.find(r => r.id === `route-${log.id.split('-')[1]}`) ?? savedRoutes[0];
+  const waypoints = route.mapPoints.split(',').map(p => p.trim());
+
   const postAuthor = log.author;
   const contributors = [users[1], users[2]];
 
@@ -46,8 +61,8 @@ export default function AdventureLogPage({ params }: { params: { id: string } })
                         <CardTitle>Map Summary</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="h-48 bg-muted rounded-lg flex items-center justify-center">
-                            <p className="text-muted-foreground">Route Map Placeholder</p>
+                        <div className="h-64 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
+                           <MapView waypoints={waypoints} />
                         </div>
                     </CardContent>
                 </Card>

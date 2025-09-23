@@ -1,15 +1,21 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Play, Pause, Square, Map, Compass } from "lucide-react"
+import { Play, Pause, Square, Compass, MapPin } from "lucide-react"
+import MapView from "@/components/plan/map-view"
+import { savedRoutes } from "@/lib/data"
 
 export default function RidePage() {
+    // Dummy data for an active route
+    const activeRoute = savedRoutes[0];
+    const waypoints = activeRoute.mapPoints.split(',').map(p => p.trim());
+
   return (
     <div className="relative h-[calc(100vh-12rem)] w-full">
       <div className="absolute inset-0 bg-muted flex items-center justify-center">
-        <div className="text-center">
-            <Map className="w-16 h-16 mx-auto text-muted-foreground" />
-            <p className="text-muted-foreground mt-4">Map placeholder</p>
-        </div>
+        <MapView waypoints={waypoints} />
       </div>
 
       <div className="absolute top-4 left-4 right-4 grid grid-cols-3 gap-4">
@@ -35,8 +41,8 @@ export default function RidePage() {
 
       <div className="absolute bottom-4 left-4 right-4 flex justify-center items-center gap-4">
         <Button variant="secondary" size="lg" className="w-24 h-24 rounded-full flex flex-col items-center justify-center">
-          <Compass className="w-8 h-8 mb-1" />
-          <span className="text-xs">Navigate</span>
+          <MapPin className="w-8 h-8 mb-1" />
+          <span className="text-xs">Waypoints</span>
         </Button>
         
         <div className="flex gap-4 p-2 bg-background/80 backdrop-blur-sm rounded-full border">

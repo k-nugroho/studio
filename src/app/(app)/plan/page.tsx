@@ -1,7 +1,11 @@
+
+'use client';
+
 import AiRouteGenerator from "@/components/plan/ai-route-generator"
 import PlanList from "@/components/plan/plan-list";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import MapView from "@/components/plan/map-view";
 import { Map, Bot, List } from "lucide-react"
 
 export default function PlanPage() {
@@ -38,8 +42,8 @@ export default function PlanPage() {
                     <CardTitle>Manual Route Builder</CardTitle>
                     <CardDescription>Click on the map to add waypoints and build your route.</CardDescription>
                 </CardHeader>
-                <CardContent className="h-96 bg-muted flex items-center justify-center rounded-b-lg">
-                    <p className="text-muted-foreground">Map placeholder for route building</p>
+                <CardContent className="h-96 bg-muted flex items-center justify-center rounded-b-lg overflow-hidden">
+                    <MapView waypoints={["Jakarta", "Bogor", "Puncak Pass"]} />
                 </CardContent>
             </Card>
         </TabsContent>
