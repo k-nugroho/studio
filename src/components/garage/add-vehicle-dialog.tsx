@@ -65,6 +65,8 @@ export default function AddVehicleDialog({ onAddVehicle }: AddVehicleDialogProps
       year: new Date().getFullYear(),
       odometer: 0,
       plate: '',
+      vin: '',
+      engineNumber: '',
       fuelType: 'Pertamax',
       photoURL: `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`,
     },
