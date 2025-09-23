@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -7,7 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft, Images } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft, Images, MoreHorizontal } from "lucide-react"
 import type { Bike } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,6 +33,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   }
 
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
+  const customizationsToShow = customizations.slice(0, 3);
 
   const getStatusColor = (dueDate: string | number, type: string) => {
     if (type === 'STNK') {
@@ -164,17 +166,49 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                     <CardTitle>Customizations</CardTitle>
-                    <CardDescription>Track all modifications and accessories on your bike. You have {customizations.length} customizations.</CardDescription>
+                    <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                 </div>
                 <Button asChild>
                   <Link href={`/garage/${bikeId}/customizations`}>
                     <Settings className="w-4 h-4 mr-2" />
-                    Manage Customizations
+                    Manage
                   </Link>
                 </Button>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">View and manage all your bike's customizations on a dedicated page.</p>
+                 {customizations.length > 0 ? (
+                    <div className="space-y-4">
+                        {customizationsToShow.map(customization => (
+                             <div key={customization.id} className="flex items-center gap-4">
+                                <div className="relative w-16 h-12 rounded-md overflow-hidden">
+                                    {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover"/>}
+                                </div>
+                                <div>
+                                    <p className="font-semibold">{customization.name}</p>
+                                    <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
+                                </div>
+                            </div>
+                        ))}
+                        {customizations.length > customizationsToShow.length && (
+                            <div className="pt-2">
+                                 <Link href={`/garage/${bikeId}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                    <MoreHorizontal className="w-4 h-4 mr-1" />
+                                    View all {customizations.length} customizations
+                                </Link>
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                     <div className="text-center py-4 border-2 border-dashed rounded-lg">
+                        <p className="text-muted-foreground mb-2">No customizations added yet.</p>
+                        <Button asChild variant="outline">
+                            <Link href={`/garage/${bikeId}/customizations/add`}>
+                                <Plus className="w-4 h-4 mr-2" />
+                                Add First Customization
+                            </Link>
+                        </Button>
+                    </div>
+                )}
             </CardContent>
         </Card>
 
@@ -251,3 +285,5 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
     </div>
   )
 }
+
+    
