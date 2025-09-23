@@ -122,7 +122,6 @@ export type Mechanic = {
   id: string;
   name: string;
   thumbsUp: number;
-  thumbsDown: number;
   whatsapp?: string;
 };
 

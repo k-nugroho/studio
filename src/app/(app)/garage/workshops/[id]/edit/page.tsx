@@ -21,7 +21,6 @@ const mechanicSchema = z.object({
     name: z.string().min(2, 'Mechanic name is required'),
     whatsapp: z.string().optional(),
     thumbsUp: z.number(),
-    thumbsDown: z.number(),
 });
 
 const formSchema = z.object({
@@ -229,7 +228,7 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
                             variant="outline"
                             size="sm"
                             className="w-full"
-                            onClick={() => append({ id: `mech-${Date.now()}`, name: '', whatsapp: '', thumbsUp: 0, thumbsDown: 0 })}
+                            onClick={() => append({ id: `mech-${Date.now()}`, name: '', whatsapp: '', thumbsUp: 0 })}
                         >
                             <Plus className="mr-2 h-4 w-4" />
                             Add Mechanic
