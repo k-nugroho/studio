@@ -23,9 +23,9 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [maintenanceItems, setMaintenanceItems] = useState(allMaintenanceItems.filter(m => m.bikeId === bike.id));
+  const [maintenanceItems] = useState(allMaintenanceItems.filter(m => m.bikeId === bike.id));
   const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.bikeId === bike.id));
-  const [customizations, setCustomizations] = useState(allCustomizations.filter(c => c.bikeId === bike.id));
+  const [customizations] = useState(allCustomizations.filter(c => c.bikeId === bike.id));
   const [relatedAdventures] = useState(adventurePosts.filter(p => p.bikeId === bike.id));
   const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
   
@@ -421,3 +421,5 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   
   return <BikeDetailClient bike={bike} />;
 }
+
+    
