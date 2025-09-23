@@ -1,0 +1,251 @@
+
+'use client';
+
+import { useFieldArray, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { notFound, useRouter } from 'next/navigation';
+import { workshops } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Plus, Trash2, GripVertical, User } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const mechanicSchema = z.object({
+    id: z.string(),
+    name: z.string().min(2, 'Mechanic name is required'),
+    whatsapp: z.string().optional(),
+    thumbsUp: z.number(),
+    thumbsDown: z.number(),
+});
+
+const formSchema = z.object({
+  name: z.string().min(3, 'Workshop name must be at least 3 characters.'),
+  category: z.enum(['general', 'custom', 'official_dealer', 'paint']),
+  address: z.string().min(10, 'Address must be at least 10 characters.'),
+  photoURL: z.string().url('Must be a valid URL'),
+  whatsapp: z.string().optional(),
+  notes: z.string().optional(),
+  mechanics: z.array(mechanicSchema).optional(),
+});
+
+export default function EditWorkshopPage({ params }: { params: { id: string } }) {
+  const workshopId = params.id;
+  const workshop = workshops.find(w => w.id === workshopId);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+        name: workshop?.name,
+        category: workshop?.category,
+        address: workshop?.address,
+        photoURL: workshop?.photoURL,
+        whatsapp: workshop?.whatsapp,
+        notes: workshop?.notes,
+        mechanics: workshop?.mechanics,
+    },
+  });
+  
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "mechanics",
+  });
+
+  if (!workshop) {
+    notFound();
+  }
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    const workshopIndex = workshops.findIndex(w => w.id === workshopId);
+    if (workshopIndex !== -1) {
+        workshops[workshopIndex] = {
+            ...workshops[workshopIndex],
+            ...values,
+        };
+    }
+
+    toast({
+        title: "Workshop Updated",
+        description: "The workshop details have been successfully saved.",
+    });
+
+    router.push(`/garage/workshops/${workshopId}`);
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center gap-4">
+        <Button variant="outline" size="icon" asChild>
+          <Link href={`/garage/workshops/${workshopId}`}>
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold">Edit Workshop</h1>
+          <p className="text-muted-foreground">{workshop.name}</p>
+        </div>
+      </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <Card className="lg:col-span-2">
+                    <CardHeader>
+                        <CardTitle>Workshop Details</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div className="grid md:grid-cols-2 gap-6">
+                            <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Workshop Name</FormLabel>
+                                        <FormControl><Input placeholder="e.g., Bengkel Maju Jaya" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="category"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Category</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="general">General</SelectItem>
+                                            <SelectItem value="custom">Custom</SelectItem>
+                                            <SelectItem value="official_dealer">Official Dealer</SelectItem>
+                                            <SelectItem value="paint">Paint</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="address"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Address</FormLabel>
+                                    <FormControl><Textarea placeholder="Full address of the workshop" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <div className="grid md:grid-cols-2 gap-6">
+                             <FormField
+                                control={form.control}
+                                name="whatsapp"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>WhatsApp Number</FormLabel>
+                                        <FormControl><Input placeholder="e.g., 628123456789" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="photoURL"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Photo URL</FormLabel>
+                                        <FormControl><Input placeholder="https://example.com/photo.jpg" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Notes</FormLabel>
+                                    <FormControl><Textarea placeholder="Any additional notes about this workshop..." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Mechanics</CardTitle>
+                        <CardDescription>Manage the mechanics at this workshop.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {fields.map((field, index) => (
+                            <div key={field.id} className="p-3 border rounded-lg space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <p className="font-semibold flex items-center gap-2"><User className="w-4 h-4"/>Mechanic #{index + 1}</p>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => remove(index)}
+                                    >
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                </div>
+                                <FormField
+                                    control={form.control}
+                                    name={`mechanics.${index}.name`}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Name</FormLabel>
+                                            <FormControl><Input {...field} placeholder="Mechanic's name" /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name={`mechanics.${index}.whatsapp`}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>WhatsApp (Optional)</FormLabel>
+                                            <FormControl><Input {...field} placeholder="e.g., 628120000000" /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        ))}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="w-full"
+                            onClick={() => append({ id: `mech-${Date.now()}`, name: '', whatsapp: '', thumbsUp: 0, thumbsDown: 0 })}
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add Mechanic
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+            
+             <div className="flex justify-end gap-2 sticky bottom-0 bg-background py-4">
+                <Button type="button" variant="outline" onClick={() => router.back()}>
+                    Cancel
+                </Button>
+                <Button type="submit">Save Changes</Button>
+            </div>
+        </form>
+      </Form>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 
+
 import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 
 export const users: User[] = [
@@ -281,8 +282,8 @@ export let workshops: Workshop[] = [
         whatsapp: '6281234567890',
         notes: 'General service, tire change, and spare parts.',
         mechanics: [
-            { id: 'mech-1', name: 'Budi', thumbsUp: 25, thumbsDown: 2 },
-            { id: 'mech-2', name: 'Joko', thumbsUp: 18, thumbsDown: 5 },
+            { id: 'mech-1', name: 'Budi', thumbsUp: 25, thumbsDown: 2, whatsapp: '6281200000001' },
+            { id: 'mech-2', name: 'Joko', thumbsUp: 18, thumbsDown: 5, whatsapp: '6281200000002' },
         ]
     },
     {
@@ -295,7 +296,7 @@ export let workshops: Workshop[] = [
         whatsapp: '6281234567891',
         notes: 'Specializes in custom airbrush and body painting.',
          mechanics: [
-            { id: 'mech-3', name: 'Asep', thumbsUp: 30, thumbsDown: 1 },
+            { id: 'mech-3', name: 'Asep', thumbsUp: 30, thumbsDown: 1, whatsapp: '6281200000003' },
         ]
     },
     {
@@ -308,3 +309,4 @@ export let workshops: Workshop[] = [
         notes: 'Official Honda dealer and service center.'
     },
 ];
+

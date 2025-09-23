@@ -1,4 +1,5 @@
 
+
 export type User = {
   uid: string;
   name: string;
@@ -122,6 +123,7 @@ export type Mechanic = {
   name: string;
   thumbsUp: number;
   thumbsDown: number;
+  whatsapp?: string;
 };
 
 export type Workshop = {
@@ -135,3 +137,4 @@ export type Workshop = {
   notes?: string;
   mechanics?: Mechanic[];
 };
+
