@@ -21,12 +21,21 @@ export default function GarageClient({ initialBikes }: { initialBikes: Bike[] })
 
   // Use useEffect for real-time updates, but the initial load is fast
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, "bikes"), (snapshot) => {
-      const bikesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Bike));
-      setBikes(bikesData);
-    });
-    return () => unsub();
-  }, []);
+    try {
+        const unsub = onSnapshot(collection(db, "bikes"), (snapshot) => {
+          const bikesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Bike));
+          setBikes(bikesData);
+        }, (error) => {
+          console.warn("Firestore snapshot error, using initial server data.", error);
+          // If live updates fail, we still have the server-rendered data
+          setBikes(initialBikes);
+        });
+        return () => unsub();
+    } catch (e) {
+        console.warn("Could not connect to Firestore for live updates.");
+        setBikes(initialBikes);
+    }
+  }, [initialBikes]);
 
   const handleAddBike = async (newBike: Omit<Bike, 'id' | 'ownerId'>) => {
     try {
