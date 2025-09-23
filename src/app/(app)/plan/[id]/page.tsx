@@ -178,8 +178,7 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
 
 
 export default function PlanDetailPage({ params }: { params: { id: string } }) {
-  const routeId = params.id;
-  const route = savedRoutes.find(r => r.id === routeId);
+  const route = savedRoutes.find(r => r.id === params.id);
 
   if (!route) {
     notFound();
