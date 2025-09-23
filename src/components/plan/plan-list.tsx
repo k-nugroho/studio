@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Play, Bot, User, Trash2, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 
 export default function PlanList() {
 
@@ -22,7 +23,9 @@ export default function PlanList() {
             <Card key={route.id} className="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div className="flex-grow">
                 <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold">{route.name}</h3>
+                    <Link href={`/plan/${route.id}`} className="hover:underline">
+                      <h3 className="font-semibold">{route.name}</h3>
+                    </Link>
                     <Badge variant={route.createdBy === 'ai' ? 'default' : 'secondary'} className="text-xs">
                         {route.createdBy === 'ai' ? <Bot className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
                         {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
