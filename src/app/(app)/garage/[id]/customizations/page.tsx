@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import type { Vehicle, Customization } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +23,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
-import { customizations as allCustomizations, vehicles } from '@/lib/data';
+import { customizations as allCustomizations } from '@/lib/data';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
 
@@ -93,7 +93,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                     <div className="flex-grow">
                         <div className="flex justify-between items-start">
                             <div>
-                                <CardTitle className="text-xl">{customization.name}</CardTitle>
+                                <h2 className="text-xl font-bold">{customization.name}</h2>
                                 <Badge variant="secondary" className="capitalize mt-1">{customization.type}</Badge>
                             </div>
                              <div className="flex gap-2 flex-shrink-0 ml-4">
@@ -170,6 +170,9 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
 }
 
 
+import { notFound } from 'next/navigation';
+import { customizations as allCustomizationsData, vehicles } from '@/lib/data';
+
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
   const vehicleId = params.id;
   const vehicle = vehicles.find(b => b.id === vehicleId);
@@ -178,7 +181,7 @@ export default function CustomizationsPage({ params }: { params: { id: string } 
     notFound();
   }
   
-  const initialCustomizations = allCustomizations.filter(c => c.vehicleId === vehicleId);
+  const initialCustomizations = allCustomizationsData.filter(c => c.vehicleId === vehicleId);
 
   return <CustomizationsClient vehicle={vehicle} initialCustomizations={initialCustomizations} />;
 }
