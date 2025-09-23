@@ -3,17 +3,17 @@
 import { savedRoutes } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Play, Bot, User, Trash2 } from "lucide-react";
+import { Play, Bot, User, Trash2, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-export default function SavedRoutes() {
+export default function PlanList() {
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Your Saved Routes</CardTitle>
+        <CardTitle>Your Plan List</CardTitle>
         <CardDescription>
-          Here are the routes you've created or saved from AI suggestions.
+          Here are the plans you've created or saved from AI suggestions.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -39,6 +39,9 @@ export default function SavedRoutes() {
                   <Play className="w-4 h-4 mr-2" />
                   Start Ride
                 </Button>
+                 <Button size="sm" variant="outline">
+                  <Pencil className="w-4 h-4" />
+                </Button>
                 <Button size="sm" variant="destructive">
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -47,7 +50,7 @@ export default function SavedRoutes() {
           ))
         ) : (
           <p className="text-muted-foreground text-center py-8">
-            You don't have any saved routes yet.
+            You don't have any saved plans yet.
           </p>
         )}
       </CardContent>
