@@ -44,7 +44,7 @@ const formSchema = z.object({
 });
 
 interface AddBikeDialogProps {
-  onAddBike: (bike: Omit<Bike, 'id' | 'ownerId'>) => Promise<void>;
+  onAddBike: (bike: Omit<Bike, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
 }
 
 export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
