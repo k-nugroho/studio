@@ -5,7 +5,7 @@ import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizati
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2 } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, ListChecks, History, Notebook } from "lucide-react"
 import type { Vehicle, SavedRoute, Todo, Workshop, Maintenance } from "@/lib/types";
 import { useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -27,9 +27,12 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const [relatedAdventures] = useState(adventurePosts.filter(p => p.vehicleId === vehicle.id));
   const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
   
-  const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
+  const urgentTodosCount = todos.filter(t => t.isUrgent && !t.isDone).length;
+  const doneTodosCount = todos.filter(t => t.isDone).length;
+
   const customizationsToShow = customizations.slice(0, 3);
   const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
+  const historyMaintenanceCount = maintenanceItems.filter(item => item.status === 'Done').length;
   
   useEffect(() => {
     if (!vehicle.id) return;
@@ -141,14 +144,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                 <p className="text-muted-foreground">Engine Number</p>
                                 <p className="font-semibold">{vehicle.engineNumber || 'N/A'}</p>
                             </div>
-                             <div>
-                                <p className="text-muted-foreground">Urgent Fixes</p>
-                                 {urgentTodos > 0 ? (
-                                    <p className="font-semibold text-lg text-destructive">{urgentTodos} item(s)</p>
-                                ) : (
-                                    <p className="font-semibold text-lg text-green-500">All clear</p>
-                                )}
-                            </div>
                             <div>
                                 <p className="text-muted-foreground">Manufactured</p>
                                 <p className="font-semibold"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
@@ -160,6 +155,35 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         </div>
                     </div>
                 </div>
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle>Vehicle Summary</CardTitle>
+                <CardDescription>An overview of everything related to your {vehicle.brand} {vehicle.model}.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Link href={`/garage/${vehicle.id}/todos`} className="block p-4 border rounded-lg hover:bg-muted/50">
+                    <h3 className="font-semibold flex items-center gap-2"><ListChecks className="w-5 h-5 text-primary"/>Todos</h3>
+                    <p className="text-2xl font-bold mt-2">{todos.length}</p>
+                    <p className="text-xs text-muted-foreground">{urgentTodosCount} urgent, {doneTodosCount} done</p>
+                </Link>
+                <Link href={`/garage/${vehicle.id}/maintenance`} className="block p-4 border rounded-lg hover:bg-muted/50">
+                    <h3 className="font-semibold flex items-center gap-2"><Wrench className="w-5 h-5 text-primary"/>Maintenance</h3>
+                     <p className="text-2xl font-bold mt-2">{maintenanceItems.length}</p>
+                     <p className="text-xs text-muted-foreground">{activeMaintenance.length} upcoming, {historyMaintenanceCount} done</p>
+                </Link>
+                <Link href={`/garage/${vehicle.id}/customizations`} className="block p-4 border rounded-lg hover:bg-muted/50">
+                    <h3 className="font-semibold flex items-center gap-2"><Settings className="w-5 h-5 text-primary"/>Customizations</h3>
+                     <p className="text-2xl font-bold mt-2">{customizations.length}</p>
+                     <p className="text-xs text-muted-foreground">parts installed</p>
+                </Link>
+                <Link href={`/logbook`} className="block p-4 border rounded-lg hover:bg-muted/50">
+                     <h3 className="font-semibold flex items-center gap-2"><Notebook className="w-5 h-5 text-primary"/>Adventures</h3>
+                     <p className="text-2xl font-bold mt-2">{relatedAdventures.length}</p>
+                     <p className="text-xs text-muted-foreground">journeys taken</p>
+                </Link>
             </CardContent>
         </Card>
 
@@ -293,7 +317,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
               <div className="space-y-4">
                   {activeMaintenance.slice(0, 3).map(item => {
                       return (
-                      <Link key={item.id} href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="block">
+                      <Link key={item.id} href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`} className="block">
                         <div className="flex items-start gap-4 p-3 border rounded-lg hover:bg-muted/50">
                             <div className="flex-1 space-y-1">
                               <div className="flex justify-between items-center">
