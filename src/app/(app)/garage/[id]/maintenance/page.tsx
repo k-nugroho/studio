@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { maintenanceItems as allMaintenanceItems, workshops, vehicles } from '@/lib/data';
+import { maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
 import { notFound } from 'next/navigation';
 
 
@@ -199,6 +199,8 @@ function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; 
 }
 
 
+import { vehicles, maintenanceItems } from '@/lib/data';
+
 export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
   const vehicle = vehicles.find(b => b.id === params.id);
   
@@ -206,7 +208,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
     notFound();
   }
 
-  const initialItems = allMaintenanceItems
+  const initialItems = maintenanceItems
     .filter(m => m.vehicleId === params.id)
     .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
   
