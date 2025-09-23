@@ -128,73 +128,6 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
-                    <CardTitle>Related Adventures</CardTitle>
-                    <CardDescription>See all the trips you've taken with this bike.</CardDescription>
-                </div>
-            </CardHeader>
-            <CardContent>
-                {relatedAdventures.length > 0 ? (
-                    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                        {relatedAdventures.map(post => (
-                        <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
-                            <Card className="overflow-hidden h-full group">
-                                <div className="relative aspect-video">
-                                    <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                                </div>
-                                <CardContent className="p-3">
-                                    <p className="font-semibold text-sm truncate">{post.caption}</p>
-                                    <p className="text-xs text-muted-foreground">{format(new Date(post.createdAt), 'MMM d, yyyy')}</p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-muted-foreground">No adventures logged with this bike yet.</p>
-                )}
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                    <CardTitle>Related Route Plans</CardTitle>
-                    <CardDescription>Routes you have planned for this bike.</CardDescription>
-                </div>
-                 <Button asChild>
-                    <Link href="/plan">
-                        <Plus className="w-4 h-4 mr-2" />
-                        New Plan
-                    </Link>
-                </Button>
-            </CardHeader>
-            <CardContent>
-                {relatedRoutes.length > 0 ? (
-                    <div className="space-y-4">
-                        {relatedRoutes.map(route => (
-                            <Link key={route.id} href={`/plan/${route.id}`}>
-                                <div className="border p-4 rounded-lg hover:bg-muted/50">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <h3 className="font-semibold">{route.name}</h3>
-                                        <Badge variant={route.createdBy === 'ai' ? 'default' : 'secondary'} className="text-xs">
-                                            {route.createdBy === 'ai' ? <Bot className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
-                                            {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
-                                        </Badge>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground truncate">{route.description}</p>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-muted-foreground">No routes planned for this bike yet.</p>
-                )}
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-                <div>
                     <CardTitle>Customizations</CardTitle>
                     <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                 </div>
@@ -311,6 +244,73 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                 <p className="text-muted-foreground">No maintenance logs for this bike yet.</p>
               )}
           </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Related Adventures</CardTitle>
+                    <CardDescription>See all the trips you've taken with this bike.</CardDescription>
+                </div>
+            </CardHeader>
+            <CardContent>
+                {relatedAdventures.length > 0 ? (
+                    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        {relatedAdventures.map(post => (
+                        <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
+                            <Card className="overflow-hidden h-full group">
+                                <div className="relative aspect-video">
+                                    <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                                </div>
+                                <CardContent className="p-3">
+                                    <p className="font-semibold text-sm truncate">{post.caption}</p>
+                                    <p className="text-xs text-muted-foreground">{format(new Date(post.createdAt), 'MMM d, yyyy')}</p>
+                                </CardContent>
+                            </Card>
+                        </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">No adventures logged with this bike yet.</p>
+                )}
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Related Route Plans</CardTitle>
+                    <CardDescription>Routes you have planned for this bike.</CardDescription>
+                </div>
+                 <Button asChild>
+                    <Link href="/plan">
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Plan
+                    </Link>
+                </Button>
+            </CardHeader>
+            <CardContent>
+                {relatedRoutes.length > 0 ? (
+                    <div className="space-y-4">
+                        {relatedRoutes.map(route => (
+                            <Link key={route.id} href={`/plan/${route.id}`}>
+                                <div className="border p-4 rounded-lg hover:bg-muted/50">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <h3 className="font-semibold">{route.name}</h3>
+                                        <Badge variant={route.createdBy === 'ai' ? 'default' : 'secondary'} className="text-xs">
+                                            {route.createdBy === 'ai' ? <Bot className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
+                                            {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
+                                        </Badge>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground truncate">{route.description}</p>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">No routes planned for this bike yet.</p>
+                )}
+            </CardContent>
         </Card>
     </div>
   )
