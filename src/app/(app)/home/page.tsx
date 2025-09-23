@@ -28,8 +28,10 @@ export default function HomePage() {
             <p className="text-xs text-accent-foreground/80">
               Due in {Number(nextMaintenance.dueAtOrKm) - 15000} km
             </p>
-            <Button size="sm" variant="secondary" className="mt-4">
-                View Garage <ChevronRight className="w-4 h-4 ml-1" />
+            <Button asChild size="sm" variant="secondary" className="mt-4">
+                <Link href="/garage">
+                    View Garage <ChevronRight className="w-4 h-4 ml-1" />
+                </Link>
             </Button>
           </CardContent>
         </Card>
@@ -70,8 +72,10 @@ export default function HomePage() {
             <p className="text-xs text-muted-foreground">
               {lastRide.caption.substring(0, 30)}...
             </p>
-             <Button size="sm" variant="outline" className="mt-4">
-                View Log <ChevronRight className="w-4 h-4 ml-1" />
+             <Button asChild size="sm" variant="outline" className="mt-4">
+                <Link href={`/logbook/${lastRide.adventureLogId}`}>
+                    View Log <ChevronRight className="w-4 h-4 ml-1" />
+                </Link>
             </Button>
           </CardContent>
         </Card>
