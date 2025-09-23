@@ -18,6 +18,17 @@ import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 
+function FormattedDate({ dateString }: { dateString: string }) {
+  const [formattedDate, setFormattedDate] = useState('');
+
+  useEffect(() => {
+    setFormattedDate(format(new Date(dateString), 'MMM d, yyyy'));
+  }, [dateString]);
+
+  return <>{formattedDate || '...'}</>;
+}
+
+
 function BikeDetailClient({ bike }: { bike: Bike;}) {
   const router = useRouter();
   const { toast } = useToast();
@@ -151,11 +162,11 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Manufactured</p>
-                                <p className="font-semibold">{bike.manufacturedDate ? format(new Date(bike.manufacturedDate), 'MMM yyyy') : 'N/A'}</p>
+                                <p className="font-semibold">{bike.manufacturedDate ? <FormattedDate dateString={bike.manufacturedDate} /> : 'N/A'}</p>
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Purchased</p>
-                                <p className="font-semibold">{bike.purchasedDate ? format(new Date(bike.purchasedDate), 'MMM yyyy') : 'N/A'}</p>
+                                <p className="font-semibold">{bike.purchasedDate ? <FormattedDate dateString={bike.purchasedDate} /> : 'N/A'}</p>
                             </div>
                         </div>
                     </div>
@@ -356,7 +367,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                                 </div>
                                 <CardContent className="p-3">
                                     <p className="font-semibold text-sm truncate">{post.caption}</p>
-                                    <p className="text-xs text-muted-foreground">{format(new Date(post.createdAt), 'MMM d, yyyy')}</p>
+                                    <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
                                 </CardContent>
                             </Card>
                         </Link>
@@ -420,4 +431,3 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   
   return <BikeDetailClient bike={bike} />;
 }
-
