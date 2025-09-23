@@ -399,7 +399,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         {relatedAdventures.map(post => {
                           const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
                           return (
-                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="flex-grow basis-full sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.33%-1rem)]">
+                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="basis-full sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.33%-1rem)]">
                                 <Card className="overflow-hidden h-full group">
                                     <div className="relative aspect-video">
                                         <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
@@ -424,4 +424,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   
 
     
+    
+
     
