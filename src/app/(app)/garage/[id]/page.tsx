@@ -1,6 +1,4 @@
 
-'use client';
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, bikes as allBikes } from "@/lib/data"
 import Image from "next/image"
@@ -22,7 +20,10 @@ function FormattedDate({ dateString }: { dateString: string }) {
   const [formattedDate, setFormattedDate] = useState('');
 
   useEffect(() => {
-    setFormattedDate(format(new Date(dateString), 'MMM d, yyyy'));
+    // This ensures the date is only formatted on the client, avoiding hydration mismatch.
+    if (dateString) {
+      setFormattedDate(format(new Date(dateString), 'MMM d, yyyy'));
+    }
   }, [dateString]);
 
   return <>{formattedDate || '...'}</>;
@@ -30,6 +31,7 @@ function FormattedDate({ dateString }: { dateString: string }) {
 
 
 function BikeDetailClient({ bike }: { bike: Bike;}) {
+  'use client';
   const router = useRouter();
   const { toast } = useToast();
   
@@ -329,7 +331,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                                       <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km</p>
                                   </>
                               ) : (
-                                  <p className="text-xs text-muted-foreground mt-1">Due on {new Date(item.dueAtOrKm as string).toLocaleDateString()}</p>
+                                  <p className="text-xs text-muted-foreground mt-1">Due on <FormattedDate dateString={item.dueAtOrKm as string} /></p>
                               )}
                           </div>
                       </div>
@@ -431,3 +433,5 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   
   return <BikeDetailClient bike={bike} />;
 }
+
+    
