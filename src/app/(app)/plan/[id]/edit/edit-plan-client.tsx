@@ -277,7 +277,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <DragDropContext onDragEnd={onDragEnd}>
-                            <Droppable droppableId="waypoints">
+                            <Droppable droppableId="waypoints" isDropDisabled={false}>
                                 {(provided) => (
                                 <div {...provided.droppableProps} ref={provided.innerRef}>
                                     {fields.map((field, index) => (
