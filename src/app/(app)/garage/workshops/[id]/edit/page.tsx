@@ -16,12 +16,13 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Workshop } from '@/lib/types';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const mechanicSchema = z.object({
     id: z.string(),
     name: z.string().min(2, 'Mechanic name is required'),
     whatsapp: z.string().optional(),
-    thumbsUp: z.coerce.number().min(0),
+    rating: z.enum(['good', 'bad']).optional(),
 });
 
 const formSchema = z.object({
@@ -224,15 +225,34 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
                                 />
                                 <FormField
                                     control={form.control}
-                                    name={`mechanics.${index}.thumbsUp`}
+                                    name={`mechanics.${index}.rating`}
                                     render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Thumbs Up</FormLabel>
-                                            <FormControl><Input type="number" {...field} /></FormControl>
+                                        <FormItem className="space-y-3">
+                                            <FormLabel>Rating</FormLabel>
+                                            <FormControl>
+                                                <RadioGroup
+                                                onValueChange={field.onChange}
+                                                defaultValue={field.value}
+                                                className="flex space-x-4"
+                                                >
+                                                <FormItem className="flex items-center space-x-2 space-y-0">
+                                                    <FormControl>
+                                                    <RadioGroupItem value="good" />
+                                                    </FormControl>
+                                                    <FormLabel className="font-normal">Good</FormLabel>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-2 space-y-0">
+                                                    <FormControl>
+                                                    <RadioGroupItem value="bad" />
+                                                    </FormControl>
+                                                    <FormLabel className="font-normal">Bad</FormLabel>
+                                                </FormItem>
+                                                </RadioGroup>
+                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}
-                                />
+                                    />
                             </div>
                         ))}
                         <Button
@@ -240,7 +260,7 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
                             variant="outline"
                             size="sm"
                             className="w-full"
-                            onClick={() => append({ id: `mech-${Date.now()}`, name: '', whatsapp: '', thumbsUp: 0 })}
+                            onClick={() => append({ id: `mech-${Date.now()}`, name: '', whatsapp: '' })}
                         >
                             <Plus className="mr-2 h-4 w-4" />
                             Add Mechanic
@@ -260,5 +280,3 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     </div>
   );
 }
-
-    

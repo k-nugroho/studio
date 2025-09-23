@@ -121,13 +121,13 @@ export type SavedRoute = {
 export type Mechanic = {
   id: string;
   name: string;
-  thumbsUp: number;
+  rating?: 'good' | 'bad';
   whatsapp?: string;
 };
 
 export type Workshop = {
   id: string;
-  name: string;
+  name:string;
   address: string;
   category: 'general' | 'custom' | 'official_dealer' | 'paint';
   geo: { lat: number; lng: number };

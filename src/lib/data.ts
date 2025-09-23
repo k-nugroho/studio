@@ -282,8 +282,8 @@ export let workshops: Workshop[] = [
         whatsapp: '6281234567890',
         notes: 'General service, tire change, and spare parts.',
         mechanics: [
-            { id: 'mech-1', name: 'Budi', thumbsUp: 25, whatsapp: '6281200000001' },
-            { id: 'mech-2', name: 'Joko', thumbsUp: 18, whatsapp: '6281200000002' },
+            { id: 'mech-1', name: 'Budi', rating: 'good', whatsapp: '6281200000001' },
+            { id: 'mech-2', name: 'Joko', rating: 'bad', whatsapp: '6281200000002' },
         ]
     },
     {
@@ -296,7 +296,7 @@ export let workshops: Workshop[] = [
         whatsapp: '6281234567891',
         notes: 'Specializes in custom airbrush and body painting.',
          mechanics: [
-            { id: 'mech-3', name: 'Asep', thumbsUp: 30, whatsapp: '6281200000003' },
+            { id: 'mech-3', name: 'Asep', rating: 'good', whatsapp: '6281200000003' },
         ]
     },
     {
@@ -309,4 +309,3 @@ export let workshops: Workshop[] = [
         notes: 'Official Honda dealer and service center.'
     },
 ];
-
