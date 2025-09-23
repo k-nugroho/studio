@@ -7,12 +7,11 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, Route } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft } from "lucide-react"
 import type { Bike } from "@/lib/types";
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
-import EditBikeDialog from "@/components/garage/edit-bike-dialog";
 import { useState } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Link from "next/link";
@@ -20,6 +19,7 @@ import Link from "next/link";
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const bikeId = params.id;
   const initialBike = bikes.find(b => b.id === bikeId);
+  const router = useRouter();
   
   const [bike, setBike] = useState(initialBike);
 
@@ -33,10 +33,6 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   }
 
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
-
-  const handleUpdateBike = (updatedBike: Bike) => {
-    setBike(updatedBike);
-  };
 
   const getStatusColor = (dueDate: string | number, type: string) => {
     if (type === 'STNK') {
@@ -59,6 +55,12 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="space-y-8">
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" onClick={() => router.back()}>
+                <ArrowLeft />
+            </Button>
+            <h1 className="text-2xl font-bold">Back to Garage</h1>
+        </div>
         <Card>
             <CardHeader className="flex flex-row items-start justify-between">
                 <div>
@@ -67,7 +69,12 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                         {bike.year}
                     </CardDescription>
                 </div>
-                <EditBikeDialog bike={bike} onUpdateBike={handleUpdateBike} />
+                 <Button asChild>
+                    <Link href={`/garage/${bikeId}/edit`}>
+                        <Pencil className="w-4 h-4 mr-2" />
+                        Edit Bike
+                    </Link>
+                </Button>
             </CardHeader>
             <CardContent>
                 <div className="grid md:grid-cols-2 gap-8">
@@ -113,6 +120,14 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                                 ) : (
                                     <p className="font-semibold text-lg text-green-500">All clear</p>
                                 )}
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Manufactured</p>
+                                <p className="font-semibold">{bike.manufacturedDate ? format(new Date(bike.manufacturedDate), 'MMM yyyy') : 'N/A'}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Purchased</p>
+                                <p className="font-semibold">{bike.purchasedDate ? format(new Date(bike.purchasedDate), 'MMM yyyy') : 'N/A'}</p>
                             </div>
                         </div>
                     </div>

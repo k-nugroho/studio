@@ -1,0 +1,361 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CalendarIcon, ArrowLeft } from "lucide-react"
+import { format } from "date-fns"
+import { cn } from "@/lib/utils"
+import { bikes } from '@/lib/data';
+import type { Bike } from '@/lib/types';
+import { notFound, useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+
+const formSchema = z.object({
+  brand: z.string().min(2, 'Brand is required'),
+  model: z.string().min(1, 'Model is required'),
+  year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
+  odometer: z.coerce.number().min(0),
+  fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
+  photoURL: z.string().url('Must be a valid URL'),
+  manufacturedDate: z.date().optional(),
+  purchasedDate: z.date().optional(),
+  engine: z.string().optional(),
+  horsepower: z.coerce.number().optional(),
+  torque: z.string().optional(),
+});
+
+export default function EditBikePage({ params }: { params: { id: string } }) {
+  const bikeId = params.id;
+  const initialBike = bikes.find(b => b.id === bikeId);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const [bike, setBike] = useState<Bike | undefined>(initialBike);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      brand: bike?.brand,
+      model: bike?.model,
+      year: bike?.year,
+      odometer: bike?.odometer,
+      fuelType: bike?.fuelType,
+      photoURL: bike?.photoURL,
+      manufacturedDate: bike?.manufacturedDate ? new Date(bike.manufacturedDate) : undefined,
+      purchasedDate: bike?.purchasedDate ? new Date(bike.purchasedDate) : undefined,
+      engine: bike?.specs?.engine,
+      horsepower: bike?.specs?.horsepower,
+      torque: bike?.specs?.torque,
+    },
+  });
+
+  if (!bike) {
+    notFound();
+  }
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    const updatedBike: Bike = {
+      ...bike!,
+      ...values,
+      manufacturedDate: values.manufacturedDate?.toISOString(),
+      purchasedDate: values.purchasedDate?.toISOString(),
+      specs: {
+        engine: values.engine || '',
+        horsepower: values.horsepower || 0,
+        torque: values.torque || '',
+      }
+    };
+    // In a real app, you would save this to a database
+    // For now, we just update the local data array
+    const bikeIndex = bikes.findIndex(b => b.id === bikeId);
+    if (bikeIndex !== -1) {
+        bikes[bikeIndex] = updatedBike;
+    }
+    setBike(updatedBike);
+
+    toast({
+      title: "Bike Updated",
+      description: "Your bike's details have been saved.",
+    });
+    router.push(`/garage/${bikeId}`);
+  }
+
+  return (
+    <div className="space-y-8">
+        <div className="flex items-center gap-4">
+             <Button variant="outline" size="icon" asChild>
+                <Link href={`/garage/${bikeId}`}>
+                    <ArrowLeft />
+                </Link>
+            </Button>
+            <h1 className="text-2xl font-bold">Edit {bike.brand} {bike.model}</h1>
+        </div>
+        <Card>
+            <CardHeader>
+            <CardTitle>Edit Bike Details</CardTitle>
+            <CardDescription>
+                Update the information for your bike below.
+            </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <div className="space-y-4">
+                            <FormField
+                            control={form.control}
+                            name="brand"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Brand</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g., Yamaha" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                            <FormField
+                            control={form.control}
+                            name="model"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Model</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g., NMAX" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                            <FormField
+                            control={form.control}
+                            name="year"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Year</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                            <FormField
+                            control={form.control}
+                            name="odometer"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Odometer (km)</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                            <FormField
+                            control={form.control}
+                            name="photoURL"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Photo URL</FormLabel>
+                                <FormControl>
+                                    <Input {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                        </div>
+                        <div className="space-y-4">
+                             <FormField
+                                control={form.control}
+                                name="fuelType"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Fuel Type</FormLabel>
+                                    <Select
+                                        onValueChange={field.onChange}
+                                        defaultValue={field.value}
+                                    >
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select fuel type" />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                        <SelectItem value="Pertamax">Pertamax</SelectItem>
+                                        <SelectItem value="Pertalite">Pertalite</SelectItem>
+                                        <SelectItem value="Solar">Solar</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                             <FormField
+                                control={form.control}
+                                name="manufacturedDate"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                    <FormLabel>Manufactured Date</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? (
+                                                format(field.value, "PPP")
+                                            ) : (
+                                                <span>Pick a date</span>
+                                            )}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={field.onChange}
+                                            disabled={(date) =>
+                                            date > new Date() || date < new Date("1900-01-01")
+                                            }
+                                            initialFocus
+                                        />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                             <FormField
+                                control={form.control}
+                                name="purchasedDate"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                    <FormLabel>Purchased Date</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? (
+                                                format(field.value, "PPP")
+                                            ) : (
+                                                <span>Pick a date</span>
+                                            )}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={field.onChange}
+                                            disabled={(date) =>
+                                                date > new Date() || date < new Date("1900-01-01")
+                                            }
+                                            initialFocus
+                                        />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-medium">Specifications</h3>
+                         <div className="grid md:grid-cols-3 gap-8">
+                            <FormField
+                            control={form.control}
+                            name="engine"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Engine</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g., 155cc, Liquid-cooled" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                             <FormField
+                            control={form.control}
+                            name="horsepower"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Horsepower (HP)</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                             <FormField
+                            control={form.control}
+                            name="torque"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Torque</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g., 13.9 Nm @ 6500 rpm" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                         </div>
+                    </div>
+
+
+                    <div className="flex justify-end gap-2">
+                        <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+                        <Button type="submit">Save Changes</Button>
+                    </div>
+                </form>
+                </Form>
+            </CardContent>
+        </Card>
+    </div>
+  )
+}

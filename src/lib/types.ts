@@ -23,7 +23,9 @@ export type Bike = {
     engine: string;
     horsepower: number;
     torque: string;
-  }
+  };
+  manufacturedDate?: string;
+  purchasedDate?: string;
 };
 
 export type Maintenance = {
