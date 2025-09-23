@@ -4,7 +4,7 @@ import { notFound, useRouter } from 'next/navigation';
 import { savedRoutes } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin } from 'lucide-react';
+import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import MapView from '@/components/plan/map-view';
@@ -19,6 +19,28 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
   }
 
   const waypoints = route.mapPoints.split(',').map(p => p.trim());
+
+  const generateGoogleMapsUrl = (waypoints: string[]) => {
+    if (waypoints.length < 2) return '#';
+
+    const origin = encodeURIComponent(waypoints[0]);
+    const destination = encodeURIComponent(waypoints[waypoints.length - 1]);
+    
+    const intermediateWaypoints = waypoints
+        .slice(1, -1)
+        .map(wp => encodeURIComponent(wp))
+        .join('|');
+
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+
+    if (intermediateWaypoints) {
+        url += `&waypoints=${intermediateWaypoints}`;
+    }
+
+    return url;
+  }
+
+  const googleMapsUrl = generateGoogleMapsUrl(waypoints);
 
   return (
     <div className="space-y-8">
@@ -38,6 +60,12 @@ export default function PlanDetailPage({ params }: { params: { id: string } }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
+            <Button asChild variant="outline">
+              <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
+                <Share className="w-4 h-4 mr-2" />
+                Share to Maps
+              </a>
+            </Button>
           <Button asChild variant="outline">
             <Link href={`/plan/${route.id}/edit`}>
               <Pencil className="w-4 h-4 mr-2" />
