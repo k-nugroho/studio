@@ -6,7 +6,7 @@ import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizati
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, ListChecks, History, Notebook, ChevronRight } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, ListChecks, History, Notebook, ChevronRight, Route, CircleAlert } from "lucide-react"
 import type { Vehicle, SavedRoute, Todo, Workshop, Maintenance } from "@/lib/types";
 import { useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -83,6 +83,60 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   }
 
   const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
+  
+  const VehicleSummaryList = () => (
+     <Card>
+        <CardHeader>
+            <CardTitle>Vehicle Story</CardTitle>
+            <CardDescription>A summary of your vehicle's history and activities.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-1">
+            <Link href={`/garage/${vehicle.id}/todos`} className="block p-3 -m-3 rounded-lg hover:bg-muted/50">
+                <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <CircleAlert className={`w-6 h-6 flex-shrink-0 ${urgentTodosCount > 0 ? 'text-destructive' : 'text-green-500'}`} />
+                    <div className="flex-grow">
+                        <p className="font-semibold">Fixing Todos</p>
+                        <p className="text-sm text-muted-foreground">{todos.length} tasks total, with {urgentTodosCount} requiring urgent attention.</p>
+                    </div>
+                    <p className="font-bold text-lg sm:ml-auto">{todos.length}</p>
+                </div>
+            </Link>
+            <Separator />
+             <Link href={`/garage/${vehicle.id}/maintenance`} className="block p-3 -m-3 rounded-lg hover:bg-muted/50">
+                <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <Wrench className="w-6 h-6 flex-shrink-0 text-primary" />
+                    <div className="flex-grow">
+                        <p className="font-semibold">Maintenance</p>
+                        <p className="text-sm text-muted-foreground">{activeMaintenance.length} upcoming plans and {historyMaintenanceCount} logs in history.</p>
+                    </div>
+                    <p className="font-bold text-lg sm:ml-auto">{maintenanceItems.length}</p>
+                </div>
+            </Link>
+             <Separator />
+             <Link href={`/garage/${vehicle.id}/customizations`} className="block p-3 -m-3 rounded-lg hover:bg-muted/50">
+                <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <Settings className="w-6 h-6 flex-shrink-0 text-primary" />
+                    <div className="flex-grow">
+                        <p className="font-semibold">Customizations</p>
+                        <p className="text-sm text-muted-foreground">Parts you've added to personalize your ride.</p>
+                    </div>
+                    <p className="font-bold text-lg sm:ml-auto">{customizations.length}</p>
+                </div>
+            </Link>
+            <Separator />
+            <Link href="/logbook" className="block p-3 -m-3 rounded-lg hover:bg-muted/50">
+                <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <Route className="w-6 h-6 flex-shrink-0 text-primary" />
+                    <div className="flex-grow">
+                        <p className="font-semibold">Adventures</p>
+                        <p className="text-sm text-muted-foreground">Journeys you've taken and memories you've made.</p>
+                    </div>
+                    <p className="font-bold text-lg sm:ml-auto">{relatedAdventures.length}</p>
+                </div>
+            </Link>
+        </CardContent>
+    </Card>
+  )
 
   return (
     <div className="space-y-8">
@@ -90,7 +144,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <Button variant="outline" size="icon" onClick={() => router.back()}>
                 <ArrowLeft className="w-5 h-5"/>
             </Button>
-            <h1 className="text-2xl font-bold">Back to Garage</h1>
+            <h1 className="text-2xl font-bold sm:hidden">Back to Garage</h1>
+            <h1 className="text-2xl font-bold hidden sm:block">Vehicle Details</h1>
         </div>
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -104,13 +159,13 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/gallery`}>
                             <Images className="w-4 h-4 mr-2" />
-                            View Gallery
+                            Gallery
                         </Link>
                     </Button>
                     <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/edit`}>
                             <Pencil className="w-4 h-4 mr-2" />
-                            Edit Vehicle
+                            Edit
                         </Link>
                     </Button>
                  </div>
@@ -121,7 +176,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
                     </div>
                     <div className="space-y-6">
-                        <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                             <div>
                                 <p className="text-muted-foreground">Odometer</p>
                                 <p className="font-semibold text-lg">{vehicle.odometer.toLocaleString()} km</p>
@@ -160,6 +215,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </CardContent>
         </Card>
         
+        <VehicleSummaryList />
+
         <div className="grid lg:grid-cols-2 gap-8">
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
