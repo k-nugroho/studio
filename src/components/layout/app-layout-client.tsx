@@ -89,14 +89,16 @@ function MobileHeader() {
                         <SheetContent side="left" className="w-3/4 p-0">
                             <SheetHeader className="p-4 border-b">
                                 <SheetTitle className="sr-only">Main Menu</SheetTitle>
-                                <div className="flex flex-col items-start gap-2">
-                                     <Avatar className="w-12 h-12">
+                                <div className="flex items-center gap-3">
+                                    <Avatar>
                                         <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
                                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <p className="font-bold text-lg">{user.name}</p>
-                                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                                        <Link href="/profile">
+                                            <p className="font-bold">{user.name}</p>
+                                            <p className="text-xs text-muted-foreground">View Profile</p>
+                                        </Link>
                                     </div>
                                 </div>
                             </SheetHeader>
