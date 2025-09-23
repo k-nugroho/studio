@@ -27,14 +27,20 @@ const AutocompleteInput = ({
     setValue,
     clearSuggestions,
   } = usePlacesAutocomplete({
-    defaultValue,
+    defaultValue: "",
     debounce: 300,
   });
 
   const ref = useRef<HTMLDivElement>(null);
 
+  // Sync the input value with the react-hook-form value
+  useEffect(() => {
+    setValue(defaultValue, false);
+  }, [defaultValue, setValue]);
+
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
+    onSelect(e.target.value); // Update form state on manual typing
   };
 
   const handleSelect =
