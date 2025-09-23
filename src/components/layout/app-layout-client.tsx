@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, Plus, User, Settings } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, Plus, User, Settings, ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -57,16 +57,16 @@ function MobileBottomNav() {
           const isActive = pathname.startsWith(item.href) && item.href !== '/ride'; // Don't activate ride button
           if (item.isCentral) {
             return (
-              <Button key={item.href} asChild size="lg" className="w-16 h-16 rounded-full absolute -top-8 shadow-lg">
+              <Button key={item.href} asChild size="lg" className="w-16 h-16 rounded-full absolute -top-8 shadow-lg bg-primary hover:bg-primary/90">
                  <Link href={item.href}>
-                    <item.icon className="w-8 h-8" />
+                    <item.icon className="w-8 h-8 text-primary-foreground" />
                  </Link>
               </Button>
             );
           }
           return (
             <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
-                <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} />
+                <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} fill={isActive ? 'currentColor' : 'none'} />
             </Link>
           );
         })}
@@ -76,64 +76,53 @@ function MobileBottomNav() {
 }
 
 
-function MobileSideMenu() {
+function MobileHeader() {
     const user = users[0];
     const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
+    const router = useRouter();
 
     return (
-        <Sheet>
-            <SheetTrigger asChild>
-                <Avatar className="w-8 h-8 cursor-pointer">
-                    <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
-                <SheetHeader className="p-4">
-                    <div className="flex flex-col items-start gap-2">
-                        <Avatar className="w-12 h-12">
-                            <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
-                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="font-bold text-lg">{user.name}</p>
-                            <p className="text-sm text-muted-foreground">{user.email}</p>
-                        </div>
-                    </div>
-                </SheetHeader>
-                <Separator />
-                <div className="p-4 space-y-2">
-                    <Button variant="ghost" className="w-full justify-start gap-3" asChild>
-                        <Link href="/profile">
-                            <User className="w-5 h-5" />
-                            Profile
-                        </Link>
-                    </Button>
-                     <Button variant="ghost" className="w-full justify-start gap-3" asChild>
-                        <Link href="/garage">
-                            <Wrench className="w-5 h-5" />
-                            Garage
-                        </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-3" asChild>
-                        <Link href="/settings">
-                            <Settings className="w-5 h-5" />
-                            Settings
-                        </Link>
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden">
+            <div className="grid grid-cols-3 items-center h-full px-4">
+                <div className="flex justify-start">
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="w-5 h-5" />
                     </Button>
                 </div>
-                 <Separator />
-                 <div className="p-4">
-                     <LoginPromptDialog>
-                        <Button variant="ghost" className="w-full justify-start gap-3">
-                            <LogOut className="w-5 h-5" />
-                            Log Out
-                        </Button>
-                    </LoginPromptDialog>
-                 </div>
-            </SheetContent>
-        </Sheet>
-    );
+                <div className="flex justify-center">
+                    <Link href="/home">
+                        <Icons.logo className="w-8 h-8 text-primary" />
+                    </Link>
+                </div>
+                <div className="flex justify-end">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                             <Avatar className="w-8 h-8 cursor-pointer">
+                                <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-48" align="end">
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem asChild>
+                                <Link href="/profile">
+                                    <User className="mr-2 h-4 w-4" />
+                                    <span>View Profile</span>
+                                </Link>
+                            </DropdownMenuItem>
+                            <LoginPromptDialog>
+                                <DropdownMenuItem>
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    <span>Log out</span>
+                                </DropdownMenuItem>
+                            </LoginPromptDialog>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+        </header>
+    )
 }
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
@@ -240,21 +229,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden">
-            <div className="grid grid-cols-3 items-center h-full px-4">
-                <div className="flex justify-start">
-                    <MobileSideMenu />
-                </div>
-                <div className="flex justify-center">
-                    <Link href="/home">
-                        <Icons.logo className="w-8 h-8 text-primary" />
-                    </Link>
-                </div>
-                <div className="flex justify-end">
-                    {/* Future icons like settings or notifications can go here */}
-                </div>
-            </div>
-        </header>
+        {isMobile && <MobileHeader />}
         {children}
         {isMobile && <MobileBottomNav />}
       </SidebarInset>
