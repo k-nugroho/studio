@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import React from 'react';
 
 
 function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
@@ -202,7 +203,8 @@ import { notFound } from 'next/navigation';
 import { customizations as allCustomizationsData, vehicles } from '@/lib/data';
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+  const resolvedParams = React.use(params);
+  const vehicleId = resolvedParams.id;
   const vehicle = vehicles.find(b => b.id === vehicleId);
   
   if (!vehicle) {

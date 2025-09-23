@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -12,7 +13,7 @@ import MapView from '@/components/plan/map-view';
 import type { SavedRoute } from '@/lib/types';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
   const router = useRouter();
@@ -182,7 +183,8 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
 
 
 export default function PlanDetailPage({ params }: { params: { id: string } }) {
-  const route = savedRoutes.find(r => r.id === params.id);
+  const resolvedParams = React.use(params);
+  const route = savedRoutes.find(r => r.id === resolvedParams.id);
 
   if (!route) {
     notFound();

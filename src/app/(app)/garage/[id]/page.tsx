@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, vehicles as allVehicles } from "@/lib/data"
 import Image from "next/image"
@@ -14,9 +15,11 @@ import { collection, onSnapshot, query, where } from "firebase/firestore";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
 import VehicleDetailClient from './vehicle-detail-client';
+import React from 'react';
 
 export default function VehicleDetailPage({ params }: { params: { id: string } }) {
-  const vehicle = allVehicles.find(b => b.id === params.id);
+  const resolvedParams = React.use(params);
+  const vehicle = allVehicles.find(b => b.id === resolvedParams.id);
 
   if (!vehicle) {
     notFound();

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -23,6 +24,7 @@ import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import React from 'react';
 
 const formSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters long.'),
@@ -172,6 +174,7 @@ function EditTodoClient({ vehicleId, todoId }: { vehicleId: string, todoId: stri
 }
 
 export default function EditTodoPage({ params }: { params: { id: string, todoId: string } }) {
-  const { id: vehicleId, todoId } = params;
+  const resolvedParams = React.use(params);
+  const { id: vehicleId, todoId } = resolvedParams;
   return <EditTodoClient vehicleId={vehicleId} todoId={todoId} />;
 }

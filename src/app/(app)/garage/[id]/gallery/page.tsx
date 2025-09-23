@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { vehicles } from '@/lib/data';
 import type { Vehicle } from '@/lib/types';
 import Image from 'next/image';
@@ -68,6 +69,7 @@ function VehicleGalleryClient({ vehicleId }: { vehicleId: string }) {
 }
 
 export default function VehicleGalleryPage({ params }: { params: { id: string } }) {
-    const vehicleId = params.id;
+    const resolvedParams = React.use(params);
+    const vehicleId = resolvedParams.id;
     return <VehicleGalleryClient vehicleId={vehicleId} />;
 }

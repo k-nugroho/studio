@@ -24,6 +24,7 @@ import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import React from 'react';
 
 const formSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters long.'),
@@ -171,6 +172,7 @@ function AddTodoClient({ vehicleId }: { vehicleId: string }) {
 }
 
 export default function AddTodoPage({ params }: { params: { id: string } }) {
-    const vehicleId = params.id;
+    const resolvedParams = React.use(params);
+    const vehicleId = resolvedParams.id;
     return <AddTodoClient vehicleId={vehicleId} />;
 }

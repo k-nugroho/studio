@@ -1,3 +1,4 @@
+
 'use client';
 
 import { workshops, maintenanceItems, vehicles } from "@/lib/data";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Trash2, User, MapPin, ThumbsUp, ThumbsDown, History, CheckCircle2, Bike } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
@@ -177,7 +178,8 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
 }
 
 export default function WorkshopDetailPage({ params }: { params: { id: string } }) {
-  const workshop = workshops.find(w => w.id === params.id);
+  const resolvedParams = React.use(params);
+  const workshop = workshops.find(w => w.id === resolvedParams.id);
 
   if (!workshop) {
     notFound();

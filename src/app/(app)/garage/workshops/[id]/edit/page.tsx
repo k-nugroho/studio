@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -17,6 +18,7 @@ import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Workshop } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import React from 'react';
 
 const mechanicSchema = z.object({
     id: z.string(),
@@ -276,7 +278,8 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
 }
 
 export default function EditWorkshopPage({ params }: { params: { id: string } }) {
-    const workshop = workshops.find(w => w.id === params.id);
+    const resolvedParams = React.use(params);
+    const workshop = workshops.find(w => w.id === resolvedParams.id);
 
     if (!workshop) {
         notFound();
