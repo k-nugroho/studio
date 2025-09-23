@@ -36,11 +36,11 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
+import FormattedDate from '@/components/FormattedDate';
 
 export default function HomePage() {
   const [greeting, setGreeting] = useState('Welcome back');
-  const [formattedDate, setFormattedDate] = useState('');
-
+  
   const primaryVehicle = vehicles[0];
   const upcomingMaintenance = maintenanceItems
     .filter((item) => item.vehicleId === primaryVehicle.id && item.status !== 'Done')
@@ -62,12 +62,7 @@ export default function HomePage() {
     } else {
       setGreeting('Good evening');
     }
-    
-    if (latestCommunityPost) {
-        setFormattedDate(format(new Date(latestCommunityPost.createdAt), 'PP'));
-    }
-
-  }, [latestCommunityPost]);
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -88,7 +83,7 @@ export default function HomePage() {
                 A quick look at your primary vehicle's status.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6 sm:grid-cols-2">
+          <CardContent className="grid gap-6 grid-cols-1 sm:grid-cols-2">
             <Link href={`/garage/${primaryVehicle.id}/todos`}>
                 <div className={`p-4 rounded-lg h-full flex flex-col justify-between ${urgentTodosCount > 0 ? 'bg-destructive/10' : 'bg-green-500/10'}`}>
                     <div>
@@ -112,7 +107,7 @@ export default function HomePage() {
                             <>
                                 <p className="text-xl font-bold">{upcomingMaintenance.type}</p>
                                 <p className="text-xs text-muted-foreground">
-                                    Due on {format(new Date(upcomingMaintenance.plannedDate), 'd MMM yyyy')}
+                                    Due on <FormattedDate dateString={upcomingMaintenance.plannedDate} format="d MMM yyyy" />
                                 </p>
                             </>
                         ) : (
@@ -178,7 +173,7 @@ export default function HomePage() {
                 <CardTitle>For You</CardTitle>
                  <CardDescription>Your recent activity and suggestions.</CardDescription>
             </CardHeader>
-            <CardContent className="grid sm:grid-cols-2 gap-4">
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Link href={`/logbook/${lastRide.adventureLogId}`}>
                 <Card className="h-full hover:bg-muted/50">
                     <CardHeader>
@@ -219,20 +214,25 @@ export default function HomePage() {
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="flex items-start gap-4">
-                    <Avatar>
-                        <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint="profile person" />
-                        <AvatarFallback>{latestCommunityPost.author.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                            <p className="font-semibold">{latestCommunityPost.author.name}</p>
-                            <p className="text-xs text-muted-foreground">{formattedDate}</p>
+                <div className="flex flex-col sm:flex-row items-start gap-4">
+                    <div className="flex items-center gap-4 w-full">
+                        <Avatar>
+                            <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint="profile person" />
+                            <AvatarFallback>{latestCommunityPost.author.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                                <p className="font-semibold">{latestCommunityPost.author.name}</p>
+                            </div>
+                            <p className="text-sm mt-1">{latestCommunityPost.caption}</p>
+                             <p className="text-xs text-muted-foreground sm:hidden mt-2"><FormattedDate dateString={latestCommunityPost.createdAt} format="PP" /></p>
                         </div>
-                        <p className="text-sm mt-1">{latestCommunityPost.caption}</p>
                     </div>
-                    <div className="relative w-24 h-24 rounded-lg overflow-hidden">
-                        <Image src={latestCommunityPost.mediaURL} alt={latestCommunityPost.caption} fill className="object-cover" data-ai-hint="coastal road" />
+                    <div className="flex items-start justify-between w-full sm:w-auto">
+                        <p className="text-xs text-muted-foreground hidden sm:block"><FormattedDate dateString={latestCommunityPost.createdAt} format="PP" /></p>
+                        <div className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 ml-auto sm:ml-4">
+                            <Image src={latestCommunityPost.mediaURL} alt={latestCommunityPost.caption} fill className="object-cover" data-ai-hint="coastal road" />
+                        </div>
                     </div>
                 </div>
             </CardContent>
