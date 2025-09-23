@@ -18,13 +18,14 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
 
   const postAuthor = log.author;
   const contributors = [users[1], users[2]];
-  const coverImageHint = placeholderImages.find(i => i.id === 'adventure-log-1-cover')?.imageHint || 'mountain road';
+  const coverImage = placeholderImages.find(i => i.id === 'adventure-log-1-cover');
+  const coverImageHint = coverImage?.imageHint || 'mountain road';
   const authorImageHint = placeholderImages.find(i => i.imageUrl === postAuthor.photoURL)?.imageHint || 'profile person';
 
   return (
     <div className="space-y-6">
       <div className="relative h-64 w-full rounded-lg overflow-hidden">
-        <Image src={placeholderImages.find(i => i.id === 'adventure-log-1-cover')?.imageUrl!} alt="Adventure cover" fill className="object-cover" data-ai-hint={coverImageHint} />
+        {coverImage && <Image src={coverImage.imageUrl} alt="Adventure cover" fill className="object-cover" data-ai-hint={coverImageHint} />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="absolute bottom-4 left-4 text-white">
           <h1 className="text-4xl font-bold">Trip to Puncak Bogor</h1>

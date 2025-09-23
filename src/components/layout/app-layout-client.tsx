@@ -150,11 +150,28 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         </Link>
                     </div>
                 </div>
-                <LoginPromptDialog>
-                    <Button variant="ghost" size="icon" className="text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                        <LogOut className="w-4 h-4" />
-                    </Button>
-                </LoginPromptDialog>
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                       <Button variant="ghost" size="icon" className="text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                            <LogOut className="w-4 h-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-48" align="end">
+                        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                View Profile
+                            </DropdownMenuItem>
+                            <LoginPromptDialog>
+                                <DropdownMenuItem>
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    <span>Log out</span>
+                                </DropdownMenuItem>
+                            </LoginPromptDialog>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </SidebarFooter>
       </Sidebar>

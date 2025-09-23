@@ -34,7 +34,7 @@ export default function AdventureCard({ post }: AdventureCardProps) {
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="aspect-[3/4] relative">
+        <div className="aspect-video relative">
           <Image
             src={post.mediaURL}
             alt={post.caption}
