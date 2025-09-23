@@ -74,26 +74,26 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
     <div className="space-y-8">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" onClick={() => router.back()}>
-                <ArrowLeft />
+                <ArrowLeft className="w-5 h-5"/>
             </Button>
             <h1 className="text-2xl font-bold">Back to Garage</h1>
         </div>
         <Card>
-            <CardHeader className="flex flex-row items-start justify-between">
+            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle className="text-3xl">{bike.brand} {bike.model}</CardTitle>
                     <CardDescription className="text-base">
                         {bike.year}
                     </CardDescription>
                 </div>
-                 <div className="flex gap-2">
-                    <Button asChild variant="outline">
+                 <div className="flex gap-2 w-full sm:w-auto">
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link href={`/garage/${bike.id}/gallery`}>
                             <Images className="w-4 h-4 mr-2" />
                             View Gallery
                         </Link>
                     </Button>
-                    <Button asChild>
+                    <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${bike.id}/edit`}>
                             <Pencil className="w-4 h-4 mr-2" />
                             Edit Bike
@@ -151,7 +151,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         </Card>
 
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Customizations</CardTitle>
                     <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
@@ -201,19 +201,19 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         </Card>
 
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Fixing Todos</CardTitle>
                     <CardDescription>Track urgent and non-urgent repairs for your bike.</CardDescription>
                 </div>
-                <div className="flex gap-2">
-                     <Button asChild>
+                <div className="flex gap-2 w-full sm:w-auto">
+                     <Button asChild className="flex-1 sm:flex-none">
                         <Link href={`/garage/${bike.id}/todos/add`}>
                             <Plus className="w-4 h-4 mr-2" />
                             Add Todo
                         </Link>
                     </Button>
-                    <Button asChild variant="outline">
+                    <Button asChild variant="outline" className="flex-1 sm:flex-none">
                         <Link href={`/garage/${bike.id}/todos`}>
                             <Hammer className="w-4 h-4 mr-2" />
                             Manage Todos
@@ -252,19 +252,19 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                   <CardTitle>Maintenance Log & Schedule</CardTitle>
                   <CardDescription>Keep track of all your bike's service needs.</CardDescription>
               </div>
-              <div className="flex gap-2">
-                <Button asChild>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button asChild className="flex-1 sm:flex-none">
                     <Link href={`/garage/${bike.id}/maintenance/add`}>
                         <Plus className="w-4 h-4 mr-2" />
                         Add Log
                     </Link>
                 </Button>
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="flex-1 sm:flex-none">
                     <Link href={`/garage/${bike.id}/maintenance`}>
                         <Wrench className="w-4 h-4 mr-2" />
                         Manage Logs
@@ -286,12 +286,12 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                                 {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
                               </div>
                               {workshop && (
-                                <div className="p-3 bg-muted/50 rounded-md flex items-center justify-between">
+                                <div className="p-3 bg-muted/50 rounded-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                     <div>
                                         <p className="font-semibold text-sm">{workshop.name}</p>
                                         <p className="text-xs text-muted-foreground">{workshop.address}</p>
                                     </div>
-                                    <Button asChild size="default" className="h-auto">
+                                    <Button asChild size="sm" className="w-full sm:w-auto">
                                         <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
                                             <MapPin className="w-3 h-3 mr-2" />
                                             Go Now
@@ -326,7 +326,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         </Card>
 
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Related Adventures</CardTitle>
                     <CardDescription>See all the trips you've taken with this bike.</CardDescription>
@@ -356,7 +356,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         </Card>
 
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Related Route Plans</CardTitle>
                     <CardDescription>Routes you have planned for this bike.</CardDescription>
@@ -395,6 +395,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
   )
 }
 
+
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const bike = bikes.find(b => b.id === params.id);
   
@@ -406,3 +407,5 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
 
   return <BikeDetailClient bike={bike} relatedRoutes={relatedRoutes} />;
 }
+
+    

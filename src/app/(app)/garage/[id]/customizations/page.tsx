@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -53,7 +54,7 @@ export default function CustomizationsPage({ params }: { params: { id: string } 
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
                 <Link href={`/garage/${bikeId}`}>
@@ -65,7 +66,7 @@ export default function CustomizationsPage({ params }: { params: { id: string } 
                 <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
             </div>
         </div>
-        <Button asChild>
+        <Button asChild className="w-full sm:w-auto">
           <Link href={`/garage/${bikeId}/customizations/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Customization
@@ -146,3 +147,5 @@ export default function CustomizationsPage({ params }: { params: { id: string } 
     </div>
   );
 }
+
+    

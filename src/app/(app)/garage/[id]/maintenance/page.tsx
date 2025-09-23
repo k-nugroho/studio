@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -72,7 +73,7 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
                 <Link href={`/garage/${bike.id}`}>
@@ -84,7 +85,7 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
                 <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
             </div>
         </div>
-        <Button asChild>
+        <Button asChild className="w-full sm:w-auto">
           <Link href={`/garage/${bike.id}/maintenance/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Log
@@ -104,7 +105,7 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
                 const workshop = getWorkshop(item.workshopId);
                 return (
                 <div key={item.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
-                    <div className="flex items-center gap-4 w-full sm:w-auto">
+                    <div className="flex items-center gap-4 w-full sm:w-auto flex-grow">
                         <div className={`w-3 h-16 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
                         <div className="flex-1 space-y-1">
                             <p className="font-semibold">{item.type}</p>
@@ -132,16 +133,16 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
                             )}
                         </div>
                     </div>
-                    <div className="flex gap-2 self-end sm:self-center">
-                        <Button variant="outline" size="sm" asChild>
+                    <div className="flex gap-2 self-end sm:self-center flex-shrink-0">
+                        <Button variant="outline" size="icon" asChild>
                             <Link href={`/garage/${bike.id}/maintenance/${item.id}/edit`}>
-                                <Pencil className="w-4 h-4 mr-2" /> Edit
+                                <Pencil className="w-4 h-4" />
                             </Link>
                         </Button>
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="sm">
-                                    <Trash2 className="w-4 h-4 mr-2" /> Delete
+                                <Button variant="destructive" size="icon">
+                                    <Trash2 className="w-4 h-4" />
                                 </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
@@ -200,3 +201,5 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
   
   return <ManageMaintenanceClient bike={bike} initialItems={initialItems} />;
 }
+
+    
