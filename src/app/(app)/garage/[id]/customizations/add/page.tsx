@@ -1,0 +1,215 @@
+'use client';
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CalendarIcon, ArrowLeft } from "lucide-react"
+import { format } from "date-fns"
+import { cn } from "@/lib/utils"
+import { bikes, customizations } from '@/lib/data';
+import { notFound, useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+import { Textarea } from '@/components/ui/textarea';
+
+const formSchema = z.object({
+  name: z.string().min(2, 'Customization name is required'),
+  type: z.enum(['performance', 'cosmetic', 'accessory']),
+  installedAt: z.date({
+    required_error: "An installation date is required.",
+  }),
+  notes: z.string().optional(),
+});
+
+export default function AddCustomizationPage({ params }: { params: { id: string } }) {
+  const bikeId = params.id;
+  const bike = bikes.find(b => b.id === bikeId);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      type: 'accessory',
+      notes: '',
+    },
+  });
+
+  if (!bike) {
+    notFound();
+  }
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    const newCustomization = {
+      id: `cust-${Date.now()}`,
+      bikeId: bikeId,
+      ...values,
+      installedAt: values.installedAt.toISOString(),
+    };
+    
+    // In a real app, you would save this to a database
+    customizations.push(newCustomization);
+
+    toast({
+      title: "Customization Added",
+      description: "The new customization has been saved.",
+    });
+    router.push(`/garage/${bikeId}`);
+  }
+
+  return (
+    <div className="space-y-8">
+        <div className="flex items-center gap-4">
+             <Button variant="outline" size="icon" asChild>
+                <Link href={`/garage/${bikeId}`}>
+                    <ArrowLeft />
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-2xl font-bold">Add Customization</h1>
+                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+            </div>
+        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>New Customization Details</CardTitle>
+                <CardDescription>
+                    Fill out the form below to add a new customization to your bike.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Customization Name</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., Akrapovič Exhaust" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <FormField
+                            control={form.control}
+                            name="type"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Type</FormLabel>
+                                <Select
+                                    onValueChange={field.onChange}
+                                    defaultValue={field.value}
+                                >
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select customization type" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    <SelectItem value="performance">Performance</SelectItem>
+                                    <SelectItem value="cosmetic">Cosmetic</SelectItem>
+                                    <SelectItem value="accessory">Accessory</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="installedAt"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Installation Date</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !field.value && "text-muted-foreground"
+                                        )}
+                                        >
+                                        {field.value ? (
+                                            format(field.value, "PPP")
+                                        ) : (
+                                            <span>Pick a date</span>
+                                        )}
+                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        disabled={(date) =>
+                                        date > new Date() || date < new Date("1900-01-01")
+                                        }
+                                        initialFocus
+                                    />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                    
+                     <FormField
+                        control={form.control}
+                        name="notes"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Notes (Optional)</FormLabel>
+                            <FormControl>
+                                <Textarea
+                                placeholder="Any additional notes about the customization..."
+                                className="resize-none"
+                                {...field}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <div className="flex justify-end gap-2">
+                        <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+                        <Button type="submit">Save Customization</Button>
+                    </div>
+                </form>
+                </Form>
+            </CardContent>
+        </Card>
+    </div>
+  )
+}

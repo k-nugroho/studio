@@ -166,9 +166,11 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                     <CardTitle>Customizations</CardTitle>
                     <CardDescription>Track all modifications and accessories on your bike.</CardDescription>
                 </div>
-                <Button>
+                <Button asChild>
+                  <Link href={`/garage/${bikeId}/customizations/add`}>
                     <Settings className="w-4 h-4 mr-2" />
                     Add Customization
+                  </Link>
                 </Button>
             </CardHeader>
             <CardContent>
