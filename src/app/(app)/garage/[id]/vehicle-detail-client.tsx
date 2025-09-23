@@ -405,8 +405,10 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                         <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
                                     </div>
                                     <CardContent className="p-3">
-                                        <p className="font-semibold text-sm truncate break-words">{post.caption}</p>
-                                        <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
+                                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                        <p className="font-semibold text-sm truncate break-words flex-1">{post.caption}</p>
+                                        <p className="text-xs text-muted-foreground flex-shrink-0"><FormattedDate dateString={post.createdAt} /></p>
+                                      </div>
                                     </CardContent>
                                 </Card>
                             </Link>
@@ -421,4 +423,4 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   )
 }
 
-    
+  
