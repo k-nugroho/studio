@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -279,13 +280,18 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                       return (
                       <div key={item.id} className="flex items-start gap-4">
                           <div className={`w-3 h-10 rounded-full flex-shrink-0 ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
-                          <div className="flex-1">
-                              <p className="font-semibold">{item.type}</p>
-                              {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
+                          <div className="flex-1 space-y-2">
+                              <div>
+                                <p className="font-semibold">{item.type}</p>
+                                {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
+                              </div>
                               {workshop && (
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                                    <span>{workshop.name}</span>
-                                    <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs">
+                                <div className="p-3 bg-muted/50 rounded-md flex items-center justify-between">
+                                    <div>
+                                        <p className="font-semibold text-sm">{workshop.name}</p>
+                                        <p className="text-xs text-muted-foreground">{workshop.address}</p>
+                                    </div>
+                                    <Button asChild size="sm">
                                         <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
                                             <MapPin className="w-3 h-3 mr-1" />
                                             Go Now
@@ -400,5 +406,3 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
 
   return <BikeDetailClient bike={bike} relatedRoutes={relatedRoutes} />;
 }
-
-    
