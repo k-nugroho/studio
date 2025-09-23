@@ -1,50 +1,102 @@
 
 'use client';
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Play, Pause, Square, Compass, MapPin } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Play, Pause, Square, Compass, MapPin, Route } from "lucide-react"
 import MapView from "@/components/plan/map-view"
 import { savedRoutes } from "@/lib/data"
+import type { SavedRoute } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Link from "next/link";
 
 export default function RidePage() {
-    // Dummy data for an active route
-    const activeRoute = savedRoutes[0];
-    const waypoints = activeRoute.mapPoints.split(',').map(p => p.trim());
+    const [activeRoute, setActiveRoute] = useState<SavedRoute | null>(null);
+
+    const waypoints = activeRoute ? activeRoute.mapPoints.split(',').map(p => p.trim()) : [];
+    
+    const handleSelectRoute = (routeId: string) => {
+        const route = savedRoutes.find(r => r.id === routeId);
+        if (route) {
+            setActiveRoute(route);
+        }
+    }
+
+    if (!activeRoute) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Card className="w-full max-w-lg">
+                    <CardHeader>
+                        <CardTitle>Start Your Ride</CardTitle>
+                        <CardDescription>Select a planned route to begin your adventure.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <Select onValueChange={handleSelectRoute}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Choose a route..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {savedRoutes.map(route => (
+                                    <SelectItem key={route.id} value={route.id}>
+                                        {route.name} ({route.distanceKm} km)
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <p className="text-center text-sm text-muted-foreground">or</p>
+                        <Button variant="outline" className="w-full" asChild>
+                            <Link href="/plan">
+                                <Route className="w-4 h-4 mr-2" />
+                                Create a New Plan
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
 
   return (
     <div className="relative h-[calc(100vh-12rem)] w-full">
       <div className="absolute inset-0 bg-muted flex items-center justify-center">
         <MapView waypoints={waypoints} />
       </div>
+      
+       <div className="absolute top-4 left-4">
+        <Card className="max-w-sm">
+            <CardContent className="p-3">
+                <h3 className="font-bold truncate">{activeRoute.name}</h3>
+                <p className="text-xs text-muted-foreground truncate">{activeRoute.description}</p>
+                 <Button size="sm" variant="link" className="p-0 h-auto text-xs" onClick={() => setActiveRoute(null)}>
+                    Change Route
+                </Button>
+            </CardContent>
+        </Card>
+      </div>
 
-      <div className="absolute top-4 left-4 right-4 grid grid-cols-3 gap-4">
+      <div className="absolute top-4 right-4 grid grid-cols-1 gap-4">
         <Card className="text-center">
-          <CardContent className="p-4">
+          <CardContent className="p-3">
             <p className="text-xs text-muted-foreground">SPEED</p>
-            <p className="text-2xl font-bold">45 <span className="text-base font-normal">km/h</span></p>
+            <p className="text-xl font-bold">45 <span className="text-sm font-normal">km/h</span></p>
           </CardContent>
         </Card>
         <Card className="text-center">
-          <CardContent className="p-4">
+          <CardContent className="p-3">
             <p className="text-xs text-muted-foreground">DISTANCE</p>
-            <p className="text-2xl font-bold">12.3 <span className="text-base font-normal">km</span></p>
+            <p className="text-xl font-bold">12.3 <span className="text-sm font-normal">km</span></p>
           </CardContent>
         </Card>
         <Card className="text-center">
-          <CardContent className="p-4">
+          <CardContent className="p-3">
             <p className="text-xs text-muted-foreground">DURATION</p>
-            <p className="text-2xl font-bold">28 <span className="text-base font-normal">min</span></p>
+            <p className="text-xl font-bold">28 <span className="text-sm font-normal">min</span></p>
           </CardContent>
         </Card>
       </div>
 
       <div className="absolute bottom-4 left-4 right-4 flex justify-center items-center gap-4">
-        <Button variant="secondary" size="lg" className="w-24 h-24 rounded-full flex flex-col items-center justify-center">
-          <MapPin className="w-8 h-8 mb-1" />
-          <span className="text-xs">Waypoints</span>
-        </Button>
-        
         <div className="flex gap-4 p-2 bg-background/80 backdrop-blur-sm rounded-full border">
             <Button variant="default" className="w-24 h-24 rounded-full shadow-lg">
                 <Play className="w-12 h-12" />
