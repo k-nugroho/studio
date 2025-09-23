@@ -3,7 +3,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, savedRoutes as allSavedRoutes, workshops } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -13,11 +13,13 @@ import type { Bike, SavedRoute, Todo, Workshop } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
 
-function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: SavedRoute[] }) {
+function BikeDetailClient({ bike }: { bike: Bike;}) {
   const router = useRouter();
   const { toast } = useToast();
   
@@ -25,9 +27,21 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
   const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.bikeId === bike.id));
   const [customizations, setCustomizations] = useState(allCustomizations.filter(c => c.bikeId === bike.id));
   const [relatedAdventures] = useState(adventurePosts.filter(p => p.bikeId === bike.id));
+  const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
   
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
   const customizationsToShow = customizations.slice(0, 3);
+  
+  useEffect(() => {
+    if (!bike.id) return;
+    const q = query(collection(db, "savedRoutes"), where("bikeId", "==", bike.id));
+    const unsub = onSnapshot(q, (snapshot) => {
+      const routesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavedRoute));
+      setRelatedRoutes(routesData);
+    });
+    return () => unsub();
+  }, [bike.id]);
+
 
   const getStatusColor = (dueDate: string | number, type: string) => {
     if (type === 'STNK' || type === 'Insurance') {
@@ -397,15 +411,29 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
 
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
-  const bike = bikes.find(b => b.id === params.id);
+  const [bike, setBike] = useState<Bike | null>(null);
   
-  if (!bike) {
-    notFound();
-  }
-
-  const relatedRoutes = allSavedRoutes.filter(r => r.bikeId === params.id);
-
-  return <BikeDetailClient bike={bike} relatedRoutes={relatedRoutes} />;
-}
-
+  useEffect(() => {
+    // In a real app with auth, you'd get the bike from a user's collection.
+    // For now, we'll just find it in our static data, but this would
+    // be a Firestore query.
+    const bikeData = { id: 'bike-1', ownerId: 'user-1', brand: 'Yamaha', model: 'NMAX', year: 2022, fuelType: 'Pertamax' as const, odometer: 15000, photoURL: 'https://picsum.photos/seed/bike1/600/400' };
     
+    // This simulates finding a bike by ID. In a real Firestore implementation,
+    // you would use doc(db, 'bikes', params.id)
+    if (params.id === 'bike-1') {
+      setBike(bikeData);
+    } else {
+      // In a real app, this would be a proper 404
+      setBike(null);
+    }
+  }, [params.id]);
+
+
+  if (!bike) {
+    // You can show a loader here
+    return <div>Loading bike details...</div>;
+  }
+  
+  return <BikeDetailClient bike={bike} />;
+}

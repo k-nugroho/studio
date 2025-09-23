@@ -2,17 +2,22 @@
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
-import { savedRoutes } from '@/lib/data';
+import { savedRoutes, bikes } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share } from 'lucide-react';
+import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as BikeIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import MapView from '@/components/plan/map-view';
 import type { SavedRoute } from '@/lib/types';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
-function PlanDetailClient({ route }: { route: SavedRoute }) {
+function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
   const router = useRouter();
+  const { toast } = useToast();
+  const [route, setRoute] = useState(initialRoute);
 
   const waypoints = route.mapPoints.split(',').map(p => p.trim());
 
@@ -35,6 +40,20 @@ function PlanDetailClient({ route }: { route: SavedRoute }) {
 
     return url;
   }
+
+  const handleBikeSelection = (selectedBikeId: string) => {
+    const routeIndex = savedRoutes.findIndex(r => r.id === route.id);
+    if (routeIndex !== -1) {
+      savedRoutes[routeIndex].bikeId = selectedBikeId;
+      setRoute({ ...route, bikeId: selectedBikeId });
+
+      const selectedBike = bikes.find(b => b.id === selectedBikeId);
+      toast({
+        title: "Bike Assigned",
+        description: `This route has been assigned to your ${selectedBike?.brand} ${selectedBike?.model}.`,
+      });
+    }
+  };
 
   const googleMapsUrl = generateGoogleMapsUrl(waypoints);
 
@@ -108,7 +127,7 @@ function PlanDetailClient({ route }: { route: SavedRoute }) {
                 </CardContent>
             </Card>
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 space-y-8">
              <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -127,6 +146,28 @@ function PlanDetailClient({ route }: { route: SavedRoute }) {
                             </div>
                         ))}
                    </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <BikeIcon className="w-5 h-5 text-primary" /> Assign to Bike
+                    </CardTitle>
+                    <CardDescription>Select which bike you'll use for this route.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Select onValueChange={handleBikeSelection} value={route.bikeId}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a bike..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {bikes.map(bike => (
+                                <SelectItem key={bike.id} value={bike.id}>
+                                    {bike.brand} {bike.model} ({bike.year})
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </CardContent>
             </Card>
         </div>
