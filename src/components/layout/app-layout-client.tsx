@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Plus } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -57,11 +57,7 @@ function MobileBottomNav() {
           const isActive = pathname === item.href || (item.href !== '/home' && pathname.startsWith(item.href));
           return (
             <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
-              {isActive ? (
-                <item.icon className="w-6 h-6 text-primary" style={{fill: 'currentColor'}} />
-              ) : (
-                <item.icon className="w-6 h-6 text-muted-foreground" />
-              )}
+                <item.icon className={cn("w-6 h-6", isActive ? 'text-primary' : 'text-muted-foreground')} />
             </Link>
           );
         })}
@@ -90,14 +86,14 @@ function MobileHeader() {
                             <SheetHeader className="p-4 border-b">
                                 <SheetTitle className="sr-only">Main Menu</SheetTitle>
                                 <div className="flex items-center gap-3">
-                                    <Avatar>
+                                    <Avatar className="w-10 h-10">
                                         <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
                                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <Link href="/profile">
+                                        <Link href="/profile" className="block">
                                             <p className="font-bold">{user.name}</p>
-                                            <p className="text-xs text-muted-foreground">View Profile</p>
+                                            <p className="text-xs text-muted-foreground hover:underline">View Profile</p>
                                         </Link>
                                     </div>
                                 </div>
@@ -130,8 +126,10 @@ function MobileHeader() {
                     </Link>
                 </div>
                 <div className="flex justify-end">
-                     <Button variant="ghost" size="icon">
-                        <Settings className="w-5 h-5" />
+                     <Button variant="ghost" size="icon" asChild>
+                        <Link href="/settings">
+                            <Settings className="w-5 h-5" />
+                        </Link>
                     </Button>
                 </div>
             </div>
@@ -228,6 +226,12 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                                 <Link href="/profile">
                                     <User className="mr-2 h-4 w-4" />
                                     <span>View Profile</span>
+                                </Link>
+                            </DropdownMenuItem>
+                             <DropdownMenuItem asChild>
+                                <Link href="/settings">
+                                    <Settings className="mr-2 h-4 w-4" />
+                                    <span>Settings</span>
                                 </Link>
                             </DropdownMenuItem>
                             <LoginPromptDialog>
