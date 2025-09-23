@@ -15,15 +15,16 @@ import {
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package, Plus } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package, Plus, ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { users } from '@/lib/data';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -76,6 +77,7 @@ function MobileBottomNav() {
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const user = users[0];
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
   const isMobile = useIsMobile();
@@ -157,14 +159,45 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b h-16 md:hidden">
-           <h1 className="text-lg font-semibold">RouteRider</h1>
-          <div className="flex items-center gap-4">
-             <Avatar className="w-8 h-8">
-                <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-            </Avatar>
-          </div>
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden">
+            <div className="grid grid-cols-3 items-center h-full px-4">
+                <div className="flex justify-start">
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="w-5 h-5" />
+                    </Button>
+                </div>
+                <div className="flex justify-center">
+                    <Link href="/home" className="flex items-center gap-2 font-bold text-lg">
+                        <Icons.logo className="w-6 h-6 text-primary" />
+                        <span>RouteRider</span>
+                    </Link>
+                </div>
+                <div className="flex justify-end">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Avatar className="w-8 h-8 cursor-pointer">
+                                <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-48" align="end">
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                             <DropdownMenuSeparator />
+                             <DropdownMenuGroup>
+                                <DropdownMenuItem>
+                                    View Profile
+                                </DropdownMenuItem>
+                                <LoginPromptDialog>
+                                    <DropdownMenuItem>
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        <span>Log out</span>
+                                    </DropdownMenuItem>
+                                </LoginPromptDialog>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
         </header>
         {children}
         {isMobile && <MobileBottomNav />}
