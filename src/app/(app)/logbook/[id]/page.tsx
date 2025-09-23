@@ -1,6 +1,4 @@
 
-'use client';
-
 import { adventurePosts, users, savedRoutes } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -10,15 +8,10 @@ import { UserPlus, Image as ImageIcon, Video, ThumbsUp } from "lucide-react";
 import Image from "next/image";
 import MapView from "@/components/plan/map-view";
 import { notFound } from "next/navigation";
+import type { AdventurePost } from "@/lib/types";
 import { useState } from "react";
 
-export default function AdventureLogPage({ params }: { params: { id: string } }) {
-  const [log] = useState(() => adventurePosts.find(p => p.adventureLogId === params.id));
-
-  if (!log) {
-    notFound();
-  }
-
+function AdventureLogClient({ log }: { log: AdventurePost }) {
   // Find a related route to display on map. This is a mock association.
   const route = savedRoutes.find(r => r.id === `route-${log.id.split('-')[1]}`) ?? savedRoutes[0];
   const waypoints = route.mapPoints.split(',').map(p => p.trim());
@@ -129,5 +122,15 @@ export default function AdventureLogPage({ params }: { params: { id: string } })
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
+}
+
+export default function AdventureLogPage({ params }: { params: { id: string } }) {
+  const log = adventurePosts.find(p => p.adventureLogId === params.id);
+
+  if (!log) {
+    notFound();
+  }
+
+  return <AdventureLogClient log={log} />;
 }
