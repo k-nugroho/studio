@@ -8,7 +8,7 @@ import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Check, Hammer } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer } from "lucide-react"
 import type { Bike, SavedRoute, Todo } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -30,7 +30,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
   const customizationsToShow = customizations.slice(0, 3);
 
   const getStatusColor = (dueDate: string | number, type: string) => {
-    if (type === 'STNK') {
+    if (type === 'STNK' || type === 'Insurance') {
         const due = new Date(dueDate as string);
         const now = new Date();
         const diffDays = (due.getTime() - now.getTime()) / (1000 * 3600 * 24);
@@ -379,5 +379,3 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
 
   return <BikeDetailClient bike={bike} relatedRoutes={relatedRoutes} />;
 }
-
-    
