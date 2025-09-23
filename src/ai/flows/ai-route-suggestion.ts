@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateRouteSuggestionInputSchema = z.object({
-  prompt: z.string().describe('The user\'s request for a route suggestion.'),
+  prompt: z.string().describe("The user's request for a route suggestion."),
   bikeDetails: z
     .string()
     .describe('The details of the bike that will be used for the ride.'),
@@ -23,12 +23,19 @@ const GenerateRouteSuggestionInputSchema = z.object({
 export type GenerateRouteSuggestionInput = z.infer<typeof GenerateRouteSuggestionInputSchema>;
 
 const GenerateRouteSuggestionOutputSchema = z.object({
+  name: z.string().describe('A catchy and descriptive name for the route.'),
   routeDescription: z
     .string()
     .describe('A detailed description of the suggested route.'),
   mapPoints: z
     .string()
     .describe('A list of waypoints to define route to be used in google maps.'),
+  estimatedDistanceKm: z
+    .number()
+    .describe('The estimated total distance of the route in kilometers.'),
+  estimatedTimeMin: z
+    .number()
+    .describe('The estimated total time for the ride in minutes.'),
   estimatedFuelConsumption: z
     .number()
     .describe('The estimated fuel consumption for the route in liters.'),
@@ -62,7 +69,7 @@ const prompt = ai.definePrompt({
   
   Please tailor the route based on all this information. For example, if the bike is a sports bike, suggest routes with more winding roads. If the rider prefers a relaxed pace, suggest scenic and less challenging routes.
 
-  Provide a detailed routeDescription, list of comma separated mapPoints, estimatedFuelConsumption, and notableSpots.`,
+  Provide a catchy route name, a detailed routeDescription, a comma-separated list of mapPoints, estimatedDistanceKm, estimatedTimeMin, estimatedFuelConsumption, and a summary of notableSpots.`,
 });
 
 const generateRouteSuggestionFlow = ai.defineFlow(

@@ -11,8 +11,11 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import type { GenerateRouteSuggestionOutput } from "@/ai/flows/ai-route-suggestion"
-import { Map, Pin, Fuel, GlassWater, ArrowLeft, Bot } from "lucide-react"
+import { Map, Pin, Fuel, GlassWater, ArrowLeft, Bot, Save } from "lucide-react"
 import MapView from "./map-view";
+import { savedRoutes } from "@/lib/data";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 interface AiRouteSuggestionProps {
   suggestion: GenerateRouteSuggestionOutput;
@@ -21,15 +24,39 @@ interface AiRouteSuggestionProps {
 
 export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSuggestionProps) {
   const waypoints = suggestion.mapPoints.split(',').map(p => p.trim());
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleSaveRoute = () => {
+    const newRoute = {
+      id: `route-${Date.now()}`,
+      name: suggestion.name,
+      description: suggestion.routeDescription,
+      distanceKm: suggestion.estimatedDistanceKm,
+      estimatedTimeMin: suggestion.estimatedTimeMin,
+      mapPoints: suggestion.mapPoints,
+      createdBy: 'ai' as const,
+      createdAt: new Date().toISOString(),
+    };
+
+    savedRoutes.unshift(newRoute);
+
+    toast({
+      title: "Route Saved!",
+      description: `"${suggestion.name}" has been added to your plan list.`,
+    });
+
+    router.push(`/plan/${newRoute.id}`);
+  };
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-2">
-            <Bot className="w-6 h-6 text-primary" />
+        <div className="flex items-start gap-3">
+            <Bot className="w-8 h-8 text-primary flex-shrink-0" />
             <div>
-                <CardTitle>Your AI-Generated Route</CardTitle>
-                <CardDescription>Here's a route we think you'll love.</CardDescription>
+                <CardTitle>{suggestion.name}</CardTitle>
+                <CardDescription>Here's the AI-generated route we think you'll love.</CardDescription>
             </div>
         </div>
       </CardHeader>
@@ -42,20 +69,34 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
         <div className="h-64 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
           <MapView waypoints={waypoints} />
         </div>
-
-        <div className="grid grid-cols-2 gap-4">
+        
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             <div className="flex items-start gap-3">
                 <Fuel className="w-5 h-5 mt-1 text-primary" />
                 <div>
                     <h4 className="font-semibold">Est. Fuel</h4>
-                    <p className="text-sm text-muted-foreground">{suggestion.estimatedFuelConsumption} liters</p>
+                    <p className="text-muted-foreground">{suggestion.estimatedFuelConsumption} L</p>
+                </div>
+            </div>
+            <div className="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 mt-1 text-primary"><path d="M4 15.5A3.5 3.5 0 0 1 7.5 12h9a3.5 3.5 0 0 1 0 7h-9A3.5 3.5 0 0 1 4 15.5Z"/><path d="m13 5 3 3 3-3"/></svg>
+                <div>
+                    <h4 className="font-semibold">Est. Distance</h4>
+                    <p className="text-muted-foreground">{suggestion.estimatedDistanceKm} km</p>
+                </div>
+            </div>
+             <div className="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 mt-1 text-primary"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <div>
+                    <h4 className="font-semibold">Est. Time</h4>
+                    <p className="text-muted-foreground">{suggestion.estimatedTimeMin} min</p>
                 </div>
             </div>
             <div className="flex items-start gap-3">
                 <Pin className="w-5 h-5 mt-1 text-primary"/>
                 <div>
                     <h4 className="font-semibold">Notable Spots</h4>
-                    <p className="text-sm text-muted-foreground">{suggestion.notableSpots}</p>
+                    <p className="text-muted-foreground">{suggestion.notableSpots}</p>
                 </div>
             </div>
         </div>
@@ -65,8 +106,8 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
             <ArrowLeft className="w-4 h-4 mr-2" />
             Generate Another
         </Button>
-        <Button>
-            <GlassWater className="w-4 h-4 mr-2" />
+        <Button onClick={handleSaveRoute}>
+            <Save className="w-4 h-4 mr-2" />
             Save to My Routes
         </Button>
       </CardFooter>
