@@ -293,16 +293,18 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
               <div className="space-y-4">
                   {activeMaintenance.slice(0, 3).map(item => {
                       return (
-                      <div key={item.id} className="flex items-start gap-4 p-3 border rounded-lg">
-                          <div className="flex-1 space-y-1">
-                            <div className="flex justify-between items-center">
-                                <p className="font-semibold">{item.type}</p>
-                                {getStatusBadge(item.status)}
+                      <Link key={item.id} href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="block">
+                        <div className="flex items-start gap-4 p-3 border rounded-lg hover:bg-muted/50">
+                            <div className="flex-1 space-y-1">
+                              <div className="flex justify-between items-center">
+                                  <p className="font-semibold">{item.type}</p>
+                                  {getStatusBadge(item.status)}
+                              </div>
+                              <p className="text-xs text-muted-foreground">Planned for: <FormattedDate dateString={item.plannedDate} /></p>
+                              {item.planNotes && <p className="text-sm text-muted-foreground">{item.planNotes}</p>}
                             </div>
-                            <p className="text-xs text-muted-foreground">Planned for: <FormattedDate dateString={item.plannedDate} /></p>
-                            {item.planNotes && <p className="text-sm text-muted-foreground">{item.planNotes}</p>}
-                          </div>
-                      </div>
+                        </div>
+                      </Link>
                   )})}
                    {activeMaintenance.length > 3 && (
                         <div className="pt-2">
