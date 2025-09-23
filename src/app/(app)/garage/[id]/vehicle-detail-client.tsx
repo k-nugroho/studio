@@ -2,11 +2,11 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, vehicles } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, ListChecks, History, Notebook, ChevronRight, Route, CircleAlert } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, History, Notebook, Route, CircleAlert } from "lucide-react"
 import type { Vehicle, SavedRoute, Todo, Workshop, Maintenance } from "@/lib/types";
 import { useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,7 +17,6 @@ import { db } from "@/lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
-import { Separator } from "@/components/ui/separator";
 
 export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const router = useRouter();
@@ -30,7 +29,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
   
   const urgentTodosCount = todos.filter(t => t.isUrgent && !t.isDone).length;
-  const doneTodosCount = todos.filter(t => t.isDone).length;
 
   const customizationsToShow = customizations.slice(0, 3);
   const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
@@ -38,12 +36,16 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   
   useEffect(() => {
     if (!vehicle.id) return;
-    const q = query(collection(db, "savedRoutes"), where("vehicleId", "==", vehicle.id));
-    const unsub = onSnapshot(q, (snapshot) => {
-      const routesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavedRoute));
-      setRelatedRoutes(routesData);
-    });
-    return () => unsub();
+    try {
+        const q = query(collection(db, "savedRoutes"), where("vehicleId", "==", vehicle.id));
+        const unsub = onSnapshot(q, (snapshot) => {
+          const routesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavedRoute));
+          setRelatedRoutes(routesData);
+        });
+        return () => unsub();
+    } catch(e) {
+        console.warn("Could not connect to Firestore for live route updates.");
+    }
   }, [vehicle.id]);
 
 
@@ -76,10 +78,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const getWorkshop = (workshopId?: string): Workshop | undefined => {
     if (!workshopId) return undefined;
     return workshops.find(w => w.id === workshopId);
-  }
-
-  const generateGoogleMapsUrl = (address: string) => {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   }
 
   const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
@@ -245,13 +243,13 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         </div>
                     ))}
                      {todos.length > 3 && (
-                            <div className="pt-2">
-                                <Link href={`/garage/${vehicle.id}/todos`} className="text-sm font-semibold text-primary hover:underline flex items-center">
-                                    <MoreHorizontal className="w-4 h-4 mr-1" />
-                                    View all {todos.length} todos
-                                </Link>
-                            </div>
-                        )}
+                        <div className="pt-2">
+                            <Link href={`/garage/${vehicle.id}/todos`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                <MoreHorizontal className="w-4 h-4 mr-1" />
+                                View all {todos.length} todos
+                            </Link>
+                        </div>
+                    )}
                 </div>
                 ) : (
                     <div className="text-center py-4 border-2 border-dashed rounded-lg">

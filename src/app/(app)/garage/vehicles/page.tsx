@@ -3,27 +3,34 @@
 import { adminDb } from "@/lib/firebase-admin";
 import type { Vehicle } from "@/lib/types";
 import GarageClient from "../garage-client";
-import { vehicles } from "@/lib/data";
+import { vehicles as mockVehicles } from "@/lib/data";
 
 // This is now a Server Component
 export default async function VehiclesPage() {
   let initialVehicles: Vehicle[] = [];
 
   // Try fetching from Firestore, but fall back to mock data on error
+  // This approach ensures the page loads fast even if Firestore is slow or down.
   try {
+    // Only attempt to fetch from Firestore if adminDb was successfully initialized.
     if (adminDb) {
-      const vehiclesSnapshot = await adminDb.collection("vehicles").get();
-      initialVehicles = vehiclesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
+      const vehiclesSnapshot = await adminDb.collection("vehicles").orderBy("createdAt", "desc").get();
+      if (!vehiclesSnapshot.empty) {
+        initialVehicles = vehiclesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
+      } else {
+        // If the collection is empty, use mock data as a starting point.
+        initialVehles = mockVehicles;
+      }
     } else {
         // If adminDb is null, it means initialization failed. Use mock data.
-        console.log("Falling back to mock data for vehicles.");
-        initialVehicles = vehicles;
+        console.log("Firebase Admin not configured, falling back to mock data for vehicles.");
+        initialVehicles = mockVehicles;
     }
   } catch (error) {
     console.error("Failed to fetch vehicles from Firestore, falling back to mock data:", error);
-    initialVehicles = vehicles;
+    initialVehicles = mockVehicles;
   }
 
-  // Pass the server-fetched data to the client component as a prop
+  // Pass the server-fetched (or mock) data to the client component as a prop
   return <GarageClient initialVehicles={initialVehicles} />;
 }

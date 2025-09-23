@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -20,35 +21,44 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
   const { toast } = useToast();
 
   useEffect(() => {
-    try {
-        const unsub = onSnapshot(collection(db, "vehicles"), (snapshot) => {
-          const vehiclesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
-          setVehicles(vehiclesData);
-        }, (error) => {
-          console.warn("Firestore snapshot error, using initial server data.", error);
-          setVehicles(initialVehicles);
-        });
-        return () => unsub();
-    } catch (e) {
-        console.warn("Could not connect to Firestore for live updates.");
-        setVehicles(initialVehicles);
-    }
+    // The initial data is now passed from the server component,
+    // so we can rely on that and remove the direct firestore listener here
+    // to avoid potential double-fetching or hydration issues.
+    setVehicles(initialVehicles);
   }, [initialVehicles]);
 
+
   const handleAddVehicle = async (newVehicle: Omit<Vehicle, 'id' | 'ownerId'>) => {
+    // In a real app with auth, ownerId would be dynamic
+    const vehicleWithMeta = {
+      ...newVehicle,
+      ownerId: 'user-1',
+      createdAt: new Date().toISOString()
+    };
+
+    // Optimistically update UI
+    const tempId = `temp-${Date.now()}`;
+    setVehicles(prev => [...prev, { ...vehicleWithMeta, id: tempId }]);
+    
     try {
-      const docRef = await addDoc(collection(db, "vehicles"), {
-        ...newVehicle,
-        ownerId: 'user-1', 
-        createdAt: new Date().toISOString(),
-      });
-      setVehicles(prevVehicles => [...prevVehicles, { ...newVehicle, id: docRef.id, ownerId: 'user-1' }]);
+      // Try to add to Firestore if db is available
+      if (db) {
+        const docRef = await addDoc(collection(db, "vehicles"), vehicleWithMeta);
+        // Update vehicle with real ID from Firestore
+        setVehicles(prev => prev.map(v => v.id === tempId ? { ...vehicleWithMeta, id: docRef.id } : v));
+      } else {
+        // If no db, we're in fallback mode. The optimistic update is enough.
+        console.log("Running in fallback mode. Vehicle added to local state.");
+      }
+
       toast({
         title: "Vehicle Added",
-        description: `${newVehicle.brand} ${newVehicle.model} has been added to your garage.`,
+        description: `${newVehicle.brand} ${newVehicle.model} has been added.`,
       });
     } catch (error) {
       console.error("Error adding vehicle: ", error);
+      // Revert optimistic update on error
+      setVehicles(prev => prev.filter(v => v.id !== tempId));
       toast({
         variant: "destructive",
         title: "Error",
@@ -56,6 +66,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
       });
     }
   };
+
 
   return (
     <div className="space-y-8">
@@ -66,7 +77,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
                 Manage your vehicles and keep them in top shape.
             </p>
         </div>
-        <AddVehicleDialog>
+        <AddVehicleDialog onAddVehicle={handleAddVehicle}>
           <Button className="w-full md:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Add Vehicle
@@ -119,7 +130,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
                 <Bike className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
                 <h3 className="text-lg font-semibold">No Vehicles Yet</h3>
                 <p className="text-muted-foreground mb-4">Add your first vehicle to get started.</p>
-                <AddVehicleDialog>
+                <AddVehicleDialog onAddVehicle={handleAddVehicle}>
                     <Button>
                         <Plus className="w-4 h-4 mr-2" />
                         Add Vehicle
