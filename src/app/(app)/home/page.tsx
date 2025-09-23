@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -44,18 +43,8 @@ export default function HomePage() {
 
   const primaryVehicle = vehicles[0];
   const upcomingMaintenance = maintenanceItems
-    .filter((item) => item.vehicleId === primaryVehicle.id)
-    .sort((a, b) => {
-        // Simple sort: date-based items first, then km-based.
-        const aIsDate = typeof a.dueAtOrKm === 'string';
-        const bIsDate = typeof b.dueAtOrKm === 'string';
-        if (aIsDate && !bIsDate) return -1;
-        if (!aIsDate && bIsDate) return 1;
-        if (aIsDate && bIsDate) {
-            return new Date(a.dueAtOrKm as string).getTime() - new Date(b.dueAtOrKm as string).getTime();
-        }
-        return (a.dueAtOrKm as number) - (b.dueAtOrKm as number);
-    })[0];
+    .filter((item) => item.vehicleId === primaryVehicle.id && item.status !== 'Done')
+    .sort((a, b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime())[0];
   
   const urgentTodosCount = todos.filter(
     (t) => t.vehicleId === primaryVehicle.id && t.isUrgent && !t.isDone
@@ -119,9 +108,18 @@ export default function HomePage() {
                             <h3 className="font-semibold flex items-center gap-2"><Bell className="w-5 h-5"/>Next Service</h3>
                              <ChevronRight className="w-4 h-4 text-muted-foreground" />
                         </div>
-                        <p className="text-xl font-bold">{upcomingMaintenance.type}</p>
+                        {upcomingMaintenance ? (
+                            <>
+                                <p className="text-xl font-bold">{upcomingMaintenance.type}</p>
+                                <p className="text-xs text-muted-foreground">
+                                    Due on {format(new Date(upcomingMaintenance.plannedDate), 'd MMM yyyy')}
+                                </p>
+                            </>
+                        ) : (
+                            <p className="text-xl font-bold">No upcoming service</p>
+                        )}
                     </div>
-                    <p className="text-xs text-muted-foreground">Due at {typeof upcomingMaintenance.dueAtOrKm === 'number' ? `${upcomingMaintenance.dueAtOrKm.toLocaleString()} km` : format(new Date(upcomingMaintenance.dueAtOrKm), 'd MMM yyyy')}</p>
+                    {!upcomingMaintenance && <p className="text-xs text-muted-foreground">Your vehicle is up to date!</p>}
                 </div>
             </Link>
           </CardContent>
