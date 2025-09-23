@@ -17,11 +17,7 @@ interface AdventureCardProps {
 }
 
 export default function AdventureCard({ post }: AdventureCardProps) {
-  const [formattedDate, setFormattedDate] = useState('');
-
-  useEffect(() => {
-    setFormattedDate(format(new Date(post.createdAt), 'PP'));
-  }, [post.createdAt]);
+  const [formattedDate, setFormattedDate] = useState(() => format(new Date(post.createdAt), 'PP'));
 
   return (
     <Card className="overflow-hidden">
