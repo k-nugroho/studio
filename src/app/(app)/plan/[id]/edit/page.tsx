@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { savedRoutes } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CalendarIcon, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowDown, CalendarIcon, Plus, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -45,7 +45,7 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, move } = useFieldArray({
     control: form.control,
     name: "waypoints",
   });
@@ -151,15 +151,35 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
                             <FormControl>
                               <Input {...field} placeholder="e.g., Jakarta" />
                             </FormControl>
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="icon"
-                              onClick={() => remove(index)}
-                              disabled={fields.length <= 1}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <div className="flex gap-1">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => move(index, index - 1)}
+                                    disabled={index === 0}
+                                    >
+                                    <ArrowUp className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => move(index, index + 1)}
+                                    disabled={index === fields.length - 1}
+                                    >
+                                    <ArrowDown className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                onClick={() => remove(index)}
+                                disabled={fields.length <= 1}
+                                >
+                                <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
                           </div>
                           <FormMessage />
                         </FormItem>
