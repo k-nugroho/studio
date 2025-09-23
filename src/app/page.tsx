@@ -21,7 +21,7 @@ export default function Home() {
               </div>
               <div className="space-x-4">
                 <Button asChild>
-                  <Link href="/home">Get Started</Link>
+                  <Link href="/login">Get Started</Link>
                 </Button>
               </div>
             </div>

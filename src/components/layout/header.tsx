@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import LoginPromptDialog from '@/components/auth/login-prompt-dialog';
+import { useRouter } from 'next/navigation';
 
 export default function Header() {
+  const router = useRouter();
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
@@ -16,9 +17,7 @@ export default function Header() {
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-            <LoginPromptDialog>
-                <Button>Login</Button>
-            </LoginPromptDialog>
+            <Button onClick={() => router.push('/login')}>Login</Button>
         </div>
       </div>
     </header>
