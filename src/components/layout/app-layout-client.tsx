@@ -24,7 +24,7 @@ import { users } from '@/lib/data';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet';
 import { Separator } from '../ui/separator';
 
 const menuItems = [
@@ -44,7 +44,7 @@ const mobileMenuItems = [
   { href: '/plan', label: 'Plan', icon: Map },
   { href: '/ride', label: 'Ride', icon: Plus },
   { href: '/community', label: 'Community', icon: Users },
-  { href: '/profile', label: 'Profile', icon: User },
+  { href: '/garage', label: 'Garage', icon: Wrench },
 ];
 
 
@@ -52,12 +52,12 @@ function MobileBottomNav() {
   const pathname = usePathname();
   return (
     <div className="fixed bottom-0 left-0 right-0 h-16 bg-bottom-nav border-t border-bottom-nav z-50 md:hidden">
-      <div className="flex justify-around items-center h-full">
+      <div className="relative flex justify-around items-center h-full">
         {mobileMenuItems.map((item) => {
           const isActive = pathname.startsWith(item.href);
           return (
             <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center flex-1 h-full">
-                <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} fill={isActive ? 'currentColor' : 'none'} />
+                <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} strokeWidth={isActive ? 2.5 : 2} />
             </Link>
           );
         })}
