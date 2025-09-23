@@ -137,7 +137,7 @@ export const maintenanceItems: Maintenance[] = [
         vehicleId: 'vehicle-1',
         type: 'Checking',
         status: 'Not Yet',
-        plannedDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+        plannedDate: '2025-09-22T00:00:00.000Z',
         planNotes: 'Annual check for brakes, tires, and lights before long distance touring.',
     },
     {
@@ -145,7 +145,7 @@ export const maintenanceItems: Maintenance[] = [
         vehicleId: 'vehicle-1',
         type: 'Fixing',
         status: 'Ongoing',
-        plannedDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+        plannedDate: '2025-08-10T00:00:00.000Z',
         planNotes: 'Rear brake feels a bit spongy. Need to get it checked.',
         workshopId: 'ws-1',
     },
