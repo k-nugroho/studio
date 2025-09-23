@@ -1,19 +1,21 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations } from "@/lib/data"
+import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts } from "@/lib/data"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, Route } from "lucide-react"
 import type { Bike } from "@/lib/types";
 import { notFound } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import EditBikeDialog from "@/components/garage/edit-bike-dialog";
 import { useState } from "react";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import Link from "next/link";
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const bikeId = params.id;
@@ -24,6 +26,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bikeId);
   const todos = allTodos.filter(t => t.bikeId === bikeId);
   const customizations = allCustomizations.filter(c => c.bikeId === bikeId);
+  const relatedAdventures = adventurePosts.filter(p => p.bikeId === bikeId);
   
   if (!bike) {
     notFound();
@@ -52,42 +55,98 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
     return 'bg-green-500';
   }
 
+  const galleryImages = bike.gallery?.length ? bike.gallery : [bike.photoURL];
+
   return (
     <div className="space-y-8">
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-start justify-between">
                 <div>
-                    <CardTitle>{bike.brand} {bike.model} ({bike.year})</CardTitle>
-                    <CardDescription>
-                        Your primary ride.
+                    <CardTitle className="text-3xl">{bike.brand} {bike.model}</CardTitle>
+                    <CardDescription className="text-base">
+                        {bike.year}
                     </CardDescription>
                 </div>
                 <EditBikeDialog bike={bike} onUpdateBike={handleUpdateBike} />
             </CardHeader>
-            <CardContent className="grid md:grid-cols-2 gap-8">
-            <div className="relative aspect-video rounded-lg overflow-hidden">
-                <Image src={bike.photoURL} alt={`${bike.brand} ${bike.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
-            </div>
-            <div className="space-y-4">
-                <div className="flex justify-between items-baseline">
-                <span className="text-sm text-muted-foreground">Odometer</span>
-                <span className="font-bold text-lg">{bike.odometer.toLocaleString()} km</span>
+            <CardContent>
+                <div className="grid md:grid-cols-2 gap-8">
+                    <Carousel className="w-full">
+                        <CarouselContent>
+                            {galleryImages.map((url, index) => (
+                            <CarouselItem key={index}>
+                                <div className="relative aspect-video rounded-lg overflow-hidden">
+                                <Image src={url} alt={`${bike.brand} ${bike.model} gallery image ${index + 1}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                                </div>
+                            </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="left-4" />
+                        <CarouselNext className="right-4" />
+                    </Carousel>
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p className="text-muted-foreground">Odometer</p>
+                                <p className="font-semibold text-lg">{bike.odometer.toLocaleString()} km</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Fuel Type</p>
+                                <p className="font-semibold text-lg">{bike.fuelType}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Engine</p>
+                                <p className="font-semibold">{bike.specs?.engine || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Horsepower</p>
+                                <p className="font-semibold">{bike.specs?.horsepower ? `${bike.specs.horsepower} HP` : 'N/A'}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Torque</p>
+                                <p className="font-semibold">{bike.specs?.torque || 'N/A'}</p>
+                            </div>
+                             <div>
+                                <p className="text-muted-foreground">Urgent Fixes</p>
+                                 {urgentTodos > 0 ? (
+                                    <p className="font-semibold text-lg text-destructive">{urgentTodos} item(s)</p>
+                                ) : (
+                                    <p className="font-semibold text-lg text-green-500">All clear</p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <Separator />
-                <div className="flex justify-between items-baseline">
-                <span className="text-sm text-muted-foreground">Fuel Type</span>
-                <Badge variant="secondary">{bike.fuelType}</Badge>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Related Adventures</CardTitle>
+                    <CardDescription>See all the trips you've taken with this bike.</CardDescription>
                 </div>
-                <Separator />
-                <div className="flex justify-between items-baseline">
-                    <span className="text-sm text-muted-foreground">Fixing Todos</span>
-                    {urgentTodos > 0 ? (
-                        <span className="font-bold text-red-500">{urgentTodos} Urgent</span>
-                    ) : (
-                        <span className="font-bold text-green-500">All clear</span>
-                    )}
-                </div>
-            </div>
+            </CardHeader>
+            <CardContent>
+                {relatedAdventures.length > 0 ? (
+                    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        {relatedAdventures.map(post => (
+                        <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
+                            <Card className="overflow-hidden h-full group">
+                                <div className="relative aspect-video">
+                                    <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                                </div>
+                                <CardContent className="p-3">
+                                    <p className="font-semibold text-sm truncate">{post.caption}</p>
+                                    <p className="text-xs text-muted-foreground">{format(new Date(post.createdAt), 'MMM d, yyyy')}</p>
+                                </CardContent>
+                            </Card>
+                        </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">No adventures logged with this bike yet.</p>
+                )}
             </CardContent>
         </Card>
 

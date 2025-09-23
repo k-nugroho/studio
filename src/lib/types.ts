@@ -18,6 +18,12 @@ export type Bike = {
   fuelType: 'Pertamax' | 'Pertalite' | 'Solar';
   odometer: number;
   photoURL: string;
+  gallery?: string[];
+  specs?: {
+    engine: string;
+    horsepower: number;
+    torque: string;
+  }
 };
 
 export type Maintenance = {
@@ -66,6 +72,7 @@ export type AdventurePost = {
   id: string;
   adventureLogId: string;
   author: User;
+  bikeId?: string;
   mediaURL: string;
   type: 'photo' | 'video';
   caption: string;

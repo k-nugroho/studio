@@ -38,6 +38,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-1',
     adventureLogId: 'adv-1',
     author: users[0],
+    bikeId: 'bike-1',
     mediaURL: 'https://picsum.photos/seed/post1/600/800',
     type: 'photo',
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
@@ -54,6 +55,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-2',
     adventureLogId: 'adv-2',
     author: users[1],
+    bikeId: 'bike-1',
     mediaURL: 'https://picsum.photos/seed/post2/600/800',
     type: 'photo',
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
@@ -95,6 +97,17 @@ export const bikes: Bike[] = [
         fuelType: 'Pertamax',
         odometer: 15000,
         photoURL: 'https://picsum.photos/seed/bike1/600/400',
+        gallery: [
+            'https://picsum.photos/seed/bike1-g1/800/600',
+            'https://picsum.photos/seed/bike1-g2/800/600',
+            'https://picsum.photos/seed/bike1-g3/800/600',
+            'https://picsum.photos/seed/bike1-g4/800/600',
+        ],
+        specs: {
+            engine: '155cc, Liquid-cooled, 4-stroke, SOHC, VVA',
+            horsepower: 15.2,
+            torque: '13.9 Nm @ 6500 rpm'
+        }
     }
 ];
 
