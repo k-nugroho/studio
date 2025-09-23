@@ -97,8 +97,10 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                                 <Badge variant="secondary" className="capitalize mt-1">{customization.type}</Badge>
                             </div>
                              <div className="flex gap-2 flex-shrink-0 ml-4">
-                                <Button variant="outline" size="icon" disabled>
+                                <Button variant="outline" size="icon" asChild>
+                                  <Link href={`/garage/${vehicle.id}/customizations/${customization.id}/edit`}>
                                     <Pencil className="w-4 h-4" />
+                                  </Link>
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
