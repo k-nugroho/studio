@@ -1,0 +1,164 @@
+import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot } from './types';
+
+export const users: User[] = [
+  {
+    uid: 'user-1',
+    name: 'Budi Santoso',
+    photoURL: 'https://picsum.photos/seed/user1/200/200',
+    email: 'budi@rouerider.com',
+    ridingStyle: 'Touring',
+    followers: [],
+    following: [],
+    createdAt: new Date().toISOString(),
+  },
+  {
+    uid: 'user-2',
+    name: 'Citra Lestari',
+    photoURL: 'https://picsum.photos/seed/user2/200/200',
+    email: 'citra@rouerider.com',
+    ridingStyle: 'Commuter',
+    followers: [],
+    following: [],
+    createdAt: new Date().toISOString(),
+  },
+  {
+    uid: 'user-3',
+    name: 'Agus Wijaya',
+    photoURL: 'https://picsum.photos/seed/user3/200/200',
+    email: 'agus@rouerider.com',
+    ridingStyle: 'Off-road',
+    followers: [],
+    following: [],
+    createdAt: new Date().toISOString(),
+  },
+];
+
+export const adventurePosts: AdventurePost[] = [
+  {
+    id: 'post-1',
+    adventureLogId: 'adv-1',
+    author: users[0],
+    mediaURL: 'https://picsum.photos/seed/post1/600/800',
+    type: 'photo',
+    caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
+    createdAt: '2024-07-20T08:00:00Z',
+    likeCount: 152,
+    commentCount: 12,
+    routeStats: {
+      distanceKm: 120,
+      durationMin: 180,
+      avgKph: 40,
+    },
+  },
+  {
+    id: 'post-2',
+    adventureLogId: 'adv-2',
+    author: users[1],
+    mediaURL: 'https://picsum.photos/seed/post2/600/800',
+    type: 'photo',
+    caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
+    createdAt: '2024-07-19T18:30:00Z',
+    likeCount: 230,
+    commentCount: 25,
+    routeStats: {
+      distanceKm: 85,
+      durationMin: 150,
+      avgKph: 34,
+    },
+  },
+  {
+    id: 'post-3',
+    adventureLogId: 'adv-3',
+    author: users[2],
+    mediaURL: 'https://picsum.photos/seed/post3/600/800',
+    type: 'photo',
+    caption: 'Keliling kota malam-malam, cari angin segar. Jakarta tidak pernah tidur! 🌃 #NightRide #CityScape',
+    createdAt: '2024-07-18T22:15:00Z',
+    likeCount: 98,
+    commentCount: 8,
+    routeStats: {
+      distanceKm: 45,
+      durationMin: 90,
+      avgKph: 30,
+    },
+  },
+];
+
+
+export const bikes: Bike[] = [
+    {
+        id: 'bike-1',
+        ownerId: 'user-1',
+        brand: 'Yamaha',
+        model: 'NMAX',
+        year: 2022,
+        fuelType: 'Pertamax',
+        odometer: 15000,
+        photoURL: 'https://picsum.photos/seed/bike1/600/400',
+    }
+];
+
+export const maintenanceItems: Maintenance[] = [
+    {
+        id: 'maint-1',
+        bikeId: 'bike-1',
+        type: 'Oil Change',
+        dueAtOrKm: 16000,
+        lastDoneAtOrKm: 12000,
+        notes: 'Next service at official dealer',
+    },
+    {
+        id: 'maint-2',
+        bikeId: 'bike-1',
+        type: 'Tires',
+        dueAtOrKm: 20000,
+        lastDoneAtOrKm: 0,
+        notes: 'Check tire pressure weekly',
+    },
+    {
+        id: 'maint-3',
+        bikeId: 'bike-1',
+        type: 'STNK',
+        dueAtOrKm: '2025-03-15',
+        lastDoneAtOrKm: '2024-03-15',
+        notes: 'Annual tax',
+    }
+];
+
+export const favoriteSpots: FavoriteSpot[] = [
+    {
+        id: 'spot-1',
+        ownerId: 'user-1',
+        spot: {
+            name: 'Kopi Klotok',
+            category: 'cafe',
+            geo: { lat: -7.756, lng: 110.424 },
+            photoURL: 'https://picsum.photos/seed/spot1/200/200',
+            notes: 'Great view and traditional coffee.'
+        },
+        createdAt: new Date().toISOString()
+    },
+    {
+        id: 'spot-2',
+        ownerId: 'user-1',
+        spot: {
+            name: 'Warungboto',
+            category: 'scenic',
+            geo: { lat: -7.810, lng: 110.386 },
+            photoURL: 'https://picsum.photos/seed/spot2/200/200',
+            notes: 'Historic site, good for photos.'
+        },
+        createdAt: new Date().toISOString()
+    },
+    {
+        id: 'spot-3',
+        ownerId: 'user-1',
+        spot: {
+            name: 'Shell Pluit',
+            category: 'gas',
+            geo: { lat: -6.125, lng: 106.786 },
+            photoURL: 'https://picsum.photos/seed/spot3/200/200',
+        },
+        createdAt: new Date().toISOString()
+    }
+];

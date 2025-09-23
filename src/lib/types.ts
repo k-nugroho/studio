@@ -1,0 +1,75 @@
+export type User = {
+  uid: string;
+  name: string;
+  photoURL: string;
+  email: string;
+  ridingStyle?: string;
+  followers: string[];
+  following: string[];
+  createdAt: string;
+};
+
+export type Bike = {
+  id: string;
+  ownerId: string;
+  brand: string;
+  model: string;
+  year: number;
+  fuelType: 'Pertamax' | 'Pertalite' | 'Solar';
+  odometer: number;
+  photoURL: string;
+};
+
+export type Maintenance = {
+  id: string;
+  bikeId: string;
+  type: 'Oil Change' | 'Chain' | 'Tires' | 'STNK' | 'Insurance';
+  dueAtOrKm: number | string;
+  lastDoneAtOrKm: number | string;
+  notes?: string;
+  workshopId?: string;
+};
+
+export type AdventureLog = {
+  id: string;
+  ownerId: string;
+  title: string;
+  coverPhoto: string;
+  storyText: string;
+  mapSummary: {
+    totalKm: number;
+    days: number;
+  };
+  visibility: 'private' | 'friends' | 'public';
+  createdAt: string;
+};
+
+export type AdventurePost = {
+  id: string;
+  adventureLogId: string;
+  author: User;
+  mediaURL: string;
+  type: 'photo' | 'video';
+  caption: string;
+  createdAt: string;
+  likeCount: number;
+  commentCount: number;
+  routeStats: {
+    distanceKm: number;
+    durationMin: number;
+    avgKph: number;
+  };
+};
+
+export type FavoriteSpot = {
+    id: string;
+    ownerId: string;
+    spot: {
+      name: string;
+      category: 'gas' | 'cafe' | 'mosque' | 'workshop' | 'scenic';
+      geo: { lat: number; lng: number };
+      photoURL: string;
+      notes?: string;
+    };
+    createdAt: string;
+}
