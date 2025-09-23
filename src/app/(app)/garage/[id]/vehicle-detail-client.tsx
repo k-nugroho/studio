@@ -84,37 +84,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
 
   const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
 
-  const summaryItems = [
-    { 
-      href: `/garage/${vehicle.id}/todos`, 
-      icon: ListChecks, 
-      title: "Todos", 
-      stat: `${todos.length}`, 
-      subtitle: `${urgentTodosCount} urgent, ${doneTodosCount} done` 
-    },
-    { 
-      href: `/garage/${vehicle.id}/maintenance`, 
-      icon: Wrench, 
-      title: "Maintenance", 
-      stat: `${maintenanceItems.length}`, 
-      subtitle: `${activeMaintenance.length} upcoming, ${historyMaintenanceCount} done` 
-    },
-    { 
-      href: `/garage/${vehicle.id}/customizations`, 
-      icon: Settings, 
-      title: "Customizations", 
-      stat: `${customizations.length}`, 
-      subtitle: "parts installed" 
-    },
-    { 
-      href: `/logbook`, 
-      icon: Notebook, 
-      title: "Adventures", 
-      stat: `${relatedAdventures.length}`, 
-      subtitle: "journeys taken" 
-    },
-  ];
-
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
@@ -191,32 +160,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </CardContent>
         </Card>
         
-        <Card>
-            <CardHeader>
-                <CardTitle>Vehicle Summary</CardTitle>
-                <CardDescription>An overview of everything related to your {vehicle.brand} {vehicle.model}.</CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-                <div className="divide-y">
-                    {summaryItems.map((item, index) => (
-                        <Link key={index} href={item.href} className="block hover:bg-muted/50">
-                            <div className="flex items-center p-4">
-                                <item.icon className="w-6 h-6 mr-4 text-primary"/>
-                                <div className="flex-grow">
-                                    <h3 className="font-semibold">{item.title}</h3>
-                                    <p className="text-sm text-muted-foreground">{item.subtitle}</p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <p className="text-lg font-bold">{item.stat}</p>
-                                    <ChevronRight className="w-4 h-4 text-muted-foreground"/>
-                                </div>
-                            </div>
-                        </Link>
-                    ))}
-                </div>
-            </CardContent>
-        </Card>
-
         <div className="grid lg:grid-cols-2 gap-8">
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -274,7 +217,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <CardTitle>Fixing Todos</CardTitle>
-                        <CardDescription>Track urgent and non-urgent repairs.</CardDescription>
+                        <CardDescription>You have {todos.length} tasks, {urgentTodosCount} are urgent.</CardDescription>
                     </div>
                      <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/todos`}>
@@ -324,8 +267,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         <Card>
           <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                  <CardTitle>Maintenance Plans</CardTitle>
-                  <CardDescription>Keep track of all your vehicle's service needs.</CardDescription>
+                  <CardTitle>Maintenance</CardTitle>
+                  <CardDescription>{activeMaintenance.length} upcoming plans and {historyMaintenanceCount} logs in history.</CardDescription>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <Button asChild className="flex-1 sm:flex-none">
@@ -386,8 +329,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <CardTitle>Related Route Plans</CardTitle>
-                    <CardDescription>Routes you have planned for this vehicle.</CardDescription>
+                    <CardTitle>Route Plans</CardTitle>
+                    <CardDescription>You have {relatedRoutes.length} routes planned for this vehicle.</CardDescription>
                 </div>
                  <Button asChild>
                     <Link href="/plan">
@@ -423,9 +366,15 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <CardTitle>Related Adventures</CardTitle>
-                    <CardDescription>See all the trips you've taken with this vehicle.</CardDescription>
+                    <CardTitle>Adventures</CardTitle>
+                    <CardDescription>You've taken this vehicle on {relatedAdventures.length} logged adventures.</CardDescription>
                 </div>
+                 <Button asChild variant="outline">
+                    <Link href="/logbook">
+                        <Notebook className="w-4 h-4 mr-2" />
+                        View Logbook
+                    </Link>
+                </Button>
             </CardHeader>
             <CardContent>
                 {relatedAdventures.length > 0 ? (
@@ -453,6 +402,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         </Card>
     </div>
   )
-}
 
     
