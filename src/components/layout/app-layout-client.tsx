@@ -1,3 +1,4 @@
+
 'use client';
 import {
   SidebarProvider,
@@ -16,34 +17,73 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package, Plus } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { users } from '@/lib/data';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/ride', label: 'Ride', icon: Bike },
   { href: '/plan', label: 'Plan', icon: Map },
-  { href: '/logbook', label: 'Logbook', icon: BookOpen },
+  { href: '/ride', label: 'Ride', icon: Bike, isCentral: true },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
     { href: '/garage/customizations', label: 'Customizations', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
-  { href: '/spots', label: 'Favorite Spots', icon: Heart },
 ];
+
+const mobileMenuItems = [
+  { href: '/home', label: 'Home', icon: Home },
+  { href: '/plan', label: 'Plan', icon: Map },
+  { href: '/ride', label: 'Ride', icon: Plus, isCentral: true },
+  { href: '/community', label: 'Community', icon: Users },
+  { href: '/garage', label: 'Garage', icon: Wrench },
+];
+
+
+function MobileBottomNav() {
+  const pathname = usePathname();
+  return (
+    <div className="fixed bottom-0 left-0 right-0 h-16 bg-bottom-nav border-t border-bottom-nav z-50 md:hidden">
+      <div className="flex justify-around items-center h-full">
+        {mobileMenuItems.map((item) => {
+          const isActive = pathname.startsWith(item.href);
+          if (item.isCentral) {
+            return (
+              <Button key={item.href} asChild size="lg" className="w-16 h-16 rounded-full absolute -top-8 shadow-lg">
+                 <Link href={item.href}>
+                    <item.icon className="w-8 h-8" />
+                 </Link>
+              </Button>
+            );
+          }
+          return (
+            <Link href={item.href} key={item.href} className="flex flex-col items-center justify-center text-xs gap-1 flex-1 h-full">
+                <item.icon className={cn("w-6 h-6", isActive ? "text-primary" : "text-muted-foreground")} />
+                <span className={cn("text-xs", isActive ? "text-primary font-semibold" : "text-muted-foreground")}>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const user = users[0];
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
+  const isMobile = useIsMobile();
 
   return (
     <SidebarProvider>
-      <Sidebar side="left" variant="sidebar" collapsible="icon">
+      <Sidebar side="left" variant="sidebar" collapsible="icon" className="hidden md:block">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2 justify-center group-data-[collapsible=icon]:justify-center">
             <Link href="/home" className="flex items-center gap-2">
@@ -56,7 +96,9 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {menuItems.map((item) => (
+            {menuItems.map((item) => {
+              if (item.isCentral) return null;
+              return (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
@@ -88,7 +130,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                   </SidebarMenuSub>
                 )}
               </SidebarMenuItem>
-            ))}
+            )})}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -117,15 +159,16 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center justify-between p-4 border-b h-16 md:hidden">
-          <div className="md:hidden">
-            <SidebarTrigger />
-          </div>
-           <h1 className="text-lg font-semibold md:hidden">RouteRider</h1>
+           <h1 className="text-lg font-semibold">RouteRider</h1>
           <div className="flex items-center gap-4">
-             {/* Logged in user avatar could go here for mobile top bar */}
+             <Avatar className="w-8 h-8">
+                <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+            </Avatar>
           </div>
         </header>
         {children}
+        {isMobile && <MobileBottomNav />}
       </SidebarInset>
     </SidebarProvider>
   );
