@@ -15,7 +15,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, Heart, LogOut } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 
@@ -26,6 +26,7 @@ const menuItems = [
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench },
   { href: '/spots', label: 'Favorite Spots', icon: Heart },
+  { href: '/logbook', label: 'Logbook', icon: BookOpen },
 ];
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
@@ -50,7 +51,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={{children: item.label, side: 'right'}}
                 >
                   <Link href={item.href}>
