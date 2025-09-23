@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -35,7 +35,10 @@ const menuItems = [
     { href: '/plan/list', label: 'Plan List', icon: List },
   ] },
   { href: '/ride', label: 'Ride', icon: Bike, isCentral: true },
-  { href: '/community', label: 'Community', icon: Users },
+  { href: '/community', label: 'Community', icon: Users, subItems: [
+    { href: '/community', label: 'Feed', icon: Newspaper },
+    { href: '/community/friends', label: 'Friends', icon: UserPlus },
+  ] },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
     { href: '/garage/customizations', label: 'Customizations', icon: Package },
@@ -179,12 +182,15 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                 </SidebarMenuButton>
                  {item.subItems && (
                   <SidebarMenuSub>
-                    {item.subItems.map(subItem => (
+                    {item.subItems.map(subItem => {
+                      // Exact match for the parent link
+                      const isSubActive = subItem.href === item.href ? pathname === subItem.href : pathname.startsWith(subItem.href);
+                      return (
                        <SidebarMenuItem key={subItem.href}>
                         <SidebarMenuButton
                           asChild
                           size="sm"
-                          isActive={pathname.startsWith(subItem.href)}
+                          isActive={isSubActive}
                           tooltip={{children: subItem.label, side: 'right'}}
                         >
                           <Link href={subItem.href}>
@@ -193,7 +199,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
-                    ))}
+                    )})}
                   </SidebarMenuSub>
                 )}
               </SidebarMenuItem>
@@ -258,5 +264,3 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
-    
