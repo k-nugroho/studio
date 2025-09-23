@@ -10,8 +10,10 @@ import { savedRoutes } from "@/lib/data"
 import type { SavedRoute } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
 
 export default function RidePage() {
+    const [isRiding, setIsRiding] = useState(false);
     const [activeRoute, setActiveRoute] = useState<SavedRoute | null>(null);
 
     const waypoints = activeRoute ? activeRoute.mapPoints.split(',').map(p => p.trim()) : [];
@@ -20,21 +22,32 @@ export default function RidePage() {
         const route = savedRoutes.find(r => r.id === routeId);
         if (route) {
             setActiveRoute(route);
+            setIsRiding(true);
         }
     }
 
-    if (!activeRoute) {
+    const handleJustRide = () => {
+        setActiveRoute(null);
+        setIsRiding(true);
+    }
+
+    const resetRide = () => {
+        setIsRiding(false);
+        setActiveRoute(null);
+    }
+
+    if (!isRiding) {
         return (
             <div className="flex items-center justify-center h-full">
                 <Card className="w-full max-w-lg">
                     <CardHeader>
                         <CardTitle>Start Your Ride</CardTitle>
-                        <CardDescription>Select a planned route to begin your adventure.</CardDescription>
+                        <CardDescription>Select a planned route or just start riding.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <Select onValueChange={handleSelectRoute}>
                             <SelectTrigger>
-                                <SelectValue placeholder="Choose a route..." />
+                                <SelectValue placeholder="Choose a route to follow..." />
                             </SelectTrigger>
                             <SelectContent>
                                 {savedRoutes.map(route => (
@@ -44,7 +57,18 @@ export default function RidePage() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <p className="text-center text-sm text-muted-foreground">or</p>
+
+                        <div className="relative">
+                            <Separator />
+                            <span className="absolute left-1/2 -translate-x-1/2 -top-2.5 bg-card px-2 text-sm text-muted-foreground">OR</span>
+                        </div>
+                        
+                        <Button onClick={handleJustRide} variant="secondary" className="w-full">
+                            <Compass className="w-4 h-4 mr-2" />
+                            Just Ride
+                        </Button>
+
+                         <p className="text-center text-sm text-muted-foreground pt-2">Don't have a plan?</p>
                         <Button variant="outline" className="w-full" asChild>
                             <Link href="/plan">
                                 <Route className="w-4 h-4 mr-2" />
@@ -66,10 +90,10 @@ export default function RidePage() {
        <div className="absolute top-4 left-4">
         <Card className="max-w-sm">
             <CardContent className="p-3">
-                <h3 className="font-bold truncate">{activeRoute.name}</h3>
-                <p className="text-xs text-muted-foreground truncate">{activeRoute.description}</p>
-                 <Button size="sm" variant="link" className="p-0 h-auto text-xs" onClick={() => setActiveRoute(null)}>
-                    Change Route
+                <h3 className="font-bold truncate">{activeRoute ? activeRoute.name : 'Free Ride'}</h3>
+                <p className="text-xs text-muted-foreground truncate">{activeRoute ? activeRoute.description : 'Tracking your spontaneous adventure.'}</p>
+                 <Button size="sm" variant="link" className="p-0 h-auto text-xs" onClick={resetRide}>
+                    End Ride & Change Mode
                 </Button>
             </CardContent>
         </Card>
@@ -104,7 +128,7 @@ export default function RidePage() {
             <Button variant="secondary" className="w-24 h-24 rounded-full">
                 <Pause className="w-12 h-12" />
             </Button>
-            <Button variant="destructive" className="w-24 h-24 rounded-full">
+            <Button variant="destructive" className="w-24 h-24 rounded-full" onClick={resetRide}>
                 <Square className="w-12 h-12" />
             </Button>
         </div>
