@@ -1,12 +1,13 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { workshops, maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
 import { useState, useEffect } from "react";
-import AddBikeDialog from "@/components/garage/add-bike-dialog";
-import type { Bike } from "@/lib/types";
+import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
+import type { Vehicle } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Settings, Wrench, CircleAlert, HardHat, Loader2 } from "lucide-react";
@@ -15,47 +16,47 @@ import { collection, onSnapshot, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 // This is now the Client Component
-export default function GarageClient({ initialBikes }: { initialBikes: Bike[] }) {
-  const [bikes, setBikes] = useState<Bike[]>(initialBikes);
+export default function GarageClient({ initialVehicles }: { initialVehicles: Vehicle[] }) {
+  const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
   const { toast } = useToast();
 
   // Use useEffect for real-time updates, but the initial load is fast
   useEffect(() => {
     try {
-        const unsub = onSnapshot(collection(db, "bikes"), (snapshot) => {
-          const bikesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Bike));
-          setBikes(bikesData);
+        const unsub = onSnapshot(collection(db, "vehicles"), (snapshot) => {
+          const vehiclesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
+          setVehicles(vehiclesData);
         }, (error) => {
           console.warn("Firestore snapshot error, using initial server data.", error);
           // If live updates fail, we still have the server-rendered data
-          setBikes(initialBikes);
+          setVehicles(initialVehicles);
         });
         return () => unsub();
     } catch (e) {
         console.warn("Could not connect to Firestore for live updates.");
-        setBikes(initialBikes);
+        setVehicles(initialVehicles);
     }
-  }, [initialBikes]);
+  }, [initialVehicles]);
 
-  const handleAddBike = async (newBike: Omit<Bike, 'id' | 'ownerId'>) => {
+  const handleAddVehicle = async (newVehicle: Omit<Vehicle, 'id' | 'ownerId'>) => {
     try {
-      const docRef = await addDoc(collection(db, "bikes"), {
-        ...newBike,
+      const docRef = await addDoc(collection(db, "vehicles"), {
+        ...newVehicle,
         ownerId: 'user-1', // Replace with actual user ID in a real app
         createdAt: new Date().toISOString(),
       });
        // Optimistically update the UI
-      setBikes(prevBikes => [...prevBikes, { ...newBike, id: docRef.id, ownerId: 'user-1' }]);
+      setVehicles(prevVehicles => [...prevVehicles, { ...newVehicle, id: docRef.id, ownerId: 'user-1' }]);
       toast({
-        title: "Bike Added",
-        description: `${newBike.brand} ${newBike.model} has been added to your garage.`,
+        title: "Vehicle Added",
+        description: `${newVehicle.brand} ${newVehicle.model} has been added to your garage.`,
       });
     } catch (error) {
-      console.error("Error adding bike: ", error);
+      console.error("Error adding vehicle: ", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Could not add your bike. Please try again.",
+        description: "Could not add your vehicle. Please try again.",
       });
     }
   };
@@ -66,47 +67,47 @@ export default function GarageClient({ initialBikes }: { initialBikes: Bike[] })
         <div>
           <h1 className="text-3xl font-bold">My Garage</h1>
           <p className="text-muted-foreground">
-            Manage your bikes and keep them in top shape.
+            Manage your vehicles and keep them in top shape.
           </p>
         </div>
-        <AddBikeDialog onAddBike={handleAddBike} />
+        <AddVehicleDialog onAddVehicle={handleAddVehicle} />
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
-        {bikes.map((currentBike) => {
-          const bikeCustomizations = customizations.filter(c => c.bikeId === currentBike.id);
-          const bikeMaintenance = maintenanceItems.filter(m => m.bikeId === currentBike.id);
-          const bikeTodos = todos.filter(t => t.bikeId === currentBike.id && t.isUrgent && !t.isDone);
+        {vehicles.map((currentVehicle) => {
+          const vehicleCustomizations = customizations.filter(c => c.vehicleId === currentVehicle.id);
+          const vehicleMaintenance = maintenanceItems.filter(m => m.vehicleId === currentVehicle.id);
+          const vehicleTodos = todos.filter(t => t.vehicleId === currentVehicle.id && t.isUrgent && !t.isDone);
 
           return (
-          <Card key={currentBike.id} className="h-full flex flex-col">
-            <Link href={`/garage/${currentBike.id}`} className="flex-grow">
+          <Card key={currentVehicle.id} className="h-full flex flex-col">
+            <Link href={`/garage/${currentVehicle.id}`} className="flex-grow">
                 <CardHeader>
-                  <CardTitle>{currentBike.brand} {currentBike.model} ({currentBike.year})</CardTitle>
+                  <CardTitle>{currentVehicle.brand} {currentVehicle.model} ({currentVehicle.year})</CardTitle>
                   <CardDescription>
-                    Odometer: {currentBike.odometer.toLocaleString()} km
+                    Odometer: {currentVehicle.odometer.toLocaleString()} km
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="relative aspect-video rounded-lg overflow-hidden">
-                    <Image src={currentBike.photoURL} alt={`${currentBike.brand} ${currentBike.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                    <Image src={currentVehicle.photoURL} alt={`${currentVehicle.brand} ${currentVehicle.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
                   </div>
                 </CardContent>
             </Link>
             <CardFooter className="flex-col items-start gap-4">
                 <Separator />
                 <div className="flex justify-around w-full text-xs text-muted-foreground">
-                    <Link href={`/garage/${currentBike.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
+                    <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
                         <Wrench className="w-4 h-4" />
-                        <span>{bikeMaintenance.length} Maintenance Items</span>
+                        <span>{vehicleMaintenance.length} Maintenance Items</span>
                     </Link>
-                    <Link href={`/garage/${currentBike.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
+                    <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
                         <Settings className="w-4 h-4" />
-                        <span>{bikeCustomizations.length} Customizations</span>
+                        <span>{vehicleCustomizations.length} Customizations</span>
                     </Link>
-                    <Link href={`/garage/${currentBike.id}/todos`} className={`flex items-center gap-2 ${bikeTodos.length > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                    <Link href={`/garage/${currentVehicle.id}/todos`} className={`flex items-center gap-2 ${vehicleTodos.length > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
                         <CircleAlert className="w-4 h-4" />
-                        <span>{bikeTodos.length} Urgent Todos</span>
+                        <span>{vehicleTodos.length} Urgent Todos</span>
                     </Link>
                 </div>
             </CardFooter>

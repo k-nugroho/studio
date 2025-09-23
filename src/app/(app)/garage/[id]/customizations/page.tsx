@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -6,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import type { Bike, Customization } from '@/lib/types';
+import type { Vehicle, Customization } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,10 +24,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
-import { customizations as allCustomizations, bikes } from '@/lib/data';
+import { customizations as allCustomizations, vehicles } from '@/lib/data';
 import { notFound } from 'next/navigation';
 
-function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; initialCustomizations: Customization[] }) {
+function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
   const router = useRouter();
   const { toast } = useToast();
   const [customizations, setCustomizations] = useState<Customization[]>(initialCustomizations);
@@ -42,7 +43,7 @@ function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; ini
     }
     toast({
       title: "Customization Deleted",
-      description: "The customization has been removed from your bike.",
+      description: "The customization has been removed from your vehicle.",
     });
   };
 
@@ -51,17 +52,17 @@ function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; ini
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bike.id}`}>
+                <Link href={`/garage/${vehicle.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Manage Customizations</h1>
-                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href={`/garage/${bike.id}/customizations/add`}>
+          <Link href={`/garage/${vehicle.id}/customizations/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Customization
           </Link>
@@ -71,7 +72,7 @@ function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; ini
       <Card>
         <CardHeader>
           <CardTitle>All Customizations</CardTitle>
-          <CardDescription>You have {customizations.length} customizations installed on this bike.</CardDescription>
+          <CardDescription>You have {customizations.length} customizations installed on this vehicle.</CardDescription>
         </CardHeader>
         <CardContent>
           {customizations.length > 0 ? (
@@ -110,7 +111,7 @@ function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; ini
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
                                 This action cannot be undone. This will permanently delete the
-                                customization from your bike.
+                                customization from your vehicle.
                             </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -127,9 +128,9 @@ function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; ini
             </div>
           ) : (
             <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">No customizations added for this bike yet.</p>
+              <p className="text-muted-foreground mb-4">No customizations added for this vehicle yet.</p>
               <Button asChild>
-                <Link href={`/garage/${bike.id}/customizations/add`}>
+                <Link href={`/garage/${vehicle.id}/customizations/add`}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Your First Customization
                 </Link>
@@ -144,13 +145,13 @@ function CustomizationsClient({ bike, initialCustomizations }: { bike: Bike; ini
 
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const bike = bikes.find(b => b.id === bikeId);
-  const initialCustomizations = allCustomizations.filter(c => c.bikeId === bikeId);
+  const vehicleId = params.id;
+  const vehicle = vehicles.find(b => b.id === vehicleId);
+  const initialCustomizations = allCustomizations.filter(c => c.vehicleId === vehicleId);
 
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
 
-  return <CustomizationsClient bike={bike} initialCustomizations={initialCustomizations} />;
+  return <CustomizationsClient vehicle={vehicle} initialCustomizations={initialCustomizations} />;
 }

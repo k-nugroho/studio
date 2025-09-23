@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -27,8 +28,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { bikes } from '@/lib/data';
-import type { Bike } from '@/lib/types';
+import { vehicles } from '@/lib/data';
+import type { Vehicle } from '@/lib/types';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -38,6 +39,9 @@ const formSchema = z.object({
   model: z.string().min(1, 'Model is required'),
   year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
   odometer: z.coerce.number().min(0),
+  plate: z.string().min(3, "Plate number is required"),
+  vin: z.string().optional(),
+  engineNumber: z.string().optional(),
   fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
   photoURL: z.string().url('Must be a valid URL'),
   manufacturedDate: z.date().optional(),
@@ -47,38 +51,41 @@ const formSchema = z.object({
   fuelConsumption: z.coerce.number().optional(),
 });
 
-export default function EditBikePage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const initialBike = bikes.find(b => b.id === bikeId);
+export default function EditVehiclePage({ params }: { params: { id: string } }) {
+  const vehicleId = params.id;
+  const initialVehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
 
-  const [bike] = useState<Bike | undefined>(initialBike);
+  const [vehicle] = useState<Vehicle | undefined>(initialVehicle);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      brand: bike?.brand,
-      model: bike?.model,
-      year: bike?.year,
-      odometer: bike?.odometer,
-      fuelType: bike?.fuelType,
-      photoURL: bike?.photoURL,
-      manufacturedDate: bike?.manufacturedDate ? new Date(bike.manufacturedDate) : undefined,
-      purchasedDate: bike?.purchasedDate ? new Date(bike.purchasedDate) : undefined,
-      engine: bike?.specs?.engine,
-      avgSpeed: bike?.specs?.avgSpeed,
-      fuelConsumption: bike?.specs?.fuelConsumption,
+      brand: vehicle?.brand,
+      model: vehicle?.model,
+      year: vehicle?.year,
+      odometer: vehicle?.odometer,
+      plate: vehicle?.plate,
+      vin: vehicle?.vin,
+      engineNumber: vehicle?.engineNumber,
+      fuelType: vehicle?.fuelType,
+      photoURL: vehicle?.photoURL,
+      manufacturedDate: vehicle?.manufacturedDate ? new Date(vehicle.manufacturedDate) : undefined,
+      purchasedDate: vehicle?.purchasedDate ? new Date(vehicle.purchasedDate) : undefined,
+      engine: vehicle?.specs?.engine,
+      avgSpeed: vehicle?.specs?.avgSpeed,
+      fuelConsumption: vehicle?.specs?.fuelConsumption,
     },
   });
 
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const updatedBikeData = {
-      ...bike!,
+    const updatedVehicleData = {
+      ...vehicle!,
       ...values,
       manufacturedDate: values.manufacturedDate?.toISOString(),
       purchasedDate: values.purchasedDate?.toISOString(),
@@ -90,33 +97,33 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
     };
     // In a real app, you would save this to a database
     // For now, we just update the local data array
-    const bikeIndex = bikes.findIndex(b => b.id === bikeId);
-    if (bikeIndex !== -1) {
-        bikes[bikeIndex] = updatedBikeData;
+    const vehicleIndex = vehicles.findIndex(b => b.id === vehicleId);
+    if (vehicleIndex !== -1) {
+        vehicles[vehicleIndex] = updatedVehicleData;
     }
 
     toast({
-      title: "Bike Updated",
-      description: "Your bike's details have been saved.",
+      title: "Vehicle Updated",
+      description: "Your vehicle's details have been saved.",
     });
-    router.push(`/garage/${bikeId}`);
+    router.push(`/garage/${vehicleId}`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}`}>
+                <Link href={`/garage/${vehicleId}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
-            <h1 className="text-2xl font-bold">Edit {bike.brand} {bike.model}</h1>
+            <h1 className="text-2xl font-bold">Edit {vehicle.brand} {vehicle.model}</h1>
         </div>
         <Card>
             <CardHeader>
-            <CardTitle>Edit Bike Details</CardTitle>
+            <CardTitle>Edit Vehicle Details</CardTitle>
             <CardDescription>
-                Update the information for your bike below.
+                Update the information for your vehicle below.
             </CardDescription>
             </CardHeader>
             <CardContent>
@@ -176,6 +183,19 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
                                 </FormItem>
                             )}
                             />
+                             <FormField
+                              control={form.control}
+                              name="plate"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Plate Number</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="e.g., B 1234 ABC" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                             <FormField
                             control={form.control}
                             name="photoURL"
@@ -216,6 +236,32 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
                                     </FormItem>
                                 )}
                                 />
+                             <FormField
+                              control={form.control}
+                              name="vin"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>VIN (Optional)</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="Vehicle Identification Number" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                             <FormField
+                              control={form.control}
+                              name="engineNumber"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Engine Number (Optional)</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="Engine serial number" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                              <FormField
                                 control={form.control}
                                 name="manufacturedDate"

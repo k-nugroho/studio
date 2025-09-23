@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -24,7 +25,7 @@ import {
   Users,
 } from 'lucide-react';
 import {
-  bikes,
+  vehicles,
   maintenanceItems,
   todos,
   adventurePosts,
@@ -41,9 +42,9 @@ export default function HomePage() {
   const [greeting, setGreeting] = useState('Welcome back');
   const [formattedDate, setFormattedDate] = useState('');
 
-  const primaryBike = bikes[0];
+  const primaryVehicle = vehicles[0];
   const upcomingMaintenance = maintenanceItems
-    .filter((item) => item.bikeId === primaryBike.id)
+    .filter((item) => item.vehicleId === primaryVehicle.id)
     .sort((a, b) => {
         // Simple sort: date-based items first, then km-based.
         const aIsDate = typeof a.dueAtOrKm === 'string';
@@ -57,7 +58,7 @@ export default function HomePage() {
     })[0];
   
   const urgentTodosCount = todos.filter(
-    (t) => t.bikeId === primaryBike.id && t.isUrgent && !t.isDone
+    (t) => t.vehicleId === primaryVehicle.id && t.isUrgent && !t.isDone
   ).length;
 
   const lastRide = adventurePosts[0];
@@ -86,20 +87,20 @@ export default function HomePage() {
           {greeting}, {users[0].name.split(' ')[0]}!
         </h1>
         <p className="text-muted-foreground">
-          Here's what's happening with your bikes and community.
+          Here's what's happening with your vehicles and community.
         </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Bike Health: {primaryBike.brand} {primaryBike.model}</CardTitle>
+            <CardTitle>Vehicle Health: {primaryVehicle.brand} {primaryVehicle.model}</CardTitle>
             <CardDescription>
-                A quick look at your primary bike's status.
+                A quick look at your primary vehicle's status.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6 sm:grid-cols-2">
-            <Link href={`/garage/${primaryBike.id}/todos`}>
+            <Link href={`/garage/${primaryVehicle.id}/todos`}>
                 <div className={`p-4 rounded-lg h-full flex flex-col justify-between ${urgentTodosCount > 0 ? 'bg-destructive/10' : 'bg-green-500/10'}`}>
                     <div>
                         <div className="flex items-center justify-between">
@@ -111,7 +112,7 @@ export default function HomePage() {
                     <p className="text-xs text-muted-foreground">{urgentTodosCount > 0 ? "Action required" : "All clear!"}</p>
                 </div>
             </Link>
-            <Link href={`/garage/${primaryBike.id}/maintenance`}>
+            <Link href={`/garage/${primaryVehicle.id}/maintenance`}>
                 <div className="p-4 rounded-lg h-full flex flex-col justify-between bg-amber-500/10">
                      <div>
                         <div className="flex items-center justify-between">
@@ -126,9 +127,9 @@ export default function HomePage() {
           </CardContent>
            <CardFooter>
                 <Button asChild variant="outline">
-                    <Link href={`/garage/${primaryBike.id}`}>
+                    <Link href={`/garage/${primaryVehicle.id}`}>
                         <Wrench className="w-4 h-4 mr-2" />
-                        Manage {primaryBike.model}
+                        Manage {primaryVehicle.model}
                     </Link>
                 </Button>
            </CardFooter>

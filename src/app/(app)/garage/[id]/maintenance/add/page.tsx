@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -23,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from "lucide-react"
-import { bikes, maintenanceItems, workshops } from '@/lib/data';
+import { vehicles, maintenanceItems, workshops } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -38,8 +39,8 @@ const formSchema = z.object({
 });
 
 export default function AddMaintenancePage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const bike = bikes.find(b => b.id === bikeId);
+  const vehicleId = params.id;
+  const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -48,12 +49,12 @@ export default function AddMaintenancePage({ params }: { params: { id: string } 
     defaultValues: {
       type: 'Oil Change',
       dueAtOrKm: '',
-      lastDoneAtOrKm: String(bike?.odometer || 0),
+      lastDoneAtOrKm: String(vehicle?.odometer || 0),
       notes: '',
     },
   });
 
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
 
@@ -64,7 +65,7 @@ export default function AddMaintenancePage({ params }: { params: { id: string } 
     
     const newLog = {
       id: `maint-${Date.now()}`,
-      bikeId: bikeId,
+      vehicleId: vehicleId,
       type: values.type,
       notes: values.notes,
       dueAtOrKm: isKm ? Number(values.dueAtOrKm) : values.dueAtOrKm,
@@ -78,27 +79,27 @@ export default function AddMaintenancePage({ params }: { params: { id: string } 
       title: "Maintenance Log Added",
       description: "The new log has been saved.",
     });
-    router.push(`/garage/${bikeId}/maintenance`);
+    router.push(`/garage/${vehicleId}/maintenance`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}/maintenance`}>
+                <Link href={`/garage/${vehicleId}/maintenance`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Add Maintenance Log</h1>
-                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Card>
             <CardHeader>
                 <CardTitle>New Log Details</CardTitle>
                 <CardDescription>
-                    Fill out the form below to add a new maintenance log for your bike.
+                    Fill out the form below to add a new maintenance log for your vehicle.
                 </CardDescription>
             </CardHeader>
             <CardContent>

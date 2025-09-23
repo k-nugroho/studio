@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -26,7 +27,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { bikes, customizations } from '@/lib/data';
+import { vehicles, customizations } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -43,8 +44,8 @@ const formSchema = z.object({
 });
 
 export default function AddCustomizationPage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const bike = bikes.find(b => b.id === bikeId);
+  const vehicleId = params.id;
+  const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -58,14 +59,14 @@ export default function AddCustomizationPage({ params }: { params: { id: string 
     },
   });
 
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const newCustomization = {
       id: `cust-${Date.now()}`,
-      bikeId: bikeId,
+      vehicleId: vehicleId,
       ...values,
       installedAt: values.installedAt.toISOString(),
     };
@@ -76,27 +77,27 @@ export default function AddCustomizationPage({ params }: { params: { id: string 
       title: "Customization Added",
       description: "The new customization has been saved.",
     });
-    router.push(`/garage/${bikeId}/customizations`);
+    router.push(`/garage/${vehicleId}/customizations`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}/customizations`}>
+                <Link href={`/garage/${vehicleId}/customizations`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Add Customization</h1>
-                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Card>
             <CardHeader>
                 <CardTitle>New Customization Details</CardTitle>
                 <CardDescription>
-                    Fill out the form below to add a new customization to your bike.
+                    Fill out the form below to add a new customization to your vehicle.
                 </CardDescription>
             </CardHeader>
             <CardContent>

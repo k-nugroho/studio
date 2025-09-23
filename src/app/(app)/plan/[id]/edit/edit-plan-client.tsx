@@ -1,13 +1,14 @@
 
+
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
-import { savedRoutes, bikes } from '@/lib/data';
+import { savedRoutes, vehicles } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as BikeIcon } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as VehicleIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,7 @@ const formSchema = z.object({
   waypoints: z.array(z.object({ value: z.string().min(1, "Waypoint can't be empty.") })),
   plannedDate: z.date().optional(),
   hasReminder: z.boolean().optional(),
-  bikeId: z.string().optional(),
+  vehicleId: z.string().optional(),
 });
 
 function EditPlanForm({ routeId }: { routeId: string}) {
@@ -47,7 +48,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
       waypoints: route?.mapPoints.split(',').map(p => ({ value: p.trim() })) || [{ value: '' }, {value: ''}],
       plannedDate: route?.plannedDate ? new Date(route.plannedDate) : undefined,
       hasReminder: route?.hasReminder || false,
-      bikeId: route?.bikeId,
+      vehicleId: route?.vehicleId,
     },
   });
 
@@ -76,7 +77,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
             mapPoints: mapPoints,
             plannedDate: values.plannedDate?.toISOString(),
             hasReminder: values.hasReminder,
-            bikeId: values.bikeId,
+            vehicleId: values.vehicleId,
             distanceKm: Math.floor(Math.random() * 50) + 100,
             estimatedTimeMin: Math.floor(Math.random() * 60) + 120,
         };
@@ -239,26 +240,26 @@ function EditPlanForm({ routeId }: { routeId: string}) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
-                                <BikeIcon className="w-5 h-5 text-primary" /> Assign to Bike
+                                <VehicleIcon className="w-5 h-5 text-primary" /> Assign to Vehicle
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                              <FormField
                                 control={form.control}
-                                name="bikeId"
+                                name="vehicleId"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Select which bike you'll use for this route.</FormLabel>
+                                        <FormLabel>Select which vehicle you'll use for this route.</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select a bike..." />
+                                                    <SelectValue placeholder="Select a vehicle..." />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {bikes.map(bike => (
-                                                    <SelectItem key={bike.id} value={bike.id}>
-                                                        {bike.brand} {bike.model} ({bike.year})
+                                                {vehicles.map(vehicle => (
+                                                    <SelectItem key={vehicle.id} value={vehicle.id}>
+                                                        {vehicle.brand} {vehicle.model} ({vehicle.year})
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>

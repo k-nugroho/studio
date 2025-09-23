@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -16,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from "lucide-react"
-import { bikes, todos } from '@/lib/data';
+import { vehicles, todos } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -32,8 +33,8 @@ const formSchema = z.object({
 });
 
 export default function AddTodoPage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const bike = bikes.find(b => b.id === bikeId);
+  const vehicleId = params.id;
+  const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -47,14 +48,14 @@ export default function AddTodoPage({ params }: { params: { id: string } }) {
     },
   });
 
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const newTodo = {
       id: `todo-${Date.now()}`,
-      bikeId: bikeId,
+      vehicleId: vehicleId,
       ...values,
     };
     
@@ -64,20 +65,20 @@ export default function AddTodoPage({ params }: { params: { id: string } }) {
       title: "Todo Added",
       description: "The new todo item has been saved.",
     });
-    router.push(`/garage/${bikeId}/todos`);
+    router.push(`/garage/${vehicleId}/todos`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}/todos`}>
+                <Link href={`/garage/${vehicleId}/todos`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Add Todo Item</h1>
-                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Card>

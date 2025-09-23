@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -23,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from "lucide-react"
-import { bikes, maintenanceItems, workshops } from '@/lib/data';
+import { vehicles, maintenanceItems, workshops } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -39,8 +40,8 @@ const formSchema = z.object({
 });
 
 export default function EditMaintenancePage({ params }: { params: { id: string, maintId: string } }) {
-  const { id: bikeId, maintId } = params;
-  const bike = bikes.find(b => b.id === bikeId);
+  const { id: vehicleId, maintId } = params;
+  const vehicle = vehicles.find(b => b.id === vehicleId);
   const log = maintenanceItems.find(m => m.id === maintId);
   const router = useRouter();
   const { toast } = useToast();
@@ -65,7 +66,7 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
     },
   });
 
-  if (!bike || !log) {
+  if (!vehicle || !log) {
     notFound();
   }
   
@@ -90,20 +91,20 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
       title: "Maintenance Log Updated",
       description: "The log has been updated.",
     });
-    router.push(`/garage/${bikeId}/maintenance`);
+    router.push(`/garage/${vehicleId}/maintenance`);
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bikeId}/maintenance`}>
+                <Link href={`/garage/${vehicleId}/maintenance`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Edit Maintenance Log</h1>
-                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Card>

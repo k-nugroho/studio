@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
-import { savedRoutes, bikes } from '@/lib/data';
+import { savedRoutes, vehicles } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as BikeIcon } from 'lucide-react';
+import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as VehicleIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import MapView from '@/components/plan/map-view';
@@ -41,16 +42,16 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
     return url;
   }
 
-  const handleBikeSelection = (selectedBikeId: string) => {
+  const handleVehicleSelection = (selectedVehicleId: string) => {
     const routeIndex = savedRoutes.findIndex(r => r.id === route.id);
     if (routeIndex !== -1) {
-      savedRoutes[routeIndex].bikeId = selectedBikeId;
-      setRoute({ ...route, bikeId: selectedBikeId });
+      savedRoutes[routeIndex].vehicleId = selectedVehicleId;
+      setRoute({ ...route, vehicleId: selectedVehicleId });
 
-      const selectedBike = bikes.find(b => b.id === selectedBikeId);
+      const selectedVehicle = vehicles.find(b => b.id === selectedVehicleId);
       toast({
-        title: "Bike Assigned",
-        description: `This route has been assigned to your ${selectedBike?.brand} ${selectedBike?.model}.`,
+        title: "Vehicle Assigned",
+        description: `This route has been assigned to your ${selectedVehicle?.brand} ${selectedVehicle?.model}.`,
       });
     }
   };
@@ -151,19 +152,19 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        <BikeIcon className="w-5 h-5 text-primary" /> Assign to Bike
+                        <VehicleIcon className="w-5 h-5 text-primary" /> Assign to Vehicle
                     </CardTitle>
-                    <CardDescription>Select which bike you'll use for this route.</CardDescription>
+                    <CardDescription>Select which vehicle you'll use for this route.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Select onValueChange={handleBikeSelection} value={route.bikeId}>
+                    <Select onValueChange={handleVehicleSelection} value={route.vehicleId}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Select a bike..." />
+                            <SelectValue placeholder="Select a vehicle..." />
                         </SelectTrigger>
                         <SelectContent>
-                            {bikes.map(bike => (
-                                <SelectItem key={bike.id} value={bike.id}>
-                                    {bike.brand} {bike.model} ({bike.year})
+                            {vehicles.map(vehicle => (
+                                <SelectItem key={vehicle.id} value={vehicle.id}>
+                                    {vehicle.brand} {vehicle.model} ({vehicle.year})
                                 </SelectItem>
                             ))}
                         </SelectContent>

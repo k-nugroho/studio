@@ -1,5 +1,6 @@
 
 
+
 'use client';
 import {
   SidebarProvider,
@@ -29,7 +30,7 @@ const menuItems = [
   { href: '/logbook', label: 'Logbook', icon: BookOpen },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
-    { href: '/garage', label: 'My Bikes', icon: Bike },
+    { href: '/garage', label: 'My Vehicles', icon: Bike },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
   { href: '/spots', label: 'Favorite Spots', icon: Heart },
@@ -39,11 +40,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isGarageActive = () => {
-    return pathname === '/garage' || /^\/garage\/(bike-\d+|workshops.*)$/.test(pathname);
+    return pathname === '/garage' || /^\/garage\/(vehicle-\d+|workshops.*)$/.test(pathname);
   }
 
-  const isMyBikesActive = () => {
-    return pathname === '/garage' || /^\/garage\/bike-\d+.*$/.test(pathname) && !pathname.startsWith('/garage/workshops');
+  const isMyVehiclesActive = () => {
+    return pathname === '/garage' || /^\/garage\/vehicle-\d+.*$/.test(pathname) && !pathname.startsWith('/garage/workshops');
   }
 
   return (
@@ -84,7 +85,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <SidebarMenuButton
                           asChild
                           size="sm"
-                          isActive={subItem.href === '/garage' ? isMyBikesActive() : pathname.startsWith(subItem.href)}
+                          isActive={subItem.href === '/garage' ? isMyVehiclesActive() : pathname.startsWith(subItem.href)}
                           tooltip={{children: subItem.label, side: 'right'}}
                         >
                           <Link href={subItem.href}>

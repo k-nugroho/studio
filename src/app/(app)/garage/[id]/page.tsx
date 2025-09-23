@@ -1,14 +1,15 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, bikes as allBikes } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, vehicles as allVehicles } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
 import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin } from "lucide-react"
-import type { Bike, SavedRoute, Todo, Workshop } from "@/lib/types";
+import type { Vehicle, SavedRoute, Todo, Workshop } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
@@ -32,28 +33,28 @@ function FormattedDate({ dateString }: { dateString: string }) {
 }
 
 
-function BikeDetailClient({ bike }: { bike: Bike;}) {
+function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [maintenanceItems] = useState(allMaintenanceItems.filter(m => m.bikeId === bike.id));
-  const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.bikeId === bike.id));
-  const [customizations] = useState(allCustomizations.filter(c => c.bikeId === bike.id));
-  const [relatedAdventures] = useState(adventurePosts.filter(p => p.bikeId === bike.id));
+  const [maintenanceItems] = useState(allMaintenanceItems.filter(m => m.vehicleId === vehicle.id));
+  const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.vehicleId === vehicle.id));
+  const [customizations] = useState(allCustomizations.filter(c => c.vehicleId === vehicle.id));
+  const [relatedAdventures] = useState(adventurePosts.filter(p => p.vehicleId === vehicle.id));
   const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
   
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
   const customizationsToShow = customizations.slice(0, 3);
   
   useEffect(() => {
-    if (!bike.id) return;
-    const q = query(collection(db, "savedRoutes"), where("bikeId", "==", bike.id));
+    if (!vehicle.id) return;
+    const q = query(collection(db, "savedRoutes"), where("vehicleId", "==", vehicle.id));
     const unsub = onSnapshot(q, (snapshot) => {
       const routesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavedRoute));
       setRelatedRoutes(routesData);
     });
     return () => unsub();
-  }, [bike.id]);
+  }, [vehicle.id]);
 
 
   const getStatusColor = (dueDate: string | number, type: string) => {
@@ -66,8 +67,8 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
         return 'bg-green-500';
     }
     const due = Number(dueDate);
-    if (!bike) return 'bg-gray-400';
-    const diff = due - bike.odometer;
+    if (!vehicle) return 'bg-gray-400';
+    const diff = due - vehicle.odometer;
     if (diff < 0) return 'bg-red-500';
     if (diff < 1000) return 'bg-yellow-500';
     return 'bg-green-500';
@@ -108,22 +109,22 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <CardTitle className="text-3xl">{bike.brand} {bike.model}</CardTitle>
+                    <CardTitle className="text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
                     <CardDescription className="text-base">
-                        {bike.year}
+                        {vehicle.year}
                     </CardDescription>
                 </div>
                  <div className="flex gap-2 w-full sm:w-auto">
                     <Button asChild variant="outline" className="w-full sm:w-auto">
-                        <Link href={`/garage/${bike.id}/gallery`}>
+                        <Link href={`/garage/${vehicle.id}/gallery`}>
                             <Images className="w-4 h-4 mr-2" />
                             View Gallery
                         </Link>
                     </Button>
                     <Button asChild className="w-full sm:w-auto">
-                        <Link href={`/garage/${bike.id}/edit`}>
+                        <Link href={`/garage/${vehicle.id}/edit`}>
                             <Pencil className="w-4 h-4 mr-2" />
-                            Edit Bike
+                            Edit Vehicle
                         </Link>
                     </Button>
                  </div>
@@ -131,29 +132,33 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
             <CardContent>
                 <div className="grid md:grid-cols-2 gap-8">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={bike.photoURL} alt={`${bike.brand} ${bike.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                        <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
                     </div>
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4 text-sm">
                             <div>
                                 <p className="text-muted-foreground">Odometer</p>
-                                <p className="font-semibold text-lg">{bike.odometer.toLocaleString()} km</p>
+                                <p className="font-semibold text-lg">{vehicle.odometer.toLocaleString()} km</p>
+                            </div>
+                             <div>
+                                <p className="text-muted-foreground">Plate Number</p>
+                                <p className="font-semibold text-lg">{vehicle.plate}</p>
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Fuel Type</p>
-                                <p className="font-semibold text-lg">{bike.fuelType}</p>
+                                <p className="font-semibold text-lg">{vehicle.fuelType}</p>
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Engine</p>
-                                <p className="font-semibold">{bike.specs?.engine || 'N/A'}</p>
+                                <p className="font-semibold">{vehicle.specs?.engine || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-muted-foreground">Avg. Speed</p>
-                                <p className="font-semibold">{bike.specs?.avgSpeed ? `${bike.specs.avgSpeed} km/h` : 'N/A'}</p>
+                                <p className="text-muted-foreground">VIN</p>
+                                <p className="font-semibold">{vehicle.vin || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-muted-foreground">Fuel Consumption</p>
-                                <p className="font-semibold">{bike.specs?.fuelConsumption ? `${bike.specs.fuelConsumption} km/L` : 'N/A'}</p>
+                                <p className="text-muted-foreground">Engine Number</p>
+                                <p className="font-semibold">{vehicle.engineNumber || 'N/A'}</p>
                             </div>
                              <div>
                                 <p className="text-muted-foreground">Urgent Fixes</p>
@@ -165,11 +170,11 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Manufactured</p>
-                                <p className="font-semibold">{bike.manufacturedDate ? <FormattedDate dateString={bike.manufacturedDate} /> : 'N/A'}</p>
+                                <p className="font-semibold">{vehicle.manufacturedDate ? <FormattedDate dateString={vehicle.manufacturedDate} /> : 'N/A'}</p>
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Purchased</p>
-                                <p className="font-semibold">{bike.purchasedDate ? <FormattedDate dateString={bike.purchasedDate} /> : 'N/A'}</p>
+                                <p className="font-semibold">{vehicle.purchasedDate ? <FormattedDate dateString={vehicle.purchasedDate} /> : 'N/A'}</p>
                             </div>
                         </div>
                     </div>
@@ -184,7 +189,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                     <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                 </div>
                 <Button asChild>
-                  <Link href={`/garage/${bike.id}/customizations`}>
+                  <Link href={`/garage/${vehicle.id}/customizations`}>
                     <Settings className="w-4 h-4 mr-2" />
                     Manage
                   </Link>
@@ -206,7 +211,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                         ))}
                         {customizations.length > customizationsToShow.length && (
                             <div className="pt-2">
-                                 <Link href={`/garage/${bike.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                 <Link href={`/garage/${vehicle.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
                                     <MoreHorizontal className="w-4 h-4 mr-1" />
                                     View all {customizations.length} customizations
                                 </Link>
@@ -217,7 +222,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                      <div className="text-center py-4 border-2 border-dashed rounded-lg">
                         <p className="text-muted-foreground mb-2">No customizations added yet.</p>
                         <Button asChild variant="outline">
-                            <Link href={`/garage/${bike.id}/customizations/add`}>
+                            <Link href={`/garage/${vehicle.id}/customizations/add`}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Add First Customization
                             </Link>
@@ -231,17 +236,17 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Fixing Todos</CardTitle>
-                    <CardDescription>Track urgent and non-urgent repairs for your bike.</CardDescription>
+                    <CardDescription>Track urgent and non-urgent repairs for your vehicle.</CardDescription>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
                      <Button asChild className="flex-1 sm:flex-none">
-                        <Link href={`/garage/${bike.id}/todos/add`}>
+                        <Link href={`/garage/${vehicle.id}/todos/add`}>
                             <Plus className="w-4 h-4 mr-2" />
                             Add Todo
                         </Link>
                     </Button>
                     <Button asChild variant="outline" className="flex-1 sm:flex-none">
-                        <Link href={`/garage/${bike.id}/todos`}>
+                        <Link href={`/garage/${vehicle.id}/todos`}>
                             <Hammer className="w-4 h-4 mr-2" />
                             Manage Todos
                         </Link>
@@ -266,9 +271,9 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                 </div>
                 ) : (
                     <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                        <p className="text-muted-foreground mb-2">No fixing todos for this bike yet.</p>
+                        <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
                          <Button asChild>
-                            <Link href={`/garage/${bike.id}/todos/add`}>
+                            <Link href={`/garage/${vehicle.id}/todos/add`}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Add First Todo
                             </Link>
@@ -282,17 +287,17 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
           <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                   <CardTitle>Maintenance Log & Schedule</CardTitle>
-                  <CardDescription>Keep track of all your bike's service needs.</CardDescription>
+                  <CardDescription>Keep track of all your vehicle's service needs.</CardDescription>
               </div>
               <div className="flex gap-2 w-full sm:w-auto">
                 <Button asChild className="flex-1 sm:flex-none">
-                    <Link href={`/garage/${bike.id}/maintenance/add`}>
+                    <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                         <Plus className="w-4 h-4 mr-2" />
                         Add Log
                     </Link>
                 </Button>
                 <Button asChild variant="outline" className="flex-1 sm:flex-none">
-                    <Link href={`/garage/${bike.id}/maintenance`}>
+                    <Link href={`/garage/${vehicle.id}/maintenance`}>
                         <Wrench className="w-4 h-4 mr-2" />
                         Manage Logs
                     </Link>
@@ -328,7 +333,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                               )}
                               {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
                                   <>
-                                      <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2 mt-2" />
+                                      <Progress value={((vehicle.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2 mt-2" />
                                       <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km</p>
                                   </>
                               ) : (
@@ -340,9 +345,9 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
               </div>
               ) : (
                 <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                    <p className="text-muted-foreground mb-2">No maintenance logs for this bike yet.</p>
+                    <p className="text-muted-foreground mb-2">No maintenance logs for this vehicle yet.</p>
                      <Button asChild>
-                        <Link href={`/garage/${bike.id}/maintenance/add`}>
+                        <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                             <Plus className="w-4 h-4 mr-2" />
                             Add First Log
                         </Link>
@@ -356,7 +361,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Related Adventures</CardTitle>
-                    <CardDescription>See all the trips you've taken with this bike.</CardDescription>
+                    <CardDescription>See all the trips you've taken with this vehicle.</CardDescription>
                 </div>
             </CardHeader>
             <CardContent>
@@ -377,7 +382,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                         ))}
                     </div>
                 ) : (
-                    <p className="text-muted-foreground">No adventures logged with this bike yet.</p>
+                    <p className="text-muted-foreground">No adventures logged with this vehicle yet.</p>
                 )}
             </CardContent>
         </Card>
@@ -386,7 +391,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle>Related Route Plans</CardTitle>
-                    <CardDescription>Routes you have planned for this bike.</CardDescription>
+                    <CardDescription>Routes you have planned for this vehicle.</CardDescription>
                 </div>
                  <Button asChild>
                     <Link href="/plan">
@@ -414,7 +419,7 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
                         ))}
                     </div>
                 ) : (
-                    <p className="text-muted-foreground">No routes planned for this bike yet.</p>
+                    <p className="text-muted-foreground">No routes planned for this vehicle yet.</p>
                 )}
             </CardContent>
         </Card>
@@ -423,16 +428,14 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
 }
 
 
-export default function BikeDetailPage({ params }: { params: { id: string } }) {
+export default function VehicleDetailPage({ params }: { params: { id: string } }) {
   // In a real app with auth, you'd fetch this from a DB.
   // For now, we'll just find it in our static data.
-  const bike = allBikes.find(b => b.id === params.id);
+  const vehicle = allVehicles.find(b => b.id === params.id);
 
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
   
-  return <BikeDetailClient bike={bike} />;
+  return <VehicleDetailClient vehicle={vehicle} />;
 }
-
-    

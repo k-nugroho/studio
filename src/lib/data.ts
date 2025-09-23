@@ -1,6 +1,7 @@
 
 
-import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
+
+import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 
 export const users: User[] = [
   {
@@ -40,7 +41,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-1',
     adventureLogId: 'adv-1',
     author: users[0],
-    bikeId: 'bike-1',
+    vehicleId: 'vehicle-1',
     mediaURL: 'https://picsum.photos/seed/post1/600/800',
     type: 'photo',
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
@@ -57,7 +58,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-2',
     adventureLogId: 'adv-2',
     author: users[1],
-    bikeId: 'bike-1',
+    vehicleId: 'vehicle-1',
     mediaURL: 'https://picsum.photos/seed/post2/600/800',
     type: 'photo',
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
@@ -89,13 +90,17 @@ export const adventurePosts: AdventurePost[] = [
 ];
 
 
-export const bikes: Bike[] = [
+export const vehicles: Vehicle[] = [
     {
-        id: 'bike-1',
+        id: 'vehicle-1',
         ownerId: 'user-1',
+        type: 'motorcycle',
         brand: 'Yamaha',
         model: 'NMAX',
         year: 2022,
+        plate: 'B 1234 XYZ',
+        vin: 'MH3SG3110KJ123456',
+        engineNumber: 'E3R1E-123456',
         fuelType: 'Pertamax',
         odometer: 15000,
         photoURL: 'https://picsum.photos/seed/bike1/600/400',
@@ -118,7 +123,7 @@ export const bikes: Bike[] = [
 export const maintenanceItems: Maintenance[] = [
     {
         id: 'maint-1',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         type: 'Oil Change',
         dueAtOrKm: 16000,
         lastDoneAtOrKm: 12000,
@@ -127,7 +132,7 @@ export const maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-2',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         type: 'Tires',
         dueAtOrKm: 20000,
         lastDoneAtOrKm: 0,
@@ -135,7 +140,7 @@ export const maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-3',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         type: 'STNK',
         dueAtOrKm: '2025-03-15',
         lastDoneAtOrKm: '2024-03-15',
@@ -146,7 +151,7 @@ export const maintenanceItems: Maintenance[] = [
 export const todos: Todo[] = [
     {
         id: 'todo-1',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         title: 'Brake pads squeaking',
         isUrgent: true,
         isDone: false,
@@ -154,7 +159,7 @@ export const todos: Todo[] = [
     },
     {
         id: 'todo-2',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         title: 'Left mirror loose',
         isUrgent: true,
         isDone: false,
@@ -162,7 +167,7 @@ export const todos: Todo[] = [
     },
     {
         id: 'todo-3',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         title: 'Install phone holder',
         isUrgent: false,
         isDone: true,
@@ -172,7 +177,7 @@ export const todos: Todo[] = [
 export const customizations: Customization[] = [
     {
         id: 'cust-1',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         name: 'Akrapovič Racing Line Exhaust',
         type: 'performance',
         installedAt: '2023-01-15',
@@ -181,7 +186,7 @@ export const customizations: Customization[] = [
     },
     {
         id: 'cust-2',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         name: 'Custom Windshield',
         type: 'cosmetic',
         installedAt: '2023-02-20',
@@ -190,7 +195,7 @@ export const customizations: Customization[] = [
     },
     {
         id: 'cust-3',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         name: 'Quad Lock Phone Mount',
         type: 'accessory',
         installedAt: '2023-03-01',
@@ -239,7 +244,7 @@ export const favoriteSpots: FavoriteSpot[] = [
 export const savedRoutes: SavedRoute[] = [
     {
         id: 'route-1',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         name: 'Puncak Weekend Loop',
         description: 'A classic scenic ride to Puncak Pass, great for a weekend morning.',
         distanceKm: 120,
@@ -250,7 +255,7 @@ export const savedRoutes: SavedRoute[] = [
     },
     {
         id: 'route-2',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         name: 'Coastal Cruise to Anyer',
         description: 'A relaxing ride along the coast to Anyer beach.',
         distanceKm: 85,
@@ -261,7 +266,7 @@ export const savedRoutes: SavedRoute[] = [
     },
     {
         id: 'route-3',
-        bikeId: 'bike-1',
+        vehicleId: 'vehicle-1',
         name: 'Short City Escape',
         description: 'A quick ride around the city to unwind after a long day.',
         distanceKm: 45,
@@ -310,4 +315,5 @@ export let workshops: Workshop[] = [
         notes: 'Official Honda dealer and service center.'
     },
 ];
+
 

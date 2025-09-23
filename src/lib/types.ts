@@ -1,6 +1,7 @@
 
 
 
+
 export type User = {
   uid: string;
   name: string;
@@ -12,15 +13,19 @@ export type User = {
   createdAt: string;
 };
 
-export type Bike = {
+export type Vehicle = {
   id: string;
   ownerId: string;
+  type: 'motorcycle' | 'car';
   brand: string;
   model: string;
   year: number;
   fuelType: 'Pertamax' | 'Pertalite' | 'Solar';
   odometer: number;
   photoURL: string;
+  plate: string;
+  vin?: string;
+  engineNumber?: string;
   gallery?: string[];
   specs?: {
     engine: string;
@@ -34,7 +39,7 @@ export type Bike = {
 
 export type Maintenance = {
   id: string;
-  bikeId: string;
+  vehicleId: string;
   type: 'Oil Change' | 'Chain' | 'Tires' | 'STNK' | 'Insurance';
   dueAtOrKm: number | string;
   lastDoneAtOrKm: number | string;
@@ -44,7 +49,7 @@ export type Maintenance = {
 
 export type Todo = {
   id: string;
-  bikeId: string;
+  vehicleId: string;
   title: string;
   isUrgent: boolean;
   notes?: string;
@@ -53,7 +58,7 @@ export type Todo = {
 
 export type Customization = {
   id: string;
-  bikeId: string;
+  vehicleId: string;
   name: string;
   type: 'performance' | 'cosmetic' | 'accessory';
   notes?: string;
@@ -79,7 +84,7 @@ export type AdventurePost = {
   id: string;
   adventureLogId: string;
   author: User;
-  bikeId?: string;
+  vehicleId?: string;
   mediaURL: string;
   type: 'photo' | 'video';
   caption: string;
@@ -108,7 +113,7 @@ export type FavoriteSpot = {
 
 export type SavedRoute = {
   id: string;
-  bikeId?: string;
+  vehicleId?: string;
   name: string;
   description: string;
   distanceKm: number;
@@ -138,4 +143,5 @@ export type Workshop = {
   notes?: string;
   mechanics?: Mechanic[];
 };
+
 

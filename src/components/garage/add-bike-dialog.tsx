@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -32,32 +33,38 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Loader2, Plus } from 'lucide-react';
-import type { Bike } from '@/lib/types';
+import type { Vehicle } from '@/lib/types';
 
 const formSchema = z.object({
+  type: z.enum(['motorcycle', 'car']),
   brand: z.string().min(2, 'Brand is required'),
   model: z.string().min(1, 'Model is required'),
   year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
   odometer: z.coerce.number().min(0),
+  plate: z.string().min(3, 'Plate number is required'),
+  vin: z.string().optional(),
+  engineNumber: z.string().optional(),
   fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
   photoURL: z.string().url('Must be a valid URL'),
 });
 
-interface AddBikeDialogProps {
-  onAddBike: (bike: Omit<Bike, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
+interface AddVehicleDialogProps {
+  onAddVehicle: (vehicle: Omit<Vehicle, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
 }
 
-export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
+export default function AddVehicleDialog({ onAddVehicle }: AddVehicleDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      type: 'motorcycle',
       brand: '',
       model: '',
       year: new Date().getFullYear(),
       odometer: 0,
+      plate: '',
       fuelType: 'Pertamax',
       photoURL: `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`,
     },
@@ -65,7 +72,7 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    await onAddBike(values);
+    await onAddVehicle(values);
     setIsSubmitting(false);
     setOpen(false);
     form.reset();
@@ -77,18 +84,42 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
       <DialogTrigger asChild>
         <Button>
           <Plus className="w-4 h-4 mr-2" />
-          Add Bike
+          Add Vehicle
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add New Bike</DialogTitle>
+          <DialogTitle>Add New Vehicle</DialogTitle>
           <DialogDescription>
-            Fill in the details of your new bike. Click save when you're done.
+            Fill in the details of your new vehicle. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[80vh] overflow-y-auto p-1 pr-4">
+             <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Vehicle Type</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select vehicle type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="motorcycle">Motorcycle</SelectItem>
+                      <SelectItem value="car">Car</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="brand"
@@ -123,6 +154,19 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
                   <FormLabel>Year</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="plate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Plate Number</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., B 1234 ABC" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -168,6 +212,32 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
             />
              <FormField
               control={form.control}
+              name="vin"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>VIN (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Vehicle Identification Number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="engineNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Engine Number (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Engine serial number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
               name="photoURL"
               render={({ field }) => (
                 <FormItem>
@@ -179,10 +249,10 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
                 </FormItem>
               )}
             />
-            <DialogFooter>
+            <DialogFooter className="pt-4">
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Save Bike
+                Save Vehicle
               </Button>
             </DialogFooter>
           </form>

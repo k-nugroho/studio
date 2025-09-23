@@ -1,13 +1,14 @@
 
 
+
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { bikes, maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
-import type { Bike, Maintenance, Workshop } from '@/lib/types';
+import { vehicles, maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
+import type { Vehicle, Maintenance, Workshop } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin } from 'lucide-react';
@@ -25,7 +26,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 
-function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialItems: Maintenance[] }) {
+function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; initialItems: Maintenance[] }) {
   const router = useRouter();
   const { toast } = useToast();
   
@@ -55,8 +56,8 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
         return 'bg-green-500';
     }
     const due = Number(dueDate);
-    if (!bike) return 'bg-gray-400';
-    const diff = due - bike.odometer;
+    if (!vehicle) return 'bg-gray-400';
+    const diff = due - vehicle.odometer;
     if (diff < 0) return 'bg-red-500';
     if (diff < 1000) return 'bg-yellow-500';
     return 'bg-green-500';
@@ -76,17 +77,17 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${bike.id}`}>
+                <Link href={`/garage/${vehicle.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Manage Maintenance</h1>
-                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href={`/garage/${bike.id}/maintenance/add`}>
+          <Link href={`/garage/${vehicle.id}/maintenance/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Log
           </Link>
@@ -96,7 +97,7 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
       <Card>
         <CardHeader>
           <CardTitle>All Maintenance Logs</CardTitle>
-          <CardDescription>You have {maintenanceItems.length} maintenance logs for this bike.</CardDescription>
+          <CardDescription>You have {maintenanceItems.length} maintenance logs for this vehicle.</CardDescription>
         </CardHeader>
         <CardContent>
           {maintenanceItems.length > 0 ? (
@@ -112,7 +113,7 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
                             
                             {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
                                 <>
-                                    <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2" />
+                                    <Progress value={((vehicle.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2" />
                                     <p className="text-xs text-muted-foreground text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {item.lastDoneAtOrKm.toLocaleString()} km)</p>
                                 </>
                             ) : (
@@ -135,7 +136,7 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
                     </div>
                     <div className="flex gap-2 self-end sm:self-center flex-shrink-0">
                         <Button variant="outline" size="icon" asChild>
-                            <Link href={`/garage/${bike.id}/maintenance/${item.id}/edit`}>
+                            <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`}>
                                 <Pencil className="w-4 h-4" />
                             </Link>
                         </Button>
@@ -167,9 +168,9 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
             </div>
           ) : (
             <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">No maintenance logs added for this bike yet.</p>
+              <p className="text-muted-foreground mb-4">No maintenance logs added for this vehicle yet.</p>
               <Button asChild>
-                <Link href={`/garage/${bike.id}/maintenance/add`}>
+                <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Your First Log
                 </Link>
@@ -184,13 +185,13 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
 
 
 export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
-  const bike = bikes.find(b => b.id === params.id);
+  const vehicle = vehicles.find(b => b.id === params.id);
   
-  if (!bike) {
+  if (!vehicle) {
     notFound();
   }
 
-  const initialItems = allMaintenanceItems.filter(m => m.bikeId === params.id).sort((a, b) => {
+  const initialItems = allMaintenanceItems.filter(m => m.vehicleId === params.id).sort((a, b) => {
     // A simple sort to put date-based items first, you might want more complex logic
     const aIsDate = typeof a.dueAtOrKm === 'string';
     const bIsDate = typeof b.dueAtOrKm === 'string';
@@ -199,7 +200,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
     return 0;
   });
   
-  return <ManageMaintenanceClient bike={bike} initialItems={initialItems} />;
+  return <ManageMaintenanceClient vehicle={vehicle} initialItems={initialItems} />;
 }
 
     
