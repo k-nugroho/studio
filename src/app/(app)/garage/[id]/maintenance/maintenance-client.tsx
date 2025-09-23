@@ -80,10 +80,10 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
         <Card key={item.id} className="flex flex-col">
             <div className="flex-grow">
               <Link href={`/garage/${vehicle.id}/maintenance/${item.id}`} className="block hover:bg-muted/50 rounded-t-lg">
-                <CardHeader>
+                <CardHeader className="p-4">
                     <div className="flex justify-between items-start">
                         <div>
-                            <CardTitle className="text-xl">{item.type}</CardTitle>
+                            <CardTitle className="text-lg">{item.type}</CardTitle>
                             <CardDescription>
                                 {item.status !== 'Done' 
                                     ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
@@ -94,7 +94,7 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
                         {getStatusBadge(item.status)}
                     </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-2 p-4 pt-0">
                     {item.status !== 'Done' ? (
                         item.planNotes && <p className="text-sm text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
                     ) : (
@@ -103,7 +103,7 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
                 </CardContent>
               </Link>
                {workshop && (
-                <CardContent className="pb-4">
+                <CardContent className="p-4 pt-0">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                         <HardHat className="w-3 h-3" />
                         <span>{workshop.name}</span>
@@ -117,7 +117,7 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
                 </CardContent>
                 )}
             </div>
-            <CardFooter className="flex justify-end gap-2">
+            <CardFooter className="flex justify-end gap-2 p-4 pt-0">
                  <Button variant="outline" size="sm" asChild>
                     <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`}>
                         <Pencil className="w-4 h-4 mr-2" /> Edit
@@ -153,18 +153,18 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
     const vehicle = getVehicleById(item.vehicleId);
     return (
       <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}`}>
-        <div className="border p-4 rounded-lg hover:bg-muted/50">
+        <div className="border p-3 rounded-lg hover:bg-muted/50">
           <div className="flex justify-between items-start">
               <div>
-                  <p className="font-semibold">{item.type}</p>
+                  <p className="font-semibold text-sm">{item.type}</p>
                    {vehicle && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {vehicle.brand} {vehicle.model}</p>}
               </div>
-              <Badge className="bg-green-600 hover:bg-green-700">
+              <Badge className="bg-green-600 hover:bg-green-700 text-xs">
                   <CheckCircle2 className="w-3 h-3 mr-1"/>Done
               </Badge>
           </div>
           <p className="text-xs text-muted-foreground mb-2">Completed on: <FormattedDate dateString={item.completionDate} /></p>
-          {item.experienceNotes && <p className="text-sm text-muted-foreground italic">"{item.experienceNotes}"</p>}
+          {item.experienceNotes && <p className="text-xs text-muted-foreground italic line-clamp-1">"{item.experienceNotes}"</p>}
         </div>
       </Link>
     )
@@ -195,9 +195,9 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
 
       <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold flex items-center gap-2 mb-4"><Settings className="w-5 h-5"/>Upcoming & Ongoing Plans</h2>
+          <h2 className="text-xl font-semibold flex items-center gap-2 mb-4"><Settings className="w-5 h-5"/>Upcoming &amp; Ongoing Plans</h2>
            {activeItems.length > 0 ? (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {activeItems.map(item => <MaintenanceCard key={item.id} item={item} />)}
                 </div>
            ) : (
@@ -216,7 +216,7 @@ export default function ManageMaintenanceClient({ vehicle, initialItems }: { veh
         <div>
            <h2 className="text-xl font-semibold flex items-center gap-2 mb-4"><History className="w-5 h-5"/>Maintenance History</h2>
             {historyItems.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-2">
                     {historyItems.map(item => <MaintenanceHistoryItem key={item.id} item={item} />)}
                 </div>
             ) : (
