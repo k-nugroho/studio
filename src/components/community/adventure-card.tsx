@@ -17,7 +17,7 @@ interface AdventureCardProps {
 
 export default function AdventureCard({ post }: AdventureCardProps) {
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
-  const postImageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
+  const postImageHint = placeholderImages.find(p => p.id === post.id.replace('post-', 'adventure-post-') + '-media')?.imageHint || 'mountain landscape';
 
   return (
     <Card className="overflow-hidden">
