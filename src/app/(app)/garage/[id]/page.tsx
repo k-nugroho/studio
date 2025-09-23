@@ -7,13 +7,12 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft, Images } from "lucide-react"
 import type { Bike } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { useState } from "react";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Link from "next/link";
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
@@ -51,8 +50,6 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
     return 'bg-green-500';
   }
 
-  const galleryImages = bike.gallery?.length ? bike.gallery : [bike.photoURL];
-
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
@@ -69,28 +66,26 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                         {bike.year}
                     </CardDescription>
                 </div>
-                 <Button asChild>
-                    <Link href={`/garage/${bikeId}/edit`}>
-                        <Pencil className="w-4 h-4 mr-2" />
-                        Edit Bike
-                    </Link>
-                </Button>
+                 <div className="flex gap-2">
+                    <Button asChild variant="outline">
+                        <Link href={`/garage/${bikeId}/gallery`}>
+                            <Images className="w-4 h-4 mr-2" />
+                            View Gallery
+                        </Link>
+                    </Button>
+                    <Button asChild>
+                        <Link href={`/garage/${bikeId}/edit`}>
+                            <Pencil className="w-4 h-4 mr-2" />
+                            Edit Bike
+                        </Link>
+                    </Button>
+                 </div>
             </CardHeader>
             <CardContent>
                 <div className="grid md:grid-cols-2 gap-8">
-                    <Carousel className="w-full">
-                        <CarouselContent>
-                            {galleryImages.map((url, index) => (
-                            <CarouselItem key={index}>
-                                <div className="relative aspect-video rounded-lg overflow-hidden">
-                                <Image src={url} alt={`${bike.brand} ${bike.model} gallery image ${index + 1}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
-                                </div>
-                            </CarouselItem>
-                            ))}
-                        </CarouselContent>
-                        <CarouselPrevious className="left-4" />
-                        <CarouselNext className="right-4" />
-                    </Carousel>
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        <Image src={bike.photoURL} alt={`${bike.brand} ${bike.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                    </div>
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4 text-sm">
                             <div>
@@ -280,3 +275,5 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
     </div>
   )
 }
+
+    
