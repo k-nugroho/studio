@@ -98,193 +98,195 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
         </div>
       </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <Card>
-              <CardHeader>
-                <CardTitle>Route Details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Plan Name</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g., Weekend Mountain Loop" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Description</FormLabel>
-                            <FormControl>
-                                <Textarea placeholder="A short description of the route..." {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Waypoints</CardTitle>
-                <CardDescription>Add, remove, or re-order the points for your route.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                 {fields.map((field, index) => (
-                    <FormField
-                      key={field.id}
-                      control={form.control}
-                      name={`waypoints.${index}.value`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <div className="flex items-center gap-2">
-                             <FormLabel className="w-16 pt-2 text-sm text-muted-foreground">Point {index + 1}</FormLabel>
-                            <FormControl>
-                              <Input {...field} placeholder="e.g., Jakarta" />
-                            </FormControl>
-                            <div className="flex gap-1">
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => move(index, index - 1)}
-                                    disabled={index === 0}
-                                    >
-                                    <ArrowUp className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => move(index, index + 1)}
-                                    disabled={index === fields.length - 1}
-                                    >
-                                    <ArrowDown className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                type="button"
-                                variant="destructive"
-                                size="icon"
-                                onClick={() => remove(index)}
-                                disabled={fields.length <= 1}
-                                >
-                                <Trash2 className="h-4 w-4" />
-                                </Button>
-                            </div>
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => append({ value: "" })}
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Waypoint
-                  </Button>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="lg:col-span-1 space-y-8">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <Card>
               <CardHeader>
                 <CardTitle>Route Map</CardTitle>
                 <CardDescription>A preview of your route.</CardDescription>
               </CardHeader>
               <CardContent>
-                 <div className="relative h-64 rounded-lg overflow-hidden">
+                 <div className="relative h-96 rounded-lg overflow-hidden">
                     <MapView waypoints={validWaypoints} />
                 </div>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Scheduling</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <FormField
-                    control={form.control}
-                    name="plannedDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>Planned Date</FormLabel>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={"outline"}
-                                className={cn(
-                                    "w-full pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div className="space-y-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Route Details</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Plan Name</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="e.g., Weekend Mountain Loop" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
                                 )}
-                                >
-                                {field.value ? (
-                                    format(field.value, "PPP")
-                                ) : (
-                                    <span>Pick a date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                  date < new Date()
-                                }
-                                initialFocus
                             />
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="hasReminder"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                            <div className="space-y-0.5">
-                                <FormLabel>Set Reminder</FormLabel>
-                                <FormDescription>
-                                    Get a notification before the ride.
-                                </FormDescription>
-                            </div>
-                            <FormControl>
-                                <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
-                    />
-              </CardContent>
-            </Card>
-             <div className="flex justify-end gap-2">
+                            <FormField
+                                control={form.control}
+                                name="description"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Description</FormLabel>
+                                        <FormControl>
+                                            <Textarea placeholder="A short description of the route..." {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                    <CardHeader>
+                        <CardTitle>Scheduling</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <FormField
+                            control={form.control}
+                            name="plannedDate"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Planned Date</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !field.value && "text-muted-foreground"
+                                        )}
+                                        >
+                                        {field.value ? (
+                                            format(field.value, "PPP")
+                                        ) : (
+                                            <span>Pick a date</span>
+                                        )}
+                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        disabled={(date) =>
+                                        date < new Date()
+                                        }
+                                        initialFocus
+                                    />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="hasReminder"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                    <div className="space-y-0.5">
+                                        <FormLabel>Set Reminder</FormLabel>
+                                        <FormDescription>
+                                            Get a notification before the ride.
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                            />
+                    </CardContent>
+                    </Card>
+                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Waypoints</CardTitle>
+                        <CardDescription>Add, remove, or re-order the points for your route.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {fields.map((field, index) => (
+                            <FormField
+                            key={field.id}
+                            control={form.control}
+                            name={`waypoints.${index}.value`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <div className="flex items-center gap-2">
+                                    <FormLabel className="w-16 pt-2 text-sm text-muted-foreground">Point {index + 1}</FormLabel>
+                                    <FormControl>
+                                    <Input {...field} placeholder="e.g., Jakarta" />
+                                    </FormControl>
+                                    <div className="flex gap-1">
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => move(index, index - 1)}
+                                            disabled={index === 0}
+                                            >
+                                            <ArrowUp className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => move(index, index + 1)}
+                                            disabled={index === fields.length - 1}
+                                            >
+                                            <ArrowDown className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="icon"
+                                        onClick={() => remove(index)}
+                                        disabled={fields.length <= 1}
+                                        >
+                                        <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                        ))}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => append({ value: "" })}
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add Waypoint
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+            
+             <div className="flex justify-end gap-2 sticky bottom-0 bg-background py-4">
                 <Button type="button" variant="outline" onClick={() => router.back()}>
                     Cancel
                 </Button>
                 <Button type="submit">Save Changes</Button>
             </div>
-          </div>
         </form>
       </Form>
     </div>
