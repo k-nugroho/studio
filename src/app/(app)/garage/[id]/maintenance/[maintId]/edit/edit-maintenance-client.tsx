@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, CalendarIcon } from "lucide-react"
+import { ArrowLeft, CalendarIcon, Copy } from "lucide-react"
 import { vehicles, maintenanceItems, workshops } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -85,6 +85,28 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
     toast({
       title: "Maintenance Log Updated",
       description: "The log has been updated.",
+    });
+    router.push(`/garage/${vehicleId}/maintenance`);
+  }
+
+  function handleDuplicate() {
+    const newLog = {
+      id: `maint-${Date.now()}`,
+      vehicleId: vehicleId,
+      type: log!.type,
+      status: 'Not Yet' as const,
+      plannedDate: new Date().toISOString(),
+      planNotes: log!.planNotes,
+      workshopId: log!.workshopId,
+      completionDate: undefined,
+      experienceNotes: undefined,
+    };
+    
+    maintenanceItems.unshift(newLog);
+
+    toast({
+      title: "Maintenance Plan Duplicated",
+      description: `A new plan for "${log!.type}" has been created.`,
     });
     router.push(`/garage/${vehicleId}/maintenance`);
   }
@@ -278,6 +300,12 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+                         {log.status === 'Done' && (
+                            <Button type="button" variant="secondary" onClick={handleDuplicate}>
+                                <Copy className="w-4 h-4 mr-2" />
+                                Duplicate
+                            </Button>
+                        )}
                         <Button type="submit">Save Changes</Button>
                     </div>
                 </form>
