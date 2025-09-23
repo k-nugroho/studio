@@ -14,10 +14,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
-  const bike = bikes.find(b => b.id === params.id);
-  const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === params.id);
-  const todos = allTodos.filter(t => t.bikeId === params.id);
-  const customizations = allCustomizations.filter(c => c.bikeId === params.id);
+  const bikeId = params.id;
+  const bike = bikes.find(b => b.id === bikeId);
+  const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bikeId);
+  const todos = allTodos.filter(t => t.bikeId === bikeId);
+  const customizations = allCustomizations.filter(c => c.bikeId === bikeId);
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
 
   if (!bike) {
