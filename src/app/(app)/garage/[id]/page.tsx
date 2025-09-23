@@ -12,18 +12,28 @@ import type { Bike } from "@/lib/types";
 import { notFound } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
+import EditBikeDialog from "@/components/garage/edit-bike-dialog";
+import { useState } from "react";
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const bikeId = params.id;
-  const bike = bikes.find(b => b.id === bikeId);
+  const initialBike = bikes.find(b => b.id === bikeId);
+  
+  const [bike, setBike] = useState(initialBike);
+
   const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bikeId);
   const todos = allTodos.filter(t => t.bikeId === bikeId);
   const customizations = allCustomizations.filter(c => c.bikeId === bikeId);
-  const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
-
+  
   if (!bike) {
     notFound();
   }
+
+  const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
+
+  const handleUpdateBike = (updatedBike: Bike) => {
+    setBike(updatedBike);
+  };
 
   const getStatusColor = (dueDate: string | number, type: string) => {
     if (type === 'STNK') {
@@ -52,10 +62,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                         Your primary ride.
                     </CardDescription>
                 </div>
-                <Button variant="outline">
-                    <Pencil className="w-4 h-4 mr-2" />
-                    Edit Bike
-                </Button>
+                <EditBikeDialog bike={bike} onUpdateBike={handleUpdateBike} />
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-8">
             <div className="relative aspect-video rounded-lg overflow-hidden">
