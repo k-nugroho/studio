@@ -1,6 +1,4 @@
 
-'use client';
-
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -40,6 +38,8 @@ const formSchema = z.object({
   workshopId: z.string().optional(),
   status: z.enum(['Not Yet', 'Ongoing', 'Done']),
 });
+
+'use client';
 
 function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
   const vehicle = vehicles.find(b => b.id === vehicleId);
