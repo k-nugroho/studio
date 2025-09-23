@@ -53,7 +53,7 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [bike, setBike] = useState<Bike | undefined>(initialBike);
+  const [bike] = useState<Bike | undefined>(initialBike);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -77,7 +77,7 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const updatedBike: Bike = {
+    const updatedBikeData = {
       ...bike!,
       ...values,
       manufacturedDate: values.manufacturedDate?.toISOString(),
@@ -92,9 +92,8 @@ export default function EditBikePage({ params }: { params: { id: string } }) {
     // For now, we just update the local data array
     const bikeIndex = bikes.findIndex(b => b.id === bikeId);
     if (bikeIndex !== -1) {
-        bikes[bikeIndex] = updatedBike;
+        bikes[bikeIndex] = updatedBikeData;
     }
-    setBike(updatedBike);
 
     toast({
       title: "Bike Updated",

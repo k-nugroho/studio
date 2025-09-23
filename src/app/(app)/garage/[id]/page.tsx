@@ -21,7 +21,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const initialBike = bikes.find(b => b.id === bikeId);
   const router = useRouter();
   
-  const [bike, setBike] = useState(initialBike);
+  const [bike] = useState(initialBike);
 
   const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bikeId);
   const todos = allTodos.filter(t => t.bikeId === bikeId);
