@@ -86,15 +86,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   
   return (
     <div className="space-y-8">
-        <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" onClick={() => router.back()}>
-                <ArrowLeft className="w-5 h-5"/>
-            </Button>
-            <h1 className="text-2xl font-bold sm:hidden">Back to Garage</h1>
-            <h1 className="text-2xl font-bold hidden sm:block">Vehicle Details</h1>
-        </div>
         <Card className="overflow-hidden">
-            <CardHeader className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <CardTitle className="text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
                     <CardDescription className="text-base">
@@ -416,3 +409,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
 }
 
   
+
+    
