@@ -291,9 +291,9 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                                         <p className="font-semibold text-sm">{workshop.name}</p>
                                         <p className="text-xs text-muted-foreground">{workshop.address}</p>
                                     </div>
-                                    <Button asChild size="sm">
+                                    <Button asChild size="default" className="h-auto">
                                         <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
-                                            <MapPin className="w-3 h-3 mr-1" />
+                                            <MapPin className="w-3 h-3 mr-2" />
                                             Go Now
                                         </a>
                                     </Button>
@@ -305,7 +305,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                                       <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km</p>
                                   </>
                               ) : (
-                                  <p className="text-xs text-muted-foreground mt-1">Due on {new Date(item.dueAtOrKm).toLocaleDateString()}</p>
+                                  <p className="text-xs text-muted-foreground mt-1">Due on {new Date(item.dueAtOrKm as string).toLocaleDateString()}</p>
                               )}
                           </div>
                       </div>
