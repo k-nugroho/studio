@@ -23,10 +23,10 @@ const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
   { href: '/ride', label: 'Ride', icon: Bike },
   { href: '/plan', label: 'Plan', icon: Map },
+  { href: '/logbook', label: 'Logbook', icon: BookOpen },
   { href: '/community', label: 'Community', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench },
   { href: '/spots', label: 'Favorite Spots', icon: Heart },
-  { href: '/logbook', label: 'Logbook', icon: BookOpen },
 ];
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
