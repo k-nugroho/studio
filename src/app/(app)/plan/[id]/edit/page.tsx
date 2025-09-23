@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -313,7 +314,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
   );
 }
 
-export default function EditPlanPage({ params }: { params: { id: string } }) {
+function EditPlanPageWrapper({ routeId }: { routeId: string}) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   if (!apiKey) {
@@ -322,7 +323,11 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
 
   return (
     <Wrapper apiKey={apiKey} libraries={["places"]}>
-      <EditPlanForm routeId={params.id} />
+      <EditPlanForm routeId={routeId} />
     </Wrapper>
   );
+}
+
+export default function EditPlanPage({ params }: { params: { id: string } }) {
+  return <EditPlanPageWrapper routeId={params.id} />;
 }
