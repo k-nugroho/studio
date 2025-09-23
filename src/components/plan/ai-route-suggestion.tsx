@@ -72,7 +72,10 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
         </div>
 
         <div className="h-64 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-          <MapView waypoints={mapWaypoints} />
+          <MapView 
+            waypoints={mapWaypoints} 
+            iconUrl="https://png.pngtree.com/png-vector/20240508/ourmid/pngtree-the-location-icon-features-a-stylized-red-pinpoint-shape-with-subtle-png-image_12382511.png"
+          />
         </div>
         
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">

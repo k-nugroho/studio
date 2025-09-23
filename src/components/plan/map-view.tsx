@@ -4,9 +4,11 @@ import { APIProvider, Map, AdvancedMarker } from '@vis.gl/react-google-maps';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { workshops } from '@/lib/data';
+import Image from 'next/image';
 
 interface MapViewProps {
   waypoints: string[];
+  iconUrl?: string;
 }
 
 // Dummy coordinates for demonstration.
@@ -23,6 +25,13 @@ const dummyCoordinates: {[key: string]: { lat: number; lng: number }} = {
   "SCBD": { lat: -6.2246, lng: 106.8074 },
   "Monas": { lat: -6.1754, lng: 106.8272 },
   "Old Town": { lat: -6.1352, lng: 106.8133 },
+  "Alun-alun Bandung": { lat: -6.9218, lng: 107.6071 },
+  "Lembang": { lat: -6.8175, lng: 107.6163 },
+  "Hutan Cikole": { lat: -6.7863, lng: 107.6436 },
+  "Tangkuban Perahu": { lat: -6.7595, lng: 107.6098 },
+  "Ciater Hot Spring": { lat: -6.7413, lng: 107.6443 },
+  "Jalan Cagak": { lat: -6.7027, lng: 107.7231 },
+  "Dago Giri": { lat: -6.8475, lng: 107.6212 },
   // Add workshops to coordinates
   ...workshops.reduce((acc, workshop) => {
     acc[workshop.address] = workshop.geo;
@@ -31,7 +40,7 @@ const dummyCoordinates: {[key: string]: { lat: number; lng: number }} = {
 };
 
 
-export default function MapView({ waypoints }: MapViewProps) {
+export default function MapView({ waypoints, iconUrl }: MapViewProps) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   if (!apiKey) {
@@ -63,7 +72,15 @@ export default function MapView({ waypoints }: MapViewProps) {
         {waypoints.map((point, index) => {
             const position = dummyCoordinates[point as keyof typeof dummyCoordinates];
             if (!position) return null;
-            return <AdvancedMarker key={index} position={position} title={point} />
+            return (
+              <AdvancedMarker key={index} position={position} title={point}>
+                {iconUrl ? (
+                  <Image src={iconUrl} alt={point} width={32} height={32} className="object-contain" />
+                ) : (
+                  <div className="w-4 h-4 bg-primary rounded-full border-2 border-white" />
+                )}
+              </AdvancedMarker>
+            )
         })}
       </Map>
     </APIProvider>
