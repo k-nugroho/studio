@@ -1,3 +1,4 @@
+
 import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 
 export const users: User[] = [
@@ -269,7 +270,7 @@ export const savedRoutes: SavedRoute[] = [
     }
 ];
 
-export const workshops: Workshop[] = [
+export let workshops: Workshop[] = [
     {
         id: 'ws-1',
         name: 'Bengkel Maju Jaya',
@@ -278,7 +279,11 @@ export const workshops: Workshop[] = [
         geo: { lat: -6.28, lng: 106.88 },
         photoURL: 'https://picsum.photos/seed/ws1/600/400',
         whatsapp: '6281234567890',
-        notes: 'General service, tire change, and spare parts.'
+        notes: 'General service, tire change, and spare parts.',
+        mechanics: [
+            { id: 'mech-1', name: 'Budi', thumbsUp: 25, thumbsDown: 2 },
+            { id: 'mech-2', name: 'Joko', thumbsUp: 18, thumbsDown: 5 },
+        ]
     },
     {
         id: 'ws-2',
@@ -288,7 +293,10 @@ export const workshops: Workshop[] = [
         geo: { lat: -6.18, lng: 106.76 },
         photoURL: 'https://picsum.photos/seed/ws2/600/400',
         whatsapp: '6281234567891',
-        notes: 'Specializes in custom airbrush and body painting.'
+        notes: 'Specializes in custom airbrush and body painting.',
+         mechanics: [
+            { id: 'mech-3', name: 'Asep', thumbsUp: 30, thumbsDown: 1 },
+        ]
     },
     {
         id: 'ws-3',

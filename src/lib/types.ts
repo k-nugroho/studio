@@ -1,3 +1,4 @@
+
 export type User = {
   uid: string;
   name: string;
@@ -116,6 +117,13 @@ export type SavedRoute = {
   hasReminder?: boolean;
 }
 
+export type Mechanic = {
+  id: string;
+  name: string;
+  thumbsUp: number;
+  thumbsDown: number;
+};
+
 export type Workshop = {
   id: string;
   name: string;
@@ -125,4 +133,5 @@ export type Workshop = {
   photoURL: string;
   whatsapp?: string;
   notes?: string;
+  mechanics?: Mechanic[];
 };

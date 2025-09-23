@@ -2,17 +2,21 @@
 'use client';
 
 import { workshops } from "@/lib/data";
-import type { Workshop } from "@/lib/types";
+import type { Mechanic, Workshop } from "@/lib/types";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, ThumbsUp, ThumbsDown, User } from "lucide-react";
 import Image from "next/image";
 import MapView from "@/components/plan/map-view";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
-function WorkshopDetailClient({ workshop }: { workshop: Workshop }) {
+function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
     const router = useRouter();
+    const { toast } = useToast();
+    const [workshop, setWorkshop] = useState(workshopData);
 
     const handleWhatsAppClick = () => {
         if (workshop.whatsapp) {
@@ -20,6 +24,36 @@ function WorkshopDetailClient({ workshop }: { workshop: Workshop }) {
         }
     };
     
+    const handleRating = (mechanicId: string, rating: 'up' | 'down') => {
+        setWorkshop(prevWorkshop => {
+            if (!prevWorkshop.mechanics) return prevWorkshop;
+    
+            const newMechanics = prevWorkshop.mechanics.map(mechanic => {
+                if (mechanic.id === mechanicId) {
+                    if (rating === 'up') {
+                        return { ...mechanic, thumbsUp: mechanic.thumbsUp + 1 };
+                    } else {
+                        return { ...mechanic, thumbsDown: mechanic.thumbsDown + 1 };
+                    }
+                }
+                return mechanic;
+            });
+    
+            // This is a mock update for the global data array
+            const globalWorkshopIndex = workshops.findIndex(w => w.id === prevWorkshop.id);
+            if (globalWorkshopIndex > -1) {
+                (workshops[globalWorkshopIndex] as Workshop).mechanics = newMechanics;
+            }
+
+            toast({
+                title: "Rating Submitted",
+                description: `Thanks for rating ${newMechanics.find(m=>m.id === mechanicId)?.name}!`,
+            })
+    
+            return { ...prevWorkshop, mechanics: newMechanics };
+        });
+    };
+
     return (
         <div className="space-y-8">
             <div className="flex items-center justify-between">
@@ -53,6 +87,38 @@ function WorkshopDetailClient({ workshop }: { workshop: Workshop }) {
                              <div className="h-80 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
                                 <MapView waypoints={[workshop.address]} />
                             </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Mechanics</CardTitle>
+                             <CardDescription>Rate the mechanics at this workshop.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           {workshop.mechanics && workshop.mechanics.length > 0 ? (
+                                <div className="space-y-4">
+                                    {workshop.mechanics.map(mechanic => (
+                                        <div key={mechanic.id} className="flex items-center justify-between p-3 border rounded-lg">
+                                            <div className="flex items-center gap-3">
+                                                <User className="w-5 h-5 text-muted-foreground" />
+                                                <p className="font-semibold">{mechanic.name}</p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <Button size="sm" variant="ghost" className="flex items-center gap-1" onClick={() => handleRating(mechanic.id, 'up')}>
+                                                    <ThumbsUp className="w-4 h-4 text-green-500" />
+                                                    <span className="text-sm">{mechanic.thumbsUp}</span>
+                                                </Button>
+                                                <Button size="sm" variant="ghost" className="flex items-center gap-1" onClick={() => handleRating(mechanic.id, 'down')}>
+                                                    <ThumbsDown className="w-4 h-4 text-red-500" />
+                                                    <span className="text-sm">{mechanic.thumbsDown}</span>
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                           ) : (
+                             <p className="text-muted-foreground">No mechanics listed for this workshop yet.</p>
+                           )}
                         </CardContent>
                     </Card>
                     <Card>
@@ -97,11 +163,5 @@ export default function WorkshopDetailPage({ params }: { params: { id: string } 
     notFound();
   }
 
-  // A bit of a hack to add the new workshop location to our dummy map coordinates
-  // In a real app this would be handled by a geocoding service.
-  const dummyCoordinates: { [key: string]: { lat: number, lng: number }} = {
-    [workshop.address]: workshop.geo,
-  };
-
-  return <WorkshopDetailClient workshop={workshop} />;
+  return <WorkshopDetailClient workshopData={workshop} />;
 }
