@@ -1,0 +1,163 @@
+
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { notFound, useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import { bikes, maintenanceItems as allMaintenanceItems } from '@/lib/data';
+import type { Bike, Maintenance } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Plus, Pencil, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from '@/hooks/use-toast';
+import { Progress } from '@/components/ui/progress';
+
+export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
+  const bikeId = params.id;
+  const router = useRouter();
+  const { toast } = useToast();
+  
+  const [bike] = useState<Bike | undefined>(bikes.find(b => b.id === bikeId));
+  const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>(allMaintenanceItems.filter(m => m.bikeId === bikeId));
+
+  if (!bike) {
+    notFound();
+  }
+
+  const handleDelete = (maintId: string) => {
+    const newItems = maintenanceItems.filter(m => m.id !== maintId);
+    setMaintenanceItems(newItems);
+
+    const globalIndex = allMaintenanceItems.findIndex(m => m.id === maintId);
+    if (globalIndex > -1) {
+        allMaintenanceItems.splice(globalIndex, 1);
+    }
+    toast({
+      title: "Log Deleted",
+      description: "The maintenance log has been removed.",
+    });
+  };
+
+  const getStatusColor = (dueDate: string | number, type: string) => {
+    if (type === 'STNK' || type === 'Insurance') {
+        const due = new Date(dueDate as string);
+        const now = new Date();
+        const diffDays = (due.getTime() - now.getTime()) / (1000 * 3600 * 24);
+        if (diffDays < 0) return 'bg-red-500';
+        if (diffDays < 30) return 'bg-yellow-500';
+        return 'bg-green-500';
+    }
+    const due = Number(dueDate);
+    if (!bike) return 'bg-gray-400';
+    const diff = due - bike.odometer;
+    if (diff < 0) return 'bg-red-500';
+    if (diff < 1000) return 'bg-yellow-500';
+    return 'bg-green-500';
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div className='flex items-center gap-4'>
+            <Button variant="outline" size="icon" asChild>
+                <Link href={`/garage/${bikeId}`}>
+                    <ArrowLeft />
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-2xl font-bold">Manage Maintenance</h1>
+                <p className="text-muted-foreground">For {bike.brand} {bike.model}</p>
+            </div>
+        </div>
+        <Button asChild>
+          <Link href={`/garage/${bikeId}/maintenance/add`}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Log
+          </Link>
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>All Maintenance Logs</CardTitle>
+          <CardDescription>You have {maintenanceItems.length} maintenance logs for this bike.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {maintenanceItems.length > 0 ? (
+            <div className="space-y-4">
+              {maintenanceItems.map(item => (
+                <div key={item.id} className="flex items-center gap-4 border p-4 rounded-lg">
+                    <div className={`w-3 h-16 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
+                    <div className="flex-1">
+                        <p className="font-semibold">{item.type}</p>
+                        {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
+                        {typeof item.dueAtOrKm === 'number' ? (
+                            <>
+                                <Progress value={((bike.odometer - Number(item.lastDoneAtOrKm)) / (item.dueAtOrKm - Number(item.lastDoneAtOrKm))) * 100} className="h-2 mt-2" />
+                                <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {Number(item.lastDoneAtOrKm).toLocaleString()} km)</p>
+                            </>
+                        ) : (
+                            <p className="text-xs text-muted-foreground mt-1">Due on {format(new Date(item.dueAtOrKm), 'MMM d, yyyy')}</p>
+                        )}
+                    </div>
+                    <div className="flex gap-2">
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={`/garage/${bikeId}/maintenance/${item.id}/edit`}>
+                                <Pencil className="w-4 h-4 mr-2" /> Edit
+                            </Link>
+                        </Button>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm">
+                                    <Trash2 className="w-4 h-4 mr-2" /> Delete
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this log.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDelete(item.id)}>
+                                    Delete
+                                </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground mb-4">No maintenance logs added for this bike yet.</p>
+              <Button asChild>
+                <Link href={`/garage/${bikeId}/maintenance/add`}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Your First Log
+                </Link>
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+    

@@ -5,25 +5,26 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, savedRoutes as allSavedRoutes } from "@/lib/data"
 import Image from "next/image"
-import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User } from "lucide-react"
-import type { Bike, SavedRoute } from "@/lib/types";
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Check, Hammer } from "lucide-react"
+import type { Bike, SavedRoute, Todo } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { useState } from "react";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
 function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: SavedRoute[] }) {
   const router = useRouter();
+  const { toast } = useToast();
   
-  const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bike.id);
-  const todos = allTodos.filter(t => t.bikeId === bike.id);
-  const customizations = allCustomizations.filter(c => c.bikeId === bike.id);
-  const relatedAdventures = adventurePosts.filter(p => p.bikeId === bike.id);
+  const [maintenanceItems, setMaintenanceItems] = useState(allMaintenanceItems.filter(m => m.bikeId === bike.id));
+  const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.bikeId === bike.id));
+  const [customizations, setCustomizations] = useState(allCustomizations.filter(c => c.bikeId === bike.id));
+  const [relatedAdventures] = useState(adventurePosts.filter(p => p.bikeId === bike.id));
   
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
   const customizationsToShow = customizations.slice(0, 3);
@@ -43,6 +44,21 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
     if (diff < 0) return 'bg-red-500';
     if (diff < 1000) return 'bg-yellow-500';
     return 'bg-green-500';
+  }
+
+  const handleTodoToggle = (todoId: string) => {
+    const updatedTodos = todos.map(t => t.id === todoId ? { ...t, isDone: !t.isDone } : t);
+    setTodos(updatedTodos);
+
+    const globalIndex = allTodos.findIndex(t => t.id === todoId);
+    if (globalIndex > -1) {
+        allTodos[globalIndex].isDone = !allTodos[globalIndex].isDone;
+    }
+
+    toast({
+        title: "Todo Updated",
+        description: `Todo status has been changed.`,
+    });
   }
 
   return (
@@ -144,7 +160,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                         {customizationsToShow.map(customization => (
                              <div key={customization.id} className="flex items-center gap-4">
                                 <div className="relative w-16 h-12 rounded-md overflow-hidden">
-                                    {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover"/>}
+                                    {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint="motorcycle part"/>}
                                 </div>
                                 <div>
                                     <p className="font-semibold">{customization.name}</p>
@@ -181,17 +197,27 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                     <CardTitle>Fixing Todos</CardTitle>
                     <CardDescription>Track urgent and non-urgent repairs for your bike.</CardDescription>
                 </div>
-                <Button>
-                    <Wrench className="w-4 h-4 mr-2" />
-                    Add Todo
-                </Button>
+                <div className="flex gap-2">
+                     <Button asChild>
+                        <Link href={`/garage/${bike.id}/todos/add`}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Todo
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href={`/garage/${bike.id}/todos`}>
+                            <Hammer className="w-4 h-4 mr-2" />
+                            Manage Todos
+                        </Link>
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent>
                 {todos.length > 0 ? (
                 <div className="space-y-4">
                     {todos.map(todo => (
                         <div key={todo.id} className="flex items-center gap-4">
-                            <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} />
+                            <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id)} />
                             <div className="flex-1">
                                 <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
                                     {todo.title}
@@ -203,7 +229,15 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                     ))}
                 </div>
                 ) : (
-                <p className="text-muted-foreground">No fixing todos for this bike yet.</p>
+                    <div className="text-center py-4 border-2 border-dashed rounded-lg">
+                        <p className="text-muted-foreground mb-2">No fixing todos for this bike yet.</p>
+                         <Button asChild>
+                            <Link href={`/garage/${bike.id}/todos/add`}>
+                                <Plus className="w-4 h-4 mr-2" />
+                                Add First Todo
+                            </Link>
+                        </Button>
+                    </div>
                 )}
             </CardContent>
         </Card>
@@ -214,10 +248,20 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                   <CardTitle>Maintenance Log & Schedule</CardTitle>
                   <CardDescription>Keep track of all your bike's service needs.</CardDescription>
               </div>
-              <Button>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Log
-              </Button>
+              <div className="flex gap-2">
+                <Button asChild>
+                    <Link href={`/garage/${bike.id}/maintenance/add`}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Log
+                    </Link>
+                </Button>
+                <Button asChild variant="outline">
+                    <Link href={`/garage/${bike.id}/maintenance`}>
+                        <Wrench className="w-4 h-4 mr-2" />
+                        Manage Logs
+                    </Link>
+                </Button>
+              </div>
           </CardHeader>
           <CardContent>
             {maintenanceItems.length > 0 ? (
@@ -241,7 +285,15 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                   ))}
               </div>
               ) : (
-                <p className="text-muted-foreground">No maintenance logs for this bike yet.</p>
+                <div className="text-center py-4 border-2 border-dashed rounded-lg">
+                    <p className="text-muted-foreground mb-2">No maintenance logs for this bike yet.</p>
+                     <Button asChild>
+                        <Link href={`/garage/${bike.id}/maintenance/add`}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add First Log
+                        </Link>
+                    </Button>
+                </div>
               )}
           </CardContent>
         </Card>
@@ -260,7 +312,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                         <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
                             <Card className="overflow-hidden h-full group">
                                 <div className="relative aspect-video">
-                                    <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                                    <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint="mountain landscape" />
                                 </div>
                                 <CardContent className="p-3">
                                     <p className="font-semibold text-sm truncate">{post.caption}</p>
@@ -316,16 +368,16 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
   )
 }
 
-
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const bike = bikes.find(b => b.id === bikeId);
+  const bike = bikes.find(b => b.id === params.id);
   
   if (!bike) {
     notFound();
   }
 
-  const relatedRoutes = allSavedRoutes.filter(r => r.bikeId === bikeId);
+  const relatedRoutes = allSavedRoutes.filter(r => r.bikeId === params.id);
 
   return <BikeDetailClient bike={bike} relatedRoutes={relatedRoutes} />;
 }
+
+    
