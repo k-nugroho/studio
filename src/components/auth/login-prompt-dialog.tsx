@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import Link from "next/link";
 
 export default function LoginPromptDialog({ children }: { children: React.ReactNode }) {
   return (
@@ -25,7 +26,9 @@ export default function LoginPromptDialog({ children }: { children: React.ReactN
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Maybe Later</AlertDialogCancel>
-          <AlertDialogAction>Login</AlertDialogAction>
+          <AlertDialogAction asChild>
+            <Link href="/login">Login</Link>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
