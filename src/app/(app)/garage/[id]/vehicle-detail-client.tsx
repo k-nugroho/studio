@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, vehicles } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -86,11 +86,24 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   
   return (
     <div className="space-y-8">
+      <div className="hidden md:flex items-center gap-4">
+        <Button variant="outline" size="icon" asChild>
+          <Link href="/garage">
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold">Back to Garage</h1>
+          <p className="text-muted-foreground">
+            Viewing details for {vehicle.brand} {vehicle.model}
+          </p>
+        </div>
+      </div>
         <Card className="overflow-hidden">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 md:p-6">
                 <div>
-                    <CardTitle className="text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
-                    <CardDescription className="text-base">
+                    <CardTitle className="text-2xl md:text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
+                    <CardDescription className="text-sm md:text-base">
                         {vehicle.year}
                     </CardDescription>
                 </div>
@@ -112,7 +125,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <div className="relative aspect-video w-full">
                 <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
             </div>
-            <CardContent className="pt-6">
+            <CardContent className="p-4 md:p-6">
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
@@ -347,12 +360,12 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                     <p className="text-sm text-muted-foreground truncate">{route.description}</p>
                                 </div>
                                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto flex-shrink-0">
-                                    <Button asChild variant="outline" className="flex-1">
+                                    <Button asChild variant="outline" className="w-full sm:w-auto">
                                         <Link href={`/plan/${route.id}`}>
                                             View
                                         </Link>
                                     </Button>
-                                    <Button asChild className="flex-1">
+                                    <Button asChild className="w-full sm:w-auto">
                                          <Link href={`/ride?routeId=${route.id}`}>
                                             Start
                                         </Link>
@@ -410,4 +423,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
 
   
 
+    
     
