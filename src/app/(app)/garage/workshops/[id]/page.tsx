@@ -171,5 +171,3 @@ export default function WorkshopDetailPage({ params }: { params: { id: string } 
 
   return <WorkshopDetailClient workshopData={workshop} />;
 }
-
-    
