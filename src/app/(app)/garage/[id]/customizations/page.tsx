@@ -29,7 +29,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
   const { toast } = useToast();
   const [installedCustomizations, setInstalledCustomizations] = useState<Customization[]>(initialCustomizations);
-  const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>(allCustomizations.filter(c => c.status === 'Available'));
+  const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>(() => allCustomizations.filter(c => c.status === 'Available'));
   const [open, setOpen] = useState(false);
 
   const handleAssignCustomization = (customizationId: string) => {

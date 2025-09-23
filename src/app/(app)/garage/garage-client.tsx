@@ -21,33 +21,27 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
   const { toast } = useToast();
 
   useEffect(() => {
-    // The initial data is now passed from the server component,
-    // so we can rely on that and remove the direct firestore listener here
-    // to avoid potential double-fetching or hydration issues.
     setVehicles(initialVehicles);
   }, [initialVehicles]);
 
 
   const handleAddVehicle = async (newVehicle: Omit<Vehicle, 'id' | 'ownerId'>) => {
-    // In a real app with auth, ownerId would be dynamic
     const vehicleWithMeta = {
       ...newVehicle,
       ownerId: 'user-1',
       createdAt: new Date().toISOString()
     };
 
-    // Optimistically update UI
     const tempId = `temp-${Date.now()}`;
-    setVehicles(prev => [...prev, { ...vehicleWithMeta, id: tempId }]);
+    const optimisticVehicle = { ...vehicleWithMeta, id: tempId };
+    setVehicles(prev => [...prev, optimisticVehicle]);
     
     try {
-      // Try to add to Firestore if db is available
       if (db) {
         const docRef = await addDoc(collection(db, "vehicles"), vehicleWithMeta);
-        // Update vehicle with real ID from Firestore
         setVehicles(prev => prev.map(v => v.id === tempId ? { ...vehicleWithMeta, id: docRef.id } : v));
       } else {
-        // If no db, we're in fallback mode. The optimistic update is enough.
+        initialVehicles.unshift({ ...vehicleWithMeta, id: tempId });
         console.log("Running in fallback mode. Vehicle added to local state.");
       }
 
@@ -57,7 +51,6 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
       });
     } catch (error) {
       console.error("Error adding vehicle: ", error);
-      // Revert optimistic update on error
       setVehicles(prev => prev.filter(v => v.id !== tempId));
       toast({
         variant: "destructive",
@@ -112,7 +105,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
                 <div className="flex justify-around w-full text-xs text-muted-foreground">
                     <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
                         <Wrench className="w-4 h-4" />
-                        <span>{vehicleMaintenance.length} Maintenance Items</span>
+                        <span>{vehicleMaintenance.length} Maintenance</span>
                     </Link>
                     <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
                         <Settings className="w-4 h-4" />

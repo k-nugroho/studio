@@ -2,82 +2,45 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, savedRoutes as allSavedRoutes } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2, History, Notebook, Route, CircleAlert } from "lucide-react"
-import type { Vehicle, SavedRoute, Todo, Workshop, Maintenance } from "@/lib/types";
-import { useRouter } from 'next/navigation';
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route } from "lucide-react"
+import type { Vehicle, Todo, Workshop, Maintenance } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { db } from "@/lib/firebase";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
+import { useRouter } from "next/navigation";
 
 export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
-  const router = useRouter();
   const { toast } = useToast();
+  const router = useRouter();
   
-  const [maintenanceItems] = useState<Maintenance[]>(allMaintenanceItems.filter(m => m.vehicleId === vehicle.id));
-  const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.vehicleId === vehicle.id));
-  const [customizations] = useState(allCustomizations.filter(c => c.vehicleId === vehicle.id));
-  const [relatedAdventures] = useState(adventurePosts.filter(p => p.vehicleId === vehicle.id));
-  const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
+  const maintenanceItems = allMaintenanceItems.filter(m => m.vehicleId === vehicle.id);
+  const todos = allTodos.filter(t => t.vehicleId === vehicle.id);
+  const customizations = allCustomizations.filter(c => c.vehicleId === vehicle.id);
+  const relatedAdventures = adventurePosts.filter(p => p.vehicleId === vehicle.id);
+  const relatedRoutes = allSavedRoutes.filter(r => r.vehicleId === vehicle.id);
   
   const urgentTodosCount = todos.filter(t => t.isUrgent && !t.isDone).length;
 
   const customizationsToShow = customizations.slice(0, 3);
   const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
   const historyMaintenanceCount = maintenanceItems.filter(item => item.status === 'Done').length;
-  
-  useEffect(() => {
-    if (!vehicle.id) return;
-    try {
-        const q = query(collection(db, "savedRoutes"), where("vehicleId", "==", vehicle.id));
-        const unsub = onSnapshot(q, (snapshot) => {
-          const routesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavedRoute));
-          setRelatedRoutes(routesData);
-        });
-        return () => unsub();
-    } catch(e) {
-        console.warn("Could not connect to Firestore for live route updates.");
-    }
-  }, [vehicle.id]);
-
-
-  const getStatusBadge = (status: 'Not Yet' | 'Ongoing' | 'Done') => {
-    switch (status) {
-      case 'Not Yet':
-        return <Badge variant="outline">Not Yet</Badge>;
-      case 'Ongoing':
-        return <Badge variant="secondary">Ongoing</Badge>;
-      case 'Done':
-        return <Badge className="bg-green-500 text-white"><CheckCircle2 className="w-3 h-3 mr-1"/>Done</Badge>;
-    }
-  }
 
   const handleTodoToggle = (todoId: string) => {
-    const updatedTodos = todos.map(t => t.id === todoId ? { ...t, isDone: !t.isDone } : t);
-    setTodos(updatedTodos);
-
     const globalIndex = allTodos.findIndex(t => t.id === todoId);
     if (globalIndex > -1) {
         allTodos[globalIndex].isDone = !allTodos[globalIndex].isDone;
+        toast({
+            title: "Todo Updated",
+            description: `Todo status has been changed.`,
+        });
+        router.refresh();
     }
-
-    toast({
-        title: "Todo Updated",
-        description: `Todo status has been changed.`,
-    });
-  }
-  
-  const getWorkshop = (workshopId?: string): Workshop | undefined => {
-    if (!workshopId) return undefined;
-    return workshops.find(w => w.id === workshopId);
   }
 
   const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
@@ -296,7 +259,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                             <div className="flex-1 space-y-1">
                               <div className="flex justify-between items-center">
                                   <p className="font-semibold">{item.type}</p>
-                                  {getStatusBadge(item.status)}
+                                  <Badge variant={item.status === 'Ongoing' ? 'secondary' : 'outline'}>{item.status}</Badge>
                               </div>
                               <p className="text-xs text-muted-foreground">Planned for: <FormattedDate dateString={item.plannedDate} /></p>
                               {item.planNotes && <p className="text-sm text-muted-foreground">{item.planNotes}</p>}

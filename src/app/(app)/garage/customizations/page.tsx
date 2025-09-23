@@ -2,7 +2,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -10,7 +9,7 @@ import { format } from 'date-fns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Pencil, Trash2, Package, Bike } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, Bike } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,28 +25,21 @@ import { useToast } from '@/hooks/use-toast';
 import { customizations as allCustomizations, vehicles } from '@/lib/data';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
-import type { Customization } from '@/lib/types';
-
 
 export default function CustomizationsPage() {
   const { toast } = useToast();
-  const [customizations, setCustomizations] = useState<Customization[]>(allCustomizations);
   const router = useRouter();
 
   const handleDelete = (customizationId: string) => {
-    // In a real app, you would delete this from a database
-    const newCustomizations = customizations.filter(c => c.id !== customizationId);
-    setCustomizations(newCustomizations);
-    
-    // This is a mock, so we filter the original array
     const globalIndex = allCustomizations.findIndex(c => c.id === customizationId);
     if (globalIndex > -1) {
         allCustomizations.splice(globalIndex, 1);
+        toast({
+          title: "Customization Deleted",
+          description: "The customization part has been removed from your inventory.",
+        });
+        router.refresh();
     }
-    toast({
-      title: "Customization Deleted",
-      description: "The customization part has been removed from your inventory.",
-    });
   };
 
   const formatPrice = (price?: number) => {
@@ -86,12 +78,12 @@ export default function CustomizationsPage() {
       <Card>
         <CardHeader>
           <CardTitle>All Customization Parts</CardTitle>
-          <CardDescription>You have {customizations.length} parts in your inventory.</CardDescription>
+          <CardDescription>You have {allCustomizations.length} parts in your inventory.</CardDescription>
         </CardHeader>
         <CardContent>
-          {customizations.length > 0 ? (
+          {allCustomizations.length > 0 ? (
             <div className="space-y-6">
-              {customizations.map(customization => {
+              {allCustomizations.map(customization => {
                 const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
                 const vehicleName = getVehicleName(customization.vehicleId);
                 return (
@@ -146,7 +138,9 @@ export default function CustomizationsPage() {
                          {customization.status === 'Installed' && vehicleName && (
                             <div className="text-sm font-semibold flex items-center gap-2 mb-3 text-primary">
                                 <Bike className="w-4 h-4" />
-                                Installed on: {vehicleName}
+                                <Link href={`/garage/${customization.vehicleId}`} className="hover:underline">
+                                    Installed on: {vehicleName}
+                                </Link>
                             </div>
                         )}
                         <div className="grid grid-cols-2 gap-4 text-sm">

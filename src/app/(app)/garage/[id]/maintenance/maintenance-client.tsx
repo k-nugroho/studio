@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
@@ -33,29 +32,28 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
   
   const vehicle = vehicles.find(b => b.id === vehicleId);
 
-  const getMaintenanceLogs = () => maintenanceItems
-    .filter(m => m.vehicleId === vehicleId)
-    .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
-
-  const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>(getMaintenanceLogs());
-
   if (!vehicle) {
     notFound();
   }
 
-  const activeItems = maintenanceLogs.filter(item => item.status !== 'Done');
-  const historyItems = maintenanceLogs.filter(item => item.status === 'Done');
+  const getMaintenanceLogs = () => maintenanceItems
+    .filter(m => m.vehicleId === vehicleId)
+    .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
+
+  const activeItems = getMaintenanceLogs().filter(item => item.status !== 'Done');
+  const historyItems = getMaintenanceLogs().filter(item => item.status === 'Done');
 
   const handleDelete = (maintId: string) => {
     const globalIndex = maintenanceItems.findIndex(m => m.id === maintId);
     if (globalIndex > -1) {
         maintenanceItems.splice(globalIndex, 1);
+        toast({
+          title: "Log Deleted",
+          description: "The maintenance log has been removed.",
+        });
+        // Force a re-render by navigating to the same page
+        router.refresh();
     }
-    setMaintenanceLogs(getMaintenanceLogs());
-    toast({
-      title: "Log Deleted",
-      description: "The maintenance log has been removed.",
-    });
   };
 
   const getStatusBadge = (status: 'Not Yet' | 'Ongoing' | 'Done') => {

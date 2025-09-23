@@ -14,11 +14,6 @@ const subNavItems = [
 function GarageSubNav() {
   const pathname = usePathname();
   
-  // Don't render subnav on the main dashboard
-  if (pathname === '/garage') {
-    return null;
-  }
-
   return (
     <>
       <div className="fixed top-16 left-0 right-0 z-30 bg-subnav border-b border-subnav md:hidden">
@@ -50,14 +45,12 @@ function GarageSubNav() {
 
 export default function GarageLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Don't render subnav on the main dashboard
-  if (pathname === '/garage') {
-    return <>{children}</>;
-  }
+  // Only show subnav on deeper garage pages
+  const showSubNav = pathname !== '/garage';
 
   return (
     <>
-      <GarageSubNav />
+      {showSubNav && <GarageSubNav />}
       {children}
     </>
   );

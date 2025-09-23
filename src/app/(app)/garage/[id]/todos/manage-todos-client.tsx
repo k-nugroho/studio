@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
 import { vehicles, todos as allTodos } from '@/lib/data';
@@ -27,40 +26,36 @@ export default function ManageTodosClient({ vehicleId }: { vehicleId: string }) 
   const router = useRouter();
   const { toast } = useToast();
   
-  const [vehicle] = useState<Vehicle | undefined>(vehicles.find(b => b.id === vehicleId));
-  const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.vehicleId === vehicleId));
-
+  const vehicle = vehicles.find(b => b.id === vehicleId);
+  
   if (!vehicle) {
     notFound();
   }
+  
+  const todos = allTodos.filter(t => t.vehicleId === vehicleId);
 
   const handleDelete = (todoId: string) => {
-    const newTodos = todos.filter(t => t.id !== todoId);
-    setTodos(newTodos);
-    
     const globalIndex = allTodos.findIndex(t => t.id === todoId);
     if (globalIndex > -1) {
         allTodos.splice(globalIndex, 1);
+        toast({
+          title: "Todo Deleted",
+          description: "The todo item has been removed.",
+        });
+        router.refresh();
     }
-    toast({
-      title: "Todo Deleted",
-      description: "The todo item has been removed.",
-    });
   };
 
   const handleTodoToggle = (todoId: string) => {
-    const updatedTodos = todos.map(t => t.id === todoId ? { ...t, isDone: !t.isDone } : t);
-    setTodos(updatedTodos);
-
     const globalIndex = allTodos.findIndex(t => t.id === todoId);
     if (globalIndex > -1) {
         allTodos[globalIndex].isDone = !allTodos[globalIndex].isDone;
+        toast({
+            title: "Todo Updated",
+            description: `Todo status has been changed.`,
+        });
+        router.refresh();
     }
-
-    toast({
-        title: "Todo Updated",
-        description: `Todo status has been changed.`,
-    });
   }
 
   return (
