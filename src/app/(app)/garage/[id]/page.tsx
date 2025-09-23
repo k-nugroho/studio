@@ -1,21 +1,23 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos } from "@/lib/data"
+import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations } from "@/lib/data"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings } from "lucide-react"
 import type { Bike } from "@/lib/types";
 import { notFound } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
+import { format } from "date-fns";
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const bike = bikes.find(b => b.id === params.id);
   const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === params.id);
   const todos = allTodos.filter(t => t.bikeId === params.id);
+  const customizations = allCustomizations.filter(c => c.bikeId === params.id);
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
 
   if (!bike) {
@@ -70,11 +72,6 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                 </div>
                 <Separator />
                 <div className="flex justify-between items-baseline">
-                <span className="text-sm text-muted-foreground">Customizations</span>
-                <span className="font-bold">5 Items</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between items-baseline">
                     <span className="text-sm text-muted-foreground">Fixing Todos</span>
                     {urgentTodos > 0 ? (
                         <span className="font-bold text-red-500">{urgentTodos} Urgent</span>
@@ -83,6 +80,46 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                     )}
                 </div>
             </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Customizations</CardTitle>
+                    <CardDescription>Track all modifications and accessories on your bike.</CardDescription>
+                </div>
+                <Button>
+                    <Settings className="w-4 h-4 mr-2" />
+                    Add Customization
+                </Button>
+            </CardHeader>
+            <CardContent>
+                {customizations.length > 0 ? (
+                <div className="space-y-4">
+                    {customizations.map(customization => (
+                        <div key={customization.id} className="flex items-center gap-4">
+                            <div className="p-2 bg-muted rounded-md">
+                                <Settings className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                            <div className="flex-1">
+                                <p className="font-semibold">{customization.name}</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {customization.notes}
+                                </p>
+                            </div>
+                            <div className="text-right">
+                                <Badge variant="outline" className="capitalize mb-1">{customization.type}</Badge>
+                                <p className="text-xs text-muted-foreground">
+                                    Installed: {format(new Date(customization.installedAt), 'MMM yyyy')}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                ) : (
+                <p className="text-muted-foreground">No customizations added for this bike yet.</p>
+                )}
             </CardContent>
         </Card>
 

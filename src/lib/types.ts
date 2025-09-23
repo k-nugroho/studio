@@ -39,6 +39,15 @@ export type Todo = {
   isDone: boolean;
 };
 
+export type Customization = {
+  id: string;
+  bikeId: string;
+  name: string;
+  type: 'performance' | 'cosmetic' | 'accessory';
+  notes?: string;
+  installedAt: string;
+};
+
 export type AdventureLog = {
   id: string;
   ownerId: string;

@@ -1,4 +1,4 @@
-import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo } from './types';
+import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo, Customization } from './types';
 
 export const users: User[] = [
   {
@@ -149,6 +149,32 @@ export const todos: Todo[] = [
         isUrgent: false,
         isDone: true,
     }
+];
+
+export const customizations: Customization[] = [
+    {
+        id: 'cust-1',
+        bikeId: 'bike-1',
+        name: 'Akrapovič Racing Line Exhaust',
+        type: 'performance',
+        installedAt: '2023-01-15',
+        notes: 'Full system exhaust, increased horsepower.'
+    },
+    {
+        id: 'cust-2',
+        bikeId: 'bike-1',
+        name: 'Custom Windshield',
+        type: 'cosmetic',
+        installedAt: '2023-02-20',
+        notes: 'Taller and wider for better wind protection.'
+    },
+    {
+        id: 'cust-3',
+        bikeId: 'bike-1',
+        name: 'Quad Lock Phone Mount',
+        type: 'accessory',
+        installedAt: '2023-03-01',
+    },
 ];
 
 export const favoriteSpots: FavoriteSpot[] = [
