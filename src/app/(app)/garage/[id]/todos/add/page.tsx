@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -32,8 +31,7 @@ const formSchema = z.object({
   isDone: z.boolean(),
 });
 
-export default function AddTodoPage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+function AddTodoClient({ vehicleId }: { vehicleId: string }) {
   const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
@@ -171,4 +169,7 @@ export default function AddTodoPage({ params }: { params: { id: string } }) {
   )
 }
 
-    
+export default function AddTodoPage({ params }: { params: { id: string } }) {
+    const vehicleId = params.id;
+    return <AddTodoClient vehicleId={vehicleId} />;
+}

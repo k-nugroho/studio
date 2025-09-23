@@ -51,8 +51,7 @@ const formSchema = z.object({
   fuelConsumption: z.coerce.number().optional(),
 });
 
-export default function EditVehiclePage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+function EditVehicleClient({ vehicleId }: { vehicleId: string }) {
   const initialVehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
@@ -67,15 +66,15 @@ export default function EditVehiclePage({ params }: { params: { id: string } }) 
       year: vehicle?.year,
       odometer: vehicle?.odometer,
       plate: vehicle?.plate,
-      vin: vehicle?.vin,
-      engineNumber: vehicle?.engineNumber,
+      vin: vehicle?.vin || '',
+      engineNumber: vehicle?.engineNumber || '',
       fuelType: vehicle?.fuelType,
       photoURL: vehicle?.photoURL,
       manufacturedDate: vehicle?.manufacturedDate ? new Date(vehicle.manufacturedDate) : undefined,
       purchasedDate: vehicle?.purchasedDate ? new Date(vehicle.purchasedDate) : undefined,
-      engine: vehicle?.specs?.engine,
-      avgSpeed: vehicle?.specs?.avgSpeed,
-      fuelConsumption: vehicle?.specs?.fuelConsumption,
+      engine: vehicle?.specs?.engine || '',
+      avgSpeed: vehicle?.specs?.avgSpeed || 0,
+      fuelConsumption: vehicle?.specs?.fuelConsumption || 0,
     },
   });
 
@@ -403,4 +402,9 @@ export default function EditVehiclePage({ params }: { params: { id: string } }) 
         </Card>
     </div>
   )
+}
+
+export default function EditVehiclePage({ params }: { params: { id: string } }) {
+  const vehicleId = params.id;
+  return <EditVehicleClient vehicleId={vehicleId} />;
 }

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -60,7 +59,7 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" onClick={() => router.back()}>
             <ArrowLeft />
@@ -75,20 +74,24 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Button asChild variant="outline" className="flex-1">
               <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
                 <Share className="w-4 h-4 mr-2" />
-                Share to Maps
+                Share
               </a>
             </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="flex-1">
             <Link href={`/plan/${route.id}/edit`}>
               <Pencil className="w-4 h-4 mr-2" />
               Edit
             </Link>
           </Button>
-          <Button>Start Ride</Button>
+          <Button asChild className="flex-1">
+            <Link href={`/ride?routeId=${route.id}`}>
+              Start Ride
+            </Link>
+          </Button>
         </div>
       </div>
 

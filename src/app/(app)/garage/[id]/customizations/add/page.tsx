@@ -43,8 +43,7 @@ const formSchema = z.object({
   photoURL: z.string().url('Must be a valid URL').optional(),
 });
 
-export default function AddCustomizationPage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+function AddCustomizationClient({ vehicleId }: { vehicleId: string }) {
   const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
@@ -227,4 +226,9 @@ export default function AddCustomizationPage({ params }: { params: { id: string 
         </Card>
     </div>
   )
+}
+
+export default function AddCustomizationPage({ params }: { params: { id: string } }) {
+    const vehicleId = params.id;
+    return <AddCustomizationClient vehicleId={vehicleId} />;
 }

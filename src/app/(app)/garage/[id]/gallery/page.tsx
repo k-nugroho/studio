@@ -1,3 +1,4 @@
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -10,8 +11,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { placeholderImages } from '@/lib/placeholder-images';
 
-export default function VehicleGalleryPage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+function VehicleGalleryClient({ vehicleId }: { vehicleId: string }) {
   const initialVehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
 
@@ -65,4 +65,9 @@ export default function VehicleGalleryPage({ params }: { params: { id: string } 
       </Card>
     </div>
   );
+}
+
+export default function VehicleGalleryPage({ params }: { params: { id: string } }) {
+    const vehicleId = params.id;
+    return <VehicleGalleryClient vehicleId={vehicleId} />;
 }

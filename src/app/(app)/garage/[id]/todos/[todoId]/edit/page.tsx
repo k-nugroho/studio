@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -32,9 +31,7 @@ const formSchema = z.object({
   isDone: z.boolean(),
 });
 
-export default function EditTodoPage({ params }: { params: { id: string, todoId: string } }) {
-  const { id: vehicleId, todoId } = params;
-  
+function EditTodoClient({ vehicleId, todoId }: { vehicleId: string, todoId: string }) {
   const vehicle = vehicles.find(b => b.id === vehicleId);
   const todo = todos.find(t => t.id === todoId);
   
@@ -172,4 +169,9 @@ export default function EditTodoPage({ params }: { params: { id: string, todoId:
         </Card>
     </div>
   )
+}
+
+export default function EditTodoPage({ params }: { params: { id: string, todoId: string } }) {
+  const { id: vehicleId, todoId } = params;
+  return <EditTodoClient vehicleId={vehicleId} todoId={todoId} />;
 }

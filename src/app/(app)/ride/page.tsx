@@ -1,8 +1,7 @@
 
-
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -24,7 +23,12 @@ function RidePageClient() {
 
     useEffect(() => {
         if (routeIdFromQuery) {
-            handleSelectRoute(routeIdFromQuery);
+            const route = savedRoutes.find(r => r.id === routeIdFromQuery);
+            if (route) {
+                setActiveRoute(route);
+                setIsRiding(true);
+                setIsPaused(false);
+            }
         }
     }, [routeIdFromQuery]);
 
@@ -35,14 +39,14 @@ function RidePageClient() {
         if (route) {
             setActiveRoute(route);
             setIsRiding(true);
-            setIsPaused(true);
+            setIsPaused(false);
         }
     }
 
     const handleJustRide = () => {
         setActiveRoute(null);
         setIsRiding(true);
-        setIsPaused(true);
+        setIsPaused(false);
     }
 
     const resetRide = () => {
@@ -149,8 +153,8 @@ function RidePageClient() {
 
 export default function RidePage() {
     return (
-        <React.Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div>Loading...</div>}>
             <RidePageClient />
-        </React.Suspense>
+        </Suspense>
     )
 }

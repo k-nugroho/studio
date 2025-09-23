@@ -1,6 +1,4 @@
 
-
-
 'use client';
 
 import { useState } from 'react';
@@ -26,8 +24,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 
-export default function ManageTodosPage({ params }: { params: { id: string } }) {
-  const vehicleId = params.id;
+function ManageTodosClient({ vehicleId }: { vehicleId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   
@@ -158,4 +155,9 @@ export default function ManageTodosPage({ params }: { params: { id: string } }) 
       </Card>
     </div>
   );
+}
+
+export default function ManageTodosPage({ params }: { params: { id: string } }) {
+    const vehicleId = params.id;
+    return <ManageTodosClient vehicleId={vehicleId} />;
 }

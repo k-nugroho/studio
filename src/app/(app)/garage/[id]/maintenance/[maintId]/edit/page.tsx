@@ -13,7 +13,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -43,8 +42,7 @@ const formSchema = z.object({
   experienceNotes: z.string().optional(),
 });
 
-export default function EditMaintenancePage({ params }: { params: { id: string, maintId: string } }) {
-  const { id: vehicleId, maintId } = params;
+function EditMaintenanceClient({ vehicleId, maintId }: { vehicleId: string, maintId: string }) {
   const vehicle = vehicles.find(b => b.id === vehicleId);
   const log = maintenanceItems.find(m => m.id === maintId);
   const router = useRouter();
@@ -288,4 +286,10 @@ export default function EditMaintenancePage({ params }: { params: { id: string, 
         </Card>
     </div>
   )
+}
+
+
+export default function EditMaintenancePage({ params }: { params: { id: string, maintId: string } }) {
+  const { id: vehicleId, maintId } = params;
+  return <EditMaintenanceClient vehicleId={vehicleId} maintId={maintId} />;
 }

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -148,11 +149,12 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
   const vehicleId = params.id;
   const vehicle = vehicles.find(b => b.id === vehicleId);
-  const initialCustomizations = allCustomizations.filter(c => c.vehicleId === vehicleId);
-
+  
   if (!vehicle) {
     notFound();
   }
+  
+  const initialCustomizations = allCustomizations.filter(c => c.vehicleId === vehicleId);
 
   return <CustomizationsClient vehicle={vehicle} initialCustomizations={initialCustomizations} />;
 }
