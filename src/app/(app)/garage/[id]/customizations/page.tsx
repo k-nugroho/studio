@@ -10,7 +10,7 @@ import type { Vehicle, Customization } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Pencil, Trash2, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -132,7 +132,13 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Store</p>
-                                <p className="font-semibold">{customization.storeName || 'N/A'}</p>
+                                {customization.buyURL ? (
+                                    <a href={customization.buyURL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                                        {customization.storeName || 'Online Store'}
+                                    </a>
+                                ) : (
+                                    <p className="font-semibold">{customization.storeName || 'N/A'}</p>
+                                )}
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Installed</p>
@@ -140,15 +146,6 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                             </div>
                         </div>
                          {customization.notes && <p className="text-sm text-muted-foreground mt-3">Notes: {customization.notes}</p>}
-
-                         {customization.buyURL && (
-                            <Button asChild className="mt-4 w-full sm:w-auto">
-                                <a href={customization.buyURL} target="_blank" rel="noopener noreferrer">
-                                    <ShoppingCart className="w-4 h-4 mr-2" />
-                                    Buy Now
-                                </a>
-                            </Button>
-                         )}
                     </div>
                 </div>
               )})}
