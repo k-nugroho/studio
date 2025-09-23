@@ -1,4 +1,5 @@
 
+'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, bikes as allBikes } from "@/lib/data"
@@ -32,7 +33,6 @@ function FormattedDate({ dateString }: { dateString: string }) {
 
 
 function BikeDetailClient({ bike }: { bike: Bike;}) {
-  'use client';
   const router = useRouter();
   const { toast } = useToast();
   
