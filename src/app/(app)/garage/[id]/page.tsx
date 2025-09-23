@@ -3,7 +3,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, bikes as allBikes } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -411,28 +411,12 @@ function BikeDetailClient({ bike }: { bike: Bike;}) {
 
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
-  const [bike, setBike] = useState<Bike | null>(null);
-  
-  useEffect(() => {
-    // In a real app with auth, you'd get the bike from a user's collection.
-    // For now, we'll just find it in our static data, but this would
-    // be a Firestore query.
-    const bikeData = { id: 'bike-1', ownerId: 'user-1', brand: 'Yamaha', model: 'NMAX', year: 2022, fuelType: 'Pertamax' as const, odometer: 15000, photoURL: 'https://picsum.photos/seed/bike1/600/400' };
-    
-    // This simulates finding a bike by ID. In a real Firestore implementation,
-    // you would use doc(db, 'bikes', params.id)
-    if (params.id === 'bike-1') {
-      setBike(bikeData);
-    } else {
-      // In a real app, this would be a proper 404
-      setBike(null);
-    }
-  }, [params.id]);
-
+  // In a real app with auth, you'd fetch this from a DB.
+  // For now, we'll just find it in our static data.
+  const bike = allBikes.find(b => b.id === params.id);
 
   if (!bike) {
-    // You can show a loader here
-    return <div>Loading bike details...</div>;
+    notFound();
   }
   
   return <BikeDetailClient bike={bike} />;
