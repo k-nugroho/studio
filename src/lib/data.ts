@@ -1,6 +1,7 @@
 
 
 
+
 import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 
 export const users: User[] = [
@@ -124,27 +125,40 @@ export const maintenanceItems: Maintenance[] = [
     {
         id: 'maint-1',
         vehicleId: 'vehicle-1',
-        type: 'Oil Change',
-        dueAtOrKm: 16000,
-        lastDoneAtOrKm: 12000,
-        notes: 'Next service at official dealer',
+        type: 'Regular Oil changes',
+        status: 'Done',
+        plannedDate: '2024-07-15T00:00:00.000Z',
+        planNotes: 'Routine 4000km oil change.',
+        completionDate: '2024-07-15T00:00:00.000Z',
+        experienceNotes: 'Service was quick, engine feels smoother now. Total cost Rp 150.000.',
         workshopId: 'ws-1',
     },
     {
         id: 'maint-2',
         vehicleId: 'vehicle-1',
-        type: 'Tires',
-        dueAtOrKm: 20000,
-        lastDoneAtOrKm: 0,
-        notes: 'Check tire pressure weekly',
+        type: 'Checking',
+        status: 'Not Yet',
+        plannedDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+        planNotes: 'Annual check for brakes, tires, and lights before long distance touring.',
     },
     {
         id: 'maint-3',
         vehicleId: 'vehicle-1',
-        type: 'STNK',
-        dueAtOrKm: '2025-03-15',
-        lastDoneAtOrKm: '2024-03-15',
-        notes: 'Annual tax',
+        type: 'Fixing',
+        status: 'Ongoing',
+        plannedDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+        planNotes: 'Rear brake feels a bit spongy. Need to get it checked.',
+        workshopId: 'ws-1',
+    },
+    {
+        id: 'maint-4',
+        vehicleId: 'vehicle-1',
+        type: 'Other',
+        status: 'Done',
+        plannedDate: '2024-03-15T00:00:00.000Z',
+        planNotes: 'Renew annual STNK.',
+        completionDate: '2024-03-15T00:00:00.000Z',
+        experienceNotes: 'Done via online app, very convenient.',
     }
 ];
 
@@ -315,5 +329,6 @@ export let workshops: Workshop[] = [
         notes: 'Official Honda dealer and service center.'
     },
 ];
+
 
 

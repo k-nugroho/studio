@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -23,19 +22,23 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, CalendarIcon } from "lucide-react"
 import { vehicles, maintenanceItems, workshops } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 const formSchema = z.object({
-  type: z.enum(['Oil Change', 'Chain', 'Tires', 'STNK', 'Insurance']),
-  dueAtOrKm: z.string().min(1, "Due date or mileage is required"),
-  lastDoneAtOrKm: z.string(),
-  notes: z.string().optional(),
+  type: z.enum(['Checking', 'Regular Oil changes', 'Fixing', 'Customization', 'Other']),
+  plannedDate: z.date({ required_error: "A planned date is required." }),
+  planNotes: z.string().optional(),
   workshopId: z.string().optional(),
+  status: z.enum(['Not Yet', 'Ongoing', 'Done']),
 });
 
 function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
@@ -46,10 +49,9 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: 'Oil Change',
-      dueAtOrKm: '',
-      lastDoneAtOrKm: String(vehicle?.odometer || 0),
-      notes: '',
+      type: 'Fixing',
+      planNotes: '',
+      status: 'Not Yet',
     },
   });
 
@@ -57,26 +59,22 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
     notFound();
   }
 
-  const isKmBased = form.watch('type') !== 'STNK' && form.watch('type') !== 'Insurance';
-
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const isKm = values.type !== 'STNK' && values.type !== 'Insurance';
-    
     const newLog = {
       id: `maint-${Date.now()}`,
       vehicleId: vehicleId,
       type: values.type,
-      notes: values.notes,
-      dueAtOrKm: isKm ? Number(values.dueAtOrKm) : values.dueAtOrKm,
-      lastDoneAtOrKm: isKm ? Number(values.lastDoneAtOrKm) : values.lastDoneAtOrKm,
+      status: values.status,
+      plannedDate: values.plannedDate.toISOString(),
+      planNotes: values.planNotes,
       workshopId: values.workshopId,
     };
     
-    maintenanceItems.unshift(newLog as any);
+    maintenanceItems.unshift(newLog);
 
     toast({
-      title: "Maintenance Log Added",
-      description: "The new log has been saved.",
+      title: "Maintenance Plan Added",
+      description: "The new plan has been saved.",
     });
     router.push(`/garage/${vehicleId}/maintenance`);
   }
@@ -90,15 +88,15 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Add Maintenance Log</h1>
+                <h1 className="text-2xl font-bold">Add Maintenance Plan</h1>
                 <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
         <Card>
             <CardHeader>
-                <CardTitle>New Log Details</CardTitle>
+                <CardTitle>New Plan Details</CardTitle>
                 <CardDescription>
-                    Fill out the form below to add a new maintenance log for your vehicle.
+                    Fill out the form below to add a new maintenance plan for your vehicle.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -109,22 +107,19 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
                         name="type"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Log Type</FormLabel>
-                            <Select
-                                onValueChange={field.onChange}
-                                defaultValue={field.value}
-                            >
+                            <FormLabel>Plan Type</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Select log type" />
+                                    <SelectValue placeholder="Select plan type" />
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                <SelectItem value="Oil Change">Oil Change</SelectItem>
-                                <SelectItem value="Chain">Chain Service</SelectItem>
-                                <SelectItem value="Tires">Tire Change</SelectItem>
-                                <SelectItem value="STNK">STNK (Registration)</SelectItem>
-                                <SelectItem value="Insurance">Insurance</SelectItem>
+                                    <SelectItem value="Checking">Checking</SelectItem>
+                                    <SelectItem value="Regular Oil changes">Regular Oil changes</SelectItem>
+                                    <SelectItem value="Fixing">Fixing</SelectItem>
+                                    <SelectItem value="Customization">Customization</SelectItem>
+                                    <SelectItem value="Other">Other</SelectItem>
                                 </SelectContent>
                             </Select>
                             <FormMessage />
@@ -135,30 +130,60 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
                     <div className="grid md:grid-cols-2 gap-8">
                         <FormField
                             control={form.control}
-                            name="lastDoneAtOrKm"
+                            name="plannedDate"
                             render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Last Done At ({isKmBased ? 'km' : 'date'})</FormLabel>
-                                <FormControl>
-                                    <Input 
-                                        type={isKmBased ? 'number' : 'date'}
-                                        {...field} />
-                                </FormControl>
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Planned Date</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !field.value && "text-muted-foreground"
+                                        )}
+                                        >
+                                        {field.value ? (
+                                            format(field.value, "PPP")
+                                        ) : (
+                                            <span>Pick a date</span>
+                                        )}
+                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        initialFocus
+                                    />
+                                    </PopoverContent>
+                                </Popover>
                                 <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <FormField
+                         <FormField
                             control={form.control}
-                            name="dueAtOrKm"
+                            name="status"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Due At ({isKmBased ? 'km' : 'date'})</FormLabel>
-                                <FormControl>
-                                    <Input 
-                                        type={isKmBased ? 'number' : 'date'}
-                                        {...field} />
-                                </FormControl>
+                                <FormLabel>Status</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Set the initial status" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Not Yet">Not Yet</SelectItem>
+                                        <SelectItem value="Ongoing">Ongoing</SelectItem>
+                                        <SelectItem value="Done">Done</SelectItem>
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                                 </FormItem>
                             )}
@@ -173,7 +198,7 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Select a workshop" />
+                                    <SelectValue placeholder="Assign a workshop" />
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
@@ -189,13 +214,13 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
                     
                      <FormField
                         control={form.control}
-                        name="notes"
+                        name="planNotes"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Notes (Optional)</FormLabel>
+                            <FormLabel>Plan Description (Optional)</FormLabel>
                             <FormControl>
                                 <Textarea
-                                placeholder="Any additional notes about this maintenance..."
+                                placeholder="Describe what you plan to do..."
                                 className="resize-none"
                                 {...field}
                                 />
@@ -207,7 +232,7 @@ function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Log</Button>
+                        <Button type="submit">Save Plan</Button>
                     </div>
                 </form>
                 </Form>

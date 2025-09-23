@@ -1,15 +1,13 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, vehicles as allVehicles } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin } from "lucide-react"
-import type { Vehicle, SavedRoute, Todo, Workshop } from "@/lib/types";
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, CheckCircle2 } from "lucide-react"
+import type { Vehicle, SavedRoute, Todo, Workshop, Maintenance } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
@@ -19,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 
-function FormattedDate({ dateString }: { dateString: string }) {
+function FormattedDate({ dateString }: { dateString?: string }) {
   const [formattedDate, setFormattedDate] = useState('');
 
   useEffect(() => {
@@ -37,7 +35,7 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [maintenanceItems] = useState(allMaintenanceItems.filter(m => m.vehicleId === vehicle.id));
+  const [maintenanceItems] = useState<Maintenance[]>(allMaintenanceItems.filter(m => m.vehicleId === vehicle.id));
   const [todos, setTodos] = useState<Todo[]>(allTodos.filter(t => t.vehicleId === vehicle.id));
   const [customizations] = useState(allCustomizations.filter(c => c.vehicleId === vehicle.id));
   const [relatedAdventures] = useState(adventurePosts.filter(p => p.vehicleId === vehicle.id));
@@ -45,6 +43,7 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
   const customizationsToShow = customizations.slice(0, 3);
+  const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
   
   useEffect(() => {
     if (!vehicle.id) return;
@@ -57,21 +56,15 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   }, [vehicle.id]);
 
 
-  const getStatusColor = (dueDate: string | number, type: string) => {
-    if (type === 'STNK' || type === 'Insurance') {
-        const due = new Date(dueDate as string);
-        const now = new Date();
-        const diffDays = (due.getTime() - now.getTime()) / (1000 * 3600 * 24);
-        if (diffDays < 0) return 'bg-red-500';
-        if (diffDays < 30) return 'bg-yellow-500';
-        return 'bg-green-500';
+  const getStatusBadge = (status: 'Not Yet' | 'Ongoing' | 'Done') => {
+    switch (status) {
+      case 'Not Yet':
+        return <Badge variant="outline">Not Yet</Badge>;
+      case 'Ongoing':
+        return <Badge variant="secondary">Ongoing</Badge>;
+      case 'Done':
+        return <Badge className="bg-green-500 text-white"><CheckCircle2 className="w-3 h-3 mr-1"/>Done</Badge>;
     }
-    const due = Number(dueDate);
-    if (!vehicle) return 'bg-gray-400';
-    const diff = due - vehicle.odometer;
-    if (diff < 0) return 'bg-red-500';
-    if (diff < 1000) return 'bg-yellow-500';
-    return 'bg-green-500';
   }
 
   const handleTodoToggle = (todoId: string) => {
@@ -170,11 +163,11 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Manufactured</p>
-                                <p className="font-semibold">{vehicle.manufacturedDate ? <FormattedDate dateString={vehicle.manufacturedDate} /> : 'N/A'}</p>
+                                <p className="font-semibold"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Purchased</p>
-                                <p className="font-semibold">{vehicle.purchasedDate ? <FormattedDate dateString={vehicle.purchasedDate} /> : 'N/A'}</p>
+                                <p className="font-semibold"><FormattedDate dateString={vehicle.purchasedDate} /></p>
                             </div>
                         </div>
                     </div>
@@ -286,70 +279,56 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         <Card>
           <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                  <CardTitle>Maintenance Log & Schedule</CardTitle>
+                  <CardTitle>Maintenance Plans</CardTitle>
                   <CardDescription>Keep track of all your vehicle's service needs.</CardDescription>
               </div>
               <div className="flex gap-2 w-full sm:w-auto">
                 <Button asChild className="flex-1 sm:flex-none">
                     <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                         <Plus className="w-4 h-4 mr-2" />
-                        Add Log
+                        Add Plan
                     </Link>
                 </Button>
                 <Button asChild variant="outline" className="flex-1 sm:flex-none">
                     <Link href={`/garage/${vehicle.id}/maintenance`}>
                         <Wrench className="w-4 h-4 mr-2" />
-                        Manage Logs
+                        Manage Plans
                     </Link>
                 </Button>
               </div>
           </CardHeader>
           <CardContent>
-            {maintenanceItems.length > 0 ? (
-              <div className="space-y-6">
-                  {maintenanceItems.map(item => {
-                      const workshop = getWorkshop(item.workshopId);
+            {activeMaintenance.length > 0 ? (
+              <div className="space-y-4">
+                  {activeMaintenance.slice(0, 3).map(item => {
                       return (
-                      <div key={item.id} className="flex items-start gap-4">
-                          <div className={`w-3 h-10 rounded-full flex-shrink-0 ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
-                          <div className="flex-1 space-y-2">
-                              <div>
+                      <div key={item.id} className="flex items-start gap-4 p-3 border rounded-lg">
+                          <div className="flex-1 space-y-1">
+                            <div className="flex justify-between items-center">
                                 <p className="font-semibold">{item.type}</p>
-                                {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
-                              </div>
-                              {workshop && (
-                                <div className="p-3 bg-muted/50 rounded-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                                    <div>
-                                        <p className="font-semibold text-sm">{workshop.name}</p>
-                                        <p className="text-xs text-muted-foreground">{workshop.address}</p>
-                                    </div>
-                                    <Button asChild size="sm" className="w-full sm:w-auto">
-                                        <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
-                                            <MapPin className="w-3 h-3 mr-2" />
-                                            Go Now
-                                        </a>
-                                    </Button>
-                                </div>
-                              )}
-                              {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
-                                  <>
-                                      <Progress value={((vehicle.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2 mt-2" />
-                                      <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km</p>
-                                  </>
-                              ) : (
-                                  <p className="text-xs text-muted-foreground mt-1">Due on <FormattedDate dateString={item.dueAtOrKm as string} /></p>
-                              )}
+                                {getStatusBadge(item.status)}
+                            </div>
+                            <p className="text-xs text-muted-foreground">Planned for: <FormattedDate dateString={item.plannedDate} /></p>
+                            {item.planNotes && <p className="text-sm text-muted-foreground">{item.planNotes}</p>}
                           </div>
                       </div>
                   )})}
+                   {activeMaintenance.length > 3 && (
+                        <div className="pt-2">
+                             <Link href={`/garage/${vehicle.id}/maintenance`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                <MoreHorizontal className="w-4 h-4 mr-1" />
+                                View all {activeMaintenance.length} active plans
+                            </Link>
+                        </div>
+                    )}
               </div>
               ) : (
                 <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                    <p className="text-muted-foreground mb-2">No maintenance logs for this vehicle yet.</p>
+                    <p className="text-muted-foreground mb-2">No active maintenance plans.</p>
                      <Button asChild>
                         <Link href={`/garage/${vehicle.id}/maintenance/add`}>
                             <Plus className="w-4 h-4 mr-2" />
-                            Add First Log
+                            Create First Plan
                         </Link>
                     </Button>
                 </div>

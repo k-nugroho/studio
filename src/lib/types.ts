@@ -2,6 +2,7 @@
 
 
 
+
 export type User = {
   uid: string;
   name: string;
@@ -40,10 +41,17 @@ export type Vehicle = {
 export type Maintenance = {
   id: string;
   vehicleId: string;
-  type: 'Oil Change' | 'Chain' | 'Tires' | 'STNK' | 'Insurance';
-  dueAtOrKm: number | string;
-  lastDoneAtOrKm: number | string;
-  notes?: string;
+  type: 'Checking' | 'Regular Oil changes' | 'Fixing' | 'Customization' | 'Other';
+  status: 'Not Yet' | 'Ongoing' | 'Done';
+  
+  // Planning fields
+  plannedDate: string; // ISO Date string
+  planNotes?: string;
+
+  // Completion fields
+  completionDate?: string; // ISO Date string
+  experienceNotes?: string;
+  
   workshopId?: string;
 };
 
@@ -143,5 +151,6 @@ export type Workshop = {
   notes?: string;
   mechanics?: Mechanic[];
 };
+
 
 
