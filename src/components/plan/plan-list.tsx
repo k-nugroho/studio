@@ -21,8 +21,8 @@ export default function PlanList() {
       <CardContent className="space-y-4">
         {savedRoutes.length > 0 ? (
           savedRoutes.map(route => (
-            <Card key={route.id} className="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div className="flex-grow">
+            <Card key={route.id} className="p-4 flex flex-col justify-between items-start gap-4">
+              <div className="flex-grow w-full">
                 <div className="flex items-center gap-2 mb-1">
                     <Link href={`/plan/${route.id}`} className="hover:underline">
                       <h3 className="font-semibold">{route.name}</h3>
@@ -38,19 +38,19 @@ export default function PlanList() {
                     <span>Est. Time: <strong>{route.estimatedTimeMin} min</strong></span>
                 </div>
               </div>
-              <div className="flex-shrink-0 flex gap-2">
-                <Button size="sm" asChild>
+              <div className="flex-shrink-0 flex gap-2 w-full">
+                <Button size="sm" asChild className="flex-1">
                   <Link href={`/ride?routeId=${route.id}`}>
                     <Play className="w-4 h-4 mr-2" />
-                    Start Ride
+                    Start
                   </Link>
                 </Button>
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="icon" variant="outline">
                   <Link href={`/plan/${route.id}/edit`}>
                     <Pencil className="w-4 h-4" />
                   </Link>
                 </Button>
-                <Button size="sm" variant="destructive">
+                <Button size="icon" variant="destructive">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>

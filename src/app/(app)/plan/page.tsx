@@ -18,19 +18,19 @@ export default function PlanPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="ai-generator">
-        <TabsList className="grid w-full grid-cols-3 max-w-lg">
+      <Tabs defaultValue="ai-generator" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 max-w-full sm:max-w-lg">
           <TabsTrigger value="ai-generator">
-            <Bot className="w-4 h-4 mr-2" />
-            AI Route Generator
+            <Bot className="w-4 h-4 mr-0 sm:mr-2" />
+            <span className="hidden sm:inline">AI Generator</span>
           </TabsTrigger>
           <TabsTrigger value="manual-builder">
-            <Map className="w-4 h-4 mr-2" />
-            Route Builder
+            <Map className="w-4 h-4 mr-0 sm:mr-2" />
+            <span className="hidden sm:inline">Route Builder</span>
           </TabsTrigger>
           <TabsTrigger value="plan-list">
-            <List className="w-4 h-4 mr-2" />
-            Plan List
+            <List className="w-4 h-4 mr-0 sm:mr-2" />
+            <span className="hidden sm:inline">Plan List</span>
           </TabsTrigger>
         </TabsList>
         <TabsContent value="ai-generator">

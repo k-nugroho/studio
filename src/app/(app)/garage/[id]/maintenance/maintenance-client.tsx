@@ -33,27 +33,25 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
   
   const vehicle = vehicles.find(b => b.id === vehicleId);
 
+  const getMaintenanceLogs = () => maintenanceItems
+    .filter(m => m.vehicleId === vehicleId)
+    .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
+
+  const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>(getMaintenanceLogs());
+
   if (!vehicle) {
     notFound();
   }
-
-  const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>(
-    maintenanceItems
-    .filter(m => m.vehicleId === vehicleId)
-    .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime())
-  );
 
   const activeItems = maintenanceLogs.filter(item => item.status !== 'Done');
   const historyItems = maintenanceLogs.filter(item => item.status === 'Done');
 
   const handleDelete = (maintId: string) => {
-    const newItems = maintenanceLogs.filter(m => m.id !== maintId);
-    setMaintenanceLogs(newItems);
-
     const globalIndex = maintenanceItems.findIndex(m => m.id === maintId);
     if (globalIndex > -1) {
         maintenanceItems.splice(globalIndex, 1);
     }
+    setMaintenanceLogs(getMaintenanceLogs());
     toast({
       title: "Log Deleted",
       description: "The maintenance log has been removed.",
@@ -90,11 +88,11 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
         <Card key={item.id} className="flex flex-col">
             <div className="flex-grow">
               <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`} className="block hover:bg-muted/50 rounded-t-lg">
-                <CardHeader className="p-4">
+                <CardHeader className="p-3">
                     <div className="flex justify-between items-start">
                         <div>
-                            <CardTitle className="text-lg">{item.type}</CardTitle>
-                            <CardDescription>
+                            <CardTitle className="text-base">{item.type}</CardTitle>
+                            <CardDescription className="text-xs">
                                 {item.status !== 'Done' 
                                     ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
                                     : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
@@ -104,16 +102,16 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
                         {getStatusBadge(item.status)}
                     </div>
                 </CardHeader>
-                <CardContent className="space-y-2 p-4 pt-0">
+                <CardContent className="space-y-2 p-3 pt-0">
                     {item.status !== 'Done' ? (
-                        item.planNotes && <p className="text-sm text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
+                        item.planNotes && <p className="text-xs text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
                     ) : (
-                        item.experienceNotes && <p className="text-sm text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
+                        item.experienceNotes && <p className="text-xs text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
                     )}
                 </CardContent>
               </Link>
                {workshop && (
-                <CardContent className="p-4 pt-0">
+                <CardContent className="p-3 pt-0">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                         <HardHat className="w-3 h-3" />
                         <span>{workshop.name}</span>
@@ -127,7 +125,7 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
                 </CardContent>
                 )}
             </div>
-            <CardFooter className="flex justify-end gap-2 p-4 pt-0">
+            <CardFooter className="flex justify-end gap-2 p-3 pt-0">
                  <Button variant="outline" size="sm" asChild>
                     <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`}>
                         <Pencil className="w-4 h-4 mr-2" /> Edit
@@ -163,17 +161,17 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
     const vehicle = getVehicleById(item.vehicleId);
     return (
       <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}/edit`}>
-        <div className="border p-3 rounded-lg hover:bg-muted/50">
+        <div className="border p-2 rounded-lg hover:bg-muted/50">
           <div className="flex justify-between items-start">
               <div>
-                  <p className="font-semibold text-sm">{item.type}</p>
+                  <p className="font-semibold text-xs">{item.type}</p>
                    {vehicle && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {vehicle.brand} {vehicle.model}</p>}
               </div>
               <Badge className="bg-green-600 hover:bg-green-700 text-xs">
                   <CheckCircle2 className="w-3 h-3 mr-1"/>Done
               </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mb-2">Completed on: <FormattedDate dateString={item.completionDate} /></p>
+          <p className="text-xs text-muted-foreground mb-1">Completed on: <FormattedDate dateString={item.completionDate} /></p>
           {item.experienceNotes && <p className="text-xs text-muted-foreground italic line-clamp-1">"{item.experienceNotes}"</p>}
         </div>
       </Link>

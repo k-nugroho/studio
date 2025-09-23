@@ -103,10 +103,10 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
                 <CardDescription>{route.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                <div className="relative h-96 rounded-lg overflow-hidden mb-6">
+                <div className="relative h-64 sm:h-96 rounded-lg overflow-hidden mb-6">
                     <MapView waypoints={waypoints} />
                 </div>
-                 <div className="grid md:grid-cols-2 gap-6 text-center">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-center">
                     <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-lg flex items-center justify-center gap-2">

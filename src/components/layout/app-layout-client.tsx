@@ -116,7 +116,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b md:justify-end bg-card md:bg-transparent">
+        <header className="flex items-center justify-between p-4 border-b h-16 md:hidden">
           <div className="md:hidden">
             <SidebarTrigger />
           </div>

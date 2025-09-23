@@ -102,7 +102,7 @@ export default function CustomizationsPage() {
                         </div>
                     )}
                     <div className="flex-grow">
-                        <div className="flex justify-between items-start">
+                        <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-start gap-4">
                             <div>
                                 <h2 className="text-xl font-bold">{customization.name}</h2>
                                 <div className="flex items-center gap-2 mt-1">
@@ -112,7 +112,7 @@ export default function CustomizationsPage() {
                                     </Badge>
                                 </div>
                             </div>
-                             <div className="flex gap-2 flex-shrink-0 ml-4">
+                             <div className="flex gap-2 flex-shrink-0 self-end sm:self-start">
                                 <Button variant="outline" size="icon" asChild>
                                   <Link href={`/garage/customizations/${customization.id}/edit`}>
                                     <Pencil className="w-4 h-4" />

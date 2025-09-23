@@ -104,7 +104,7 @@ export default function ManageTodosClient({ vehicleId }: { vehicleId: string }) 
                             {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
                         </div>
                     </div>
-                    <div className="flex items-center gap-4 w-full sm:w-auto">
+                    <div className="flex items-center gap-4 self-end sm:self-center">
                         {todo.isUrgent && !todo.isDone && <Badge variant="destructive" className="w-full justify-center sm:w-auto">Urgent</Badge>}
 
                         <div className="flex gap-2 ml-auto">

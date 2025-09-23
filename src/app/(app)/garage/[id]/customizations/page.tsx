@@ -84,7 +84,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                 <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
-         <div className="flex gap-2 w-full sm:w-auto">
+         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <Button asChild variant="outline" className="w-full sm:w-auto">
               <Link href={`/garage/customizations`}>
                   <Package className="w-4 h-4 mr-2" />
