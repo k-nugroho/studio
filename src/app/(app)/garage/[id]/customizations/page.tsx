@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -197,6 +198,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
 
 import { notFound } from 'next/navigation';
 import { customizations as allCustomizationsData, vehicles } from '@/lib/data';
+import type { Vehicle } from '@/lib/types';
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
   const vehicleId = params.id;
