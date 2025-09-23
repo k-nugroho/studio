@@ -63,7 +63,7 @@ export default function EditCustomizationClient({ customization }: { customizati
       buyURL: customization?.buyURL || '',
       notes: customization?.notes || '',
       photoURL: customization?.photoURL || '',
-      vehicleId: customization?.vehicleId || '',
+      vehicleId: customization?.vehicleId || 'none',
     },
   });
 
@@ -71,11 +71,13 @@ export default function EditCustomizationClient({ customization }: { customizati
     const custId = customization.id;
     const custIndex = customizations.findIndex(c => c.id === custId);
     if (custIndex !== -1) {
+        const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
         customizations[custIndex] = {
             ...customizations[custIndex],
             ...values,
+            vehicleId: finalVehicleId,
             installedAt: values.installedAt.toISOString(),
-            status: values.vehicleId ? 'Installed' : 'Available',
+            status: finalVehicleId ? 'Installed' : 'Available',
         }
     }
 
@@ -261,7 +263,7 @@ export default function EditCustomizationClient({ customization }: { customizati
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    <SelectItem value="">None (Keep in inventory)</SelectItem>
+                                    <SelectItem value="none">None (Keep in inventory)</SelectItem>
                                     {vehicles.map(v => (
                                         <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
                                     ))}

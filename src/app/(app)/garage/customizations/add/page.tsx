@@ -62,14 +62,17 @@ export default function AddCustomizationPage() {
       storeName: '',
       buyURL: '',
       photoURL: `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
+      vehicleId: 'none',
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
     const newCustomization = {
       id: `cust-${Date.now()}`,
-      status: values.vehicleId ? 'Installed' as const : 'Available' as const,
+      status: finalVehicleId ? 'Installed' as const : 'Available' as const,
       ...values,
+      vehicleId: finalVehicleId,
       installedAt: values.installedAt.toISOString(),
     };
     
@@ -258,7 +261,7 @@ export default function AddCustomizationPage() {
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    <SelectItem value="">None (Keep in inventory)</SelectItem>
+                                    <SelectItem value="none">None (Keep in inventory)</SelectItem>
                                     {vehicles.map(v => (
                                         <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
                                     ))}
