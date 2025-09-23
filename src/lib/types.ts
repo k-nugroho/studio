@@ -1,5 +1,6 @@
 
 
+
 export type User = {
   uid: string;
   name: string;
@@ -28,6 +29,7 @@ export type Bike = {
   };
   manufacturedDate?: string;
   purchasedDate?: string;
+  createdAt?: string;
 };
 
 export type Maintenance = {

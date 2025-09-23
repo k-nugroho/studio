@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -30,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import type { Bike } from '@/lib/types';
 
 const formSchema = z.object({
@@ -43,11 +44,13 @@ const formSchema = z.object({
 });
 
 interface AddBikeDialogProps {
-  onAddBike: (bike: Omit<Bike, 'id' | 'ownerId'>) => void;
+  onAddBike: (bike: Omit<Bike, 'id' | 'ownerId'>) => Promise<void>;
 }
 
 export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
   const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -60,8 +63,10 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    onAddBike(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    await onAddBike(values);
+    setIsSubmitting(false);
     setOpen(false);
     form.reset();
     form.setValue('photoURL', `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`);
@@ -175,7 +180,10 @@ export default function AddBikeDialog({ onAddBike }: AddBikeDialogProps) {
               )}
             />
             <DialogFooter>
-              <Button type="submit">Save Bike</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Save Bike
+              </Button>
             </DialogFooter>
           </form>
         </Form>

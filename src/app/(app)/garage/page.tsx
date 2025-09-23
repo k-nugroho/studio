@@ -1,27 +1,62 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { bikes as initialBikes, maintenanceItems, todos, customizations, workshops } from "@/lib/data"
+import { workshops, maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AddBikeDialog from "@/components/garage/add-bike-dialog";
 import type { Bike } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
-import { Settings, Wrench, CircleAlert, HardHat } from "lucide-react";
+import { Settings, Wrench, CircleAlert, HardHat, Loader2 } from "lucide-react";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, addDoc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 export default function GaragePage() {
-  const [bikes, setBikes] = useState<Bike[]>(initialBikes);
+  const [bikes, setBikes] = useState<Bike[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
 
-  const handleAddBike = (newBike: Omit<Bike, 'id' | 'ownerId'>) => {
-    const newBikeWithId: Bike = {
-      ...newBike,
-      id: `bike-${Date.now()}`,
-      ownerId: 'user-1',
-    };
-    setBikes(prevBikes => [...prevBikes, newBikeWithId]);
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, "bikes"), (snapshot) => {
+      const bikesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Bike));
+      setBikes(bikesData);
+      setIsLoading(false);
+    });
+    return () => unsub();
+  }, []);
+
+  const handleAddBike = async (newBike: Omit<Bike, 'id' | 'ownerId'>) => {
+    try {
+      await addDoc(collection(db, "bikes"), {
+        ...newBike,
+        ownerId: 'user-1', // Replace with actual user ID in a real app
+        createdAt: new Date().toISOString(),
+      });
+      toast({
+        title: "Bike Added",
+        description: `${newBike.brand} ${newBike.model} has been added to your garage.`,
+      });
+    } catch (error) {
+      console.error("Error adding bike: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not add your bike. Please try again.",
+      });
+    }
   };
 
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
