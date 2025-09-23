@@ -16,13 +16,13 @@ const settingsItems = [
         title: "Account",
         description: "Manage email, password, and account settings.",
         icon: User,
-        href: "#"
+        href: "/settings/account"
     },
     {
         title: "Privacy & Data",
         description: "Control your privacy and manage your data.",
         icon: Shield,
-        href: "#"
+        href: "/settings/privacy"
     },
 ];
 
