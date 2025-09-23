@@ -8,7 +8,7 @@ import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
 import type { Vehicle } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
-import { Settings, Wrench, CircleAlert, HardHat, Loader2, ArrowLeft, Plus } from "lucide-react";
+import { Settings, Wrench, CircleAlert, HardHat, Loader2, ArrowLeft, Plus, Bike } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -60,20 +60,18 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-           <Button variant="outline" size="icon" asChild>
-                <Link href="/garage">
-                    <ArrowLeft />
-                </Link>
-            </Button>
-            <div>
-                <h1 className="text-3xl font-bold">My Vehicles</h1>
-                <p className="text-muted-foreground">
-                    Manage your vehicles and keep them in top shape.
-                </p>
-            </div>
+        <div className="hidden md:block">
+            <h1 className="text-3xl font-bold">My Vehicles</h1>
+            <p className="text-muted-foreground">
+                Manage your vehicles and keep them in top shape.
+            </p>
         </div>
-        <AddVehicleDialog onAddVehicle={handleAddVehicle} />
+        <AddVehicleDialog>
+          <Button className="w-full md:w-auto">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Vehicle
+          </Button>
+        </AddVehicleDialog>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
@@ -121,7 +119,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
                 <Bike className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
                 <h3 className="text-lg font-semibold">No Vehicles Yet</h3>
                 <p className="text-muted-foreground mb-4">Add your first vehicle to get started.</p>
-                <AddVehicleDialog onAddVehicle={handleAddVehicle}>
+                <AddVehicleDialog>
                     <Button>
                         <Plus className="w-4 h-4 mr-2" />
                         Add Vehicle

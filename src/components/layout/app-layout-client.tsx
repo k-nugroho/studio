@@ -44,7 +44,7 @@ const mobileMenuItems = [
   { href: '/plan', label: 'Plan', icon: Map },
   { href: '/ride', label: 'Ride', icon: Plus, isCentral: true },
   { href: '/community', label: 'Community', icon: Users },
-  { href: '/garage', label: 'Garage', icon: Wrench },
+  { href: '/profile', label: 'Profile', icon: User },
 ];
 
 
@@ -54,7 +54,7 @@ function MobileBottomNav() {
     <div className="fixed bottom-0 left-0 right-0 h-16 bg-bottom-nav border-t border-bottom-nav z-50 md:hidden">
       <div className="flex justify-around items-center h-full">
         {mobileMenuItems.map((item) => {
-          const isActive = pathname.startsWith(item.href) && item.href !== '/ride'; // Don't activate ride button
+          const isActive = pathname.startsWith(item.href);
           if (item.isCentral) {
             return (
               <Button key={item.href} asChild size="lg" className="w-16 h-16 rounded-full absolute -top-8 shadow-lg bg-primary hover:bg-primary/90">
@@ -79,15 +79,52 @@ function MobileBottomNav() {
 function MobileHeader() {
     const user = users[0];
     const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
-    const router = useRouter();
 
     return (
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden">
             <div className="grid grid-cols-3 items-center h-full px-4">
                 <div className="flex justify-start">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="w-5 h-5" />
-                    </Button>
+                    <Sheet>
+                        <SheetTrigger asChild>
+                             <Avatar className="w-8 h-8 cursor-pointer">
+                                <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                        </SheetTrigger>
+                        <SheetContent side="left" className="w-3/4 p-0">
+                            <SheetHeader className="p-4 border-b">
+                                <div className="flex flex-col items-start gap-2">
+                                     <Avatar className="w-12 h-12">
+                                        <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-bold text-lg">{user.name}</p>
+                                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                                    </div>
+                                </div>
+                            </SheetHeader>
+                             <div className="p-4">
+                                <nav className="flex flex-col gap-1">
+                                  {menuItems.map((item) => (
+                                    <Button key={item.label} variant="ghost" className="justify-start text-lg" asChild>
+                                      <Link href={item.href}>
+                                        <item.icon className="w-5 h-5 mr-4"/>
+                                        {item.label}
+                                      </Link>
+                                    </Button>
+                                  ))}
+                                  <Separator className="my-2" />
+                                   <LoginPromptDialog>
+                                      <Button variant="ghost" className="justify-start text-lg">
+                                          <LogOut className="w-5 h-5 mr-4" />
+                                          <span>Log out</span>
+                                      </Button>
+                                  </LoginPromptDialog>
+                                </nav>
+                             </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
                 <div className="flex justify-center">
                     <Link href="/home">
@@ -95,30 +132,9 @@ function MobileHeader() {
                     </Link>
                 </div>
                 <div className="flex justify-end">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                             <Avatar className="w-8 h-8 cursor-pointer">
-                                <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
-                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-48" align="end">
-                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem asChild>
-                                <Link href="/profile">
-                                    <User className="mr-2 h-4 w-4" />
-                                    <span>View Profile</span>
-                                </Link>
-                            </DropdownMenuItem>
-                            <LoginPromptDialog>
-                                <DropdownMenuItem>
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    <span>Log out</span>
-                                </DropdownMenuItem>
-                            </LoginPromptDialog>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                     <Button variant="ghost" size="icon">
+                        <Settings className="w-5 h-5" />
+                    </Button>
                 </div>
             </div>
         </header>

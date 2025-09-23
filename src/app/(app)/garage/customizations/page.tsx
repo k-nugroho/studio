@@ -64,7 +64,7 @@ export default function CustomizationsPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className='flex items-center gap-4'>
+        <div className='hidden items-center gap-4 md:flex'>
             <Button variant="outline" size="icon" asChild>
                 <Link href={`/garage`}>
                     <ArrowLeft />

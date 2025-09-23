@@ -19,7 +19,7 @@ export default function WorkshopsPage() {
     return (
         <div className="space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                 <div className="flex items-center gap-4">
+                 <div className="hidden md:flex items-center gap-4">
                     <Button variant="outline" size="icon" onClick={() => router.back()}>
                         <ArrowLeft />
                     </Button>

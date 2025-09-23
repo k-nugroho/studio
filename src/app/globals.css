@@ -42,6 +42,12 @@
 
     --bottom-nav-background: 0 0% 100%;
     --bottom-nav-border: 0 0% 89.8%;
+
+    --subnav-background: 0 0% 100%;
+    --subnav-border: 0 0% 89.8%;
+    --subnav-foreground: 240 3.8% 46.1%;
+    --subnav-active-foreground: 240 10% 3.9%;
+    --subnav-active-border: 16 100% 63%;
   }
 
   .dark {
@@ -82,6 +88,12 @@
 
     --bottom-nav-background: 240 6% 12%;
     --bottom-nav-border: 240 3.7% 15.9%;
+
+    --subnav-background: 240 6% 10%;
+    --subnav-border: 240 3.7% 15.9%;
+    --subnav-foreground: 240 5% 64.9%;
+    --subnav-active-foreground: 0 0% 98%;
+    --subnav-active-border: 16 100% 63%;
   }
 }
 
@@ -90,7 +102,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-body;
   }
 }
 
@@ -100,5 +112,20 @@
   }
   .border-bottom-nav {
     border-color: hsl(var(--bottom-nav-border));
+  }
+  .bg-subnav {
+    background-color: hsl(var(--subnav-background));
+  }
+  .border-subnav {
+    border-color: hsl(var(--subnav-border));
+  }
+  .text-subnav {
+    color: hsl(var(--subnav-foreground));
+  }
+  .text-subnav-active {
+    color: hsl(var(--subnav-active-foreground));
+  }
+  .border-subnav-active {
+    border-color: hsl(var(--subnav-active-border));
   }
 }

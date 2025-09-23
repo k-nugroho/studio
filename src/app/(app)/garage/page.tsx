@@ -1,4 +1,5 @@
 
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Bike, Settings, HardHat } from "lucide-react"
@@ -23,7 +24,7 @@ export default function GarageDashboardPage() {
 
   return (
     <div className="space-y-8">
-        <div>
+        <div className="hidden md:block">
             <h1 className="text-3xl font-bold">Garage Dashboard</h1>
             <p className="text-muted-foreground">
             An overview of all your vehicles, parts, and favorite workshops.

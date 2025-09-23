@@ -50,9 +50,10 @@ const formSchema = z.object({
 
 interface AddVehicleDialogProps {
   onAddVehicle: (vehicle: Omit<Vehicle, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
+  children: React.ReactNode;
 }
 
-export default function AddVehicleDialog({ onAddVehicle }: AddVehicleDialogProps) {
+export default function AddVehicleDialog({ onAddVehicle, children }: AddVehicleDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -84,10 +85,7 @@ export default function AddVehicleDialog({ onAddVehicle }: AddVehicleDialogProps
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" />
-          Add Vehicle
-        </Button>
+        {children}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
