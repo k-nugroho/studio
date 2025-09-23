@@ -434,3 +434,5 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
   
   return <BikeDetailClient bike={bike} />;
 }
+
+    
