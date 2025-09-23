@@ -9,29 +9,20 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
 import { Plus, Pencil, Wrench, Settings, Route, ArrowLeft, Images, MoreHorizontal, Bot, User } from "lucide-react"
-import type { Bike } from "@/lib/types";
+import type { Bike, SavedRoute } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { useState } from "react";
 import Link from "next/link";
 
-export default function BikeDetailPage({ params }: { params: { id: string } }) {
-  const bikeId = params.id;
-  const initialBike = bikes.find(b => b.id === bikeId);
+function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: SavedRoute[] }) {
   const router = useRouter();
   
-  const [bike] = useState(initialBike);
-
-  if (!bike) {
-    notFound();
-  }
-
-  const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bikeId);
-  const todos = allTodos.filter(t => t.bikeId === bikeId);
-  const customizations = allCustomizations.filter(c => c.bikeId === bikeId);
-  const relatedAdventures = adventurePosts.filter(p => p.bikeId === bikeId);
-  const relatedRoutes = allSavedRoutes.filter(r => r.bikeId === bikeId);
+  const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === bike.id);
+  const todos = allTodos.filter(t => t.bikeId === bike.id);
+  const customizations = allCustomizations.filter(c => c.bikeId === bike.id);
+  const relatedAdventures = adventurePosts.filter(p => p.bikeId === bike.id);
   
   const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
   const customizationsToShow = customizations.slice(0, 3);
@@ -71,13 +62,13 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                 </div>
                  <div className="flex gap-2">
                     <Button asChild variant="outline">
-                        <Link href={`/garage/${bikeId}/gallery`}>
+                        <Link href={`/garage/${bike.id}/gallery`}>
                             <Images className="w-4 h-4 mr-2" />
                             View Gallery
                         </Link>
                     </Button>
                     <Button asChild>
-                        <Link href={`/garage/${bikeId}/edit`}>
+                        <Link href={`/garage/${bike.id}/edit`}>
                             <Pencil className="w-4 h-4 mr-2" />
                             Edit Bike
                         </Link>
@@ -207,7 +198,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                     <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                 </div>
                 <Button asChild>
-                  <Link href={`/garage/${bikeId}/customizations`}>
+                  <Link href={`/garage/${bike.id}/customizations`}>
                     <Settings className="w-4 h-4 mr-2" />
                     Manage
                   </Link>
@@ -229,7 +220,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                         ))}
                         {customizations.length > customizationsToShow.length && (
                             <div className="pt-2">
-                                 <Link href={`/garage/${bikeId}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                 <Link href={`/garage/${bike.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
                                     <MoreHorizontal className="w-4 h-4 mr-1" />
                                     View all {customizations.length} customizations
                                 </Link>
@@ -240,7 +231,7 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                      <div className="text-center py-4 border-2 border-dashed rounded-lg">
                         <p className="text-muted-foreground mb-2">No customizations added yet.</p>
                         <Button asChild variant="outline">
-                            <Link href={`/garage/${bikeId}/customizations/add`}>
+                            <Link href={`/garage/${bike.id}/customizations/add`}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Add First Customization
                             </Link>
@@ -322,4 +313,18 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
         </Card>
     </div>
   )
+}
+
+
+export default function BikeDetailPage({ params }: { params: { id: string } }) {
+  const bikeId = params.id;
+  const bike = bikes.find(b => b.id === bikeId);
+  
+  if (!bike) {
+    notFound();
+  }
+
+  const relatedRoutes = allSavedRoutes.filter(r => r.bikeId === bikeId);
+
+  return <BikeDetailClient bike={bike} relatedRoutes={relatedRoutes} />;
 }
