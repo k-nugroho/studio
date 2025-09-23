@@ -39,9 +39,11 @@ export default function PlanList() {
                 </div>
               </div>
               <div className="flex-shrink-0 flex gap-2">
-                <Button size="sm">
-                  <Play className="w-4 h-4 mr-2" />
-                  Start Ride
+                <Button size="sm" asChild>
+                  <Link href={`/ride?routeId=${route.id}`}>
+                    <Play className="w-4 h-4 mr-2" />
+                    Start Ride
+                  </Link>
                 </Button>
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/plan/${route.id}/edit`}>

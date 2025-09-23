@@ -2,10 +2,11 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Play, Pause, Square, Compass, MapPin, Route, ChevronRight } from "lucide-react"
+import { Play, Pause, Square, Compass, Route } from "lucide-react"
 import MapView from "@/components/plan/map-view"
 import { savedRoutes } from "@/lib/data"
 import type { SavedRoute } from "@/lib/types";
@@ -13,10 +14,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 
-export default function RidePage() {
+function RidePageClient() {
     const [isRiding, setIsRiding] = useState(false);
     const [isPaused, setIsPaused] = useState(true);
     const [activeRoute, setActiveRoute] = useState<SavedRoute | null>(null);
+
+    const searchParams = useSearchParams();
+    const routeIdFromQuery = searchParams.get('routeId');
+
+    useEffect(() => {
+        if (routeIdFromQuery) {
+            handleSelectRoute(routeIdFromQuery);
+        }
+    }, [routeIdFromQuery]);
 
     const waypoints = activeRoute ? activeRoute.mapPoints.split(',').map(p => p.trim()) : [];
     
@@ -118,7 +128,7 @@ export default function RidePage() {
                     <p className="text-2xl font-bold">12.3 <span className="text-sm font-normal">km</span></p>
                 </div>
                 <div>
-                    <p className="text-xs textmuted-foreground">DURATION</p>
+                    <p className="text-xs text-muted-foreground">DURATION</p>
                     <p className="text-2xl font-bold">28 <span className="text-sm font-normal">min</span></p>
                 </div>
             </div>
@@ -136,4 +146,11 @@ export default function RidePage() {
   )
 }
 
-    
+
+export default function RidePage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <RidePageClient />
+        </React.Suspense>
+    )
+}
