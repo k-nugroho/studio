@@ -195,7 +195,10 @@ export const customizations: Customization[] = [
         type: 'performance',
         installedAt: '2023-01-15',
         notes: 'Full system exhaust, increased horsepower.',
-        photoURL: getImage('customization-1-photo')
+        photoURL: getImage('customization-1-photo'),
+        price: 8000000,
+        storeName: 'Toko Racing',
+        buyURL: 'https://www.tokopedia.com/example/akrapovic'
     },
     {
         id: 'cust-2',
@@ -204,7 +207,9 @@ export const customizations: Customization[] = [
         type: 'cosmetic',
         installedAt: '2023-02-20',
         notes: 'Taller and wider for better wind protection.',
-        photoURL: getImage('customization-2-photo')
+        photoURL: getImage('customization-2-photo'),
+        price: 500000,
+        storeName: 'Variasi Motor Cemerlang',
     },
     {
         id: 'cust-3',
@@ -212,7 +217,10 @@ export const customizations: Customization[] = [
         name: 'Quad Lock Phone Mount',
         type: 'accessory',
         installedAt: '2023-03-01',
-        photoURL: getImage('customization-3-photo')
+        photoURL: getImage('customization-3-photo'),
+        price: 1200000,
+        storeName: 'Official Quad Lock Store',
+        buyURL: 'https://www.quadlockcase.asia/'
     },
 ];
 

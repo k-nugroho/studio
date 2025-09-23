@@ -4,13 +4,13 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import type { Vehicle, Customization } from '@/lib/types';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, ShoppingCart } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,11 +24,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { customizations as allCustomizations, vehicles } from '@/lib/data';
-import { notFound } from 'next/navigation';
 import { placeholderImages } from '@/lib/placeholder-images';
+import { Separator } from '@/components/ui/separator';
 
 function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
-  const router = useRouter();
   const { toast } = useToast();
   const [customizations, setCustomizations] = useState<Customization[]>(initialCustomizations);
 
@@ -46,6 +45,11 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
       description: "The customization has been removed from your vehicle.",
     });
   };
+
+  const formatPrice = (price?: number) => {
+    if (price === undefined) return 'N/A';
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(price);
+  }
 
   return (
     <div className="space-y-8">
@@ -76,60 +80,81 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
         </CardHeader>
         <CardContent>
           {customizations.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="space-y-6">
               {customizations.map(customization => {
                 const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
                 return (
-                <Card key={customization.id} className="overflow-hidden flex flex-col">
-                  {customization.photoURL && (
-                    <div className="relative aspect-video">
-                      <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint} />
-                    </div>
-                  )}
-                  <CardHeader>
-                    <CardTitle className="text-xl">{customization.name}</CardTitle>
-                    <CardDescription>
-                        <Badge variant="secondary" className="capitalize">{customization.type}</Badge>
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    {customization.notes && <p className="text-sm text-muted-foreground">{customization.notes}</p>}
-                     <p className="text-xs text-muted-foreground mt-2">
-                        Installed: {format(new Date(customization.installedAt), 'MMM d, yyyy')}
-                    </p>
-                  </CardContent>
-                  <CardFooter className="flex gap-2">
-                    <Button variant="outline" size="sm" disabled>
-                        <Pencil className="w-4 h-4 mr-2" /> Edit
-                    </Button>
-                     <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm">
-                                <Trash2 className="w-4 h-4 mr-2" /> Delete
+                <div key={customization.id} className="flex flex-col sm:flex-row gap-6 p-4 border rounded-lg">
+                    {customization.photoURL && (
+                        <div className="relative aspect-video sm:aspect-square sm:w-32 sm:h-32 rounded-md overflow-hidden flex-shrink-0">
+                            <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint} />
+                        </div>
+                    )}
+                    <div className="flex-grow">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle className="text-xl">{customization.name}</CardTitle>
+                                <Badge variant="secondary" className="capitalize mt-1">{customization.type}</Badge>
+                            </div>
+                             <div className="flex gap-2 flex-shrink-0 ml-4">
+                                <Button variant="outline" size="icon" disabled>
+                                    <Pencil className="w-4 h-4" />
+                                </Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="icon">
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the
+                                            customization from your vehicle.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDelete(customization.id)}>
+                                            Delete
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
+                        </div>
+                        <Separator className="my-3" />
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p className="text-muted-foreground">Price</p>
+                                <p className="font-semibold">{formatPrice(customization.price)}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Store</p>
+                                <p className="font-semibold">{customization.storeName || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Installed</p>
+                                <p className="font-semibold">{format(new Date(customization.installedAt), 'MMM d, yyyy')}</p>
+                            </div>
+                        </div>
+                         {customization.notes && <p className="text-sm text-muted-foreground mt-3">Notes: {customization.notes}</p>}
+
+                         {customization.buyURL && (
+                            <Button asChild className="mt-4 w-full sm:w-auto">
+                                <a href={customization.buyURL} target="_blank" rel="noopener noreferrer">
+                                    <ShoppingCart className="w-4 h-4 mr-2" />
+                                    Buy Now
+                                </a>
                             </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the
-                                customization from your vehicle.
-                            </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(customization.id)}>
-                                Delete
-                            </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                  </CardFooter>
-                </Card>
+                         )}
+                    </div>
+                </div>
               )})}
             </div>
           ) : (
-            <div className="text-center py-12">
+            <div className="text-center py-12 border-2 border-dashed rounded-lg">
               <p className="text-muted-foreground mb-4">No customizations added for this vehicle yet.</p>
               <Button asChild>
                 <Link href={`/garage/${vehicle.id}/customizations/add`}>

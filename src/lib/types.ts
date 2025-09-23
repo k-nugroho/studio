@@ -3,6 +3,7 @@
 
 
 
+
 export type User = {
   uid: string;
   name: string;
@@ -72,6 +73,9 @@ export type Customization = {
   notes?: string;
   installedAt: string;
   photoURL?: string;
+  price?: number;
+  storeName?: string;
+  buyURL?: string;
 };
 
 export type AdventureLog = {
@@ -151,6 +155,7 @@ export type Workshop = {
   notes?: string;
   mechanics?: Mechanic[];
 };
+
 
 
 

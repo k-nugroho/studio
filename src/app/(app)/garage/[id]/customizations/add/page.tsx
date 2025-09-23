@@ -39,8 +39,11 @@ const formSchema = z.object({
   installedAt: z.date({
     required_error: "An installation date is required.",
   }),
+  price: z.coerce.number().min(0).optional(),
+  storeName: z.string().optional(),
+  buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   notes: z.string().optional(),
-  photoURL: z.string().url('Must be a valid URL').optional(),
+  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
 });
 
 function AddCustomizationClient({ vehicleId }: { vehicleId: string }) {
@@ -54,6 +57,9 @@ function AddCustomizationClient({ vehicleId }: { vehicleId: string }) {
       name: '',
       type: 'accessory',
       notes: '',
+      price: 0,
+      storeName: '',
+      buyURL: '',
       photoURL: `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
     },
   });
@@ -184,6 +190,49 @@ function AddCustomizationClient({ vehicleId }: { vehicleId: string }) {
                             )}
                         />
                     </div>
+
+                     <div className="grid md:grid-cols-2 gap-8">
+                        <FormField
+                            control={form.control}
+                            name="price"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Price (Rp)</FormLabel>
+                                <FormControl>
+                                    <Input type="number" placeholder="e.g., 1200000" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="storeName"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Store Name</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g., Toko Racing Cemerlang" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+
+                     <FormField
+                        control={form.control}
+                        name="buyURL"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Product URL (Optional)</FormLabel>
+                            <FormControl>
+                                <Input placeholder="https://www.tokopedia.com/example-product" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                     
                      <FormField
                         control={form.control}
