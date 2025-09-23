@@ -1,15 +1,14 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, savedRoutes as allSavedRoutes } from "@/lib/data"
+import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, savedRoutes as allSavedRoutes, workshops } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer } from "lucide-react"
-import type { Bike, SavedRoute, Todo } from "@/lib/types";
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin } from "lucide-react"
+import type { Bike, SavedRoute, Todo, Workshop } from "@/lib/types";
 import { notFound, useRouter } from 'next/navigation';
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
@@ -59,6 +58,15 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
         title: "Todo Updated",
         description: `Todo status has been changed.`,
     });
+  }
+  
+  const getWorkshop = (workshopId?: string): Workshop | undefined => {
+    if (!workshopId) return undefined;
+    return workshops.find(w => w.id === workshopId);
+  }
+
+  const generateGoogleMapsUrl = (address: string) => {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   }
 
   return (
@@ -266,15 +274,28 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
           <CardContent>
             {maintenanceItems.length > 0 ? (
               <div className="space-y-6">
-                  {maintenanceItems.map(item => (
-                      <div key={item.id} className="flex items-center gap-4">
-                          <div className={`w-3 h-10 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
+                  {maintenanceItems.map(item => {
+                      const workshop = getWorkshop(item.workshopId);
+                      return (
+                      <div key={item.id} className="flex items-start gap-4">
+                          <div className={`w-3 h-10 rounded-full flex-shrink-0 ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
                           <div className="flex-1">
                               <p className="font-semibold">{item.type}</p>
                               {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
-                              {typeof item.dueAtOrKm === 'number' ? (
+                              {workshop && (
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                                    <span>{workshop.name}</span>
+                                    <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs">
+                                        <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
+                                            <MapPin className="w-3 h-3 mr-1" />
+                                            Go Now
+                                        </a>
+                                    </Button>
+                                </div>
+                              )}
+                              {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
                                   <>
-                                      <Progress value={((bike.odometer - Number(item.lastDoneAtOrKm)) / (item.dueAtOrKm - Number(item.lastDoneAtOrKm))) * 100} className="h-2 mt-2" />
+                                      <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2 mt-2" />
                                       <p className="text-xs text-muted-foreground mt-1 text-right">Due at {item.dueAtOrKm.toLocaleString()} km</p>
                                   </>
                               ) : (
@@ -282,7 +303,7 @@ function BikeDetailClient({ bike, relatedRoutes }: { bike: Bike; relatedRoutes: 
                               )}
                           </div>
                       </div>
-                  ))}
+                  )})}
               </div>
               ) : (
                 <div className="text-center py-4 border-2 border-dashed rounded-lg">

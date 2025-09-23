@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { bikes, maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
-import type { Bike, Maintenance } from '@/lib/types';
+import type { Bike, Maintenance, Workshop } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Pencil, Trash2, HardHat } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -61,9 +61,13 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
     return 'bg-green-500';
   }
   
-  const getWorkshopName = (workshopId?: string) => {
-    if (!workshopId) return null;
-    return workshops.find(w => w.id === workshopId)?.name;
+  const getWorkshop = (workshopId?: string): Workshop | undefined => {
+    if (!workshopId) return undefined;
+    return workshops.find(w => w.id === workshopId);
+  }
+
+  const generateGoogleMapsUrl = (address: string) => {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   }
 
   return (
@@ -97,30 +101,38 @@ function ManageMaintenanceClient({ bike, initialItems }: { bike: Bike; initialIt
           {maintenanceItems.length > 0 ? (
             <div className="space-y-4">
               {maintenanceItems.map(item => {
-                const workshopName = getWorkshopName(item.workshopId);
+                const workshop = getWorkshop(item.workshopId);
                 return (
-                <div key={item.id} className="flex items-center gap-4 border p-4 rounded-lg">
-                    <div className={`w-3 h-16 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
-                    <div className="flex-1 space-y-1">
-                        <p className="font-semibold">{item.type}</p>
-                        
-                        {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
-                            <>
-                                <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2" />
-                                <p className="text-xs text-muted-foreground text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {item.lastDoneAtOrKm.toLocaleString()} km)</p>
-                            </>
-                        ) : (
-                            <p className="text-xs text-muted-foreground">Due on {format(new Date(item.dueAtOrKm as string), 'MMM d, yyyy')}</p>
-                        )}
-                        {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
-                        {workshopName && (
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <HardHat className="w-3 h-3" />
-                                <span>{workshopName}</span>
-                            </div>
-                        )}
+                <div key={item.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
+                    <div className="flex items-center gap-4 w-full sm:w-auto">
+                        <div className={`w-3 h-16 rounded-full ${getStatusColor(item.dueAtOrKm, item.type)}`}></div>
+                        <div className="flex-1 space-y-1">
+                            <p className="font-semibold">{item.type}</p>
+                            
+                            {typeof item.dueAtOrKm === 'number' && typeof item.lastDoneAtOrKm === 'number' ? (
+                                <>
+                                    <Progress value={((bike.odometer - item.lastDoneAtOrKm) / (item.dueAtOrKm - item.lastDoneAtOrKm)) * 100} className="h-2" />
+                                    <p className="text-xs text-muted-foreground text-right">Due at {item.dueAtOrKm.toLocaleString()} km (last done: {item.lastDoneAtOrKm.toLocaleString()} km)</p>
+                                </>
+                            ) : (
+                                <p className="text-xs text-muted-foreground">Due on {format(new Date(item.dueAtOrKm as string), 'MMM d, yyyy')}</p>
+                            )}
+                            {item.notes && <p className="text-sm text-muted-foreground">{item.notes}</p>}
+                            {workshop && (
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
+                                    <HardHat className="w-3 h-3" />
+                                    <span>{workshop.name}</span>
+                                    <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs">
+                                        <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
+                                            <MapPin className="w-3 h-3 mr-1" />
+                                            Go Now
+                                        </a>
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 self-end sm:self-center">
                         <Button variant="outline" size="sm" asChild>
                             <Link href={`/garage/${bike.id}/maintenance/${item.id}/edit`}>
                                 <Pencil className="w-4 h-4 mr-2" /> Edit
@@ -177,7 +189,14 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
     notFound();
   }
 
-  const initialItems = allMaintenanceItems.filter(m => m.bikeId === params.id);
+  const initialItems = allMaintenanceItems.filter(m => m.bikeId === params.id).sort((a, b) => {
+    // A simple sort to put date-based items first, you might want more complex logic
+    const aIsDate = typeof a.dueAtOrKm === 'string';
+    const bIsDate = typeof b.dueAtOrKm === 'string';
+    if (aIsDate && !bIsDate) return -1;
+    if (!aIsDate && bIsDate) return 1;
+    return 0;
+  });
   
   return <ManageMaintenanceClient bike={bike} initialItems={initialItems} />;
 }

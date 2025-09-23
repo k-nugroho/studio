@@ -123,6 +123,7 @@ export const maintenanceItems: Maintenance[] = [
         dueAtOrKm: 16000,
         lastDoneAtOrKm: 12000,
         notes: 'Next service at official dealer',
+        workshopId: 'ws-1',
     },
     {
         id: 'maint-2',
