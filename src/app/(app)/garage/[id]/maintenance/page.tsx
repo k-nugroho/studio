@@ -22,7 +22,9 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { maintenanceItems as allMaintenanceItems, workshops } from '@/lib/data';
+import { maintenanceItems as allMaintenanceItems, workshops, vehicles } from '@/lib/data';
+import { notFound } from 'next/navigation';
+
 
 function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; initialItems: Maintenance[] }) {
   const router = useRouter();
@@ -96,7 +98,7 @@ function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; 
                       <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                           <HardHat className="w-3 h-3" />
                           <span>{workshop.name}</span>
-                          <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs">
+                          <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs" onClick={(e) => e.stopPropagation()}>
                               <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
                                   <MapPin className="w-3 h-3 mr-1" />
                                   Go Now
@@ -197,9 +199,6 @@ function ManageMaintenanceClient({ vehicle, initialItems }: { vehicle: Vehicle; 
 }
 
 
-import { notFound } from 'next/navigation';
-import { vehicles, maintenanceItems as allMaintenanceItemsData } from '@/lib/data';
-
 export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
   const vehicle = vehicles.find(b => b.id === params.id);
   
@@ -207,7 +206,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
     notFound();
   }
 
-  const initialItems = allMaintenanceItemsData
+  const initialItems = allMaintenanceItems
     .filter(m => m.vehicleId === params.id)
     .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
   
