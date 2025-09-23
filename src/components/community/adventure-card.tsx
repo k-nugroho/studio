@@ -10,13 +10,19 @@ import { Separator } from '@/components/ui/separator';
 import { Heart, MessageCircle, Share2, MapPin } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { format } from 'date-fns';
+import { useEffect, useState } from 'react';
 
 interface AdventureCardProps {
   post: AdventurePost;
 }
 
 export default function AdventureCard({ post }: AdventureCardProps) {
-  const formattedDate = format(new Date(post.createdAt), 'PP');
+  const [formattedDate, setFormattedDate] = useState('');
+
+  useEffect(() => {
+    setFormattedDate(format(new Date(post.createdAt), 'PP'));
+  }, [post.createdAt]);
+
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center gap-3 p-4">
@@ -26,7 +32,9 @@ export default function AdventureCard({ post }: AdventureCardProps) {
         </Avatar>
         <div className="flex flex-col">
             <span className="font-semibold">{post.author.name}</span>
-            <span className="text-xs text-muted-foreground">Posted on {formattedDate}</span>
+            <span className="text-xs text-muted-foreground">
+                {formattedDate ? `Posted on ${formattedDate}` : 'Loading...'}
+            </span>
         </div>
       </CardHeader>
       <CardContent className="p-0">
