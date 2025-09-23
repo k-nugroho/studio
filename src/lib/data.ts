@@ -42,7 +42,7 @@ export const adventurePosts: AdventurePost[] = [
     adventureLogId: 'adv-1',
     author: users[0],
     vehicleId: 'vehicle-1',
-    mediaURL: getImage('adventure-post-1-media'),
+    mediaURL: getImage('adventure-post-4-media'),
     type: 'photo',
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
     createdAt: '2024-07-20T08:00:00Z',
