@@ -1,23 +1,31 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { savedRoutes } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Plus, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { SavedRoute } from '@/lib/types';
+import MapView from '@/components/plan/map-view';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Plan name must be at least 3 characters.'),
   description: z.string().min(10, 'Description must be at least 10 characters.'),
-  mapPoints: z.string().min(3, 'Please enter at least one waypoint.'),
+  waypoints: z.array(z.object({ value: z.string().min(1, "Waypoint can't be empty.") })),
+  plannedDate: z.date().optional(),
+  hasReminder: z.boolean().optional(),
 });
 
 export default function EditPlanPage({ params }: { params: { id: string } }) {
@@ -31,9 +39,21 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
     defaultValues: {
       name: route?.name,
       description: route?.description,
-      mapPoints: route?.mapPoints,
+      waypoints: route?.mapPoints.split(',').map(p => ({ value: p.trim() })) || [{ value: '' }],
+      plannedDate: route?.plannedDate ? new Date(route.plannedDate) : undefined,
+      hasReminder: route?.hasReminder || false,
     },
   });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "waypoints",
+  });
+
+  const watchedWaypoints = form.watch('waypoints');
+  const validWaypoints = watchedWaypoints
+    .map(w => w.value)
+    .filter(Boolean);
 
   if (!route) {
     notFound();
@@ -42,11 +62,14 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
   function onSubmit(values: z.infer<typeof formSchema>) {
     const routeIndex = savedRoutes.findIndex(r => r.id === routeId);
     if (routeIndex !== -1) {
-        // This is a mock update. In a real app, this would be a database call.
+        const mapPoints = values.waypoints.map(w => w.value).join(', ');
         const updatedRoute: SavedRoute = {
             ...savedRoutes[routeIndex],
-            ...values,
-            // Mock recalculation
+            name: values.name,
+            description: values.description,
+            mapPoints: mapPoints,
+            plannedDate: values.plannedDate?.toISOString(),
+            hasReminder: values.hasReminder,
             distanceKm: Math.floor(Math.random() * 50) + 100,
             estimatedTimeMin: Math.floor(Math.random() * 60) + 120,
         };
@@ -59,7 +82,7 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
     });
 
     router.push(`/plan/${routeId}`);
-    router.refresh(); // Refresh to show updated data
+    router.refresh();
   }
 
 
@@ -74,16 +97,14 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
           <p className="text-muted-foreground">{route.name}</p>
         </div>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Edit Route Details</CardTitle>
-          <CardDescription>
-            Modify your saved route details below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Route Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
                 <FormField
                     control={form.control}
                     name="name"
@@ -110,32 +131,142 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
                         </FormItem>
                     )}
                 />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Waypoints</CardTitle>
+                <CardDescription>Add, remove, or re-order the points for your route.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 {fields.map((field, index) => (
+                    <FormField
+                      key={field.id}
+                      control={form.control}
+                      name={`waypoints.${index}.value`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="flex items-center gap-2">
+                             <FormLabel className="w-16 pt-2 text-sm text-muted-foreground">Point {index + 1}</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="e.g., Jakarta" />
+                            </FormControl>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="icon"
+                              onClick={() => remove(index)}
+                              disabled={fields.length <= 1}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => append({ value: "" })}
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Waypoint
+                  </Button>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="lg:col-span-1 space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Route Map</CardTitle>
+                <CardDescription>A preview of your route.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                 <div className="relative h-64 rounded-lg overflow-hidden">
+                    <MapView waypoints={validWaypoints} />
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Scheduling</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
                 <FormField
                     control={form.control}
-                    name="mapPoints"
+                    name="plannedDate"
                     render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Waypoints</FormLabel>
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Planned Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
                             <FormControl>
-                                <Textarea placeholder="Enter waypoints separated by commas, e.g., Jakarta, Bogor, Puncak" {...field} />
+                                <Button
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full pl-3 text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                )}
+                                >
+                                {field.value ? (
+                                    format(field.value, "PPP")
+                                ) : (
+                                    <span>Pick a date</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
                             </FormControl>
-                             <p className="text-xs text-muted-foreground">
-                                A comma-separated list of points for the map.
-                            </p>
-                            <FormMessage />
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) =>
+                                  date < new Date()
+                                }
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
                         </FormItem>
                     )}
                 />
-                <div className="flex justify-end gap-2">
-                    <Button type="button" variant="outline" onClick={() => router.back()}>
-                        Cancel
-                    </Button>
-                    <Button type="submit">Save Changes</Button>
-                </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+                 <FormField
+                    control={form.control}
+                    name="hasReminder"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                            <div className="space-y-0.5">
+                                <FormLabel>Set Reminder</FormLabel>
+                                <FormDescription>
+                                    Get a notification before the ride.
+                                </FormDescription>
+                            </div>
+                            <FormControl>
+                                <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                    />
+              </CardContent>
+            </Card>
+             <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => router.back()}>
+                    Cancel
+                </Button>
+                <Button type="submit">Save Changes</Button>
+            </div>
+          </div>
+        </form>
+      </Form>
     </div>
   );
 }

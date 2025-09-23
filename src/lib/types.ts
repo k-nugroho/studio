@@ -111,4 +111,6 @@ export type SavedRoute = {
   mapPoints: string;
   createdBy: 'user' | 'ai';
   createdAt: string;
+  plannedDate?: string;
+  hasReminder?: boolean;
 }
