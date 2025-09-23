@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { savedRoutes } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowUp, ArrowDown, CalendarIcon, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { DragDropContext, Droppable, Draggable, type DropResult } from 'react-beautiful-dnd';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Plan name must be at least 3 characters.'),
@@ -39,7 +40,7 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
     defaultValues: {
       name: route?.name,
       description: route?.description,
-      waypoints: route?.mapPoints.split(',').map(p => ({ value: p.trim() })) || [{ value: '' }],
+      waypoints: route?.mapPoints.split(',').map(p => ({ value: p.trim() })) || [{ value: '' }, {value: ''}],
       plannedDate: route?.plannedDate ? new Date(route.plannedDate) : undefined,
       hasReminder: route?.hasReminder || false,
     },
@@ -85,6 +86,17 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
     router.refresh();
   }
 
+  const onDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    move(result.source.index, result.destination.index);
+  };
+
+  const getWaypointLabel = (index: number) => {
+    if (index === 0) return 'Start';
+    if (index === fields.length - 1) return 'End';
+    return `Stop ${index}`;
+  };
+
 
   return (
     <div className="space-y-8">
@@ -105,7 +117,7 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
                 <CardDescription>A preview of your route.</CardDescription>
               </CardHeader>
               <CardContent>
-                 <div className="relative h-96 rounded-lg overflow-hidden">
+                 <div className="relative h-96 w-full rounded-lg overflow-hidden">
                     <MapView waypoints={validWaypoints} />
                 </div>
               </CardContent>
@@ -218,56 +230,56 @@ export default function EditPlanPage({ params }: { params: { id: string } }) {
                 <Card>
                     <CardHeader>
                         <CardTitle>Waypoints</CardTitle>
-                        <CardDescription>Add, remove, or re-order the points for your route.</CardDescription>
+                        <CardDescription>Drag to re-order the points for your route.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {fields.map((field, index) => (
-                            <FormField
-                            key={field.id}
-                            control={form.control}
-                            name={`waypoints.${index}.value`}
-                            render={({ field }) => (
-                                <FormItem>
-                                <div className="flex items-center gap-2">
-                                    <FormLabel className="w-16 pt-2 text-sm text-muted-foreground">Point {index + 1}</FormLabel>
-                                    <FormControl>
-                                    <Input {...field} placeholder="e.g., Jakarta" />
-                                    </FormControl>
-                                    <div className="flex gap-1">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => move(index, index - 1)}
-                                            disabled={index === 0}
-                                            >
-                                            <ArrowUp className="h-4 w-4" />
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => move(index, index + 1)}
-                                            disabled={index === fields.length - 1}
-                                            >
-                                            <ArrowDown className="h-4 w-4" />
-                                        </Button>
-                                        <Button
-                                        type="button"
-                                        variant="destructive"
-                                        size="icon"
-                                        onClick={() => remove(index)}
-                                        disabled={fields.length <= 1}
+                        <DragDropContext onDragEnd={onDragEnd}>
+                            <Droppable droppableId="waypoints">
+                                {(provided) => (
+                                <div {...provided.droppableProps} ref={provided.innerRef}>
+                                    {fields.map((field, index) => (
+                                    <Draggable key={field.id} draggableId={field.id} index={index}>
+                                        {(provided) => (
+                                        <div
+                                            ref={provided.innerRef}
+                                            {...provided.draggableProps}
+                                            {...provided.dragHandleProps}
+                                            className="mb-2"
                                         >
-                                        <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </div>
+                                            <FormField
+                                            control={form.control}
+                                            name={`waypoints.${index}.value`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                <div className="flex items-center gap-2">
+                                                    <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                                    <FormLabel className="w-16 pt-2 text-sm text-muted-foreground">{getWaypointLabel(index)}</FormLabel>
+                                                    <FormControl>
+                                                    <Input {...field} placeholder="e.g., Jakarta" />
+                                                    </FormControl>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => remove(index)}
+                                                        disabled={fields.length <= 2}
+                                                    >
+                                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                                    </Button>
+                                                </div>
+                                                <FormMessage className="pl-8" />
+                                                </FormItem>
+                                            )}
+                                            />
+                                        </div>
+                                        )}
+                                    </Draggable>
+                                    ))}
+                                    {provided.placeholder}
                                 </div>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                        ))}
+                                )}
+                            </Droppable>
+                        </DragDropContext>
                         <Button
                             type="button"
                             variant="outline"
