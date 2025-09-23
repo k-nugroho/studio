@@ -17,7 +17,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package, Plus, ArrowLeft } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat, Package, Plus, ArrowLeft, User } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -145,7 +145,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <span className="text-sm font-semibold text-sidebar-foreground">
                         {user.name}
                         </span>
-                        <Link href="#" className="text-xs text-muted-foreground hover:underline">
+                        <Link href="/profile" className="text-xs text-muted-foreground hover:underline">
                         View Profile
                         </Link>
                     </div>
@@ -160,8 +160,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <DropdownMenuLabel>My Account</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup>
-                            <DropdownMenuItem>
-                                View Profile
+                            <DropdownMenuItem asChild>
+                                <Link href="/profile">
+                                    <User className="mr-2 h-4 w-4" />
+                                    <span>View Profile</span>
+                                </Link>
                             </DropdownMenuItem>
                             <LoginPromptDialog>
                                 <DropdownMenuItem>
@@ -201,8 +204,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                             <DropdownMenuLabel>My Account</DropdownMenuLabel>
                              <DropdownMenuSeparator />
                              <DropdownMenuGroup>
-                                <DropdownMenuItem>
-                                    View Profile
+                                <DropdownMenuItem asChild>
+                                    <Link href="/profile">
+                                        <User className="mr-2 h-4 w-4" />
+                                        <span>View Profile</span>
+                                    </Link>
                                 </DropdownMenuItem>
                                 <LoginPromptDialog>
                                     <DropdownMenuItem>
