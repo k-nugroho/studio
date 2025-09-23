@@ -93,8 +93,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <h1 className="text-2xl font-bold sm:hidden">Back to Garage</h1>
             <h1 className="text-2xl font-bold hidden sm:block">Vehicle Details</h1>
         </div>
-        <Card>
-            <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="overflow-hidden">
+            <CardHeader className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <CardTitle className="text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
                     <CardDescription className="text-base">
@@ -116,45 +116,43 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </Button>
                  </div>
             </CardHeader>
-            <CardContent>
-                <div className="grid md:grid-cols-2 gap-8">
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
-                    </div>
-                    <div className="space-y-6">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div className="relative aspect-video w-full">
+                <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
+            </div>
+            <CardContent className="pt-6">
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p className="text-muted-foreground">Odometer</p>
+                            <p className="font-semibold text-lg">{vehicle.odometer.toLocaleString()} km</p>
+                        </div>
                             <div>
-                                <p className="text-muted-foreground">Odometer</p>
-                                <p className="font-semibold text-lg">{vehicle.odometer.toLocaleString()} km</p>
-                            </div>
-                             <div>
-                                <p className="text-muted-foreground">Plate Number</p>
-                                <p className="font-semibold text-lg">{vehicle.plate}</p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground">Fuel Type</p>
-                                <p className="font-semibold text-lg">{vehicle.fuelType}</p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground">Engine</p>
-                                <p className="font-semibold">{vehicle.specs?.engine || 'N/A'}</p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground">VIN</p>
-                                <p className="font-semibold">{vehicle.vin || 'N/A'}</p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground">Engine Number</p>
-                                <p className="font-semibold">{vehicle.engineNumber || 'N/A'}</p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground">Manufactured</p>
-                                <p className="font-semibold"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground">Purchased</p>
-                                <p className="font-semibold"><FormattedDate dateString={vehicle.purchasedDate} /></p>
-                            </div>
+                            <p className="text-muted-foreground">Plate Number</p>
+                            <p className="font-semibold text-lg">{vehicle.plate}</p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Fuel Type</p>
+                            <p className="font-semibold text-lg">{vehicle.fuelType}</p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Engine</p>
+                            <p className="font-semibold">{vehicle.specs?.engine || 'N/A'}</p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">VIN</p>
+                            <p className="font-semibold">{vehicle.vin || 'N/A'}</p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Engine Number</p>
+                            <p className="font-semibold">{vehicle.engineNumber || 'N/A'}</p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Manufactured</p>
+                            <p className="font-semibold"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Purchased</p>
+                            <p className="font-semibold"><FormattedDate dateString={vehicle.purchasedDate} /></p>
                         </div>
                     </div>
                 </div>
@@ -416,3 +414,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
+
+  
