@@ -101,7 +101,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         {vehicle.year}
                     </CardDescription>
                 </div>
-                 <div className="flex gap-2 w-full sm:w-auto">
+                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                     <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/gallery`}>
                             <Images className="w-4 h-4 mr-2" />
@@ -355,7 +355,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                     </div>
                                     <p className="text-sm text-muted-foreground truncate">{route.description}</p>
                                 </div>
-                                <div className="flex gap-2 w-full sm:w-auto flex-shrink-0">
+                                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto flex-shrink-0">
                                     <Button asChild variant="outline" className="flex-1">
                                         <Link href={`/plan/${route.id}`}>
                                             View
