@@ -1,4 +1,4 @@
-import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot } from './types';
+import type { User, AdventurePost, Bike, Maintenance, FavoriteSpot, Todo } from './types';
 
 export const users: User[] = [
   {
@@ -122,6 +122,32 @@ export const maintenanceItems: Maintenance[] = [
         dueAtOrKm: '2025-03-15',
         lastDoneAtOrKm: '2024-03-15',
         notes: 'Annual tax',
+    }
+];
+
+export const todos: Todo[] = [
+    {
+        id: 'todo-1',
+        bikeId: 'bike-1',
+        title: 'Brake pads squeaking',
+        isUrgent: true,
+        isDone: false,
+        notes: 'Happens on hard braking, check front pads.'
+    },
+    {
+        id: 'todo-2',
+        bikeId: 'bike-1',
+        title: 'Left mirror loose',
+        isUrgent: true,
+        isDone: false,
+        notes: 'Tighten the nut at the base.'
+    },
+    {
+        id: 'todo-3',
+        bikeId: 'bike-1',
+        title: 'Install phone holder',
+        isUrgent: false,
+        isDone: true,
     }
 ];
 

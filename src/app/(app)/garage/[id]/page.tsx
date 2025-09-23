@@ -1,19 +1,22 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { bikes, maintenanceItems as allMaintenanceItems } from "@/lib/data"
+import { bikes, maintenanceItems as allMaintenanceItems, todos as allTodos } from "@/lib/data"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil } from "lucide-react"
+import { Plus, Pencil, Wrench } from "lucide-react"
 import type { Bike } from "@/lib/types";
 import { notFound } from 'next/navigation';
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function BikeDetailPage({ params }: { params: { id: string } }) {
   const bike = bikes.find(b => b.id === params.id);
   const maintenanceItems = allMaintenanceItems.filter(m => m.bikeId === params.id);
+  const todos = allTodos.filter(t => t.bikeId === params.id);
+  const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone).length;
 
   if (!bike) {
     notFound();
@@ -72,10 +75,47 @@ export default function BikeDetailPage({ params }: { params: { id: string } }) {
                 </div>
                 <Separator />
                 <div className="flex justify-between items-baseline">
-                <span className="text-sm text-muted-foreground">Fixing Todos</span>
-                <span className="font-bold text-red-500">2 Urgent</span>
+                    <span className="text-sm text-muted-foreground">Fixing Todos</span>
+                    {urgentTodos > 0 ? (
+                        <span className="font-bold text-red-500">{urgentTodos} Urgent</span>
+                    ) : (
+                        <span className="font-bold text-green-500">All clear</span>
+                    )}
                 </div>
             </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Fixing Todos</CardTitle>
+                    <CardDescription>Track urgent and non-urgent repairs for your bike.</CardDescription>
+                </div>
+                <Button>
+                    <Wrench className="w-4 h-4 mr-2" />
+                    Add Todo
+                </Button>
+            </CardHeader>
+            <CardContent>
+                {todos.length > 0 ? (
+                <div className="space-y-4">
+                    {todos.map(todo => (
+                        <div key={todo.id} className="flex items-center gap-4">
+                            <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} />
+                            <div className="flex-1">
+                                <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                    {todo.title}
+                                </label>
+                                {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
+                            </div>
+                            {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
+                        </div>
+                    ))}
+                </div>
+                ) : (
+                <p className="text-muted-foreground">No fixing todos for this bike yet.</p>
+                )}
             </CardContent>
         </Card>
 

@@ -30,6 +30,15 @@ export type Maintenance = {
   workshopId?: string;
 };
 
+export type Todo = {
+  id: string;
+  bikeId: string;
+  title: string;
+  isUrgent: boolean;
+  notes?: string;
+  isDone: boolean;
+};
+
 export type AdventureLog = {
   id: string;
   ownerId: string;
