@@ -406,7 +406,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                     </div>
                                     <CardContent className="p-3">
                                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                                        <p className="font-semibold text-sm truncate break-words flex-1">{post.caption}</p>
+                                        <p className="font-semibold text-sm truncate break-words flex-1 hidden">{post.caption}</p>
                                         <p className="text-xs text-muted-foreground flex-shrink-0"><FormattedDate dateString={post.createdAt} /></p>
                                       </div>
                                     </CardContent>
@@ -424,3 +424,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
 }
 
   
+
+    
