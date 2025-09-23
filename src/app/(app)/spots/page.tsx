@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Plus, MapPin } from "lucide-react"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
+import { placeholderImages } from "@/lib/placeholder-images"
 
 export default function FavoriteSpotsPage() {
   return (
@@ -28,10 +29,12 @@ export default function FavoriteSpotsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {favoriteSpots.map(favSpot => (
+            {favoriteSpots.map(favSpot => {
+              const imageHint = placeholderImages.find(p => p.imageUrl === favSpot.spot.photoURL)?.imageHint || 'cafe building';
+              return (
               <Card key={favSpot.id} className="overflow-hidden">
                 <div className="relative aspect-video">
-                  <Image src={favSpot.spot.photoURL} alt={favSpot.spot.name} fill className="object-cover" data-ai-hint="cafe building" />
+                  <Image src={favSpot.spot.photoURL} alt={favSpot.spot.name} fill className="object-cover" data-ai-hint={imageHint} />
                 </div>
                 <CardContent className="p-4">
                   <div className="flex justify-between items-start">
@@ -47,7 +50,7 @@ export default function FavoriteSpotsPage() {
                     </Button>
                 </CardContent>
               </Card>
-            ))}
+            )})}
           </div>
         </CardContent>
       </Card>

@@ -16,20 +16,8 @@ import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
-
-function FormattedDate({ dateString }: { dateString?: string }) {
-  const [formattedDate, setFormattedDate] = useState('');
-
-  useEffect(() => {
-    // This ensures the date is only formatted on the client, avoiding hydration mismatch.
-    if (dateString) {
-      setFormattedDate(format(new Date(dateString), 'MMM d, yyyy'));
-    }
-  }, [dateString]);
-
-  return <>{formattedDate || '...'}</>;
-}
-
+import FormattedDate from "@/components/FormattedDate";
+import { placeholderImages } from "@/lib/placeholder-images";
 
 function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const router = useRouter();
@@ -91,6 +79,8 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   }
 
+  const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
+
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
@@ -125,7 +115,7 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <CardContent>
                 <div className="grid md:grid-cols-2 gap-8">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                        <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
                     </div>
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4 text-sm">
@@ -192,17 +182,19 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 <CardContent>
                     {customizations.length > 0 ? (
                         <div className="space-y-4">
-                            {customizationsToShow.map(customization => (
+                            {customizationsToShow.map(customization => {
+                                const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
+                                return (
                                 <div key={customization.id} className="flex items-center gap-4">
                                     <div className="relative w-16 h-12 rounded-md overflow-hidden">
-                                        {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint="motorcycle part"/>}
+                                        {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint}/>}
                                     </div>
                                     <div>
                                         <p className="font-semibold">{customization.name}</p>
                                         <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
                                     </div>
                                 </div>
-                            ))}
+                            )})}
                             {customizations.length > customizationsToShow.length && (
                                 <div className="pt-2">
                                     <Link href={`/garage/${vehicle.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
@@ -347,19 +339,21 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <CardContent>
                 {relatedAdventures.length > 0 ? (
                     <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                        {relatedAdventures.map(post => (
-                        <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
-                            <Card className="overflow-hidden h-full group">
-                                <div className="relative aspect-video">
-                                    <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint="mountain landscape" />
-                                </div>
-                                <CardContent className="p-3">
-                                    <p className="font-semibold text-sm truncate">{post.caption}</p>
-                                    <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                        ))}
+                        {relatedAdventures.map(post => {
+                          const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
+                          return (
+                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
+                                <Card className="overflow-hidden h-full group">
+                                    <div className="relative aspect-video">
+                                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
+                                    </div>
+                                    <CardContent className="p-3">
+                                        <p className="font-semibold text-sm truncate">{post.caption}</p>
+                                        <p className="text-xs text-muted-foreground"><FormattedDate dateString={post.createdAt} /></p>
+                                    </CardContent>
+                                </Card>
+                            </Link>
+                        )})}
                     </div>
                 ) : (
                     <p className="text-muted-foreground">No adventures logged with this vehicle yet.</p>
@@ -407,10 +401,7 @@ function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   )
 }
 
-
 export default function VehicleDetailPage({ params }: { params: { id: string } }) {
-  // In a real app with auth, you'd fetch this from a DB.
-  // For now, we'll just find it in our static data.
   const vehicle = allVehicles.find(b => b.id === params.id);
 
   if (!vehicle) {

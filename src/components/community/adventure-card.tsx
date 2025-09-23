@@ -1,8 +1,6 @@
-
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import type { AdventurePost } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -10,31 +8,28 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator';
 import { Heart, MessageCircle, Share2, MapPin } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
-import { format } from 'date-fns';
-import { useEffect, useState } from 'react';
+import FormattedDate from '../FormattedDate';
+import { placeholderImages } from '@/lib/placeholder-images';
 
 interface AdventureCardProps {
   post: AdventurePost;
 }
 
 export default function AdventureCard({ post }: AdventureCardProps) {
-  const [formattedDate, setFormattedDate] = useState('');
-
-  useEffect(() => {
-    setFormattedDate(format(new Date(post.createdAt), 'PP'));
-  }, [post.createdAt]);
+  const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
+  const postImageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
 
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center gap-3 p-4">
         <Avatar>
-          <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint="profile person" />
+          <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
           <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex flex-col">
             <span className="font-semibold">{post.author.name}</span>
             <span className="text-xs text-muted-foreground">
-                {formattedDate ? `Posted on ${formattedDate}` : 'Loading...'}
+                Posted on <FormattedDate dateString={post.createdAt} format="PP" />
             </span>
         </div>
       </CardHeader>
@@ -45,7 +40,7 @@ export default function AdventureCard({ post }: AdventureCardProps) {
             alt={post.caption}
             fill
             className="object-cover"
-            data-ai-hint="mountain landscape"
+            data-ai-hint={postImageHint}
           />
         </div>
         <div className="p-4 space-y-2">
@@ -85,9 +80,11 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                     </Button>
                 </LoginPromptDialog>
             </div>
-            <Button asChild variant="secondary">
-                <Link href={`/logbook/${post.adventureLogId}`}>View Adventure Log</Link>
-            </Button>
+            <LoginPromptDialog>
+                <Button variant="secondary">
+                  View Adventure Log
+                </Button>
+            </LoginPromptDialog>
         </div>
       </CardFooter>
     </Card>

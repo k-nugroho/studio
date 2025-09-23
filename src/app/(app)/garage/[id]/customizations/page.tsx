@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState } from 'react';
@@ -26,6 +24,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { customizations as allCustomizations, vehicles } from '@/lib/data';
 import { notFound } from 'next/navigation';
+import { placeholderImages } from '@/lib/placeholder-images';
 
 function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
   const router = useRouter();
@@ -77,11 +76,13 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
         <CardContent>
           {customizations.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {customizations.map(customization => (
+              {customizations.map(customization => {
+                const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
+                return (
                 <Card key={customization.id} className="overflow-hidden flex flex-col">
                   {customization.photoURL && (
                     <div className="relative aspect-video">
-                      <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint="motorcycle part" />
+                      <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint} />
                     </div>
                   )}
                   <CardHeader>
@@ -124,7 +125,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                     </AlertDialog>
                   </CardFooter>
                 </Card>
-              ))}
+              )})}
             </div>
           ) : (
             <div className="text-center py-12">

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { workshops } from "@/lib/data";
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, HardHat, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { placeholderImages } from "@/lib/placeholder-images";
 
 export default function WorkshopsPage() {
     const [workshopList] = useState<Workshop[]>(workshops);
@@ -35,11 +35,13 @@ export default function WorkshopsPage() {
             </div>
             {workshopList.length > 0 ? (
                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {workshopList.map(workshop => (
+                    {workshopList.map(workshop => {
+                        const imageHint = placeholderImages.find(p => p.imageUrl === workshop.photoURL)?.imageHint || 'garage tools';
+                        return (
                         <Card key={workshop.id} className="overflow-hidden flex flex-col">
                             <Link href={`/garage/workshops/${workshop.id}`} className="flex-grow">
                                 <div className="relative aspect-video">
-                                <Image src={workshop.photoURL} alt={workshop.name} fill className="object-cover" data-ai-hint="garage tools" />
+                                <Image src={workshop.photoURL} alt={workshop.name} fill className="object-cover" data-ai-hint={imageHint} />
                                 </div>
                                 <CardHeader>
                                     <CardTitle>{workshop.name}</CardTitle>
@@ -59,7 +61,7 @@ export default function WorkshopsPage() {
                                 </Button>
                             </CardFooter>
                         </Card>
-                    ))}
+                    )})}
                  </div>
             ) : (
                 <div className="text-center py-12 border-2 border-dashed rounded-lg">

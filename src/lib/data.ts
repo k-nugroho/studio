@@ -1,14 +1,13 @@
-
-
-
-
 import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
+import { placeholderImages } from './placeholder-images';
+
+const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.imageUrl || '';
 
 export const users: User[] = [
   {
     uid: 'user-1',
     name: 'Weekend Rider',
-    photoURL: 'https://picsum.photos/seed/user1/200/200',
+    photoURL: getImage('user-1'),
     email: 'rider@rouerider.com',
     ridingStyle: 'Touring',
     followers: [],
@@ -18,7 +17,7 @@ export const users: User[] = [
   {
     uid: 'user-2',
     name: 'Citra Lestari',
-    photoURL: 'https://picsum.photos/seed/user2/200/200',
+    photoURL: getImage('user-2'),
     email: 'citra@rouerider.com',
     ridingStyle: 'Commuter',
     followers: [],
@@ -28,7 +27,7 @@ export const users: User[] = [
   {
     uid: 'user-3',
     name: 'Agus Wijaya',
-    photoURL: 'https://picsum.photos/seed/user3/200/200',
+    photoURL: getImage('user-3'),
     email: 'agus@rouerider.com',
     ridingStyle: 'Off-road',
     followers: [],
@@ -43,7 +42,7 @@ export const adventurePosts: AdventurePost[] = [
     adventureLogId: 'adv-1',
     author: users[0],
     vehicleId: 'vehicle-1',
-    mediaURL: 'https://picsum.photos/seed/post1/600/800',
+    mediaURL: getImage('adventure-post-1-media'),
     type: 'photo',
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
     createdAt: '2024-07-20T08:00:00Z',
@@ -60,7 +59,7 @@ export const adventurePosts: AdventurePost[] = [
     adventureLogId: 'adv-2',
     author: users[1],
     vehicleId: 'vehicle-1',
-    mediaURL: 'https://picsum.photos/seed/post2/600/800',
+    mediaURL: getImage('adventure-post-2-media'),
     type: 'photo',
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
     createdAt: '2024-07-19T18:30:00Z',
@@ -76,7 +75,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-3',
     adventureLogId: 'adv-3',
     author: users[2],
-    mediaURL: 'https://picsum.photos/seed/post3/600/800',
+    mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',
     caption: 'Keliling kota malam-malam, cari angin segar. Jakarta tidak pernah tidur! 🌃 #NightRide #CityScape',
     createdAt: '2024-07-18T22:15:00Z',
@@ -104,12 +103,12 @@ export const vehicles: Vehicle[] = [
         engineNumber: 'E3R1E-123456',
         fuelType: 'Pertamax',
         odometer: 15000,
-        photoURL: 'https://picsum.photos/seed/bike1/600/400',
+        photoURL: getImage('vehicle-1-photo'),
         gallery: [
-            'https://picsum.photos/seed/bike1-g1/800/600',
-            'https://picsum.photos/seed/bike1-g2/800/600',
-            'https://picsum.photos/seed/bike1-g3/800/600',
-            'https://picsum.photos/seed/bike1-g4/800/600',
+            getImage('vehicle-1-gallery-1'),
+            getImage('vehicle-1-gallery-2'),
+            getImage('vehicle-1-gallery-3'),
+            getImage('vehicle-1-gallery-4'),
         ],
         specs: {
             engine: '155cc, Liquid-cooled, 4-stroke, SOHC, VVA',
@@ -196,7 +195,7 @@ export const customizations: Customization[] = [
         type: 'performance',
         installedAt: '2023-01-15',
         notes: 'Full system exhaust, increased horsepower.',
-        photoURL: 'https://picsum.photos/seed/cust1/400/300'
+        photoURL: getImage('customization-1-photo')
     },
     {
         id: 'cust-2',
@@ -205,7 +204,7 @@ export const customizations: Customization[] = [
         type: 'cosmetic',
         installedAt: '2023-02-20',
         notes: 'Taller and wider for better wind protection.',
-        photoURL: 'https://picsum.photos/seed/cust2/400/300'
+        photoURL: getImage('customization-2-photo')
     },
     {
         id: 'cust-3',
@@ -213,7 +212,7 @@ export const customizations: Customization[] = [
         name: 'Quad Lock Phone Mount',
         type: 'accessory',
         installedAt: '2023-03-01',
-        photoURL: 'https://picsum.photos/seed/cust3/400/300'
+        photoURL: getImage('customization-3-photo')
     },
 ];
 
@@ -225,7 +224,7 @@ export const favoriteSpots: FavoriteSpot[] = [
             name: 'Kopi Klotok',
             category: 'cafe',
             geo: { lat: -7.756, lng: 110.424 },
-            photoURL: 'https://picsum.photos/seed/spot1/200/200',
+            photoURL: getImage('spot-1-photo'),
             notes: 'Great view and traditional coffee.'
         },
         createdAt: new Date().toISOString()
@@ -237,7 +236,7 @@ export const favoriteSpots: FavoriteSpot[] = [
             name: 'Warungboto',
             category: 'scenic',
             geo: { lat: -7.810, lng: 110.386 },
-            photoURL: 'https://picsum.photos/seed/spot2/200/200',
+            photoURL: getImage('spot-2-photo'),
             notes: 'Historic site, good for photos.'
         },
         createdAt: new Date().toISOString()
@@ -249,7 +248,7 @@ export const favoriteSpots: FavoriteSpot[] = [
             name: 'Shell Pluit',
             category: 'gas',
             geo: { lat: -6.125, lng: 106.786 },
-            photoURL: 'https://picsum.photos/seed/spot3/200/200',
+            photoURL: getImage('spot-3-photo'),
         },
         createdAt: new Date().toISOString()
     }
@@ -298,7 +297,7 @@ export let workshops: Workshop[] = [
         category: 'general',
         address: 'Jl. Raya Bogor No. 123, Jakarta Timur',
         geo: { lat: -6.28, lng: 106.88 },
-        photoURL: 'https://picsum.photos/seed/ws1/600/400',
+        photoURL: getImage('workshop-1-photo'),
         whatsapp: '6281234567890',
         notes: 'General service, tire change, and spare parts.',
         mechanics: [
@@ -312,7 +311,7 @@ export let workshops: Workshop[] = [
         category: 'paint',
         address: 'Jl. Panjang Arteri, Jakarta Barat',
         geo: { lat: -6.18, lng: 106.76 },
-        photoURL: 'https://picsum.photos/seed/ws2/600/400',
+        photoURL: getImage('workshop-2-photo'),
         whatsapp: '6281234567891',
         notes: 'Specializes in custom airbrush and body painting.',
          mechanics: [
@@ -325,10 +324,7 @@ export let workshops: Workshop[] = [
         category: 'official_dealer',
         address: 'Jl. Dewi Sartika No. 255, Cawang',
         geo: { lat: -6.24, lng: 106.86 },
-        photoURL: 'https://picsum.photos/seed/ws3/600/400',
+        photoURL: getImage('workshop-3-photo'),
         notes: 'Official Honda dealer and service center.'
     },
 ];
-
-
-

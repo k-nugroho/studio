@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -14,13 +12,12 @@ import { Settings, Wrench, CircleAlert, HardHat, Loader2 } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { placeholderImages } from "@/lib/placeholder-images";
 
-// This is now the Client Component
 export default function GarageClient({ initialVehicles }: { initialVehicles: Vehicle[] }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
   const { toast } = useToast();
 
-  // Use useEffect for real-time updates, but the initial load is fast
   useEffect(() => {
     try {
         const unsub = onSnapshot(collection(db, "vehicles"), (snapshot) => {
@@ -28,7 +25,6 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
           setVehicles(vehiclesData);
         }, (error) => {
           console.warn("Firestore snapshot error, using initial server data.", error);
-          // If live updates fail, we still have the server-rendered data
           setVehicles(initialVehicles);
         });
         return () => unsub();
@@ -42,10 +38,9 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
     try {
       const docRef = await addDoc(collection(db, "vehicles"), {
         ...newVehicle,
-        ownerId: 'user-1', // Replace with actual user ID in a real app
+        ownerId: 'user-1', 
         createdAt: new Date().toISOString(),
       });
-       // Optimistically update the UI
       setVehicles(prevVehicles => [...prevVehicles, { ...newVehicle, id: docRef.id, ownerId: 'user-1' }]);
       toast({
         title: "Vehicle Added",
@@ -78,6 +73,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
           const vehicleCustomizations = customizations.filter(c => c.vehicleId === currentVehicle.id);
           const vehicleMaintenance = maintenanceItems.filter(m => m.vehicleId === currentVehicle.id);
           const vehicleTodos = todos.filter(t => t.vehicleId === currentVehicle.id && t.isUrgent && !t.isDone);
+          const imageHint = placeholderImages.find(p => p.imageUrl === currentVehicle.photoURL)?.imageHint || 'motorcycle custom';
 
           return (
           <Card key={currentVehicle.id} className="h-full flex flex-col">
@@ -90,7 +86,7 @@ export default function GarageClient({ initialVehicles }: { initialVehicles: Veh
                 </CardHeader>
                 <CardContent>
                   <div className="relative aspect-video rounded-lg overflow-hidden">
-                    <Image src={currentVehicle.photoURL} alt={`${currentVehicle.brand} ${currentVehicle.model}`} fill className="object-cover" data-ai-hint="motorcycle custom" />
+                    <Image src={currentVehicle.photoURL} alt={`${currentVehicle.brand} ${currentVehicle.model}`} fill className="object-cover" data-ai-hint={imageHint} />
                   </div>
                 </CardContent>
             </Link>

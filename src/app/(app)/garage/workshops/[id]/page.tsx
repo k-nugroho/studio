@@ -1,17 +1,17 @@
-
 'use client';
 
-import { workshops, maintenanceItems } from "@/lib/data";
-import type { Workshop, Maintenance } from "@/lib/types";
+import { workshops, maintenanceItems, vehicles } from "@/lib/data";
+import type { Workshop, Maintenance, Vehicle } from "@/lib/types";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Trash2, User, MapPin, ThumbsUp, ThumbsDown, History, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, User, MapPin, ThumbsUp, ThumbsDown, History, CheckCircle2, Bike } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
+import FormattedDate from "@/components/FormattedDate";
+import { placeholderImages } from "@/lib/placeholder-images";
 
 function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
     const router = useRouter();
@@ -27,7 +27,12 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
         }
     };
     
+    const getVehicleById = (vehicleId: string): Vehicle | undefined => {
+        return vehicles.find(v => v.id === vehicleId);
+    }
+    
     const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(workshop.address)}`;
+    const imageHint = placeholderImages.find(p => p.imageUrl === workshop.photoURL)?.imageHint || 'garage tools';
 
     return (
         <div className="space-y-8">
@@ -119,18 +124,23 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                         <CardContent>
                              {relatedMaintenance.length > 0 ? (
                                 <div className="space-y-4">
-                                    {relatedMaintenance.map(item => (
+                                    {relatedMaintenance.map(item => {
+                                        const vehicle = getVehicleById(item.vehicleId);
+                                        return (
                                         <div key={item.id} className="p-3 border rounded-lg">
-                                            <div className="flex justify-between items-center mb-1">
-                                                <p className="font-semibold">{item.type}</p>
+                                            <div className="flex justify-between items-start mb-1">
+                                                <div>
+                                                    <p className="font-semibold">{item.type}</p>
+                                                    {vehicle && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {vehicle.brand} {vehicle.model}</p>}
+                                                </div>
                                                 <Badge className="bg-green-600 hover:bg-green-700">
                                                     <CheckCircle2 className="w-3 h-3 mr-1"/>Done
                                                 </Badge>
                                             </div>
-                                            <p className="text-xs text-muted-foreground mb-2">Completed on: {item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}</p>
+                                            <p className="text-xs text-muted-foreground mb-2">Completed on: <FormattedDate dateString={item.completionDate} /></p>
                                             {item.experienceNotes && <p className="text-sm text-muted-foreground">"{item.experienceNotes}"</p>}
                                         </div>
-                                    ))}
+                                    )})}
                                 </div>
                             ) : (
                                 <p className="text-muted-foreground">No completed maintenance history at this workshop yet.</p>
@@ -154,7 +164,7 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                     <Card>
                         <CardContent className="p-0">
                            <div className="relative aspect-video">
-                                <Image src={workshop.photoURL} alt={workshop.name} fill className="object-cover rounded-t-lg" data-ai-hint="garage tools" />
+                                <Image src={workshop.photoURL} alt={workshop.name} fill className="object-cover rounded-t-lg" data-ai-hint={imageHint} />
                             </div>
                            <div className="p-6">
                            </div>
@@ -165,7 +175,6 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
         </div>
     )
 }
-
 
 export default function WorkshopDetailPage({ params }: { params: { id: string } }) {
   const workshop = workshops.find(w => w.id === params.id);

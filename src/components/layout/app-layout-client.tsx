@@ -1,6 +1,3 @@
-
-
-
 'use client';
 import {
   SidebarProvider,
@@ -22,6 +19,8 @@ import Link from 'next/link';
 import { Home, Bike, Map, Users, Wrench, Heart, LogOut, BookOpen, HardHat } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
+import { placeholderImages } from '@/lib/placeholder-images';
+import { users } from '@/lib/data';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -38,6 +37,8 @@ const menuItems = [
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const user = users[0];
+  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   const isGarageActive = () => {
     return pathname === '/garage' || /^\/garage\/(vehicle-\d+|workshops.*)$/.test(pathname);
@@ -105,12 +106,12 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-between p-2">
                 <div className="flex items-center gap-2">
                     <Avatar className="w-8 h-8">
-                        <AvatarImage src="https://picsum.photos/seed/user1/100/100" data-ai-hint="profile person" />
-                        <AvatarFallback>WR</AvatarFallback>
+                        <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                         <span className="text-sm font-semibold text-sidebar-foreground">
-                        Weekend Rider
+                        {user.name}
                         </span>
                         <Link href="#" className="text-xs text-muted-foreground hover:underline">
                         View Profile

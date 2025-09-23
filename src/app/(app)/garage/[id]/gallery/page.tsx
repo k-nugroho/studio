@@ -1,4 +1,3 @@
-
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -9,6 +8,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { placeholderImages } from '@/lib/placeholder-images';
 
 export default function VehicleGalleryPage({ params }: { params: { id: string } }) {
   const vehicleId = params.id;
@@ -44,17 +44,19 @@ export default function VehicleGalleryPage({ params }: { params: { id: string } 
         <CardContent>
           {galleryImages.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {galleryImages.map((url, index) => (
+              {galleryImages.map((url, index) => {
+                 const imageHint = placeholderImages.find(p => p.imageUrl === url)?.imageHint || 'motorcycle custom';
+                return (
                 <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
                   <Image
                     src={url}
                     alt={`${vehicle.brand} ${vehicle.model} gallery image ${index + 1}`}
                     fill
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint="motorcycle custom"
+                    data-ai-hint={imageHint}
                   />
                 </div>
-              ))}
+              )})}
             </div>
           ) : (
             <p className="text-muted-foreground">No images in the gallery for this vehicle yet.</p>

@@ -3,79 +3,133 @@
     {
       "id": "user-1",
       "description": "Profile picture of user 1",
-      "imageUrl": "https://images.unsplash.com/photo-1539605480396-a61f99da1041?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwcm9maWxlJTIwcGVyc29ufGVufDB8fHx8MTc1ODU4MzI1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1724435811349-32d27f4d5806?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm9maWxlJTIwcGVyc29ufGVufDB8fHx8MTc1ODU4MzI1MXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "profile person"
     },
     {
       "id": "user-2",
       "description": "Profile picture of user 2",
-      "imageUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwcm9maWxlJTIwbWFufGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwcm9maWxlJTIwbWFufGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "profile man"
     },
     {
       "id": "user-3",
       "description": "Profile picture of user 3",
-      "imageUrl": "https://images.unsplash.com/photo-1532074205216-d0e1f4b87368?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwcm9maWxlJTIwd29tYW58ZW58MHx8fHwxNzU4NTg4NDY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcm9maWxlJTIwd29tYW58ZW58MHx8fHwxNzU4NTg4NDY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "profile woman"
     },
     {
-      "id": "bike-1",
-      "description": "Photo of a custom motorcycle",
-      "imageUrl": "https://images.unsplash.com/photo-1579867907692-4294c3a63df3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb3RvcmN5Y2xlJTIwY3VzdG9tfGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "vehicle-1-photo",
+      "description": "Photo of a Yamaha NMAX motorcycle",
+      "imageUrl": "https://images.unsplash.com/photo-1635468324938-3304f24288d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtb3RvcmN5Y2xlJTIwY3VzdG9tfGVufDB8fHx8MTc1ODYyNjY5OHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "motorcycle custom"
     },
     {
-      "id": "bike-2",
-      "description": "Photo of a sport motorcycle",
-      "imageUrl": "https://images.unsplash.com/photo-1669905153773-4fab38326b7f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb3RvcmN5Y2xlJTIwc3BvcnR8ZW58MHx8fHwxNzU4NjAzODg4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "motorcycle sport"
+      "id": "vehicle-1-gallery-1",
+      "description": "Gallery image 1 for Yamaha NMAX",
+      "imageUrl": "https://images.unsplash.com/photo-1591817736950-18842580e2a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtb3RvcmN5Y2xlJTIwY3VzdG9tfGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle custom"
     },
     {
-      "id": "adventure-1-cover",
-      "description": "Cover photo for an adventure log about a mountain ride",
-      "imageUrl": "https://images.unsplash.com/photo-1637139498630-9a580b24fa75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb3VudGFpbiUyMHJvYWR8ZW58MHx8fHwxNzU4NTkzNDI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "vehicle-1-gallery-2",
+      "description": "Gallery image 2 for Yamaha NMAX",
+      "imageUrl": "https://images.unsplash.com/photo-1603465833372-be5039e5dac6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW90b3JjeWNsZSUyMGN1c3RvbXxlbnwwfHx8fDE3NTg2MDM4ODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle custom"
+    },
+    {
+      "id": "vehicle-1-gallery-3",
+      "description": "Gallery image 3 for Yamaha NMAX",
+      "imageUrl": "https://images.unsplash.com/photo-1636004157828-87a9cd3f59b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb3RvcmN5Y2xlJTIwY3VzdG9tfGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle custom"
+    },
+    {
+      "id": "vehicle-1-gallery-4",
+      "description": "Gallery image 4 for Yamaha NMAX",
+      "imageUrl": "https://images.unsplash.com/photo-1597738620274-dfcefdcde990?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb3RvcmN5Y2xlJTIwY3VzdG9tfGVufDB8fHx8MTc1ODYyNjY5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle custom"
+    },
+    {
+      "id": "customization-1-photo",
+      "description": "Photo of an Akrapovič exhaust",
+      "imageUrl": "https://images.unsplash.com/photo-1755423950367-0993eea67f03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtb3RvcmN5Y2xlJTIwcGFydHxlbnwwfHx8fDE3NTg2MjY2OTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle part"
+    },
+    {
+      "id": "customization-2-photo",
+      "description": "Photo of a custom windshield",
+      "imageUrl": "https://images.unsplash.com/photo-1714016302029-09d35ec1dafb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW90b3JjeWNsZSUyMHBhcnR8ZW58MHx8fHwxNzU4NjI2Njk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle part"
+    },
+    {
+      "id": "customization-3-photo",
+      "description": "Photo of a Quad Lock phone mount",
+      "imageUrl": "https://images.unsplash.com/photo-1714568537010-9978ab55dc7b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtb3RvcmN5Y2xlJTIwcGFydHxlbnwwfHx8fDE3NTg2MjY2OTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motorcycle part"
+    },
+    {
+      "id": "adventure-log-1-cover",
+      "description": "Cover photo for an adventure to Puncak",
+      "imageUrl": "https://images.unsplash.com/photo-1542242476-5a3565835a38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtb3VudGFpbiUyMHJvYWR8ZW58MHx8fHwxNzU4NTkzNDI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "mountain road"
     },
     {
-      "id": "adventure-2-cover",
-      "description": "Cover photo for an adventure log about a coastal journey",
-      "imageUrl": "https://images.unsplash.com/photo-1750715832452-367d0ae4eda2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjb2FzdGFsJTIwcm9hZHxlbnwwfHx8fDE3NTg2MDM4ODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "coastal road"
-    },
-    {
-      "id": "adventure-3-cover",
-      "description": "Cover photo for an adventure log about a city night ride",
-      "imageUrl": "https://images.unsplash.com/photo-1504326008149-71dbc00aa3ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2l0eSUyMG5pZ2h0fGVufDB8fHx8MTc1ODU4MzY2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "city night"
-    },
-    {
-      "id": "adventure-post-1",
-      "description": "A scenic view from a mountain top",
-      "imageUrl": "https://images.unsplash.com/photo-1456139333202-745e9029f0ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW91bnRhaW4lMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzU4NTgzNjY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "adventure-post-1-media",
+      "description": "Media for a post about Puncak",
+      "imageUrl": "https://images.unsplash.com/photo-1611080402167-ed75bae6df32?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb3VudGFpbiUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NTg1ODM2NjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "mountain landscape"
     },
     {
-      "id": "adventure-post-2",
-      "description": "Coffee break at a roadside cafe",
-      "imageUrl": "https://images.unsplash.com/photo-1592964884398-35a14657683a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjYWZlJTIwbW90b3JjeWNsZXxlbnwwfHx8fDE3NTg2MDM4ODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "cafe motorcycle"
+      "id": "adventure-post-2-media",
+      "description": "Media for a post about Anyer beach",
+      "imageUrl": "https://images.unsplash.com/photo-1750715831880-2475179751ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y29hc3RhbCUyMHJvYWR8ZW58MHx8fHwxNzU4NjAzODg4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "coastal road"
     },
     {
-      "id": "adventure-post-3",
-      "description": "Riding through a forest path",
-      "imageUrl": "https://images.unsplash.com/photo-1507139722691-cc2c94e3a2b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmb3Jlc3QlMjBwYXRofGVufDB8fHx8MTc1ODU5MTAyOXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "forest path"
+      "id": "adventure-post-3-media",
+      "description": "Media for a post about a night ride in the city",
+      "imageUrl": "https://images.unsplash.com/photo-1580895456895-cfdf02e4c23f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjaXR5JTIwbmlnaHR8ZW58MHx8fHwxNzU4NTgzNjY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city night"
     },
     {
-      "id": "workshop-1",
-      "description": "Logo for a custom paint workshop",
-      "imageUrl": "https://images.unsplash.com/photo-1752649936105-0b02f795ea41?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwYWludCUyMHdvcmtzaG9wfGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "spot-1-photo",
+      "description": "Photo of Kopi Klotok",
+      "imageUrl": "https://images.unsplash.com/photo-1709053385359-cc36b2603019?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjYWZlJTIwYnVpbGRpbmd8ZW58MHx8fHwxNzU4NjI2Njk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cafe building"
+    },
+    {
+      "id": "spot-2-photo",
+      "description": "Photo of Warungboto",
+      "imageUrl": "https://images.unsplash.com/photo-1710105355734-1ce4dad796cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxoaXN0b3JpYyUyMGJ1aWxkaW5nfGVufDB8fHx8MTc1ODYxNjg5NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "historic building"
+    },
+    {
+      "id": "spot-3-photo",
+      "description": "Photo of Shell gas station in Pluit",
+      "imageUrl": "https://images.unsplash.com/photo-1635627026254-b652e62d1d07?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxnYXMlMjBzdGF0aW9ufGVufDB8fHx8MTc1ODYyNjY5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gas station"
+    },
+    {
+      "id": "workshop-1-photo",
+      "description": "Photo of Bengkel Maju Jaya",
+      "imageUrl": "https://images.unsplash.com/photo-1671543565338-8b22a87b8359?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnYXJhZ2UlMjB0b29sc3xlbnwwfHx8fDE3NTg2MDM4ODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "garage tools"
+    },
+    {
+      "id": "workshop-2-photo",
+      "description": "Photo of Cat Custom Paint",
+      "imageUrl": "https://images.unsplash.com/photo-1752649935693-82ec81b7c1bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwYWludCUyMHdvcmtzaG9wfGVufDB8fHx8MTc1ODYwMzg4OHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "paint workshop"
     },
     {
-      "id": "workshop-2",
-      "description": "Logo for a general repair workshop",
-      "imageUrl": "https://images.unsplash.com/photo-1564343004126-3195a364f1db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnYXJhZ2UlMjB0b29sc3xlbnwwfHx8fDE3NTg2MDM4ODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "workshop-3-photo",
+      "description": "Photo of an official Honda dealer",
+      "imageUrl": "https://images.unsplash.com/photo-1561667727-71823f977f9f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkZWFsZXJzaGlwJTIwYnVpbGRpbmd8ZW58MHx8fHwxNzU4NjI2Njk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dealership building"
+    },
+    {
+      "id": "workshop-placeholder",
+      "description": "Placeholder for workshop list",
+      "imageUrl": "",
       "imageHint": "garage tools"
     }
   ]
