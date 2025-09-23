@@ -6,9 +6,8 @@ import type { Mechanic, Workshop } from "@/lib/types";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Trash2, ThumbsUp, ThumbsDown, User } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, ThumbsUp, ThumbsDown, User, MapPin } from "lucide-react";
 import Image from "next/image";
-import MapView from "@/components/plan/map-view";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -53,6 +52,8 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
             return { ...prevWorkshop, mechanics: newMechanics };
         });
     };
+    
+    const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(workshop.address)}`;
 
     return (
         <div className="space-y-8">
@@ -84,9 +85,12 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                             <CardDescription>{workshop.address}</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             <div className="h-80 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-                                <MapView waypoints={[workshop.address]} />
-                            </div>
+                             <Button asChild className="w-full">
+                                <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
+                                    <MapPin className="w-4 h-4 mr-2" />
+                                    Open in Map
+                                </a>
+                            </Button>
                         </CardContent>
                     </Card>
                     <Card>
