@@ -1,5 +1,4 @@
 
-'use client';
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -52,6 +51,7 @@ const formSchema = z.object({
 });
 
 function EditVehicleClient({ vehicleId }: { vehicleId: string }) {
+  'use client';
   const initialVehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
