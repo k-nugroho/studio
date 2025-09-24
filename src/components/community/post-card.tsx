@@ -18,17 +18,19 @@ import { Textarea } from '../ui/textarea';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import CommentCard from './comment-card';
+import Link from 'next/link';
 
 interface PostCardProps {
   post: AdventurePost;
+  isDetailPage?: boolean;
 }
 
-export default function PostCard({ post }: PostCardProps) {
+export default function PostCard({ post, isDetailPage = false }: PostCardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [isLiking, setIsLiking] = useState(false);
   const [isCommenting, setIsCommenting] = useState(false);
-  const [showCommentInput, setShowCommentInput] = useState(false);
+  const [showCommentInput, setShowCommentInput] = useState(isDetailPage);
   const [commentText, setCommentText] = useState('');
   const [comments, setComments] = useState<Comment[]>([]);
   const [isLoadingComments, setIsLoadingComments] = useState(false);
@@ -74,7 +76,9 @@ export default function PostCard({ post }: PostCardProps) {
       try {
           await addComment(post.id, user, commentText);
           setCommentText('');
-          setShowCommentInput(false);
+          if (!isDetailPage) {
+            setShowCommentInput(false);
+          }
           toast({ title: "Comment posted!" });
       } catch (error) {
           toast({ variant: 'destructive', title: 'Error', description: 'Could not post comment.' });
@@ -119,80 +123,92 @@ export default function PostCard({ post }: PostCardProps) {
         </LoginPromptDialog>
     </div>
   );
+  
+  const cardContent = (
+     <>
+        <CardHeader className="flex flex-row items-start gap-3 p-4">
+            <Avatar>
+            <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
+            <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col flex-grow">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
+                        {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
+                        {post.createdAt && typeof post.createdAt !== 'object' && (
+                            <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt as string} /></span>
+                        )}
+                         {post.createdAt && typeof post.createdAt === 'object' && (
+                             <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} /></span>
+                        )}
+                    </div>
+                    {user ? (
+                         <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+                            <MoreHorizontal className="w-4 h-4" />
+                         </Button>
+                    ) : (
+                    <LoginPromptDialog>
+                         <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
+                            <MoreHorizontal className="w-4 h-4" />
+                         </Button>
+                    </LoginPromptDialog>
+                    )}
+                </div>
+                 <p className="text-sm">{post.caption}</p>
+            </div>
+        </CardHeader>
+         <CardHeader className="flex flex-col items-start gap-4 p-4 pt-0 pl-16">
+            <div className="flex items-center justify-between w-full">
+                {user ? actionButtons : guestActionButtons}
+            </div>
+            {showCommentInput && (
+                <div className="w-full flex items-start gap-3">
+                    <Avatar className="w-8 h-8">
+                        <AvatarImage src={user?.photoURL} />
+                        <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-grow space-y-2">
+                        <Textarea 
+                            placeholder="Write a comment..." 
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            rows={1}
+                            className="resize-none"
+                        />
+                        <div className="flex justify-end">
+                            <Button size="sm" onClick={handleCommentSubmit} disabled={isCommenting || !commentText}>
+                                {isCommenting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                                Post
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
+             {comments.length > 0 && (
+                <div className="w-full space-y-3 pt-2">
+                    {comments.map(comment => <CommentCard key={comment.id} comment={comment} />)}
+                </div>
+            )}
+            {isLoadingComments && (
+                <div className="w-full flex justify-center py-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                </div>
+            )}
+        </CardHeader>
+    </>
+  );
 
   return (
     <div className="border-b">
         <Card className="rounded-none shadow-none border-0">
-            <CardHeader className="flex flex-row items-start gap-3 p-4">
-                <Avatar>
-                <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
-                <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col flex-grow">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
-                            {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
-                            {post.createdAt && typeof post.createdAt !== 'object' && (
-                                <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt as string} /></span>
-                            )}
-                             {post.createdAt && typeof post.createdAt === 'object' && (
-                                 <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} /></span>
-                            )}
-                        </div>
-                        {user ? (
-                             <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" onClick={handleFeatureNotImplemented}>
-                                <MoreHorizontal className="w-4 h-4" />
-                             </Button>
-                        ) : (
-                        <LoginPromptDialog>
-                             <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
-                                <MoreHorizontal className="w-4 h-4" />
-                             </Button>
-                        </LoginPromptDialog>
-                        )}
-                    </div>
-                     <p className="text-sm">{post.caption}</p>
-                </div>
-            </CardHeader>
-             <CardHeader className="flex flex-col items-start gap-4 p-4 pt-0 pl-16">
-                <div className="flex items-center justify-between w-full">
-                    {user ? actionButtons : guestActionButtons}
-                </div>
-                {showCommentInput && (
-                    <div className="w-full flex items-start gap-3">
-                        <Avatar className="w-8 h-8">
-                            <AvatarImage src={user?.photoURL} />
-                            <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-grow space-y-2">
-                            <Textarea 
-                                placeholder="Write a comment..." 
-                                value={commentText}
-                                onChange={(e) => setCommentText(e.target.value)}
-                                rows={1}
-                                className="resize-none"
-                            />
-                            <div className="flex justify-end">
-                                <Button size="sm" onClick={handleCommentSubmit} disabled={isCommenting || !commentText}>
-                                    {isCommenting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-                                    Post
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-                 {comments.length > 0 && (
-                    <div className="w-full space-y-3 pt-2">
-                        {comments.map(comment => <CommentCard key={comment.id} comment={comment} />)}
-                    </div>
-                )}
-                {isLoadingComments && (
-                    <div className="w-full flex justify-center py-2">
-                        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-                    </div>
-                )}
-            </CardHeader>
+             {isDetailPage ? (
+                cardContent
+             ) : (
+                <Link href={`/social/${post.id}`} className="block">
+                    {cardContent}
+                </Link>
+             )}
         </Card>
     </div>
   );
