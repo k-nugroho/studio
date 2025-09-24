@@ -15,6 +15,7 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
     const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
     
     if (!storedUid) {
@@ -32,12 +33,12 @@ export function useAuth() {
         const docRef = doc(db, "users", uid);
         try {
             const docSnap = await getDoc(docRef);
+            if (!isMounted) return;
+
             if (docSnap.exists()) {
                 let userData = { ...docSnap.data(), uid: docSnap.id } as User;
                 if (!userData.username) {
                     userData.username = generateUsernameFromName(userData.name);
-                    // Optionally, save the generated username back to Firestore
-                    // await setDoc(docRef, { username: userData.username }, { merge: true });
                 }
                 setUserState(userData);
             } else {
@@ -48,14 +49,21 @@ export function useAuth() {
             }
         } catch (error) {
             console.error("Error fetching user:", error);
-            setUserState(null);
+            if (isMounted) {
+                setUserState(null);
+            }
         } finally {
-            setIsLoading(false);
+            if (isMounted) {
+                setIsLoading(false);
+            }
         }
     };
 
     fetchUser(storedUid);
 
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const login = (userToLogin: User) => {

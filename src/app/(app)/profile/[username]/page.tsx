@@ -48,39 +48,52 @@ export default function UserProfilePage() {
     const username = Array.isArray(params.username) ? params.username[0] : params.username;
 
     useEffect(() => {
-        if (!username) return;
+        if (!username) {
+            setIsLoading(false);
+            return;
+        }
 
-        const fetchUserProfile = async () => {
-            setIsLoading(true);
-            const usersRef = collection(db, "users");
-            const q = query(usersRef, where("username", "==", username));
-            const querySnapshot = await getDocs(q);
+        const usersRef = collection(db, "users");
+        const q = query(usersRef, where("username", "==", username));
 
-            if (querySnapshot.empty) {
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            if (snapshot.empty) {
                 setProfileUser(null);
+                setIsLoading(false);
             } else {
-                const userDoc = querySnapshot.docs[0];
+                const userDoc = snapshot.docs[0];
                 const userData = { ...userDoc.data(), uid: userDoc.id } as User;
                 setProfileUser(userData);
 
                 // Fetch posts
                 const postsQuery = query(collection(db, "adventurePosts"), where("author.uid", "==", userData.uid));
-                onSnapshot(postsQuery, (postsSnap) => {
+                const unsubPosts = onSnapshot(postsQuery, (postsSnap) => {
                     const posts = postsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
-                    posts.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
+                    posts.sort((a, b) => (b.createdAt as any).toMillis() - (a.createdAt as any).toMillis());
                     setUserPosts(posts);
                 });
 
                 // Fetch vehicles
                 const vehiclesQuery = query(collection(db, "vehicles"), where("ownerId", "==", userData.uid));
-                onSnapshot(vehiclesQuery, (vehiclesSnap) => {
+                const unsubVehicles = onSnapshot(vehiclesQuery, (vehiclesSnap) => {
                     setUserVehicles(vehiclesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
                 });
+                
+                setIsLoading(false);
+                
+                // Return cleanup functions for nested listeners
+                return () => {
+                    unsubPosts();
+                    unsubVehicles();
+                };
             }
+        }, (error) => {
+            console.error("Error fetching user profile:", error);
             setIsLoading(false);
-        };
+        });
 
-        fetchUserProfile();
+        // Return the cleanup function for the main listener
+        return () => unsubscribe();
     }, [username]);
 
     useEffect(() => {
@@ -101,12 +114,14 @@ export default function UserProfilePage() {
                 // Unfollow
                 await updateDoc(currentUserRef, { following: arrayRemove(profileUser.uid) });
                 await updateDoc(profileUserRef, { followers: arrayRemove(currentUser.uid) });
-                setCurrentUser({ ...currentUser, following: currentUser.following.filter(id => id !== profileUser.uid) });
+                if (currentUser.following) {
+                    setCurrentUser({ ...currentUser, following: currentUser.following.filter(id => id !== profileUser.uid) });
+                }
             } else {
                 // Follow
                 await updateDoc(currentUserRef, { following: arrayUnion(profileUser.uid) });
                 await updateDoc(profileUserRef, { followers: arrayUnion(currentUser.uid) });
-                 setCurrentUser({ ...currentUser, following: [...currentUser.following, profileUser.uid] });
+                 setCurrentUser({ ...currentUser, following: [...(currentUser.following || []), profileUser.uid] });
             }
             setIsFollowing(!isFollowing);
         } catch (error) {
@@ -167,7 +182,7 @@ export default function UserProfilePage() {
                                         <Link href="/profile/edit">Edit Profile</Link>
                                     </Button>
                                 ) : (
-                                    <Button onClick={handleFollowToggle} disabled={isUpdatingFollow} variant={isFollowing ? 'secondary' : 'default'}>
+                                    <Button onClick={handleFollowToggle} disabled={isUpdatingFollow || !currentUser} variant={isFollowing ? 'secondary' : 'default'}>
                                         {isUpdatingFollow ? (
                                             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                                         ) : isFollowing ? (
@@ -223,4 +238,3 @@ export default function UserProfilePage() {
         </div>
     );
 }
-
