@@ -38,6 +38,9 @@ export default function CreatePost() {
         },
     });
 
+    const textValue = form.watch('text');
+    const characterCount = textValue?.length || 0;
+
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
@@ -172,9 +175,14 @@ export default function CreatePost() {
                                 <MapPin className="w-5 h-5" />
                             </Button>
                         </div>
-                         <div className="flex items-center">
-                            <Separator orientation="vertical" className="h-6 mx-4" />
-                            <Button type="submit" disabled={isSubmitting || (!form.getValues('text') && !imageFile)}>
+                         <div className="flex items-center gap-4">
+                            {characterCount > 0 && (
+                                <span className={`text-sm ${characterCount > 280 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                    {characterCount} / 280
+                                </span>
+                            )}
+                            <Separator orientation="vertical" className="h-6" />
+                            <Button type="submit" disabled={isSubmitting || (!form.getValues('text') && !imageFile) || characterCount > 280}>
                                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                                 Post
                             </Button>
