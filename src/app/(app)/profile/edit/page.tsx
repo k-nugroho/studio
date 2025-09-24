@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Upload } from "lucide-react"
+import { ArrowLeft, Loader2, Upload, AlertCircle } from "lucide-react"
 import { users } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +39,7 @@ import { db, storage } from '@/lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 const formSchema = z.object({
@@ -189,6 +190,15 @@ export default function EditProfilePage() {
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    {!storage && (
+                      <Alert variant="destructive">
+                          <AlertCircle className="h-4 w-4" />
+                          <AlertTitle>Image Upload Disabled</AlertTitle>
+                          <AlertDescription>
+                              To change your profile picture, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
+                          </AlertDescription>
+                      </Alert>
+                    )}
                     <div className="flex justify-center">
                         <div className="relative">
                             <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
@@ -196,22 +206,11 @@ export default function EditProfilePage() {
                                 <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                             </Avatar>
                              <Dialog open={open} onOpenChange={setOpen}>
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                             <DialogTrigger asChild>
-                                                <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
-                                                    <Upload className="w-4 h-4" />
-                                                </Button>
-                                            </DialogTrigger>
-                                        </TooltipTrigger>
-                                        {!storage && (
-                                            <TooltipContent>
-                                                <p>Storage not configured</p>
-                                            </TooltipContent>
-                                        )}
-                                    </Tooltip>
-                                </TooltipProvider>
+                                <DialogTrigger asChild>
+                                    <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
+                                        <Upload className="w-4 h-4" />
+                                    </Button>
+                                </DialogTrigger>
                                 <DialogContent>
                                     <DialogHeader>
                                         <DialogTitle>Upload New Avatar</DialogTitle>
