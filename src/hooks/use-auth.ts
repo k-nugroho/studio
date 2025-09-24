@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { User, Vehicle, Maintenance, Customization, Todo, SavedRoute, Workshop, AdventurePost, FavoriteSpot } from '@/lib/types';
 import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch } from 'firebase/firestore';
-import { vehicles, maintenanceItems, customizations, todos, savedRoutes, workshops, adventurePosts, favoriteSpots } from '@/lib/data';
+import { users as mockUsers, vehicles, maintenanceItems, customizations, todos, savedRoutes, workshops, adventurePosts, favoriteSpots } from '@/lib/data';
 
 
 async function seedCollection(collectionName: string, data: any[]) {

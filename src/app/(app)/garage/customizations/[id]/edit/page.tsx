@@ -1,5 +1,4 @@
 
-
 import { notFound } from 'next/navigation';
 import { customizations } from '@/lib/data';
 import EditCustomizationClient from './edit-customization-client';

@@ -1,5 +1,4 @@
 
-
 import { adventurePosts } from "@/lib/data";
 import { notFound } from "next/navigation";
 import type { AdventurePost } from "@/lib/types";

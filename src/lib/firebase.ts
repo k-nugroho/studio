@@ -35,5 +35,3 @@ if (firebaseConfig.storageBucket) {
 }
 
 export { app, db, storage };
-
-    
