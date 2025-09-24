@@ -14,39 +14,36 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 export default function VehiclesPage() {
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isAuthLoading) {
-      // Don't do anything until auth state is resolved.
-      // The loading UI will be shown.
-      return;
+    // This effect now only depends on the user's UID.
+    // It will run once the currentUser is available.
+    if (currentUser?.uid) {
+      const q = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
+      const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const vehiclesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
+        setVehicles(vehiclesData);
+        setError(null);
+        setIsLoadingVehicles(false);
+      }, (err) => {
+        console.error("Error fetching vehicles: ", err);
+        setError("Failed to load your vehicles. Please try refreshing the page.");
+        setIsLoadingVehicles(false);
+      });
+
+      return () => unsubscribe();
+    } else if (!isAuthLoading) {
+        // If auth is done and there's still no user, set an error.
+        setError("You must be logged in to view your vehicles.");
+        setIsLoadingVehicles(false);
     }
+  }, [currentUser?.uid, isAuthLoading]);
 
-    if (!currentUser) {
-      setError("You must be logged in to view your vehicles.");
-      setIsLoading(false);
-      return;
-    }
-
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const vehiclesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
-      setVehicles(vehiclesData);
-      setError(null);
-      setIsLoading(false);
-    }, (err) => {
-      console.error("Error fetching vehicles: ", err);
-      setError("Failed to load your vehicles. Please try refreshing the page.");
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [currentUser, isAuthLoading]);
-
-  // Combined loading state: show skeleton if auth or vehicle data is loading.
-  if (isLoading || isAuthLoading) {
+  // The combined loading state is now simpler.
+  // We show skeletons if we are waiting for auth OR for vehicles.
+  if (isAuthLoading || isLoadingVehicles) {
     return (
         <div className="space-y-8">
             <div className="flex items-center justify-between">
@@ -80,6 +77,6 @@ export default function VehiclesPage() {
     )
   }
 
-  // We are sure currentUser exists here because of the error/loading checks above.
+  // We are sure currentUser exists here because if it didn't, an error would be shown.
   return <GarageClient userVehicles={vehicles} currentUser={currentUser!} />;
 }
