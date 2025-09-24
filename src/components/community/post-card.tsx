@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -23,38 +24,13 @@ import Link from 'next/link';
 interface PostCardProps {
   post: AdventurePost;
   isDetailPage?: boolean;
+  onCommentClick?: () => void;
 }
 
-export default function PostCard({ post, isDetailPage = false }: PostCardProps) {
+export default function PostCard({ post, isDetailPage = false, onCommentClick }: PostCardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [isLiking, setIsLiking] = useState(false);
-  const [isCommenting, setIsCommenting] = useState(false);
-  const [showCommentInput, setShowCommentInput] = useState(isDetailPage);
-  const [commentText, setCommentText] = useState('');
-  const [replyingTo, setReplyingTo] = useState<User | null>(null);
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [isLoadingComments, setIsLoadingComments] = useState(false);
-  const commentInputRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (!post.id) return;
-    if (!isDetailPage) return;
-    
-    setIsLoadingComments(true);
-    const q = query(collection(db, "comments"), where("postId", "==", post.id));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-        const fetchedComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment));
-        fetchedComments.sort((a, b) => {
-            const dateA = a.createdAt ? (a.createdAt as any).toDate() : new Date(0);
-            const dateB = b.createdAt ? (b.createdAt as any).toDate() : new Date(0);
-            return dateA.getTime() - dateB.getTime();
-        });
-        setComments(fetchedComments);
-        setIsLoadingComments(false);
-    });
-    return () => unsubscribe();
-  }, [post.id, isDetailPage]);
 
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
   
@@ -72,33 +48,6 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
       setIsLiking(false);
     }
   };
-
-  const handleCommentSubmit = async () => {
-      if (!user || !commentText) return;
-      setIsCommenting(true);
-      try {
-          await addComment(post.id, user, commentText, replyingTo?.username);
-          setCommentText('');
-          setReplyingTo(null);
-          if (!isDetailPage) {
-            setShowCommentInput(false);
-          }
-          toast({ title: "Comment posted!" });
-      } catch (error) {
-          toast({ variant: 'destructive', title: 'Error', description: 'Could not post comment.' });
-      } finally {
-          setIsCommenting(false);
-      }
-  };
-  
-  const handleReply = (commentAuthor: User) => {
-    setReplyingTo(commentAuthor);
-    if (commentAuthor.username) {
-        setCommentText(`@${commentAuthor.username} `);
-    }
-    setShowCommentInput(true);
-    commentInputRef.current?.focus();
-  };
   
   const handleFeatureNotImplemented = () => {
     toast({
@@ -113,7 +62,7 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
         <Heart className={cn("w-5 h-5", isLiked && "text-red-500 fill-current")} />
         <span className="text-sm">{post.likeCount}</span>
       </Button>
-      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={() => setShowCommentInput(!showCommentInput)}>
+      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={onCommentClick}>
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm">{post.commentCount}</span>
       </Button>
@@ -200,68 +149,10 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
     </>
   );
 
-  const commentsSection = (
-    <CardContent className="p-0">
-          {showCommentInput && user && (
-              <div className="p-4 border-t flex items-start gap-3">
-                  <Avatar className="w-10 h-10">
-                      <AvatarImage src={user?.photoURL} />
-                      <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-grow space-y-2">
-                      {replyingTo && (
-                        <p className="text-xs text-muted-foreground">
-                            Replying to <span className="text-primary">@{replyingTo.username}</span>
-                        </p>
-                      )}
-                      <Textarea 
-                          ref={commentInputRef}
-                          placeholder="Post your reply" 
-                          value={commentText}
-                          onChange={(e) => setCommentText(e.target.value)}
-                          rows={1}
-                          className="resize-none"
-                      />
-                      <div className="flex justify-end">
-                          <Button size="sm" onClick={handleCommentSubmit} disabled={isCommenting || !commentText}>
-                              {isCommenting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-                              Reply
-                          </Button>
-                      </div>
-                  </div>
-              </div>
-          )}
-           {comments.length > 0 && (
-              <div className="w-full space-y-0 border-t">
-                  {comments.map((comment, index) => 
-                    <CommentCard 
-                        key={comment.id} 
-                        comment={comment} 
-                        onReply={handleReply}
-                        isLast={index === comments.length - 1}
-                    />
-                  )}
-              </div>
-          )}
-          {isLoadingComments && (
-              <div className="w-full flex justify-center py-4 border-t">
-                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-              </div>
-          )}
-    </CardContent>
-  );
-
   return (
     <div className="border-b">
         <Card className="rounded-none shadow-none border-0">
-             {isDetailPage ? (
-                <>
-                  {postContent}
-                  {commentsSection}
-                </>
-             ) : (
-                postContent
-             )}
+             {postContent}
         </Card>
     </div>
   );
