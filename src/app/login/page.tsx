@@ -17,7 +17,7 @@ import { Icons } from "@/components/icons"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
-import { collection, getDocs, writeBatch } from "firebase/firestore"
+import { collection, getDocs, writeBatch, doc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import type { User } from "@/lib/types";
 import { users as mockUsers } from "@/lib/data";
@@ -33,17 +33,15 @@ export default function LoginPage() {
   useEffect(() => {
     const fetchUsers = async () => {
         try {
-            const usersCollection = collection(db, "users");
-            const querySnapshot = await getDocs(usersCollection);
+            const usersCollectionRef = collection(db, "users");
+            const querySnapshot = await getDocs(usersCollectionRef);
             
             if (querySnapshot.empty) {
                 // If the collection is empty, seed it with mock data
                 const batch = writeBatch(db);
                 mockUsers.forEach(user => {
-                    const userRef = querySnapshot.docs.find(d => d.id === user.uid)?.ref;
-                    if (userRef) { // this check is likely redundant on empty snapshot but good practice
-                      batch.set(userRef, user);
-                    }
+                    const userRef = doc(db, "users", user.uid); // Correctly create a new doc reference
+                    batch.set(userRef, user);
                 });
                 await batch.commit();
                 
@@ -81,6 +79,8 @@ export default function LoginPage() {
     if (validUser) {
       if (typeof window !== 'undefined') {
         localStorage.setItem('currentUserUid', validUser.uid);
+        // Also pre-emptively set the user object to avoid flashes of old content
+        localStorage.setItem('currentUser', JSON.stringify(validUser));
       }
       toast({
         title: "Login Successful",
