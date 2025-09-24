@@ -1,29 +1,18 @@
 
 'use client';
 
-import { users } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { Pencil, Mail, Bike, Loader2 } from 'lucide-react';
+import { Pencil, Bike, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import type { User } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function ProfilePage() {
-  const [user, setUser] = useState<User | null>(null);
+  const { user, isLoading } = useAuth();
 
-  useEffect(() => {
-    const userJson = localStorage.getItem('currentUser');
-    if (userJson) {
-        setUser(JSON.parse(userJson));
-    } else {
-        setUser(users[0]);
-    }
-  }, []);
-
-  if (!user) {
+  if (isLoading || !user) {
     return (
         <div className="flex justify-center items-center h-full">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />

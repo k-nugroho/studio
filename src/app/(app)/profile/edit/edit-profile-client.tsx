@@ -88,7 +88,7 @@ export default function EditProfileClient() {
         photoURL: newAvatar || user.photoURL,
       };
 
-      // This now updates the mock DB in data.ts as well
+      // This now updates the user's document in Firestore via the hook
       await setUser(updatedUser);
 
       toast({ title: "Profile Updated", description: "Your profile details have been saved." });
