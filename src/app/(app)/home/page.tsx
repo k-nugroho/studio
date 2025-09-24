@@ -71,13 +71,22 @@ export default function HomePage() {
         const qMaint = query(
             collection(db, "maintenanceItems"), 
             where("vehicleId", "==", vehicle.id),
-            where("status", "!=", "Done"),
-            orderBy("status"),
+            orderBy("status"), // 'Done' comes after 'Not Yet' / 'Ongoing'
             orderBy("plannedDate", "asc"),
             limit(1)
         );
         const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
-          setUpcomingMaintenance(maintSnap.empty ? null : maintSnap.docs[0].data() as Maintenance);
+            if (maintSnap.empty) {
+                setUpcomingMaintenance(null);
+                return;
+            }
+            const nextMaint = maintSnap.docs[0].data() as Maintenance;
+            // Since we're not filtering 'Done' in the query, we do it here.
+            if (nextMaint.status !== 'Done') {
+                setUpcomingMaintenance(nextMaint);
+            } else {
+                setUpcomingMaintenance(null);
+            }
         });
 
         return () => unsubMaint();
