@@ -65,15 +65,15 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         console.log("Starting database seeding process...");
         const batch = writeBatch(db);
         
-        seedCollection(batch, 'users', mockUsers);
-        seedCollection(batch, 'vehicles', mockVehicles);
-        seedCollection(batch, 'maintenanceItems', mockMaintenance);
-        seedCollection(batch, 'todos', mockTodos);
-        seedCollection(batch, 'customizations', mockCustomizations);
-        seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
-        seedCollection(batch, 'savedRoutes', mockSavedRoutes);
-        seedCollection(batch, 'adventurePosts', mockAdventurePosts);
-        seedCollection(batch, 'workshops', mockWorkshops);
+        await seedCollection(batch, 'users', mockUsers);
+        await seedCollection(batch, 'vehicles', mockVehicles);
+        await seedCollection(batch, 'maintenanceItems', mockMaintenance);
+        await seedCollection(batch, 'todos', mockTodos);
+        await seedCollection(batch, 'customizations', mockCustomizations);
+        await seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
+        await seedCollection(batch, 'savedRoutes', mockSavedRoutes);
+        await seedCollection(batch, 'adventurePosts', mockAdventurePosts);
+        await seedCollection(batch, 'workshops', mockWorkshops);
         
         await batch.commit();
         console.log("Database seeding completed successfully.");
