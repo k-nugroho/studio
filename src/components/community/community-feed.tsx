@@ -15,7 +15,8 @@ export default function CommunityFeed() {
 
   useEffect(() => {
     setIsLoading(true);
-    const q = query(collection(db, "adventurePosts"), orderBy("createdAt", "desc"));
+    // Removed orderBy to prevent index error on fresh projects.
+    const q = query(collection(db, "adventurePosts"));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
