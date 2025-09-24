@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -70,7 +69,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
     const routeIndex = savedRoutes.findIndex(r => r.id === routeId);
     if (routeIndex !== -1) {
         const mapPoints = values.waypoints.map(w => w.value).join(', ');
-        const updatedRoute: SavedRoute = {
+        savedRoutes[routeIndex] = {
             ...savedRoutes[routeIndex],
             name: values.name,
             description: values.description,
@@ -78,10 +77,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
             plannedDate: values.plannedDate?.toISOString(),
             hasReminder: values.hasReminder,
             vehicleId: values.vehicleId,
-            distanceKm: Math.floor(Math.random() * 50) + 100,
-            estimatedTimeMin: Math.floor(Math.random() * 60) + 120,
         };
-        savedRoutes[routeIndex] = updatedRoute;
     }
 
     toast({
@@ -90,7 +86,6 @@ function EditPlanForm({ routeId }: { routeId: string}) {
     });
 
     router.push(`/plan/${routeId}`);
-    router.refresh();
   }
 
   const onDragEnd = (result: DropResult) => {

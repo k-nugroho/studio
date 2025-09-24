@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -34,6 +33,9 @@ import {
 } from '@/components/ui/select';
 import { Loader2, Plus } from 'lucide-react';
 import type { Vehicle } from '@/lib/types';
+import { vehicles } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   type: z.enum(['motorcycle', 'car']),
@@ -49,13 +51,15 @@ const formSchema = z.object({
 });
 
 interface AddVehicleDialogProps {
-  onAddVehicle: (vehicle: Omit<Vehicle, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
+  ownerId: string;
   children: React.ReactNode;
 }
 
-export default function AddVehicleDialog({ onAddVehicle, children }: AddVehicleDialogProps) {
+export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -75,11 +79,26 @@ export default function AddVehicleDialog({ onAddVehicle, children }: AddVehicleD
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    await onAddVehicle(values);
+    
+    const newVehicle: Vehicle = {
+        id: `vehicle-${Date.now()}`,
+        ownerId: ownerId,
+        ...values,
+        createdAt: new Date().toISOString(),
+    };
+
+    vehicles.push(newVehicle);
+
+    toast({
+        title: "Vehicle Added",
+        description: `${newVehicle.brand} ${newVehicle.model} has been added.`,
+    });
+
     setIsSubmitting(false);
     setOpen(false);
     form.reset();
     form.setValue('photoURL', `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`);
+    router.refresh(); // Re-fetch server data
   }
 
   return (
