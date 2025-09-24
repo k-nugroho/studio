@@ -16,7 +16,8 @@ export default function SocialLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="space-y-8">
-        <div className="flex items-center justify-between max-w-2xl mx-auto">
+      <div className="max-w-2xl mx-auto">
+        <div className="flex items-center justify-between">
             <div>
                 <h1 className="text-3xl font-bold">Social</h1>
                 <p className="text-muted-foreground">
@@ -24,6 +25,7 @@ export default function SocialLayout({ children }: { children: React.ReactNode }
                 </p>
             </div>
         </div>
+      </div>
       <div className="border-b">
          <div className="max-w-2xl mx-auto">
             <div className="flex">
@@ -46,7 +48,7 @@ export default function SocialLayout({ children }: { children: React.ReactNode }
             </div>
         </div>
       </div>
-      <div>{children}</div>
+      <div className="max-w-2xl mx-auto w-full">{children}</div>
     </div>
   );
 }

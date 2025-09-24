@@ -40,7 +40,7 @@ export default function PostCard({ post }: PostCardProps) {
                      <p className="text-sm">{post.caption}</p>
                 </div>
             </CardHeader>
-            <CardFooter className="flex flex-col items-start gap-4 p-4 pl-16">
+             <CardFooter className="flex flex-col items-start gap-4 p-4 pl-16">
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-4">
                         <LoginPromptDialog>

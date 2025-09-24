@@ -6,7 +6,7 @@ import CreatePost from "@/components/community/create-post";
 
 export default function SocialPage() {
     return (
-        <div className="space-y-8 max-w-2xl mx-auto">
+        <div className="border rounded-lg">
             <CreatePost />
             <CommunityFeed />
         </div>

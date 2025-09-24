@@ -72,17 +72,17 @@ export default function CreatePost() {
     return (
         <div className="border-b p-4">
              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-start gap-4">
-                    <Avatar className="w-12 h-12">
-                        <AvatarImage src={user.photoURL} alt={user.name} data-ai-hint={userImageHint} />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="w-full space-y-4">
-                         <FormField
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="flex items-start gap-4">
+                        <Avatar className="w-12 h-12">
+                            <AvatarImage src={user.photoURL} alt={user.name} data-ai-hint={userImageHint} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <FormField
                             control={form.control}
                             name="text"
                             render={({ field }) => (
-                                <FormItem>
+                                <FormItem className='w-full'>
                                     <FormControl>
                                         <Textarea
                                             placeholder="What's happening?"
@@ -94,15 +94,16 @@ export default function CreatePost() {
                                 </FormItem>
                             )}
                         />
-                        <div className="flex items-center justify-between">
-                             <div className="flex items-center gap-2">
+                    </div>
+                    <div className="flex items-center justify-end pl-16">
+                        <div className="flex items-center gap-2">
+                            <Button variant="ghost" size="icon" type="button" className="text-primary disabled:opacity-50" disabled>
+                                <ImageIcon className="w-5 h-5" />
+                            </Button>
                                 <Button variant="ghost" size="icon" type="button" className="text-primary disabled:opacity-50" disabled>
-                                    <ImageIcon className="w-5 h-5" />
-                                </Button>
-                                 <Button variant="ghost" size="icon" type="button" className="text-primary disabled:opacity-50" disabled>
-                                    <MapPin className="w-5 h-5" />
-                                </Button>
-                             </div>
+                                <MapPin className="w-5 h-5" />
+                            </Button>
+                            <Separator orientation="vertical" className="h-6 mx-2" />
                             <Button type="submit" disabled={isSubmitting || !form.formState.isValid}>
                                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                                 Post
