@@ -32,6 +32,11 @@ export default function LoginPage() {
 
   useEffect(() => {
     const fetchUsers = async () => {
+        if (!db) {
+            setError("Database connection is not available.");
+            setIsLoadingUsers(false);
+            return;
+        }
         try {
             const usersCollectionRef = collection(db, "users");
             const querySnapshot = await getDocs(usersCollectionRef);
@@ -40,7 +45,7 @@ export default function LoginPage() {
                 // If the collection is empty, seed it with mock data
                 const batch = writeBatch(db);
                 mockUsers.forEach(user => {
-                    const userRef = doc(db, "users", user.uid); // Correctly create a new doc reference
+                    const userRef = doc(db, "users", user.uid);
                     batch.set(userRef, user);
                 });
                 await batch.commit();
