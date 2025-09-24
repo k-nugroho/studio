@@ -13,6 +13,7 @@ import { placeholderImages } from "@/lib/placeholder-images";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
+import Link from "next/link";
 
 export function AdventureLogClient({ log }: { log: AdventurePost }) {
   const [route, setRoute] = useState<SavedRoute | null>(null);
@@ -101,23 +102,23 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                         </Button>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="flex items-center gap-3">
+                        <Link href={`/profile/${postAuthor.username}`} className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={postAuthor.photoURL} alt={postAuthor.name} data-ai-hint={authorImageHint}/>
                                 <AvatarFallback>{postAuthor.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <span>{postAuthor.name} (Owner)</span>
-                        </div>
+                        </Link>
                         {contributors.map(c => {
                             const contributorImageHint = placeholderImages.find(i => i.imageUrl === c.photoURL)?.imageHint || 'profile person';
                             return (
-                                <div key={c.uid} className="flex items-center gap-3">
+                                <Link href={`/profile/${c.username}`} key={c.uid} className="flex items-center gap-3">
                                     <Avatar>
                                         <AvatarImage src={c.photoURL} alt={c.name} data-ai-hint={contributorImageHint}/>
                                         <AvatarFallback>{c.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <span>{c.name}</span>
-                                </div>
+                                </Link>
                             )
                         })}
                     </CardContent>
