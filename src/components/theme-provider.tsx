@@ -1,13 +1,14 @@
+
 'use client';
 
-import * as React from 'react';
+import { useEffect } from 'react';
 
 type ThemeProviderProps = {
   children: React.ReactNode;
 };
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  React.useEffect(() => {
+  useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     
     const applyTheme = () => {
