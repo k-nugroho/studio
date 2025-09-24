@@ -49,7 +49,7 @@ const formSchema = z.object({
   plate: z.string().min(3, "Plate number is required"),
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
-  fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
+  fuelBrand: z.enum(['Pertamina', 'Shell', 'BP', 'Vivo', 'Other']),
   photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   manufacturedDate: z.date().optional(),
   purchasedDate: z.date().optional(),
@@ -78,7 +78,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
       plate: vehicle?.plate,
       vin: vehicle?.vin || '',
       engineNumber: vehicle?.engineNumber || '',
-      fuelType: vehicle?.fuelType,
+      fuelBrand: vehicle?.fuelBrand,
       photoURL: vehicle?.photoURL,
       manufacturedDate: vehicle?.manufacturedDate ? new Date(vehicle.manufacturedDate) : undefined,
       purchasedDate: vehicle?.purchasedDate ? new Date(vehicle.purchasedDate) : undefined,
@@ -297,23 +297,25 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                         <div className="space-y-4">
                              <FormField
                                 control={form.control}
-                                name="fuelType"
+                                name="fuelBrand"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Fuel Type</FormLabel>
+                                    <FormLabel>Fuel Brand</FormLabel>
                                     <Select
                                         onValueChange={field.onChange}
                                         defaultValue={field.value}
                                     >
                                         <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select fuel type" />
+                                            <SelectValue placeholder="Select fuel brand" />
                                         </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                        <SelectItem value="Pertamax">Pertamax</SelectItem>
-                                        <SelectItem value="Pertalite">Pertalite</SelectItem>
-                                        <SelectItem value="Solar">Solar</SelectItem>
+                                          <SelectItem value="Pertamina">Pertamina</SelectItem>
+                                          <SelectItem value="Shell">Shell</SelectItem>
+                                          <SelectItem value="BP">BP</SelectItem>
+                                          <SelectItem value="Vivo">Vivo</SelectItem>
+                                          <SelectItem value="Other">Other</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
@@ -491,7 +493,3 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
     </div>
   )
 }
-
-    
-
-    

@@ -46,7 +46,7 @@ const formSchema = z.object({
   plate: z.string().min(3, 'Plate number is required'),
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
-  fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
+  fuelBrand: z.enum(['Pertamina', 'Shell', 'BP', 'Vivo', 'Other']),
 });
 
 interface AddVehicleDialogProps {
@@ -70,7 +70,7 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
       plate: '',
       vin: '',
       engineNumber: '',
-      fuelType: 'Pertamax',
+      fuelBrand: 'Pertamina',
     },
   });
 
@@ -210,23 +210,25 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
             />
             <FormField
               control={form.control}
-              name="fuelType"
+              name="fuelBrand"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Fuel Type</FormLabel>
+                  <FormLabel>Fuel Brand</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select fuel type" />
+                        <SelectValue placeholder="Select fuel brand" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Pertamax">Pertamax</SelectItem>
-                      <SelectItem value="Pertalite">Pertalite</SelectItem>
-                      <SelectItem value="Solar">Solar</SelectItem>
+                      <SelectItem value="Pertamina">Pertamina</SelectItem>
+                      <SelectItem value="Shell">Shell</SelectItem>
+                      <SelectItem value="BP">BP</SelectItem>
+                      <SelectItem value="Vivo">Vivo</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

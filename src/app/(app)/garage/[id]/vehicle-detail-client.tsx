@@ -104,8 +104,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <p className="font-semibold text-base">{vehicle.plate}</p>
         </div>
         <div>
-            <p className="text-xs text-muted-foreground">Fuel Type</p>
-            <p className="font-semibold text-base">{vehicle.fuelType}</p>
+            <p className="text-xs text-muted-foreground">Fuel Brand</p>
+            <p className="font-semibold text-base">{vehicle.fuelBrand}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Engine</p>
@@ -456,7 +456,3 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
-
-    
-
-    

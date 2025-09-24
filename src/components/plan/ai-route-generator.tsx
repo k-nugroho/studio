@@ -91,7 +91,7 @@ export default function AiRouteGenerator() {
     const vehicleDetails = `
         Brand: ${selectedVehicle.brand} ${selectedVehicle.model} (${selectedVehicle.year})
         Odometer: ${selectedVehicle.odometer} km
-        Fuel Type: ${selectedVehicle.fuelType}
+        Fuel Brand: ${selectedVehicle.fuelBrand}
         Engine: ${selectedVehicle.specs?.engine || 'N/A'}
         Average Speed: ${selectedVehicle.specs?.avgSpeed || 'N/A'} km/h
         Fuel Consumption: ${selectedVehicle.specs?.fuelConsumption || 'N/A'} km/L

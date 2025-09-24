@@ -103,7 +103,7 @@ export const vehicles: Vehicle[] = [
         plate: 'B 1234 XYZ',
         vin: 'MH3SG3110KJ123456',
         engineNumber: 'E3R1E-123456',
-        fuelType: 'Pertamax',
+        fuelBrand: 'Pertamina',
         odometer: 15000,
         photoURL: getImage('vehicle-1-photo'),
         gallery: [
@@ -130,7 +130,7 @@ export const vehicles: Vehicle[] = [
         plate: 'D 5678 ABC',
         vin: 'MH1KF111XKJ987654',
         engineNumber: 'KF11E-987654',
-        fuelType: 'Pertalite',
+        fuelBrand: 'Pertamina',
         odometer: 25000,
         photoURL: "https://picsum.photos/seed/vario/600/400",
         specs: {
@@ -151,7 +151,7 @@ export const vehicles: Vehicle[] = [
         plate: 'F 9876 KLM',
         vin: 'MH4LX150KKJ555555',
         engineNumber: 'LX150E-555555',
-        fuelType: 'Pertamax',
+        fuelBrand: 'Shell',
         odometer: 8000,
         photoURL: 'https://picsum.photos/seed/klx150/600/400',
         specs: {
