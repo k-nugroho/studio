@@ -27,19 +27,21 @@ export default function LogbookPage() {
 
       <div className="max-w-2xl mx-auto space-y-8">
         {adventurePosts.map((post) => {
-          const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
+          const imageHint = post.mediaURL ? placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape' : '';
           return (
             <Card key={post.id} className="overflow-hidden">
-                <Link href={`/logbook/${post.adventureLogId}`}>
-                    <div className="relative aspect-video">
-                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover" data-ai-hint={imageHint} />
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                         <div className="absolute bottom-4 left-4 text-white">
-                            <h3 className="font-bold text-2xl leading-tight">Trip to Puncak</h3>
-                            <p className="text-sm"><FormattedDate dateString={post.createdAt} format="PPP" /></p>
-                        </div>
-                    </div>
-                </Link>
+                {post.adventureLogId && post.mediaURL && (
+                  <Link href={`/logbook/${post.adventureLogId}`}>
+                      <div className="relative aspect-video">
+                          <Image src={post.mediaURL} alt={post.caption} fill className="object-cover" data-ai-hint={imageHint} />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                          <div className="absolute bottom-4 left-4 text-white">
+                              <h3 className="font-bold text-2xl leading-tight">Trip to Puncak</h3>
+                              <p className="text-sm"><FormattedDate dateString={post.createdAt} format="PPP" /></p>
+                          </div>
+                      </div>
+                  </Link>
+                )}
                 <CardContent className="p-4 space-y-4">
                     <p className="text-sm text-muted-foreground">{post.caption}</p>
                     {post.routeStats && (
