@@ -105,7 +105,7 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
         </AddVehicleDialog>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-6">
         {userVehicles.map((currentVehicle) => {
           const summary = summaries[currentVehicle.id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0};
           const imageHint = placeholderImages.find(p => p.imageUrl === currentVehicle.photoURL)?.imageHint || 'motorcycle custom';
