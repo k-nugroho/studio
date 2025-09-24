@@ -9,7 +9,7 @@ import type { Vehicle, Customization } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Wrench, Package, Loader2 } from 'lucide-react';
+import { ArrowLeft, Plus, Wrench, Package, Loader2, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
@@ -181,10 +181,18 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
                                 <h2 className="text-xl font-bold">{customization.name}</h2>
                                 <Badge variant="secondary" className="capitalize mt-1">{customization.type}</Badge>
                             </div>
-                            <Button variant="outline" size="sm" onClick={() => handleUnassign(customization.id)}>
-                                <Wrench className="w-4 h-4 mr-2" />
-                                Unassign
-                            </Button>
+                            <div className="flex gap-2">
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href={`/garage/corner/inventory/${customization.id}/edit`}>
+                                        <Pencil className="w-4 h-4 mr-2" />
+                                        Edit
+                                    </Link>
+                                </Button>
+                                <Button variant="destructive" size="sm" onClick={() => handleUnassign(customization.id)}>
+                                    <Wrench className="w-4 h-4 mr-2" />
+                                    Unassign
+                                </Button>
+                            </div>
                         </div>
                         <Separator className="my-3" />
                         <div className="grid grid-cols-2 gap-4 text-sm">
