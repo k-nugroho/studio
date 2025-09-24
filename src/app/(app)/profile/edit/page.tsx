@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2, Upload } from "lucide-react"
 import { users } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -31,11 +31,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
+import ImageCropper from '@/components/image-cropper';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { db, storage } from '@/lib/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),
-  photoURL: z.string().url('Must be a valid URL'),
   ridingStyle: z.enum(['Touring', 'Commuter', 'Off-road', 'Sport', 'Cruiser']),
 });
 
@@ -43,6 +47,9 @@ export default function EditProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [newAvatar, setNewAvatar] = useState<string | null>(null);
 
   useEffect(() => {
     const userJson = localStorage.getItem('currentUser');
@@ -57,7 +64,6 @@ export default function EditProfilePage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      photoURL: '',
     },
   });
 
@@ -65,30 +71,81 @@ export default function EditProfilePage() {
     if (user) {
       form.reset({
         name: user.name,
-        photoURL: user.photoURL,
         ridingStyle: user.ridingStyle as any,
       });
+      setNewAvatar(user.photoURL);
     }
   }, [user, form]);
 
+  const handleAvatarUpload = async (imageDataUrl: string) => {
+    if (!user) return;
+    setIsUploading(true);
 
-  const photoURL = form.watch('photoURL');
+    try {
+      const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      setNewAvatar(downloadURL);
+      setOpen(false);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, you would save this to a database
-    const userIndex = users.findIndex(u => u.uid === user!.uid);
-    if (userIndex !== -1) {
-        const updatedUser = { ...users[userIndex], ...values };
-        users[userIndex] = updatedUser;
-        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+      toast({
+        title: "Avatar Updated",
+        description: "Your new avatar is ready. Save your profile to apply changes.",
+      });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was a problem uploading your new avatar.",
+      });
+    } finally {
+      setIsUploading(false);
     }
+  };
 
 
-    toast({
-      title: "Profile Updated",
-      description: "Your profile details have been saved.",
-    });
-    router.push(`/profile`);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) return;
+    
+    setIsUploading(true);
+    try {
+        const userIndex = users.findIndex(u => u.uid === user!.uid);
+        if (userIndex !== -1) {
+            const updatedUser = { 
+                ...users[userIndex], 
+                ...values,
+                photoURL: newAvatar || user.photoURL,
+            };
+            users[userIndex] = updatedUser;
+            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+            
+            if (db) {
+                const userDocRef = doc(db, 'users', user.uid);
+                await updateDoc(userDocRef, {
+                    name: values.name,
+                    ridingStyle: values.ridingStyle,
+                    photoURL: newAvatar || user.photoURL,
+                });
+            }
+        }
+        toast({
+        title: "Profile Updated",
+        description: "Your profile details have been saved.",
+        });
+        router.push(`/profile`);
+
+    } catch(error) {
+        console.error("Error saving profile:", error);
+        toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: "Could not save your profile. Please try again.",
+        });
+    } finally {
+        setIsUploading(false);
+    }
   }
   
   if (!user) {
@@ -122,10 +179,28 @@ export default function EditProfilePage() {
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                     <div className="flex justify-center">
-                        <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
-                            <AvatarImage src={photoURL} alt={form.getValues('name')} data-ai-hint={userImageHint} />
-                            <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
-                        </Avatar>
+                        <div className="relative">
+                            <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
+                                <AvatarImage src={newAvatar || undefined} alt={form.getValues('name')} data-ai-hint={userImageHint} />
+                                <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                             <Dialog open={open} onOpenChange={setOpen}>
+                                <DialogTrigger asChild>
+                                    <Button size="icon" className="absolute bottom-4 right-0 rounded-full">
+                                        <Upload className="w-4 h-4" />
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Upload New Avatar</DialogTitle>
+                                    </DialogHeader>
+                                    <ImageCropper 
+                                        onCrop={handleAvatarUpload}
+                                        isUploading={isUploading}
+                                    />
+                                </DialogContent>
+                            </Dialog>
+                        </div>
                     </div>
 
                     <FormField
@@ -136,20 +211,6 @@ export default function EditProfilePage() {
                         <FormLabel>Name</FormLabel>
                         <FormControl>
                             <Input placeholder="Your Name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-
-                    <FormField
-                    control={form.control}
-                    name="photoURL"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Photo URL</FormLabel>
-                        <FormControl>
-                            <Input placeholder="https://example.com/your-photo.jpg" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -186,7 +247,10 @@ export default function EditProfilePage() {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit" disabled={isUploading}>
+                            {isUploading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Save Changes
+                        </Button>
                     </div>
                 </form>
                 </Form>
