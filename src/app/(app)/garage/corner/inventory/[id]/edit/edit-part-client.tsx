@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -25,7 +24,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle, Trash2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { useRouter } from 'next/navigation';
@@ -38,14 +37,25 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import ImageCropper from '@/components/image-cropper';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { doc, updateDoc, collection, onSnapshot, query, where } from 'firebase/firestore';
+import { doc, updateDoc, collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const formSchema = z.object({
   name: z.string().min(2, 'Part name is required'),
-  type: z.enum(['performance', 'cosmetic', 'accessory', 'gear', 'other']),
+  type: z.enum(['performance', 'cosmetic', 'accessory', 'gear', 'other', 'customization']),
   purchasedAt: z.date({
     required_error: "A purchase date is required.",
   }),
@@ -142,18 +152,59 @@ export default function EditPartClient({ part }: { part: Customization }) {
     }
   }
 
+  const handleDelete = async () => {
+    setIsSubmitting(true);
+    const partRef = doc(db, 'customizations', part.id);
+    try {
+        await deleteDoc(partRef);
+        toast({
+            title: "Part Deleted",
+            description: "The part has been removed from your inventory.",
+        });
+        router.push(`/garage/corner/inventory`);
+    } catch (error) {
+        console.error("Error deleting part:", error);
+        toast({ variant: "destructive", title: "Deletion failed", description: "Could not delete the part."});
+        setIsSubmitting(false);
+    }
+  }
+
+
   return (
     <div className="space-y-8">
-        <div className="flex items-center gap-4">
-             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/corner/inventory`}>
-                    <ArrowLeft />
-                </Link>
-            </Button>
-            <div>
-                <h1 className="text-2xl font-bold">Edit Item</h1>
-                <p className="text-muted-foreground">Editing "{part.name}"</p>
+        <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+                <Button variant="outline" size="icon" asChild>
+                    <Link href={`/garage/corner/inventory`}>
+                        <ArrowLeft />
+                    </Link>
+                </Button>
+                <div>
+                    <h1 className="text-2xl font-bold">Edit Item</h1>
+                    <p className="text-muted-foreground">Editing "{part.name}"</p>
+                </div>
             </div>
+             <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive">
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete this item
+                        from your inventory.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
         <Card>
             <CardHeader>
@@ -263,7 +314,7 @@ export default function EditPartClient({ part }: { part: Customization }) {
                                         )}
                                         >
                                         {field.value ? (
-                                            format(field.value, "PPP")
+                                            format(new Date(field.value), "PPP")
                                         ) : (
                                             <span>Pick a date</span>
                                         )}
@@ -387,3 +438,5 @@ export default function EditPartClient({ part }: { part: Customization }) {
     </div>
   )
 }
+
+    
