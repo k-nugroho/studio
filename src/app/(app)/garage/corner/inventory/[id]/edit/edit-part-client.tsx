@@ -82,7 +82,7 @@ export default function EditPartClient({ part }: { part: Customization }) {
     defaultValues: {
       name: part?.name || '',
       type: part?.type || 'accessory',
-      purchasedAt: part ? new Date(part.purchasedAt) : new Date(),
+      purchasedAt: part?.purchasedAt ? new Date(part.purchasedAt) : new Date(),
       price: part?.price || 0,
       storeName: part?.storeName || '',
       buyURL: part?.buyURL || '',
