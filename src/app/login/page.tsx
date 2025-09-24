@@ -34,15 +34,22 @@ export default function LoginPage() {
     const fetchAndSeedUsers = async () => {
         setIsLoading(true);
         setError("");
+        if (!db) {
+            setError("Database connection is not available. Please check your Firebase configuration.");
+            setIsLoading(false);
+            return;
+        }
+
         try {
             const usersCollectionRef = collection(db, "users");
             const querySnapshot = await getDocs(usersCollectionRef);
             
+            let usersData: User[];
+
             if (querySnapshot.empty) {
-                // If the collection is empty, seed it with mock data
                 toast({
-                    title: "Setting Up Your Account",
-                    description: "Creating initial user accounts for demonstration.",
+                    title: "Setting Up Demo Accounts",
+                    description: "This is a one-time setup.",
                 });
                 const batch = writeBatch(db);
                 mockUsers.forEach(user => {
@@ -51,16 +58,13 @@ export default function LoginPage() {
                 });
                 await batch.commit();
                 
-                // After seeding, fetch the data again to ensure consistency
-                const newSnapshot = await getDocs(usersCollectionRef);
-                const usersData = newSnapshot.docs.map(doc => doc.data() as User);
-                setUsers(usersData);
-
+                // After seeding, users are the mock users
+                usersData = mockUsers;
             } else {
                 // If data exists, map it from the snapshot
-                const usersData = querySnapshot.docs.map(doc => doc.data() as User);
-                setUsers(usersData);
+                usersData = querySnapshot.docs.map(doc => doc.data() as User);
             }
+            setUsers(usersData);
             
         } catch (e) {
             console.error("Error fetching or seeding users: ", e);
@@ -86,7 +90,6 @@ export default function LoginPage() {
 
     if (validUser) {
       if (typeof window !== 'undefined') {
-        // Set both the UID and the full object for faster initial loads on other pages.
         localStorage.setItem('currentUserUid', validUser.uid);
         localStorage.setItem('currentUser', JSON.stringify(validUser));
       }
@@ -129,7 +132,7 @@ export default function LoginPage() {
                             <Loader2 className="w-6 h-6 animate-spin text-primary" />
                          </div>
                     ) : (
-                        <Select onValueChange={setSelectedUserId}>
+                        <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select a user..." />
                             </SelectTrigger>
