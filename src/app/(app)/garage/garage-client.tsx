@@ -160,5 +160,3 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
     </div>
   )
 }
-
-    
