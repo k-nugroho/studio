@@ -28,10 +28,8 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import type { User } from '@/lib/types';
-import ImageCropper from '@/components/image-cropper';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -51,11 +49,10 @@ export default function EditProfilePage() {
   const { user, isLoading: isAuthLoading, setUser } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [open, setOpen] = useState(false);
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
-
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,79 +70,63 @@ export default function EditProfilePage() {
       setNewAvatar(user.photoURL);
     }
   }, [user, form]);
-
-  const handleAvatarUpload = (imageDataUrl: string): Promise<void> => {
-    console.log("Step 1: handleAvatarUpload started.");
-    return new Promise((resolve, reject) => {
-        if (!user || !storage) {
-            const errorMsg = "Firebase Storage is not properly configured.";
-            console.error("Upload Error:", errorMsg);
-            setUploadError(errorMsg);
-            toast({ variant: "destructive", title: "Storage Not Configured", description: errorMsg });
-            setIsUploading(false);
-            reject(new Error(errorMsg));
-            return;
-        }
-
-        const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
-        
-        // Convert base64 to blob
-        const byteCharacters = atob(imageDataUrl.split(',')[1]);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: 'image/jpeg' });
-        
-        const uploadTask = uploadBytesResumable(storageRef, blob);
-        console.log("Step 2: Upload task created.");
-
-        uploadTask.on('state_changed',
-            (snapshot) => {
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                console.log(`Step 3: Upload is ${progress}% done`);
-                setUploadProgress(progress);
-            },
-            (error) => {
-                console.error("Step 4 (Error): Firebase upload error occurred.", error);
-                const errorMsg = `Upload failed: ${error.message}. Please check storage rules in Firebase.`;
-                setUploadError(errorMsg);
-                toast({ variant: "destructive", title: "Upload Failed", description: errorMsg });
-                setIsUploading(false);
-                setUploadProgress(0);
-                reject(error);
-            },
-            async () => {
-                try {
-                    console.log("Step 4 (Success): Upload completed.");
-                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                    console.log("Step 5: Got download URL:", downloadURL);
-                    setNewAvatar(downloadURL);
-
-                    if (user) {
-                        const updatedUser = { ...user, photoURL: downloadURL };
-                        setUser(updatedUser); // This will update auth context and localStorage
-                        console.log("Step 6: User state updated in context.");
-                    }
-                    
-                    toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
-                    setIsUploading(false);
-                    setOpen(false); // Close dialog on success
-                    resolve();
-                } catch(error) {
-                    const errorMsg = "Failed to get download URL.";
-                    console.error("Step 5 (Error):", errorMsg, error);
-                    setUploadError(errorMsg);
-                    toast({ variant: "destructive", title: "Error", description: errorMsg });
-                    setIsUploading(false);
-                    setUploadProgress(0);
-                    reject(error as Error);
-                }
-            }
-        );
-    });
+  
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleAvatarUpload(file);
+    }
   };
+
+  const handleAvatarUpload = (file: File) => {
+    if (!user || !storage) {
+        const errorMsg = "Firebase Storage is not properly configured.";
+        setUploadError(errorMsg);
+        return;
+    }
+
+    setIsUploading(true);
+    setUploadProgress(0);
+    setUploadError(null);
+
+    const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
+
+    uploadTask.on('state_changed',
+        (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            setUploadProgress(progress);
+        },
+        (error) => {
+            let errorMessage = "An unknown error occurred during upload.";
+            switch (error.code) {
+                case 'storage/unauthorized':
+                    errorMessage = "Permission denied. Please check your Firebase Storage security rules.";
+                    break;
+                case 'storage/canceled':
+                    errorMessage = "Upload was canceled.";
+                    break;
+                case 'storage/unknown':
+                    errorMessage = "An unknown error occurred. Please check the browser console and network tab.";
+                    break;
+            }
+            setUploadError(errorMessage);
+            setIsUploading(false);
+        },
+        async () => {
+            try {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                setNewAvatar(downloadURL);
+                toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
+            } catch(error) {
+                setUploadError("Failed to get download URL after upload.");
+            } finally {
+                setIsUploading(false);
+            }
+        }
+    );
+  };
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || !db) {
@@ -186,12 +167,6 @@ export default function EditProfilePage() {
 
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
-  const resetUploadState = () => {
-    setIsUploading(false);
-    setUploadProgress(0);
-    setUploadError(null);
-  };
-
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
@@ -219,39 +194,33 @@ export default function EditProfilePage() {
                           </AlertDescription>
                       </Alert>
                     )}
-                    <div className="flex justify-center">
-                        <div className="relative">
-                            <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
-                                <AvatarImage src={newAvatar || undefined} alt={form.getValues('name')} data-ai-hint={userImageHint} />
-                                <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                             <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) resetUploadState(); setOpen(isOpen); }}>
-                                <DialogTrigger asChild>
-                                    <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
-                                        <Upload className="w-4 h-4" />
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader><DialogTitle>Upload New Avatar</DialogTitle></DialogHeader>
-                                    <div className="space-y-4">
-                                      <ImageCropper 
-                                          onCrop={handleAvatarUpload}
-                                          isUploading={isUploading}
-                                          onUploadStart={() => { setIsUploading(true); setUploadError(null); setUploadProgress(0); }}
-                                          onUploadComplete={() => { /* Handled in promise */ }}
-                                      />
-                                      {isUploading && <Progress value={uploadProgress} className="w-full" />}
-                                      {uploadError && (
-                                          <Alert variant="destructive">
-                                              <AlertCircle className="h-4 w-4" />
-                                              <AlertTitle>Upload Error</AlertTitle>
-                                              <AlertDescription>{uploadError}</AlertDescription>
-                                          </Alert>
-                                      )}
-                                    </div>
-                                </DialogContent>
-                            </Dialog>
-                        </div>
+                    <div className="space-y-4 text-center">
+                        <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
+                            <AvatarImage src={newAvatar || undefined} alt={form.getValues('name')} data-ai-hint={userImageHint} />
+                            <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        
+                        <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileSelect} className="hidden" />
+                        
+                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading || !storage}>
+                            <Upload className="w-4 h-4 mr-2" />
+                            {isUploading ? 'Uploading...' : 'Change Avatar'}
+                        </Button>
+                        
+                        {isUploading && (
+                           <div className="px-4">
+                            <Progress value={uploadProgress} className="w-full" />
+                            <p className="text-xs text-muted-foreground mt-1">{Math.round(uploadProgress)}%</p>
+                           </div>
+                        )}
+                        
+                        {uploadError && (
+                            <Alert variant="destructive" className="text-left">
+                                <AlertCircle className="h-4 w-4" />
+                                <AlertTitle>Upload Error</AlertTitle>
+                                <AlertDescription>{uploadError}</AlertDescription>
+                            </Alert>
+                        )}
                     </div>
 
                     <FormField
@@ -301,5 +270,3 @@ export default function EditProfilePage() {
     </div>
   )
 }
-
-    
