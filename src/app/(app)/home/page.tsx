@@ -47,6 +47,7 @@ export default function HomePage() {
   const [upcomingMaintenance, setUpcomingMaintenance] = useState<Maintenance | undefined>(undefined);
   const [urgentTodosCount, setUrgentTodosCount] = useState(0);
   const [lastRide, setLastRide] = useState<AdventurePost | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -81,17 +82,44 @@ export default function HomePage() {
         .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       setLastRide(userRides.length > 0 ? userRides[0] : null);
     }
+    setIsLoading(false);
   }, []);
 
   const latestCommunityPost = adventurePosts
     .filter(p => p.author.uid !== currentUser?.uid)
     .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0] ?? adventurePosts[0];
 
-  if (!currentUser || !primaryVehicle) {
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
+    );
+  }
+
+  if (!currentUser || !primaryVehicle) {
+    return (
+       <div className="space-y-8">
+         <div>
+            <h1 className="text-3xl font-bold">
+            {greeting}, {currentUser?.name.split(' ')[0]}!
+            </h1>
+            <p className="text-muted-foreground">
+            You don't have any vehicles yet. Add one to get started.
+            </p>
+        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Welcome to Your Garage</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground mb-4">Add your first vehicle to track maintenance, customizations, and more.</p>
+                <Button asChild>
+                    <Link href="/garage/vehicles">Go to Garage</Link>
+                </Button>
+            </CardContent>
+        </Card>
+       </div>
     );
   }
 
@@ -281,5 +309,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
