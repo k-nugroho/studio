@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { toggleLike, addComment } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import { Textarea } from '../ui/textarea';
-import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import CommentCard from './comment-card';
 
@@ -36,9 +36,16 @@ export default function PostCard({ post }: PostCardProps) {
   useEffect(() => {
     if (!post.id) return;
     setIsLoadingComments(true);
-    const q = query(collection(db, "comments"), where("postId", "==", post.id), orderBy("createdAt", "asc"));
+    const q = query(collection(db, "comments"), where("postId", "==", post.id));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        setComments(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment)));
+        const fetchedComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment));
+        // Sort comments by createdAt timestamp on the client side
+        fetchedComments.sort((a, b) => {
+            const dateA = a.createdAt ? (a.createdAt as any).toDate() : new Date(0);
+            const dateB = b.createdAt ? (b.createdAt as any).toDate() : new Date(0);
+            return dateA.getTime() - dateB.getTime();
+        });
+        setComments(fetchedComments);
         setIsLoadingComments(false);
     });
     return () => unsubscribe();

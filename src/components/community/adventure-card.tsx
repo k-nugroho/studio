@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Heart, MessageCircle, MapPin } from 'lucide-react';
+import { Heart, MessageCircle, MapPin, MoreHorizontal } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import FormattedDate from '../FormattedDate';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -18,7 +18,7 @@ import { toggleLike, addComment } from '@/app/actions';
 import { Textarea } from '../ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import CommentCard from './comment-card';
 
@@ -39,9 +39,16 @@ export default function AdventureCard({ post }: AdventureCardProps) {
   useEffect(() => {
     if (!post.id) return;
     setIsLoadingComments(true);
-    const q = query(collection(db, "comments"), where("postId", "==", post.id), orderBy("createdAt", "asc"));
+    const q = query(collection(db, "comments"), where("postId", "==", post.id));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        setComments(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment)));
+        const fetchedComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment));
+        // Sort comments by createdAt timestamp on the client side
+        fetchedComments.sort((a, b) => {
+            const dateA = a.createdAt ? (a.createdAt as any).toDate() : new Date(0);
+            const dateB = b.createdAt ? (b.createdAt as any).toDate() : new Date(0);
+            return dateA.getTime() - dateB.getTime();
+        });
+        setComments(fetchedComments);
         setIsLoadingComments(false);
     });
     return () => unsubscribe();
@@ -79,7 +86,13 @@ export default function AdventureCard({ post }: AdventureCardProps) {
           setIsCommenting(false);
       }
   };
-
+  
+  const handleFeatureNotImplemented = () => {
+    toast({
+      title: "Coming Soon!",
+      description: "This feature is under construction.",
+    });
+  };
 
   const actionButtons = (
     <div className="flex items-center gap-4">
@@ -131,6 +144,17 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                              <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} /></span>
                         )}
                     </div>
+                     {user ? (
+                         <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+                            <MoreHorizontal className="w-4 h-4" />
+                         </Button>
+                    ) : (
+                    <LoginPromptDialog>
+                         <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
+                            <MoreHorizontal className="w-4 h-4" />
+                         </Button>
+                    </LoginPromptDialog>
+                    )}
                 </div>
                 <p className="text-sm">{post.caption}</p>
             </div>
