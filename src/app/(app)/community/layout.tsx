@@ -26,17 +26,17 @@ export default function CommunityLayout({ children }: { children: React.ReactNod
         </div>
       <div className="flex border-b">
         {communityNavItems.map((item) => (
-          <Link key={item.href} href={item.href} legacyBehavior>
-            <a
-              className={cn(
-                'px-4 py-2 text-sm font-medium border-b-2',
-                pathname === item.href
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {item.label}
-            </a>
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              'px-4 py-2 text-sm font-medium border-b-2',
+              pathname === item.href
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {item.label}
           </Link>
         ))}
       </div>
