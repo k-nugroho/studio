@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -138,7 +139,7 @@ function AddCustomizationForm() {
             title: "Part Added",
             description: "The new part has been added to your inventory.",
         });
-        router.push(`/garage/customizations`);
+        router.push(`/garage/corner/customizations`);
     } catch (error) {
         console.error("Error adding customization: ", error);
         toast({ variant: "destructive", title: "Error", description: "Could not save the part."});
@@ -155,7 +156,7 @@ function AddCustomizationForm() {
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/customizations`}>
+                <Link href={`/garage/corner/customizations`}>
                     <ArrowLeft />
                 </Link>
             </Button>

@@ -1,0 +1,62 @@
+
+
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+
+const subNavItems = [
+  { href: '/garage/corner/customizations', label: 'Customizations' },
+];
+
+function CornerSubNav() {
+  const pathname = usePathname();
+  
+  return (
+    <>
+      <div className="fixed top-16 left-0 right-0 z-30 bg-subnav border-b border-subnav md:hidden">
+        <div className="flex items-center justify-around">
+          {subNavItems.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex-1 py-3 text-center text-sm font-medium border-b-2',
+                  isActive
+                    ? 'border-subnav-active text-subnav-active'
+                    : 'border-transparent text-subnav hover:bg-muted/50'
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+      {/* Spacer for the fixed sub-nav */}
+      <div className="h-[49px] md:hidden" />
+    </>
+  );
+}
+
+export default function CornerLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  // Only show subnav on deeper pages
+  const showSubNav = pathname !== '/garage/corner';
+
+  return (
+    <>
+      <div className="hidden md:block space-y-2 mb-8">
+        <h1 className="text-3xl font-bold">Rider's Corner</h1>
+        <p className="text-muted-foreground">
+            Manage your parts inventory and more.
+        </p>
+      </div>
+      {showSubNav && <CornerSubNav />}
+      {children}
+    </>
+  );
+}

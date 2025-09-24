@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Image from 'next/image';
@@ -94,7 +95,7 @@ export default function CustomizationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='hidden items-center gap-4 md:flex'>
             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage`}>
+                <Link href={`/garage/corner`}>
                     <ArrowLeft />
                 </Link>
             </Button>
@@ -104,7 +105,7 @@ export default function CustomizationsPage() {
             </div>
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href={`/garage/customizations/add`}>
+          <Link href={`/garage/corner/customizations/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Part to Inventory
           </Link>
@@ -142,7 +143,7 @@ export default function CustomizationsPage() {
                             </div>
                              <div className="flex gap-2 flex-shrink-0 self-end sm:self-start">
                                 <Button variant="outline" size="icon" asChild>
-                                  <Link href={`/garage/customizations/${customization.id}/edit`}>
+                                  <Link href={`/garage/corner/customizations/${customization.id}/edit`}>
                                     <Pencil className="w-4 h-4" />
                                   </Link>
                                 </Button>
@@ -208,7 +209,7 @@ export default function CustomizationsPage() {
             <div className="text-center py-12 border-2 border-dashed rounded-lg">
               <p className="text-muted-foreground mb-4">No customization parts in your inventory yet.</p>
               <Button asChild>
-                <Link href={`/garage/customizations/add`}>
+                <Link href={`/garage/corner/customizations/add`}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Your First Part
                 </Link>
@@ -220,3 +221,4 @@ export default function CustomizationsPage() {
     </div>
   );
 }
+
