@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -28,7 +29,6 @@ import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
 import React, { useEffect, useState, useRef } from 'react';
-import type { User } from '@/lib/types';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -99,7 +99,7 @@ export default function EditProfilePage() {
     console.log("Starting upload for file:", file.name);
 
     // Simplified and more robust storage path
-    const storageRef = ref(storage, `avatars/${user.uid}`);
+    const storageRef = ref(storage, `user-content/${user.uid}/avatars/avatar.jpg`);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
     uploadTask.on('state_changed',

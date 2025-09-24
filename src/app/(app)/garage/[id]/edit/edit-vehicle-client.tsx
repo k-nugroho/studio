@@ -39,6 +39,7 @@ import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
   brand: z.string().min(2, 'Brand is required'),
@@ -61,6 +62,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
   const initialVehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const [vehicle] = useState<Vehicle | undefined>(initialVehicle);
   const [open, setOpen] = useState(false);
@@ -92,17 +94,17 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
   }
 
   const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage) {
+    if (!storage || !user) {
         toast({
             variant: "destructive",
-            title: "Storage Not Configured",
-            description: "Please configure Firebase Storage to upload images.",
+            title: "Upload Prerequisites Missing",
+            description: "User not authenticated or storage not configured.",
         });
         return;
     }
 
     try {
-      const storageRef = ref(storage, `vehicle-photos/${vehicleId}/${Date.now()}`);
+      const storageRef = ref(storage, `user-content/${user.uid}/vehicle-photos/${vehicleId}/${Date.now()}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
       
