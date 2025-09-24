@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { toggleLike, addComment } from '@/app/actions';
 import { Textarea } from '../ui/textarea';
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface AdventureCardProps {
   post: AdventurePost;
