@@ -27,19 +27,20 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { vehicles, customizations } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
-import type { Customization } from '@/lib/types';
-import { useState } from 'react';
+import type { Customization, Vehicle } from '@/lib/types';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
-import { storage } from '@/lib/firebase';
+import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { doc, updateDoc, collection, onSnapshot, query, where } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
@@ -58,9 +59,22 @@ const formSchema = z.object({
 export default function EditCustomizationClient({ customization }: { customization: Customization }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
+  
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [newImage, setNewImage] = useState<string | null>(customization?.photoURL || null);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+    });
+    return () => unsubscribe();
+  }, [user]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -100,26 +114,31 @@ export default function EditCustomizationClient({ customization }: { customizati
     }
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const custId = customization.id;
-    const custIndex = customizations.findIndex(c => c.id === custId);
-    if (custIndex !== -1) {
-        const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
-        customizations[custIndex] = {
-            ...customizations[custIndex],
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    const custRef = doc(db, 'customizations', customization.id);
+    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
+    
+    try {
+        await updateDoc(custRef, {
             ...values,
             photoURL: newImage || customization.photoURL,
             vehicleId: finalVehicleId,
             installedAt: values.installedAt.toISOString(),
             status: finalVehicleId ? 'Installed' : 'Available',
-        }
-    }
+        });
 
-    toast({
-      title: "Part Updated",
-      description: "The part details have been saved.",
-    });
-    router.push(`/garage/customizations`);
+        toast({
+            title: "Part Updated",
+            description: "The part details have been saved.",
+        });
+        router.push(`/garage/customizations`);
+    } catch (error) {
+        console.error("Error updating customization:", error);
+        toast({ variant: "destructive", title: "Update failed", description: "Could not save the part."});
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -353,7 +372,10 @@ export default function EditCustomizationClient({ customization }: { customizati
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Save Changes
+                        </Button>
                     </div>
                 </form>
                 </Form>
@@ -362,3 +384,5 @@ export default function EditCustomizationClient({ customization }: { customizati
     </div>
   )
 }
+
+    

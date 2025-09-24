@@ -368,3 +368,5 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     const resolvedParams = React.use(params);
     return <EditWorkshopClient workshopId={resolvedParams.id} />;
 }
+
+    
