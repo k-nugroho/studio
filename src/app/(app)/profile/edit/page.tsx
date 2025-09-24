@@ -90,7 +90,6 @@ export default function EditProfilePage() {
       
       setNewAvatar(downloadURL);
       
-      // Immediately update the mock data source for UI consistency
       const userIndex = users.findIndex(u => u.uid === user.uid);
       if (userIndex !== -1) {
           const updatedUser = { 
@@ -114,7 +113,7 @@ export default function EditProfilePage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: "There was a problem uploading your new avatar.",
+        description: "There was a problem uploading your new avatar. Check the console for details.",
       });
     } finally {
       setIsUploading(false);
