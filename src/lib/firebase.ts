@@ -21,7 +21,11 @@ const db = getFirestore(app);
 // Conditionally initialize storage
 let storage: FirebaseStorage | null = null;
 if (firebaseConfig.storageBucket) {
-    storage = getStorage(app);
+    try {
+        storage = getStorage(app);
+    } catch (error) {
+        console.error("Firebase Storage initialization failed:", error);
+    }
 } else {
     console.warn(
         "Firebase Storage not initialized. Missing 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' environment variable. Image upload features will be disabled."
@@ -29,3 +33,5 @@ if (firebaseConfig.storageBucket) {
 }
 
 export { app, db, storage };
+
+    

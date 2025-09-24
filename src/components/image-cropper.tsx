@@ -124,3 +124,5 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
     </div>
   );
 }
+
+    
