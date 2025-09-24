@@ -94,38 +94,38 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   }
   
   const VehicleSpecs = () => (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-sm">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div>
             <p className="text-xs text-muted-foreground">Odometer</p>
-            <p className="font-semibold text-base">{vehicle.odometer.toLocaleString()} km</p>
+            <p className="font-semibold">{vehicle.odometer.toLocaleString()} km</p>
         </div>
             <div>
             <p className="text-xs text-muted-foreground">Plate Number</p>
-            <p className="font-semibold text-base">{vehicle.plate}</p>
+            <p className="font-semibold">{vehicle.plate}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Fuel Brand</p>
-            <p className="font-semibold text-base">{vehicle.fuelBrand}</p>
+            <p className="font-semibold">{vehicle.fuelBrand}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Engine</p>
-            <p className="font-semibold text-sm truncate">{vehicle.specs?.engine || 'N/A'}</p>
+            <p className="font-semibold text-xs truncate">{vehicle.specs?.engine || 'N/A'}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">VIN</p>
-            <p className="font-semibold text-sm truncate">{vehicle.vin || 'N/A'}</p>
+            <p className="font-semibold text-xs truncate">{vehicle.vin || 'N/A'}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Engine Number</p>
-            <p className="font-semibold text-sm truncate">{vehicle.engineNumber || 'N/A'}</p>
+            <p className="font-semibold text-xs truncate">{vehicle.engineNumber || 'N/A'}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Manufactured</p>
-            <p className="font-semibold text-sm"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
+            <p className="font-semibold text-xs"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Purchased</p>
-            <p className="font-semibold text-sm"><FormattedDate dateString={vehicle.purchasedDate} /></p>
+            <p className="font-semibold text-xs"><FormattedDate dateString={vehicle.purchasedDate} /></p>
         </div>
     </div>
   );
@@ -146,11 +146,11 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
         <div className="lg:col-span-1 space-y-8">
             <Card className="overflow-hidden">
-                <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 md:p-6">
+                <CardHeader className="flex flex-row items-center justify-between gap-4 p-4 md:p-6">
                     <div>
                         <CardTitle className="text-2xl md:text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
                         <CardDescription className="text-sm md:text-base">
@@ -197,7 +197,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </Card>
         </div>
 
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-1 space-y-8">
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
