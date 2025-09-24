@@ -1,4 +1,6 @@
 
+'use client';
+
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
@@ -16,19 +18,6 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
-
-// Conditionally initialize storage
-let storage: FirebaseStorage | null = null;
-if (firebaseConfig.storageBucket) {
-    try {
-        storage = getStorage(app);
-    } catch (error) {
-        console.error("Firebase Storage initialization failed:", error);
-    }
-} else {
-    console.warn(
-        "Firebase Storage not initialized. Missing 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' environment variable. Image upload features will be disabled."
-    );
-}
+const storage: FirebaseStorage = getStorage(app);
 
 export { app, db, storage };

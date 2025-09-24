@@ -31,6 +31,10 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ImageCropper from '@/components/image-cropper';
+import { storage } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -43,8 +47,8 @@ export default function EditProfileClient() {
   const { user, isLoading: isAuthLoading, setUser } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,16 +62,44 @@ export default function EditProfileClient() {
     if (user) {
       form.reset({
         name: user.name,
-        ridingStyle: user.ridingStyle as any, // Cast because enum might not match initially
+        ridingStyle: user.ridingStyle as any,
       });
       setNewAvatar(user.photoURL);
     }
   }, [user, form]);
   
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setUploadError("File upload is temporarily disabled.");
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!storage || !user) {
+        toast({
+            variant: "destructive",
+            title: "Upload Prerequisites Missing",
+            description: "User not authenticated or storage not configured.",
+        });
+        return;
+    }
+    setIsUploading(true);
+    try {
+      const storageRef = ref(storage, `user-content/${user.uid}/profile-photos/avatar`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      setNewAvatar(downloadURL);
+      setIsUploadDialogOpen(false);
+
+      toast({
+        title: "Avatar Uploaded",
+        description: "Your new avatar is ready. Save the form to apply changes.",
+      });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was a problem uploading your avatar.",
+      });
+      throw error;
+    } finally {
+        setIsUploading(false);
     }
   };
 
@@ -88,7 +120,6 @@ export default function EditProfileClient() {
         photoURL: newAvatar || user.photoURL,
       };
 
-      // This now updates the user's document in Firestore via the hook
       await setUser(updatedUser);
 
       toast({ title: "Profile Updated", description: "Your profile details have been saved." });
@@ -135,20 +166,25 @@ export default function EditProfileClient() {
                             <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                         </Avatar>
                         
-                        <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileSelect} className="hidden" />
-                        
-                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={true}>
-                            <Upload className="w-4 h-4 mr-2" />
-                            Change Avatar (Disabled)
-                        </Button>
-                        
-                        {uploadError && (
-                            <Alert variant="destructive" className="text-left mt-4">
-                                <AlertCircle className="h-4 w-4" />
-                                <AlertTitle>Upload Notice</AlertTitle>
-                                <AlertDescription>{uploadError}</AlertDescription>
-                            </Alert>
-                        )}
+                        <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="outline">
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Change Avatar
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Upload New Avatar</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper 
+                                    onCrop={handleImageUpload}
+                                    isUploading={isUploading}
+                                    onUploadStart={() => setIsUploading(true)}
+                                    onUploadComplete={() => setIsUploading(false)}
+                                />
+                            </DialogContent>
+                        </Dialog>
                     </div>
 
                     <FormField
