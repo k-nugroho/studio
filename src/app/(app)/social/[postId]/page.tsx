@@ -10,6 +10,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import AdventureCard from '@/components/community/adventure-card';
 import PostCard from '@/components/community/post-card';
 import { Button } from '@/components/ui/button';
+import React from 'react';
 
 function PostDetailClient({ postId }: { postId: string }) {
     const [post, setPost] = useState<AdventurePost | null>(null);
@@ -60,5 +61,6 @@ function PostDetailClient({ postId }: { postId: string }) {
 
 
 export default function PostDetailPage({ params }: { params: { postId: string } }) {
-  return <PostDetailClient postId={params.postId} />;
+  const resolvedParams = React.use(params);
+  return <PostDetailClient postId={resolvedParams.postId} />;
 }
