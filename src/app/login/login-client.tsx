@@ -72,20 +72,22 @@ export default function LoginClient() {
 
     setIsLoggingIn(true);
     try {
+        // The server action will now handle the redirect
         await switchUser(userToLogin.uid);
         
+        // This toast may not be visible as the page will redirect immediately,
+        // but it's good practice to have it.
         toast({
           title: "Login Successful",
-          description: `Welcome back, ${userToLogin.name}!`,
+          description: `Welcome back, ${userToLogin.name}! Redirecting...`,
         });
-        
-        // Force a hard refresh to ensure the new cookie is sent and the server-side auth check passes.
-        window.location.href = '/home';
         
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
       } finally {
+        // In a successful case, the user will be redirected. 
+        // In an error case, we want to stop the loading spinner.
         setIsLoggingIn(false);
       }
   }

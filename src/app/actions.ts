@@ -21,6 +21,7 @@ import {
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import type { User } from '@/lib/types';
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation';
 
 // This is a server-only file.
 
@@ -36,6 +37,9 @@ export async function getAiRouteSuggestion(
 
 export async function switchUser(uid: string) {
     cookies().set('currentUserUid', uid, { path: '/' });
+    // After setting the cookie, redirect from the server.
+    // This is more robust than a client-side redirect.
+    redirect('/home');
 }
 
 export async function toggleLike(postId: string, userId: string, isLiked: boolean) {
