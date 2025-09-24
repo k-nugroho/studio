@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, savedRoutes as allSavedRoutes } from "@/lib/data"
+import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, savedRoutes as allSavedRoutes, users } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { useRouter } from "next/navigation";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const { toast } = useToast();
@@ -356,22 +357,29 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </CardHeader>
             <CardContent>
                 {relatedAdventures.length > 0 ? (
-                    <div className="flex flex-wrap gap-4">
+                    <div className="space-y-4">
                         {relatedAdventures.map(post => {
+                          const author = users.find(u => u.uid === post.author.uid) ?? users[0];
+                          const authorImageHint = placeholderImages.find(p => p.imageUrl === author.photoURL)?.imageHint || 'profile person';
                           const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
                           return (
-                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="basis-full sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.33%-1rem)]">
-                                <Card className="overflow-hidden h-full group">
-                                    <div className="relative aspect-video">
-                                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
+                            <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="block border rounded-lg p-4 hover:bg-muted/50">
+                                <div className="flex items-start gap-4">
+                                    <Avatar className="w-10 h-10 border">
+                                        <AvatarImage src={author.photoURL} alt={author.name} data-ai-hint={authorImageHint}/>
+                                        <AvatarFallback>{author.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex items-center gap-2">
+                                            <p className="font-semibold">{author.name}</p>
+                                            <p className="text-xs text-muted-foreground">· <FormattedDate dateString={post.createdAt} format="MMM d" /></p>
+                                        </div>
+                                        <p className="text-sm leading-snug">{post.caption}</p>
+                                        <div className="relative aspect-video rounded-lg overflow-hidden mt-2">
+                                            <Image src={post.mediaURL} alt={post.caption} fill className="object-cover" data-ai-hint={imageHint} />
+                                        </div>
                                     </div>
-                                    <CardContent className="p-3">
-                                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                                        <p className="font-semibold text-sm truncate break-words flex-1 hidden">{post.caption}</p>
-                                        <p className="text-xs text-muted-foreground flex-shrink-0"><FormattedDate dateString={post.createdAt} /></p>
-                                      </div>
-                                    </CardContent>
-                                </Card>
+                                </div>
                             </Link>
                         )})}
                     </div>
