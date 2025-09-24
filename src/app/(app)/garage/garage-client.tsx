@@ -112,14 +112,14 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
               <Card key={currentVehicle.id} className="h-full flex flex-col">
                 <Link href={`/garage/${currentVehicle.id}`} className="flex-grow">
                     <CardHeader>
-                      <CardTitle>{currentVehicle.brand} {currentVehicle.model} ({currentVehicle.year})</CardTitle>
+                      <CardTitle>{currentVehicle.name}</CardTitle>
                       <CardDescription>
-                        Odometer: {currentVehicle.odometer.toLocaleString()} km
+                        {currentVehicle.brand} {currentVehicle.model} ({currentVehicle.year}) - Odo: {currentVehicle.odometer.toLocaleString()} km
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={currentVehicle.photoURL} alt={`${currentVehicle.brand} ${currentVehicle.model}`} fill className="object-cover" data-ai-hint={imageHint} />
+                      <div className="relative aspect-square rounded-lg overflow-hidden">
+                        <Image src={currentVehicle.photoURL} alt={currentVehicle.name} fill className="object-cover" data-ai-hint={imageHint} />
                       </div>
                     </CardContent>
                 </Link>

@@ -42,6 +42,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
+  name: z.string().min(1, "Vehicle name is required"),
   brand: z.string().min(2, 'Brand is required'),
   model: z.string().min(1, 'Model is required'),
   year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
@@ -71,6 +72,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: vehicle?.name || `${vehicle?.brand} ${vehicle?.model}`,
       brand: vehicle?.brand,
       model: vehicle?.model,
       year: vehicle?.year,
@@ -175,7 +177,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                     <ArrowLeft />
                 </Link>
             </Button>
-            <h1 className="text-2xl font-bold">Edit {vehicle.brand} {vehicle.model}</h1>
+            <h1 className="text-2xl font-bold">Edit {vehicle.name}</h1>
         </div>
         <Card>
             <CardHeader>
@@ -228,6 +230,19 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
 
                     <div className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-4">
+                            <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Vehicle Name</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="My Awesome Bike" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
                             <FormField
                             control={form.control}
                             name="brand"

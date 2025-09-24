@@ -13,6 +13,7 @@ export type User = {
 export type Vehicle = {
   id: string;
   ownerId: string;
+  name: string;
   type: 'motorcycle' | 'car';
   brand: string;
   model: string;

@@ -141,7 +141,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
         <div>
           <h1 className="text-3xl font-bold">Back to Garage</h1>
           <p className="text-muted-foreground">
-            Viewing details for {vehicle.brand} {vehicle.model}
+            Viewing details for {vehicle.name}
           </p>
         </div>
       </div>
@@ -152,9 +152,9 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <Card className="overflow-hidden">
                 <CardHeader className="flex flex-row items-center justify-between gap-4 p-4 md:p-6">
                     <div>
-                        <CardTitle className="text-2xl md:text-3xl">{vehicle.brand} {vehicle.model}</CardTitle>
+                        <CardTitle className="text-2xl md:text-3xl">{vehicle.name}</CardTitle>
                         <CardDescription className="text-sm md:text-base">
-                            {vehicle.year}
+                            {vehicle.brand} {vehicle.model} - {vehicle.year}
                         </CardDescription>
                     </div>
                 </CardHeader>
@@ -294,7 +294,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                  <Link href={`/garage/${vehicle.id}/maintenance`} className="text-sm font-semibold text-primary hover:underline flex items-center">
                                     <MoreHorizontal className="w-4 h-4 mr-1" />
                                     View all {activeMaintenance.length} active plans
-                                </Link>
+                                 </Link>
                             </div>
                         )}
                   </div>

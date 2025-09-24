@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   type: z.enum(['motorcycle', 'car']),
+  name: z.string().min(1, "Vehicle name is required"),
   brand: z.string().min(2, 'Brand is required'),
   model: z.string().min(1, 'Model is required'),
   year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
@@ -63,6 +64,7 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: 'motorcycle',
+      name: '',
       brand: '',
       model: '',
       year: new Date().getFullYear(),
@@ -74,6 +76,22 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
     },
   });
 
+  const { brand, model } = useWatch({ control: form.control });
+
+  useEffect(() => {
+    const nameValue = form.getValues('name');
+    const brandValue = form.getValues('brand');
+    const modelValue = form.getValues('model');
+    // Auto-update name only if it's empty or was auto-filled
+    if (!nameValue || nameValue === brandValue || nameValue === `${brandValue} ${modelValue}`) {
+        const newName = [brand, model].filter(Boolean).join(' ');
+        if (newName) {
+            form.setValue('name', newName, { shouldValidate: true });
+        }
+    }
+  }, [brand, model, form]);
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
@@ -81,7 +99,7 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
         ...values,
         ownerId: ownerId,
         createdAt: serverTimestamp(),
-        photoURL: `https://picsum.photos/seed/vehicle-${Date.now()}/600/400`,
+        photoURL: `https://picsum.photos/seed/vehicle-${Date.now()}/600/600`,
     };
 
     try {
@@ -89,7 +107,7 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
         console.log("Document written with ID: ", docRef.id);
         toast({
             title: "Vehicle Added",
-            description: `${values.brand} ${values.model} has been added.`,
+            description: `${values.name} has been added.`,
         });
         setOpen(false);
         form.reset();
@@ -164,6 +182,19 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
                   <FormLabel>Model</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., NMAX" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Vehicle Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="My Awesome Bike" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
