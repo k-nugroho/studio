@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
+import { Separator } from "@/components/ui/separator";
 
 export default function LogbookPage() {
   return (
@@ -23,28 +24,40 @@ export default function LogbookPage() {
         </Button>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="max-w-2xl mx-auto space-y-8">
         {adventurePosts.map((post) => {
           const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
           return (
-            <Link key={post.id} href={`/logbook/${post.adventureLogId}`}>
-                <Card  className="overflow-hidden h-full group">
-                    <div className="relative aspect-[4/3]">
-                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover group-hover:scale-105 transition-transform duration-300" data-ai-hint={imageHint} />
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            <Card key={post.id} className="overflow-hidden">
+                <Link href={`/logbook/${post.adventureLogId}`}>
+                    <div className="relative aspect-video">
+                        <Image src={post.mediaURL} alt={post.caption} fill className="object-cover" data-ai-hint={imageHint} />
+                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                          <div className="absolute bottom-4 left-4 text-white">
-                            <h3 className="font-bold text-lg leading-tight">Trip to Puncak</h3>
+                            <h3 className="font-bold text-2xl leading-tight">Trip to Puncak</h3>
+                            <p className="text-sm"><FormattedDate dateString={post.createdAt} format="PPP" /></p>
                         </div>
                     </div>
-                    <CardContent className="p-4">
-                        <p className="text-sm text-muted-foreground truncate mb-2">{post.caption}</p>
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                            <span><FormattedDate dateString={post.createdAt} format="MMM d, yyyy" /></span>
-                            <span>{post.routeStats.distanceKm} km</span>
+                </Link>
+                <CardContent className="p-4 space-y-4">
+                    <p className="text-sm text-muted-foreground">{post.caption}</p>
+                    <Separator />
+                     <div className="flex items-center justify-between text-sm text-muted-foreground">
+                        <div className="flex flex-col items-center">
+                            <span className="font-bold text-lg text-foreground">{post.routeStats.distanceKm}</span>
+                            <span className="text-xs">km</span>
                         </div>
-                    </CardContent>
-                </Card>
-            </Link>
+                        <div className="flex flex-col items-center">
+                            <span className="font-bold text-lg text-foreground">{post.routeStats.durationMin}</span>
+                            <span className="text-xs">min</span>
+                        </div>
+                        <div className="flex flex-col items-center">
+                            <span className="font-bold text-lg text-foreground">{post.routeStats.avgKph}</span>
+                            <span className="text-xs">km/h avg</span>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
         )})}
       </div>
     </div>
