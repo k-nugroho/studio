@@ -84,10 +84,9 @@ export default function AddCustomizationPage() {
         });
         return;
     }
-    setIsUploading(true);
-    const partId = `cust-${Date.now()}`;
 
     try {
+      const partId = `cust-${Date.now()}`;
       const storageRef = ref(storage, `customization-photos/${partId}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
@@ -107,8 +106,7 @@ export default function AddCustomizationPage() {
         title: "Upload Failed",
         description: "There was a problem uploading your image.",
       });
-    } finally {
-      setIsUploading(false);
+      throw error;
     }
   };
 
@@ -187,6 +185,8 @@ export default function AddCustomizationPage() {
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
                                     isUploading={isUploading}
+                                    onUploadStart={() => setIsUploading(true)}
+                                    onUploadComplete={() => setIsUploading(false)}
                                 />
                             </DialogContent>
                         </Dialog>

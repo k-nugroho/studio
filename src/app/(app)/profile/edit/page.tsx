@@ -81,7 +81,6 @@ export default function EditProfilePage() {
         });
         return;
     }
-    setIsUploading(true);
 
     try {
       const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
@@ -115,8 +114,8 @@ export default function EditProfilePage() {
         title: "Upload Failed",
         description: "There was a problem uploading your new avatar. Check the console for details.",
       });
-    } finally {
-      setIsUploading(false);
+      // Re-throw the error so the ImageCropper's finally block is aware of it
+      throw error;
     }
   };
 
@@ -229,6 +228,8 @@ export default function EditProfilePage() {
                                     <ImageCropper 
                                         onCrop={handleAvatarUpload}
                                         isUploading={isUploading}
+                                        onUploadStart={() => setIsUploading(true)}
+                                        onUploadComplete={() => setIsUploading(false)}
                                     />
                                 </DialogContent>
                             </Dialog>

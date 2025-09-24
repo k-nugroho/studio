@@ -82,7 +82,7 @@ export default function EditCustomizationClient({ customization }: { customizati
         toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
-    setIsUploading(true);
+
     try {
       const storageRef = ref(storage, `customization-photos/${customization.id}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
@@ -93,8 +93,7 @@ export default function EditCustomizationClient({ customization }: { customizati
       toast({ title: "Image Uploaded" });
     } catch (error) {
       toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-      setIsUploading(false);
+      throw error;
     }
   };
 
@@ -174,6 +173,8 @@ export default function EditCustomizationClient({ customization }: { customizati
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
                                     isUploading={isUploading}
+                                    onUploadStart={() => setIsUploading(true)}
+                                    onUploadComplete={() => setIsUploading(false)}
                                 />
                             </DialogContent>
                         </Dialog>

@@ -72,7 +72,6 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
         toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
-    setIsUploading(true);
     try {
       const storageRef = ref(storage, `workshop-photos/${workshop.id}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
@@ -83,8 +82,7 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
       toast({ title: "Image Uploaded" });
     } catch (error) {
       toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-      setIsUploading(false);
+      throw error;
     }
   };
 
@@ -159,6 +157,8 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
                                     <ImageCropper 
                                         onCrop={handleImageUpload}
                                         isUploading={isUploading}
+                                        onUploadStart={() => setIsUploading(true)}
+                                        onUploadComplete={() => setIsUploading(false)}
                                     />
                                 </DialogContent>
                             </Dialog>

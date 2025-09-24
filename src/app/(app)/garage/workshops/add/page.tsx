@@ -72,9 +72,9 @@ export default function AddWorkshopPage() {
         toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
-    setIsUploading(true);
-    const workshopId = `ws-${Date.now()}`;
+
     try {
+      const workshopId = `ws-${Date.now()}`;
       const storageRef = ref(storage, `workshop-photos/${workshopId}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
@@ -84,8 +84,7 @@ export default function AddWorkshopPage() {
       toast({ title: "Image Uploaded" });
     } catch (error) {
       toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-      setIsUploading(false);
+      throw error;
     }
   };
 
@@ -159,6 +158,8 @@ export default function AddWorkshopPage() {
                                     <ImageCropper 
                                         onCrop={handleImageUpload}
                                         isUploading={isUploading}
+                                        onUploadStart={() => setIsUploading(true)}
+                                        onUploadComplete={() => setIsUploading(false)}
                                     />
                                 </DialogContent>
                             </Dialog>

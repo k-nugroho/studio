@@ -100,7 +100,6 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
         });
         return;
     }
-    setIsUploading(true);
 
     try {
       const storageRef = ref(storage, `vehicle-photos/${vehicleId}/${Date.now()}`);
@@ -122,8 +121,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
         title: "Upload Failed",
         description: "There was a problem uploading your image.",
       });
-    } finally {
-      setIsUploading(false);
+      throw error;
     }
   };
 
@@ -203,6 +201,8 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
                                     isUploading={isUploading}
+                                    onUploadStart={() => setIsUploading(true)}
+                                    onUploadComplete={() => setIsUploading(false)}
                                 />
                             </DialogContent>
                         </Dialog>
@@ -470,5 +470,3 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
     </div>
   )
 }
-
-    

@@ -7,18 +7,22 @@ import 'react-image-crop/dist/ReactCrop.css';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface ImageCropperProps {
   onCrop: (imageDataUrl: string) => Promise<void>;
+  onUploadStart: () => void;
+  onUploadComplete: () => void;
   isUploading: boolean;
 }
 
-export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps) {
+export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, isUploading }: ImageCropperProps) {
   const [imgSrc, setImgSrc] = useState('');
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<Crop>();
   const imgRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const { toast } = useToast();
 
   const onSelectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -54,40 +58,52 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
     if (!image || !canvas || !completedCrop) {
       throw new Error('Crop canvas does not exist');
     }
-
-    const scaleX = image.naturalWidth / image.width;
-    const scaleY = image.naturalHeight / image.height;
     
-    // Target size
-    const outputSize = 512;
+    onUploadStart();
 
-    canvas.width = outputSize;
-    canvas.height = outputSize;
+    try {
+        const scaleX = image.naturalWidth / image.width;
+        const scaleY = image.naturalHeight / image.height;
+        
+        const outputSize = 512;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('No 2d context');
+        canvas.width = outputSize;
+        canvas.height = outputSize;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            throw new Error('No 2d context');
+        }
+
+        const cropX = completedCrop.x * scaleX;
+        const cropY = completedCrop.y * scaleY;
+        const cropWidth = completedCrop.width * scaleX;
+        const cropHeight = completedCrop.height * scaleY;
+
+        ctx.drawImage(
+            image,
+            cropX,
+            cropY,
+            cropWidth,
+            cropHeight,
+            0,
+            0,
+            outputSize,
+            outputSize
+        );
+
+        const base64Image = canvas.toDataURL('image/jpeg', 0.8);
+        await onCrop(base64Image);
+    } catch (error) {
+        console.error("Cropping or Uploading failed:", error);
+        toast({
+            variant: "destructive",
+            title: "Upload Failed",
+            description: "There was a problem processing your image. Check the console for details.",
+        });
+    } finally {
+        onUploadComplete();
     }
-
-    const cropX = completedCrop.x * scaleX;
-    const cropY = completedCrop.y * scaleY;
-    const cropWidth = completedCrop.width * scaleX;
-    const cropHeight = completedCrop.height * scaleY;
-
-    ctx.drawImage(
-      image,
-      cropX,
-      cropY,
-      cropWidth,
-      cropHeight,
-      0,
-      0,
-      outputSize,
-      outputSize
-    );
-
-    const base64Image = canvas.toDataURL('image/jpeg', 0.8);
-    await onCrop(base64Image);
   };
   
   return (
@@ -112,7 +128,6 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
             </ReactCrop>
         </div>
       )}
-       {/* Hidden canvas for generating the cropped image */}
        <canvas ref={previewCanvasRef} className="hidden" />
 
       {completedCrop && (
@@ -124,5 +139,3 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
     </div>
   );
 }
-
-    
