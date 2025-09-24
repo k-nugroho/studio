@@ -45,8 +45,6 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
 
     setIsLoggingIn(true);
     try {
-        // We are no longer using the useAuth hook for login.
-        // We just store the UID and reload. The AppLayout will pick up the new user.
         if (typeof window !== "undefined") {
             localStorage.setItem('currentUserUid', userToLogin.uid);
         }
@@ -75,7 +73,6 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                 title: "Database Seeded!",
                 description: "Mock data has been created. The page will now reload.",
             });
-            // Hard reload to fetch the new list of users and clear state
             window.location.reload();
         } else {
             throw new Error(result.message);
