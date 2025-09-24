@@ -1,60 +1,27 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import type { User } from '@/lib/types';
+import { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
+import type { User as UserType } from '@/lib/types';
 import { db } from '@/lib/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
+
+export type User = UserType;
 
 const generateUsernameFromName = (name: string) => {
     return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
 }
 
-export function useAuth() {
-  const [user, setUserState] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+interface AuthContextType {
+    user: User | null;
+    setUser: (user: User) => Promise<void>;
+}
 
-  useEffect(() => {
-    const fetchUser = async () => {
-        try {
-            // Since this runs on the client, we can't use server-side `cookies()`.
-            // We need a client-side way to get the cookie.
-            const cookie = document.cookie.split('; ').find(row => row.startsWith('currentUserUid='));
-            const uid = cookie ? cookie.split('=')[1] : null;
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-            if (!uid) {
-                setUserState(null);
-                return;
-            }
+export function AuthProvider({ children, user: initialUser }: { children: ReactNode, user: User }) {
+  const [user, setUserState] = useState<User | null>(initialUser);
 
-            if (!db) {
-                console.error("Firestore not initialized");
-                return;
-            }
-
-            const docRef = doc(db, "users", uid);
-            const docSnap = await getDoc(docRef);
-
-            if (docSnap.exists()) {
-                let userData = { ...docSnap.data(), uid: docSnap.id } as User;
-                if (!userData.username) {
-                    userData.username = generateUsernameFromName(userData.name);
-                }
-                setUserState(userData);
-            } else {
-                setUserState(null);
-            }
-        } catch (error) {
-            console.error("Error fetching user in useAuth:", error);
-            setUserState(null);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-    
-    fetchUser();
-  }, []);
-  
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
       const userRef = doc(db, "users", userToUpdate.uid);
@@ -68,5 +35,19 @@ export function useAuth() {
       setUserState(finalUserData);
   }
 
-  return { user, isLoading, setUser };
+  return (
+    <AuthContext.Provider value={{ user, setUser }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  // The isLoading property is no longer needed as the user is provided by the server layout.
+  // We return it as false to avoid breaking components that might still use it.
+  return { ...context, isLoading: false };
 }

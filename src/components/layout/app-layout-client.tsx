@@ -1,5 +1,4 @@
 
-
 'use client';
 import {
   SidebarProvider,
@@ -27,7 +26,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
 import React from 'react';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth, AuthProvider, type User as AuthUser } from '@/hooks/use-auth';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -77,9 +76,9 @@ function MobileBottomNav() {
 
 
 function MobileHeader() {
-    const { user, isLoading } = useAuth();
+    const { user } = useAuth();
 
-    if (isLoading || !user) {
+    if (!user) {
         return (
             <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden flex items-center justify-center">
                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -154,30 +153,22 @@ function MobileHeader() {
     )
 }
 
-export function AppLayoutClient({ children }: { children: React.ReactNode }) {
+function LayoutContainer({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, isLoading } = useAuth();
+  const { user } = useAuth();
   const isMobile = useIsMobile();
   
-  if (isLoading) {
+  if (!user) {
+    // This state should ideally not be reached if layout.tsx redirects.
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <p className="ml-2">Loading user...</p>
         </div>
     );
   }
   
-  if (!user) {
-      // This could redirect to a login page in a real app
-      return (
-          <div className="flex items-center justify-center h-screen">
-              <div>Please log in to continue.</div>
-          </div>
-      );
-  }
-  
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
-
 
   return (
     <SidebarProvider>
@@ -291,5 +282,13 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
         {isMobile && <MobileBottomNav />}
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+export function AppLayoutClient({ children, user }: { children: React.ReactNode, user: AuthUser }) {
+  return (
+    <AuthProvider user={user}>
+      <LayoutContainer>{children}</LayoutContainer>
+    </AuthProvider>
   );
 }
