@@ -1,46 +1,41 @@
 
-import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { adminDb } from "@/lib/firebase-admin";
 import type { User } from "@/lib/types";
 import { users as mockUsers } from "@/lib/data";
 import LoginClient from "./login-client";
 
 async function getUsers() {
-    if (!db) {
-        console.error("Database connection is not available.");
-        throw new Error("Database connection is not available. Please check your Firebase configuration.");
+    if (!adminDb) {
+        console.error("Admin database connection is not available.");
+        // Fallback to mock data if admin DB isn't configured.
+        // This is useful for environments where server-side secrets aren't available.
+        return mockUsers;
     }
 
     try {
-        const usersCollectionRef = collection(db, "users");
-        const querySnapshot = await getDocs(usersCollectionRef);
+        const usersCollectionRef = adminDb.collection("users");
+        const querySnapshot = await usersCollectionRef.get();
         
         if (querySnapshot.empty) {
-            console.log("No users found. Seeding database...");
-            const batch = writeBatch(db);
+            console.log("No users found in Firestore. Seeding database via Admin SDK...");
+            const batch = adminDb.batch();
             mockUsers.forEach(user => {
-                const userRef = doc(db, "users", user.uid);
+                const userRef = adminDb.collection("users").doc(user.uid);
                 batch.set(userRef, user);
             });
             await batch.commit();
-            console.log("Database seeded successfully.");
-            // After seeding, return the mock users directly
+            console.log("Database seeded successfully with users.");
             return mockUsers;
         } else {
-            // If data exists, map it from the snapshot
             return querySnapshot.docs.map(doc => doc.data() as User);
         }
     } catch (e) {
-        console.error("Error fetching or seeding users: ", e);
-        // This error will be caught by Next.js and can be handled by an error.js file
-        throw new Error("Could not load or initialize users. Please check your Firestore setup and security rules.");
+        console.error("Error fetching or seeding users with Admin SDK: ", e);
+        throw new Error("Could not load or initialize users. Please check your server-side Firebase configuration and permissions.");
     }
 }
 
 export default async function LoginPage() {
-  // Fetch users on the server
   const users = await getUsers();
-
-  // Pass the fetched users to a client component
   return <LoginClient users={users} />;
 }

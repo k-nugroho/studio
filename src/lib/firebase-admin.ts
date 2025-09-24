@@ -2,28 +2,27 @@
 import admin from 'firebase-admin';
 
 // Ensure you have the necessary environment variables set.
+// In a real production environment, these would be securely managed.
 const serviceAccount: admin.ServiceAccount = {
-  projectId: process.env.FIREBASE_PROJECT_ID,
-  clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-  privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'studio-6969855102-d1148',
+  clientEmail: process.env.FIREBASE_CLIENT_EMAIL || 'firebase-adminsdk-3yqg1@studio-6969855102-d1148.iam.gserviceaccount.com',
+  privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
 };
 
-if (!admin.apps.length) {
+const hasServiceAccount = serviceAccount.projectId && serviceAccount.clientEmail && serviceAccount.privateKey;
+
+if (!admin.apps.length && hasServiceAccount) {
   try {
-    // Only initialize if all required variables are present
-    if (serviceAccount.projectId && serviceAccount.clientEmail && serviceAccount.privateKey) {
-        admin.initializeApp({
-            credential: admin.credential.cert(serviceAccount),
-        });
-    } else {
-        console.warn("Firebase Admin SDK not initialized. Missing environment variables.");
-    }
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount),
+    });
   } catch (error: any) {
     console.error('Firebase admin initialization error:', error.message);
   }
+} else if (!admin.apps.length) {
+    console.warn("Firebase Admin SDK not initialized. Missing or incomplete service account credentials in environment variables.");
 }
 
-// Check if the app was initialized before trying to get firestore
 const adminDb = admin.apps.length ? admin.firestore() : null;
 
-export { adminDb };
+export { adminDb, admin };
