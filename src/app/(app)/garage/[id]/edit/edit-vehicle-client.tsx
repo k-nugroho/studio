@@ -102,7 +102,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
         });
         return;
     }
-
+    setIsUploading(true);
     try {
       const storageRef = ref(storage, `user-content/${user.uid}/vehicle-photos/${vehicleId}/${Date.now()}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
@@ -124,6 +124,8 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
         description: "There was a problem uploading your image.",
       });
       throw error;
+    } finally {
+        setIsUploading(false);
     }
   };
 
@@ -150,6 +152,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
       description: "Your vehicle's details have been saved.",
     });
     router.push(`/garage/${vehicleId}`);
+    router.refresh();
   }
 
   return (
@@ -472,3 +475,5 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
     </div>
   )
 }
+
+    
