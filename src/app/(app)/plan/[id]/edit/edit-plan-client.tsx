@@ -5,15 +5,14 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
-import { savedRoutes, vehicles } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as VehicleIcon } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as VehicleIcon, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import type { SavedRoute } from '@/lib/types';
+import type { SavedRoute, Vehicle } from '@/lib/types';
 import MapView from '@/components/plan/map-view';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -24,6 +23,10 @@ import { DragDropContext, Droppable, Draggable, type DropResult } from 'react-be
 import { Wrapper } from "@googlemaps/react-wrapper";
 import AutocompleteInput from '@/components/plan/autocomplete-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/use-auth.tsx';
+import { db } from '@/lib/firebase';
+import { doc, getDoc, updateDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Plan name must be at least 3 characters.'),
@@ -35,21 +38,49 @@ const formSchema = z.object({
 });
 
 function EditPlanForm({ routeId }: { routeId: string}) {
-  const route = savedRoutes.find(r => r.id === routeId);
+  const [route, setRoute] = useState<SavedRoute | null>(null);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: route?.name,
-      description: route?.description,
-      waypoints: route?.mapPoints.split(',').map(p => ({ value: p.trim() })) || [{ value: '' }, {value: ''}],
-      plannedDate: route?.plannedDate ? new Date(route.plannedDate) : undefined,
-      hasReminder: route?.hasReminder || false,
-      vehicleId: route?.vehicleId,
+      waypoints: [{ value: '' }, {value: ''}],
+      hasReminder: false,
     },
   });
+
+  useEffect(() => {
+    if (!routeId) return;
+    setIsLoading(true);
+    getDoc(doc(db, "savedRoutes", routeId)).then(docSnap => {
+        if (docSnap.exists()) {
+            const routeData = docSnap.data() as SavedRoute;
+            setRoute(routeData);
+            form.reset({
+                name: routeData.name,
+                description: routeData.description,
+                waypoints: routeData.mapPoints.split(',').map(p => ({ value: p.trim() })),
+                plannedDate: routeData.plannedDate ? new Date(routeData.plannedDate) : undefined,
+                hasReminder: routeData.hasReminder || false,
+                vehicleId: routeData.vehicleId,
+            });
+        }
+        setIsLoading(false);
+    })
+  }, [routeId, form]);
+
+  useEffect(() => {
+      if (!user) return;
+      const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+          setVehicles(snapshot.docs.map(v => ({ id: v.id, ...v.data() } as Vehicle)));
+      });
+      return () => unsubscribe();
+  }, [user]);
 
   const { fields, append, remove, move } = useFieldArray({
     control: form.control,
@@ -61,31 +92,37 @@ function EditPlanForm({ routeId }: { routeId: string}) {
     .map(w => w.value)
     .filter(Boolean);
 
+  if (isLoading) {
+      return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+  
   if (!route) {
     notFound();
   }
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const routeIndex = savedRoutes.findIndex(r => r.id === routeId);
-    if (routeIndex !== -1) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const routeRef = doc(db, "savedRoutes", routeId);
+    try {
         const mapPoints = values.waypoints.map(w => w.value).join(', ');
-        savedRoutes[routeIndex] = {
-            ...savedRoutes[routeIndex],
+        await updateDoc(routeRef, {
             name: values.name,
             description: values.description,
             mapPoints: mapPoints,
             plannedDate: values.plannedDate?.toISOString(),
             hasReminder: values.hasReminder,
             vehicleId: values.vehicleId,
-        };
+        });
+
+        toast({
+            title: "Plan Updated",
+            description: "Your route has been successfully saved.",
+        });
+
+        router.push(`/plan/${routeId}`);
+    } catch (error) {
+        console.error("Error updating route: ", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not update the route."});
     }
-
-    toast({
-        title: "Plan Updated",
-        description: "Your route has been successfully saved.",
-    });
-
-    router.push(`/plan/${routeId}`);
   }
 
   const onDragEnd = (result: DropResult) => {

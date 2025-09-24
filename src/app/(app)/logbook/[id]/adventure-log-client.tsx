@@ -12,7 +12,7 @@ import type { AdventurePost, User, SavedRoute } from "@/lib/types";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot, doc, getDoc } from "firebase/firestore";
+import { collection, query, where, onSnapshot, doc, getDoc, getDocs } from "firebase/firestore";
 import Link from "next/link";
 
 export function AdventureLogClient({ log }: { log: AdventurePost }) {
@@ -21,14 +21,11 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
   const [isLoading, setIsLoading] = useState(true);
 
   // Example: Associated route might be stored in the adventure log, or derived.
-  // For this mock, let's assume there's a related routeId if it exists.
   const routeId = log.id ? `route-${log.id.split('-')[1]}` : null;
   const waypoints = route ? route.mapPoints.split(',').map(p => p.trim()) : [];
 
   useEffect(() => {
     let unsubRoute: () => void = () => {};
-    let unsubUsers: () => void = () => {};
-    
     setIsLoading(true);
 
     if (routeId) {
@@ -38,15 +35,6 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
         }
       });
     }
-
-    // Mock contributors for now, as we don't have this data structure
-    const fetchMockContributors = async () => {
-        const q = query(collection(db, "users"), where('uid', 'in', ['user-2', 'user-3']));
-        const snapshot = await getDocs(q);
-        setContributors(snapshot.docs.map(d => d.data() as User));
-    };
-    
-    fetchMockContributors();
 
     const timer = setTimeout(() => setIsLoading(false), 300);
 

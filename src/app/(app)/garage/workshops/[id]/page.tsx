@@ -2,7 +2,6 @@
 
 'use client';
 
-import { maintenanceItems, vehicles } from "@/lib/data";
 import type { Workshop, Maintenance, Vehicle } from "@/lib/types";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,7 +14,7 @@ import Link from "next/link";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { db } from "@/lib/firebase";
-import { doc, onSnapshot, deleteDoc } from "firebase/firestore";
+import { doc, onSnapshot, deleteDoc, collection, query, where } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -33,6 +32,8 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
     const router = useRouter();
     const { toast } = useToast();
     const [workshop, setWorkshop] = useState<Workshop | null>(null);
+    const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>([]);
+    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -41,7 +42,7 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
             return;
         }
         const docRef = doc(db, "workshops", workshopId);
-        const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        const unsubscribeWorkshop = onSnapshot(docRef, (docSnap) => {
             if (docSnap.exists()) {
                 setWorkshop({ id: docSnap.id, ...docSnap.data() } as Workshop);
             } else {
@@ -53,12 +54,25 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
             setIsLoading(false);
         });
 
-        return () => unsubscribe();
-    }, [workshopId]);
+        const qMaint = query(collection(db, "maintenanceItems"), where("workshopId", "==", workshopId), where("status", "==", "Done"));
+        const unsubscribeMaint = onSnapshot(qMaint, (snapshot) => {
+            const items = snapshot.docs.map(doc => doc.data() as Maintenance);
+            items.sort((a,b) => (b.completionDate ? new Date(b.completionDate) : new Date(0)).getTime() - (a.completionDate ? new Date(a.completionDate) : new Date(0)).getTime());
+            setMaintenanceItems(items);
+        });
+        
+        // This could be optimized if we store ownerId on workshops too
+        const qVehicles = query(collection(db, "vehicles"));
+        const unsubscribeVehicles = onSnapshot(qVehicles, (snapshot) => {
+            setVehicles(snapshot.docs.map(doc => doc.data() as Vehicle));
+        });
 
-    const relatedMaintenance = workshop ? maintenanceItems.filter(
-        (m) => m.workshopId === workshop.id && m.status === 'Done'
-    ).sort((a,b) => (b.completionDate ? new Date(b.completionDate) : new Date(0)).getTime() - (a.completionDate ? new Date(a.completionDate) : new Date(0)).getTime()) : [];
+        return () => {
+            unsubscribeWorkshop();
+            unsubscribeMaint();
+            unsubscribeVehicles();
+        };
+    }, [workshopId]);
 
     const handleWhatsAppClick = (number: string) => {
         if (number) {
@@ -203,12 +217,12 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
                             <CardTitle className="flex items-center gap-2">
                                 <History className="w-5 h-5" /> Service History
                             </CardTitle>
-                            <CardDescription>You've had {relatedMaintenance.length} services completed here.</CardDescription>
+                            <CardDescription>You've had {maintenanceItems.length} services completed here.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             {relatedMaintenance.length > 0 ? (
+                             {maintenanceItems.length > 0 ? (
                                 <div className="space-y-4">
-                                    {relatedMaintenance.map(item => {
+                                    {maintenanceItems.map(item => {
                                         const vehicle = getVehicleById(item.vehicleId);
                                         return (
                                         <div key={item.id} className="p-3 border rounded-lg">

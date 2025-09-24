@@ -28,7 +28,11 @@ export default function LogbookPage() {
     const q = query(collection(db, "adventurePosts"), where("author.uid", "==", user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const userPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost))
-            .sort((a, b) => new Date(b.createdAt as string).getTime() - new Date(a.createdAt as string).getTime());
+            .sort((a, b) => {
+                const dateA = a.createdAt ? (a.createdAt as any).toDate() : new Date(0);
+                const dateB = b.createdAt ? (b.createdAt as any).toDate() : new Date(0);
+                return dateB.getTime() - dateA.getTime();
+            });
         setPosts(userPosts);
         setIsLoading(false);
     });

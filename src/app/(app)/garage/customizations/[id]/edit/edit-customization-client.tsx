@@ -41,7 +41,7 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc, collection, onSnapshot, query, where } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
@@ -82,7 +82,7 @@ export default function EditCustomizationClient({ customization }: { customizati
     defaultValues: {
       name: customization?.name || '',
       type: customization?.type || 'accessory',
-      installedAt: customization ? new Date(customization.installedAt) : new Date(),
+      // installedAt: customization ? new Date(customization.installedAt) : new Date(),
       price: customization?.price || 0,
       storeName: customization?.storeName || '',
       buyURL: customization?.buyURL || '',
@@ -385,7 +385,3 @@ export default function EditCustomizationClient({ customization }: { customizati
     </div>
   )
 }
-
-    
-
-    

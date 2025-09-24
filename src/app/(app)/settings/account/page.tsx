@@ -15,11 +15,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft } from "lucide-react"
-import { users } from '@/lib/data';
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth.tsx';
+import { useEffect, useState } from 'react';
 
 const formSchema = z.object({
   email: z.string().email('Invalid email address.'),
@@ -33,23 +34,41 @@ const formSchema = z.object({
 export default function AccountSettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const user = users[0];
+  const { user, isLoading } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: user.email,
+      email: '',
       password: '',
       confirmPassword: '',
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  useEffect(() => {
+    if (user) {
+      form.reset({ email: user.email });
+    }
+  }, [user, form]);
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    // In a real app, you'd handle email/password updates here.
+    // This is a placeholder for the UI.
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
     toast({
       title: "Account Updated",
       description: "Your account settings have been saved.",
     });
+    
+    setIsSubmitting(false);
     router.push(`/settings`);
+  }
+  
+  if (isLoading || !user) {
+      return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin"/></div>
   }
 
   return (
@@ -116,7 +135,10 @@ export default function AccountSettingsPage() {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin"/>}
+                            Save Changes
+                        </Button>
                     </div>
                 </form>
                 </Form>

@@ -7,22 +7,31 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Play, Pause, Square, Compass, Route } from "lucide-react"
 import MapView from "@/components/plan/map-view"
-import { savedRoutes } from "@/lib/data"
 import type { SavedRoute } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 function RidePageClient() {
     const [isRiding, setIsRiding] = useState(false);
     const [isPaused, setIsPaused] = useState(true);
     const [activeRoute, setActiveRoute] = useState<SavedRoute | null>(null);
+    const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
 
     const searchParams = useSearchParams();
     const routeIdFromQuery = searchParams.get('routeId');
 
     useEffect(() => {
-        if (routeIdFromQuery) {
+        const unsubscribe = onSnapshot(collection(db, 'savedRoutes'), snapshot => {
+            setSavedRoutes(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavedRoute)));
+        });
+        return () => unsubscribe();
+    }, []);
+
+    useEffect(() => {
+        if (routeIdFromQuery && savedRoutes.length > 0) {
             const route = savedRoutes.find(r => r.id === routeIdFromQuery);
             if (route) {
                 setActiveRoute(route);
@@ -30,7 +39,7 @@ function RidePageClient() {
                 setIsPaused(false);
             }
         }
-    }, [routeIdFromQuery]);
+    }, [routeIdFromQuery, savedRoutes]);
 
     const waypoints = activeRoute ? activeRoute.mapPoints.split(',').map(p => p.trim()) : [];
     
