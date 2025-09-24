@@ -1,35 +1,37 @@
 
 
+'use client';
+
 import { adminDb } from "@/lib/firebase-admin";
 import type { Vehicle, User } from "@/lib/types";
 import GarageClient from "../garage-client";
 import { vehicles as mockVehicles, users as mockUsers } from "@/lib/data";
+import { useEffect, useState } from "react";
 
 // This is now a Server Component
-export default async function VehiclesPage() {
-  let initialVehicles: Vehicle[] = [];
-  const currentUser = mockUsers[0]; // The first user is the logged in one
+export default function VehiclesPage() {
+  const [initialVehicles, setInitialVehicles] = useState<Vehicle[]>(mockVehicles);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-  // Try fetching from Firestore, but fall back to mock data on error
-  // This approach ensures the page loads fast even if Firestore is slow or down.
-  try {
-    // Only attempt to fetch from Firestore if adminDb was successfully initialized.
-    if (adminDb) {
-      const vehiclesSnapshot = await adminDb.collection("vehicles").orderBy("createdAt", "desc").get();
-      if (!vehiclesSnapshot.empty) {
-        initialVehicles = vehiclesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
-      } else {
-        // If the collection is empty, use mock data as a starting point.
-        initialVehicles = mockVehicles;
-      }
+  useEffect(() => {
+    const userJson = localStorage.getItem('currentUser');
+    if (userJson) {
+        setCurrentUser(JSON.parse(userJson));
     } else {
-        // If adminDb is null, it means initialization failed. Use mock data.
-        console.log("Firebase Admin not configured, falling back to mock data for vehicles.");
-        initialVehicles = mockVehicles;
+        setCurrentUser(mockUsers[0]);
     }
-  } catch (error) {
-    console.error("Failed to fetch vehicles from Firestore, falling back to mock data:", error);
-    initialVehicles = mockVehicles;
+    
+    // In a real app with server-side fetching, we'd pass this from a server component.
+    // For this mock, we just use the static data.
+    setInitialVehicles(mockVehicles);
+  }, []);
+
+  if (!currentUser) {
+    return (
+        <div className="flex justify-center items-center h-64">
+            <p>Loading user data...</p>
+        </div>
+    );
   }
 
   // Pass the server-fetched (or mock) data to the client component as a prop
