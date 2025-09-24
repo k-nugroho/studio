@@ -28,15 +28,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { vehicles } from '@/lib/data';
 import type { Vehicle } from '@/lib/types';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
-import { storage } from '@/lib/firebase';
+import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { doc, updateDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
@@ -50,7 +50,7 @@ const formSchema = z.object({
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
   fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
-  photoURL: z.string().url('Must be a valid URL'),
+  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   manufacturedDate: z.date().optional(),
   purchasedDate: z.date().optional(),
   engine: z.string().optional(),
@@ -58,16 +58,15 @@ const formSchema = z.object({
   fuelConsumption: z.coerce.number().optional(),
 });
 
-export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) {
-  const initialVehicle = vehicles.find(b => b.id === vehicleId);
+export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const [vehicle] = useState<Vehicle | undefined>(initialVehicle);
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(initialVehicle?.photoURL || null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [newImage, setNewImage] = useState<string | null>(vehicle?.photoURL || null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -104,7 +103,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
     }
     setIsUploading(true);
     try {
-      const storageRef = ref(storage, `user-content/${user.uid}/vehicle-photos/${vehicleId}/${Date.now()}`);
+      const storageRef = ref(storage, `user-content/${user.uid}/vehicle-photos/${vehicle.id}/${Date.now()}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
       
@@ -129,37 +128,50 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
     }
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const updatedVehicleData = {
-      ...vehicle!,
-      ...values,
-      photoURL: newImage || vehicle?.photoURL,
-      manufacturedDate: values.manufacturedDate?.toISOString(),
-      purchasedDate: values.purchasedDate?.toISOString(),
-      specs: {
-        engine: values.engine || '',
-        avgSpeed: values.avgSpeed || 0,
-        fuelConsumption: values.fuelConsumption || 0,
-      }
-    };
-    const vehicleIndex = vehicles.findIndex(b => b.id === vehicleId);
-    if (vehicleIndex !== -1) {
-        vehicles[vehicleIndex] = updatedVehicleData;
-    }
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSaving(true);
+    const vehicleRef = doc(db, 'vehicles', vehicle.id);
 
-    toast({
-      title: "Vehicle Updated",
-      description: "Your vehicle's details have been saved.",
-    });
-    router.push(`/garage/${vehicleId}`);
-    router.refresh();
+    try {
+        const updatedVehicleData = {
+          ...values,
+          photoURL: newImage || vehicle.photoURL,
+          manufacturedDate: values.manufacturedDate?.toISOString(),
+          purchasedDate: values.purchasedDate?.toISOString(),
+          specs: {
+            engine: values.engine || '',
+            avgSpeed: values.avgSpeed || 0,
+            fuelConsumption: values.fuelConsumption || 0,
+          }
+        };
+
+        // Remove the fields that are not part of the main vehicle document structure in this form
+        const { engine, avgSpeed, fuelConsumption, ...mainData } = updatedVehicleData;
+
+        await updateDoc(vehicleRef, mainData);
+
+        toast({
+          title: "Vehicle Updated",
+          description: "Your vehicle's details have been saved.",
+        });
+        router.push(`/garage/${vehicle.id}`);
+    } catch (error) {
+        console.error("Error updating vehicle:", error);
+        toast({
+            variant: "destructive",
+            title: "Update Failed",
+            description: "There was a problem saving your vehicle's details.",
+        });
+    } finally {
+        setIsSaving(false);
+    }
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicleId}`}>
+                <Link href={`/garage/${vehicle.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
@@ -194,7 +206,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
                         </div>
                          <Dialog open={open} onOpenChange={setOpen}>
                             <DialogTrigger asChild>
-                                <Button variant="outline" disabled={!storage}>
+                                <Button type="button" variant="outline" disabled={!storage}>
                                     <Upload className="w-4 h-4 mr-2" />
                                     Upload New Image
                                 </Button>
@@ -467,7 +479,10 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit" disabled={isSaving}>
+                            {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Save Changes
+                        </Button>
                     </div>
                 </form>
                 </Form>
