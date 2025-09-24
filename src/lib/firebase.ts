@@ -24,7 +24,7 @@ if (firebaseConfig.storageBucket) {
     storage = getStorage(app);
 } else {
     console.warn(
-        "Firebase Storage not initialized. Missing 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' environment variable."
+        "Firebase Storage not initialized. Missing 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET' environment variable. Image upload features will be disabled."
     );
 }
 

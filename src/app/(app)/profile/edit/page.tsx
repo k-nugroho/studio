@@ -71,12 +71,17 @@ export default function EditProfilePage() {
 
   const handleAvatarUpload = async (imageDataUrl: string) => {
     if (!user) return;
+    if (!storage) {
+        toast({
+            variant: "destructive",
+            title: "Storage Not Configured",
+            description: "Firebase Storage is not properly configured. Please check your environment variables.",
+        });
+        return;
+    }
     setIsUploading(true);
 
     try {
-      if (!storage) {
-          throw new Error("Firebase Storage is not initialized.");
-      }
       const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
@@ -189,7 +194,7 @@ export default function EditProfilePage() {
                             </Avatar>
                              <Dialog open={open} onOpenChange={setOpen}>
                                 <DialogTrigger asChild>
-                                    <Button size="icon" className="absolute bottom-4 right-0 rounded-full">
+                                    <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
                                         <Upload className="w-4 h-4" />
                                     </Button>
                                 </DialogTrigger>
