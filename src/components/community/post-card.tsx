@@ -77,9 +77,6 @@ export default function PostCard({ post }: PostCardProps) {
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm">{post.commentCount}</span>
       </Button>
-      <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={handleFeatureNotImplemented}>
-        <Share2 className="w-5 h-5" />
-      </Button>
     </div>
   );
 
@@ -95,11 +92,6 @@ export default function PostCard({ post }: PostCardProps) {
             <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
                 <MessageCircle className="w-5 h-5" />
                 <span className="text-sm">{post.commentCount}</span>
-            </Button>
-        </LoginPromptDialog>
-        <LoginPromptDialog>
-            <Button variant="ghost" size="sm" className="text-muted-foreground">
-                <Share2 className="w-5 h-5" />
             </Button>
         </LoginPromptDialog>
     </div>

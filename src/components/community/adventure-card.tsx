@@ -65,13 +65,6 @@ export default function AdventureCard({ post }: AdventureCardProps) {
   };
 
 
-  const handleFeatureNotImplemented = () => {
-    toast({
-      title: "Coming Soon!",
-      description: "This feature is under construction.",
-    });
-  };
-
   const actionButtons = (
     <div className="flex items-center gap-4">
       <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleLike} disabled={isLiking}>
@@ -81,9 +74,6 @@ export default function AdventureCard({ post }: AdventureCardProps) {
       <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={() => setShowCommentInput(!showCommentInput)}>
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm">{post.commentCount}</span>
-      </Button>
-      <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={handleFeatureNotImplemented}>
-        <Share2 className="w-5 h-5" />
       </Button>
     </div>
   );
@@ -100,11 +90,6 @@ export default function AdventureCard({ post }: AdventureCardProps) {
         <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
           <MessageCircle className="w-5 h-5" />
           <span className="text-sm">{post.commentCount}</span>
-        </Button>
-      </LoginPromptDialog>
-      <LoginPromptDialog>
-        <Button variant="ghost" size="sm" className="text-muted-foreground">
-          <Share2 className="w-5 h-5" />
         </Button>
       </LoginPromptDialog>
     </div>
@@ -136,12 +121,13 @@ export default function AdventureCard({ post }: AdventureCardProps) {
         </CardHeader>
         {post.mediaURL && (
             <CardContent className="p-0 pl-16 pr-4">
-                <div className="aspect-video relative rounded-lg border overflow-hidden">
+                <div className="relative rounded-lg border overflow-hidden">
                 <Image
                     src={post.mediaURL}
                     alt={post.caption}
-                    fill
-                    className="object-cover"
+                    width={500}
+                    height={500}
+                    className="object-contain w-full h-auto"
                     data-ai-hint={postImageHint}
                 />
                 </div>
