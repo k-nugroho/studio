@@ -6,13 +6,13 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
-  "projectId": "studio-6969855102-d1148",
-  "appId": "1:688852921492:web:9d2addabc175f1aeaa5881",
-  "apiKey": "AIzaSyCDSOyIPTeW8KOYWVqtT6kNLMVlCagPBwE",
-  "authDomain": "studio-6969855102-d1148.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "688852921492",
-  "storageBucket": "studio-6969855102-d1148.appspot.com"
+  apiKey: "AIzaSyCDSOyIPTeW8KOYWVqtT6kNLMVlCagPBwE",
+  authDomain: "studio-6969855102-d1148.firebaseapp.com",
+  databaseURL: "https://studio-6969855102-d1148-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "studio-6969855102-d1148",
+  storageBucket: "studio-6969855102-d1148.firebasestorage.app",
+  messagingSenderId: "688852921492",
+  appId: "1:688852921492:web:c3acc247a3216d12aa5881"
 };
 
 
