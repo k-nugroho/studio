@@ -5,7 +5,7 @@ import Image from 'next/image';
 import type { AdventurePost } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Heart, MessageCircle, Share2, MapPin } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
@@ -33,7 +33,7 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                     <div>
                         <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
                         {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
-                        {post.createdAt && <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>}
+                        {typeof post.createdAt === 'string' && post.createdAt && <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>}
                     </div>
                 </div>
                 <p className="text-sm">{post.caption}</p>
@@ -66,7 +66,7 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                 </div>
             </CardContent>
         )}
-        <CardFooter className="flex flex-col items-start gap-4 p-4 pl-16">
+        <CardContent className="flex flex-col items-start gap-4 p-4 pl-16">
             <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-4">
                     <LoginPromptDialog>
@@ -88,7 +88,7 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                     </LoginPromptDialog>
                 </div>
             </div>
-        </CardFooter>
+        </CardContent>
       </Card>
     </div>
   );

@@ -4,7 +4,7 @@
 import type { AdventurePost } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader } from '@/components/ui/card';
 import { Heart, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import FormattedDate from '../FormattedDate';
@@ -30,7 +30,7 @@ export default function PostCard({ post }: PostCardProps) {
                         <div>
                             <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
                             {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
-                            <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>
+                            {typeof post.createdAt === 'string' && post.createdAt && <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>}
                         </div>
                         <LoginPromptDialog>
                              <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
@@ -41,7 +41,7 @@ export default function PostCard({ post }: PostCardProps) {
                      <p className="text-sm">{post.caption}</p>
                 </div>
             </CardHeader>
-             <CardFooter className="flex flex-col items-start gap-4 p-4 pl-16">
+             <CardHeader className="flex flex-col items-start gap-4 p-4 pt-0 pl-16">
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-4">
                         <LoginPromptDialog>
@@ -63,7 +63,7 @@ export default function PostCard({ post }: PostCardProps) {
                         </LoginPromptDialog>
                     </div>
                 </div>
-            </CardFooter>
+            </CardHeader>
         </Card>
     </div>
   );
