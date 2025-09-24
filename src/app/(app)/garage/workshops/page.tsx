@@ -1,7 +1,8 @@
 
 'use client';
 
-import { workshops as initialWorkshops } from "@/lib/data";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import type { Workshop } from "@/lib/types";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -19,9 +20,21 @@ export default function WorkshopsPage() {
     const router = useRouter();
 
     useEffect(() => {
-        // Simulate fetching data
-        setWorkshopList(initialWorkshops);
-        setIsLoading(false);
+        if (!db) {
+            setIsLoading(false);
+            return;
+        }
+        const q = query(collection(db, "workshops"), orderBy("name"));
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const workshopsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Workshop));
+            setWorkshopList(workshopsData);
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching workshops: ", error);
+            setIsLoading(false);
+        });
+
+        return () => unsubscribe();
     }, []);
 
     return (
@@ -93,5 +106,3 @@ export default function WorkshopsPage() {
         </div>
     )
 }
-
-    

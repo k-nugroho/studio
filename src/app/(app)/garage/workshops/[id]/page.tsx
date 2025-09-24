@@ -1,35 +1,99 @@
 
 'use client';
 
-import { workshops, maintenanceItems, vehicles } from "@/lib/data";
+import { maintenanceItems, vehicles } from "@/lib/data";
 import type { Workshop, Maintenance, Vehicle } from "@/lib/types";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Trash2, User, MapPin, ThumbsUp, ThumbsDown, History, CheckCircle2, Bike } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, User, MapPin, ThumbsUp, ThumbsDown, History, CheckCircle2, Bike, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
+import { db } from "@/lib/firebase";
+import { doc, onSnapshot, deleteDoc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
-function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
+function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
     const router = useRouter();
-    const [workshop] = useState(workshopData);
+    const { toast } = useToast();
+    const [workshop, setWorkshop] = useState<Workshop | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const relatedMaintenance = maintenanceItems.filter(
+    useEffect(() => {
+        if (!db) {
+            setIsLoading(false);
+            return;
+        }
+        const docRef = doc(db, "workshops", workshopId);
+        const unsubscribe = onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                setWorkshop({ id: docSnap.id, ...docSnap.data() } as Workshop);
+            } else {
+                setWorkshop(null);
+            }
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching workshop:", error);
+            setIsLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [workshopId]);
+
+    const relatedMaintenance = workshop ? maintenanceItems.filter(
         (m) => m.workshopId === workshop.id && m.status === 'Done'
-    ).sort((a,b) => (b.completionDate ? new Date(b.completionDate) : new Date(0)).getTime() - (a.completionDate ? new Date(a.completionDate) : new Date(0)).getTime());
+    ).sort((a,b) => (b.completionDate ? new Date(b.completionDate) : new Date(0)).getTime() - (a.completionDate ? new Date(a.completionDate) : new Date(0)).getTime()) : [];
 
     const handleWhatsAppClick = (number: string) => {
         if (number) {
             window.open(`https://wa.me/${number}`, '_blank');
         }
     };
+
+    const handleDelete = async () => {
+        if (!db || !workshop) return;
+        try {
+            await deleteDoc(doc(db, "workshops", workshop.id));
+            toast({
+                title: "Workshop Deleted",
+                description: `${workshop.name} has been removed from your list.`,
+            });
+            router.push("/garage/workshops");
+        } catch (error) {
+            console.error("Error deleting workshop:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not delete the workshop. Please try again.",
+            });
+        }
+    };
     
     const getVehicleById = (vehicleId: string): Vehicle | undefined => {
         return vehicles.find(v => v.id === vehicleId);
+    }
+    
+    if (isLoading) {
+        return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+    }
+
+    if (!workshop) {
+        notFound();
     }
     
     const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(workshop.address)}`;
@@ -53,9 +117,27 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
                           <Pencil className="w-4 h-4 mr-2" /> Edit
                         </Link>
                     </Button>
-                     <Button variant="destructive" className="flex-1">
-                        <Trash2 className="w-4 h-4 mr-2" /> Delete
-                    </Button>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="destructive" className="flex-1">
+                                <Trash2 className="w-4 h-4 mr-2" /> Delete
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This will permanently delete {workshop.name}. This action cannot be undone.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDelete}>
+                                Delete
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             </div>
 
@@ -179,11 +261,5 @@ function WorkshopDetailClient({ workshopData }: { workshopData: Workshop }) {
 
 export default function WorkshopDetailPage({ params }: { params: { id: string } }) {
   const resolvedParams = React.use(params);
-  const workshop = workshops.find(w => w.id === resolvedParams.id);
-
-  if (!workshop) {
-    notFound();
-  }
-
-  return <WorkshopDetailClient workshopData={workshop} />;
+  return <WorkshopDetailClient workshopId={resolvedParams.id} />;
 }

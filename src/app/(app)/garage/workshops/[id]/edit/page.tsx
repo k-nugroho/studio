@@ -5,9 +5,8 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
-import { workshops } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Trash2, GripVertical, User, Upload, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, User, Upload, AlertCircle, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -17,11 +16,12 @@ import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Workshop } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
-import { storage } from '@/lib/firebase';
+import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
@@ -42,25 +42,39 @@ const formSchema = z.object({
   mechanics: z.array(mechanicSchema).optional(),
 });
 
-function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
+function EditWorkshopClient({ workshopId }: { workshopId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(workshop?.photoURL || null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [workshop, setWorkshop] = useState<Workshop | null>(null);
+  const [newImage, setNewImage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-        name: workshop?.name,
-        category: workshop?.category,
-        address: workshop?.address,
-        photoURL: workshop?.photoURL,
-        whatsapp: workshop?.whatsapp,
-        notes: workshop?.notes,
-        mechanics: workshop?.mechanics,
-    },
+    defaultValues: {},
   });
+
+  useEffect(() => {
+    if (!db) return;
+    const fetchWorkshop = async () => {
+        setIsLoading(true);
+        const docRef = doc(db, "workshops", workshopId);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            const data = docSnap.data() as Workshop;
+            setWorkshop(data);
+            form.reset(data);
+            setNewImage(data.photoURL);
+        } else {
+            notFound();
+        }
+        setIsLoading(false);
+    };
+    fetchWorkshop();
+  }, [workshopId, form]);
   
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -72,44 +86,59 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
         toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
+    setIsUploading(true);
     try {
-      const storageRef = ref(storage, `workshop-photos/${workshop.id}`);
+      const storageRef = ref(storage, `workshop-photos/${workshopId}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
       setNewImage(downloadURL);
       form.setValue('photoURL', downloadURL);
       setOpen(false);
-      toast({ title: "Image Uploaded" });
+      toast({ title: "Image Uploaded", description: "Image is ready. Save the form to apply." });
     } catch (error) {
       toast({ variant: "destructive", title: "Upload Failed" });
-      throw error;
+      console.error(error);
+    } finally {
+        setIsUploading(false);
     }
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const workshopIndex = workshops.findIndex(w => w.id === workshop.id);
-    if (workshopIndex !== -1) {
-        (workshops[workshopIndex] as Workshop) = {
-            ...workshops[workshopIndex],
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!db) return;
+    setIsSubmitting(true);
+    try {
+        await setDoc(doc(db, "workshops", workshopId), {
             ...values,
-            photoURL: newImage || workshop.photoURL,
-        };
+            photoURL: newImage || workshop?.photoURL,
+        }, { merge: true });
+
+        toast({
+            title: "Workshop Updated",
+            description: "The workshop details have been successfully saved.",
+        });
+
+        router.push(`/garage/workshops/${workshopId}`);
+    } catch(error) {
+        console.error("Error updating workshop:", error);
+        toast({ variant: "destructive", title: "Update failed", description: "Could not save changes."})
+    } finally {
+        setIsSubmitting(false);
     }
+  }
 
-    toast({
-        title: "Workshop Updated",
-        description: "The workshop details have been successfully saved.",
-    });
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
 
-    router.push(`/garage/workshops/${workshop.id}`);
-    router.refresh();
+  if (!workshop) {
+      notFound();
   }
 
   return (
     <div className="space-y-8">
       <div className="flex items-center gap-4">
         <Button variant="outline" size="icon" asChild>
-          <Link href={`/garage/workshops/${workshop.id}`}>
+          <Link href={`/garage/workshops/${workshopId}`}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -145,7 +174,7 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
                             </div>
                             <Dialog open={open} onOpenChange={setOpen}>
                                 <DialogTrigger asChild>
-                                    <Button variant="outline" disabled={!storage}>
+                                    <Button type="button" variant="outline" disabled={!storage}>
                                         <Upload className="w-4 h-4 mr-2" />
                                         Upload Image
                                     </Button>
@@ -323,7 +352,10 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
                 <Button type="button" variant="outline" onClick={() => router.back()}>
                     Cancel
                 </Button>
-                <Button type="submit">Save Changes</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    Save Changes
+                </Button>
             </div>
         </form>
       </Form>
@@ -333,11 +365,5 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
 
 export default function EditWorkshopPage({ params }: { params: { id: string } }) {
     const resolvedParams = React.use(params);
-    const workshop = workshops.find(w => w.id === resolvedParams.id);
-
-    if (!workshop) {
-        notFound();
-    }
-    
-    return <EditWorkshopClient workshop={workshop} />;
+    return <EditWorkshopClient workshopId={resolvedParams.id} />;
 }

@@ -5,9 +5,8 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { workshops } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Trash2, GripVertical, User, Upload, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, User, Upload, AlertCircle, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -15,13 +14,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { Workshop } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
-import { storage } from '@/lib/firebase';
+import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
@@ -36,7 +35,7 @@ const formSchema = z.object({
   name: z.string().min(3, 'Workshop name must be at least 3 characters.'),
   category: z.enum(['general', 'custom', 'official_dealer', 'paint']),
   address: z.string().min(10, 'Address must be at least 10 characters.'),
-  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  photoURL: z.string().url('A photo URL is required.').optional().or(z.literal('')),
   whatsapp: z.string().optional(),
   notes: z.string().optional(),
   mechanics: z.array(mechanicSchema).optional(),
@@ -47,6 +46,7 @@ export default function AddWorkshopPage() {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [newImage, setNewImage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -72,38 +72,55 @@ export default function AddWorkshopPage() {
         toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
-
+    setIsUploading(true);
     try {
-      const workshopId = `ws-${Date.now()}`;
+      const workshopId = `ws-img-${Date.now()}`;
       const storageRef = ref(storage, `workshop-photos/${workshopId}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
       setNewImage(downloadURL);
       form.setValue('photoURL', downloadURL);
       setOpen(false);
-      toast({ title: "Image Uploaded" });
+      toast({ title: "Image Uploaded", description: "Image is ready. Save the form to finish." });
     } catch (error) {
       toast({ variant: "destructive", title: "Upload Failed" });
-      throw error;
+      console.error(error);
+    } finally {
+        setIsUploading(false);
     }
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const newWorkshop: Workshop = {
-        id: `ws-${Date.now()}`,
-        geo: { lat: 0, lng: 0 }, // Placeholder
-        ...values,
-        photoURL: newImage || `https://picsum.photos/seed/ws-${Date.now()}/600/400`,
-    };
-    workshops.unshift(newWorkshop);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    if (!db) {
+        toast({ variant: "destructive", title: "Database Error", description: "Firestore is not connected." });
+        setIsSubmitting(false);
+        return;
+    }
+    
+    const photo = newImage || `https://picsum.photos/seed/ws-${Date.now()}/600/400`;
 
-    toast({
-        title: "Workshop Added",
-        description: "The new workshop has been saved.",
-    });
-
-    router.push(`/garage/workshops`);
-    router.refresh();
+    try {
+        await addDoc(collection(db, "workshops"), {
+            ...values,
+            photoURL: photo,
+            createdAt: serverTimestamp(),
+        });
+        toast({
+            title: "Workshop Added",
+            description: "The new workshop has been saved.",
+        });
+        router.push(`/garage/workshops`);
+    } catch(error) {
+        console.error("Error adding workshop: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not save the workshop. Please try again.",
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -146,7 +163,7 @@ export default function AddWorkshopPage() {
                             </div>
                             <Dialog open={open} onOpenChange={setOpen}>
                                 <DialogTrigger asChild>
-                                    <Button variant="outline" disabled={!storage}>
+                                    <Button type="button" variant="outline" disabled={!storage}>
                                         <Upload className="w-4 h-4 mr-2" />
                                         Upload Image
                                     </Button>
@@ -213,7 +230,7 @@ export default function AddWorkshopPage() {
                                 name="whatsapp"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>WhatsApp Number</FormLabel>
+                                        <FormLabel>WhatsApp Number (Optional)</FormLabel>
                                         <FormControl><Input placeholder="e.g., 628123456789" {...field} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -225,7 +242,7 @@ export default function AddWorkshopPage() {
                             name="notes"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Notes</FormLabel>
+                                    <FormLabel>Notes (Optional)</FormLabel>
                                     <FormControl><Textarea placeholder="Any additional notes about this workshop..." {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -324,7 +341,10 @@ export default function AddWorkshopPage() {
                 <Button type="button" variant="outline" onClick={() => router.back()}>
                     Cancel
                 </Button>
-                <Button type="submit">Save Workshop</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                    Save Workshop
+                </Button>
             </div>
         </form>
       </Form>
