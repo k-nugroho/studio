@@ -20,7 +20,7 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
   const { toast } = useToast();
   const [route, setRoute] = useState(initialRoute);
 
-  const waypoints = route.mapPoints.split(',').map(p => p.trim());
+  const waypoints = route.mapPoints ? route.mapPoints.split(',').map(p => p.trim()) : [];
 
   const generateGoogleMapsUrl = (waypoints: string[]) => {
     if (waypoints.length < 2) return '#';
