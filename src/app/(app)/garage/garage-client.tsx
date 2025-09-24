@@ -6,13 +6,15 @@ import Image from "next/image"
 import type { Vehicle, User } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
-import { Settings, Wrench, CircleAlert, Plus } from "lucide-react";
+import { Settings, Wrench, CircleAlert, Plus, Loader2 } from "lucide-react";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import AddVehicleCard from "@/components/garage/add-vehicle-card";
+import { useAuth } from "@/hooks/use-auth.tsx";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 interface VehicleSummary {
   maintenanceCount: number;
@@ -20,19 +22,39 @@ interface VehicleSummary {
   urgentTodoCount: number;
 }
 
-export default function GarageClient({ userVehicles, currentUser }: { userVehicles: Vehicle[], currentUser: User }) {
+export default function GarageClient() {
+  const { user: currentUser, isLoading: isAuthLoading } = useAuth();
+  const [userVehicles, setUserVehicles] = useState<Vehicle[]>([]);
   const [summaries, setSummaries] = useState<Record<string, VehicleSummary>>({});
+  const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
 
   useEffect(() => {
-    if (!userVehicles.length || !currentUser.uid) return;
+    if (!currentUser) {
+      if (!isAuthLoading) {
+        setIsLoadingVehicles(false);
+      }
+      return;
+    }
+    
+    setIsLoadingVehicles(true);
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
+    const unsubVehicles = onSnapshot(q, (snapshot) => {
+      setUserVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+      setIsLoadingVehicles(false);
+    });
+    
+    return () => unsubVehicles();
+  }, [currentUser, isAuthLoading]);
+  
+  useEffect(() => {
+    if (!userVehicles.length || !currentUser?.uid) return;
 
     const vehicleIds = userVehicles.map(v => v.id);
+    if (vehicleIds.length === 0) return;
 
-    const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "in", vehicleIds));
-    const qCust = query(collection(db, "customizations"), where("vehicleId", "in", vehicleIds));
-    const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false));
-    
-    const unsubMaint = onSnapshot(qMaint, (snap) => {
+    const createUnsubscriber = (collectionName: string, field: keyof VehicleSummary) => {
+      const q = query(collection(db, collectionName), where("vehicleId", "in", vehicleIds));
+      return onSnapshot(q, (snap) => {
         const counts = snap.docs.reduce((acc, doc) => {
             const vehicleId = doc.data().vehicleId;
             acc[vehicleId] = (acc[vehicleId] || 0) + 1;
@@ -41,27 +63,17 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
         setSummaries(prev => {
             const newSummaries = { ...prev };
             vehicleIds.forEach(id => {
-                newSummaries[id] = { ...newSummaries[id], maintenanceCount: counts[id] || 0 };
+                newSummaries[id] = { ...newSummaries[id], [field]: counts[id] || 0 };
             });
             return newSummaries;
         });
-    });
+      });
+    }
 
-    const unsubCust = onSnapshot(qCust, (snap) => {
-        const counts = snap.docs.reduce((acc, doc) => {
-            const vehicleId = doc.data().vehicleId;
-            acc[vehicleId] = (acc[vehicleId] || 0) + 1;
-            return acc;
-        }, {} as Record<string, number>);
-         setSummaries(prev => {
-            const newSummaries = { ...prev };
-            vehicleIds.forEach(id => {
-                newSummaries[id] = { ...newSummaries[id], customizationCount: counts[id] || 0 };
-            });
-            return newSummaries;
-        });
-    });
+    const unsubMaint = createUnsubscriber("maintenanceItems", "maintenanceCount");
+    const unsubCust = createUnsubscriber("customizations", "customizationCount");
 
+    const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false), where("vehicleId", "in", vehicleIds));
     const unsubTodos = onSnapshot(qTodos, (snap) => {
        const counts = snap.docs.reduce((acc, doc) => {
             const vehicleId = doc.data().vehicleId;
@@ -85,8 +97,31 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
       unsubTodos();
     }
 
-  }, [userVehicles, currentUser.uid]);
+  }, [userVehicles, currentUser?.uid]);
   
+  if (isAuthLoading || isLoadingVehicles) {
+      return (
+          <div className="flex justify-center items-center h-64">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+      );
+  }
+
+  if (!currentUser) {
+    return (
+       <div className="space-y-8">
+         <div className="flex items-center justify-between">
+            <h1 className="text-3xl font-bold">My Vehicles</h1>
+         </div>
+          <Alert variant="destructive">
+            <CircleAlert className="h-4 w-4" />
+            <AlertTitle>Error Loading Vehicles</AlertTitle>
+            <AlertDescription>You must be logged in to view your vehicles.</AlertDescription>
+          </Alert>
+       </div>
+    )
+  }
+
   const placeholdersNeeded = Math.max(0, 2 - userVehicles.length);
 
   return (
@@ -131,15 +166,15 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
                   <div className="flex justify-around w-full text-xs text-muted-foreground">
                       <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
                           <Wrench className="w-4 h-4" />
-                          <span>{summary.maintenanceCount} Maintenance</span>
+                          <span>{summary.maintenanceCount || 0} Maintenance</span>
                       </Link>
                       <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
                           <Settings className="w-4 h-4" />
-                          <span>{summary.customizationCount} Customizations</span>
+                          <span>{summary.customizationCount || 0} Customizations</span>
                       </Link>
                       <Link href={`/garage/corner/todos?vehicleId=${currentVehicle.id}`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
                           <CircleAlert className="w-4 h-4" />
-                          <span>{summary.urgentTodoCount} Urgent Todos</span>
+                          <span>{summary.urgentTodoCount || 0} Urgent Todos</span>
                       </Link>
                   </div>
               </CardFooter>
