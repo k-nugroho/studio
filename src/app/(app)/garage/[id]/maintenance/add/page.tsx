@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import AddMaintenanceClient from './add-maintenance-client';
@@ -12,7 +13,8 @@ import { notFound } from 'next/navigation';
 export default function AddMaintenancePage({ params }: { params: { id: string } }) {
   const [isLoading, setIsLoading] = useState(true);
   const [vehicleExists, setVehicleExists] = useState(false);
-  const vehicleId = params.id;
+  const resolvedParams = React.use(params);
+  const vehicleId = resolvedParams.id;
   
   useEffect(() => {
     if (!vehicleId) {

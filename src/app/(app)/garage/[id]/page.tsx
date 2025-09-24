@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -70,4 +71,3 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
 
   return <VehicleDetailClient vehicle={vehicle} />;
 }
-
