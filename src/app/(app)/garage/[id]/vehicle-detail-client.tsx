@@ -97,35 +97,35 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-sm">
         <div>
             <p className="text-xs text-muted-foreground">Odometer</p>
-            <p className="font-semibold text-base md:text-lg">{vehicle.odometer.toLocaleString()} km</p>
+            <p className="font-semibold text-base">{vehicle.odometer.toLocaleString()} km</p>
         </div>
             <div>
             <p className="text-xs text-muted-foreground">Plate Number</p>
-            <p className="font-semibold text-base md:text-lg">{vehicle.plate}</p>
+            <p className="font-semibold text-base">{vehicle.plate}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Fuel Type</p>
-            <p className="font-semibold text-base md:text-lg">{vehicle.fuelType}</p>
+            <p className="font-semibold text-base">{vehicle.fuelType}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Engine</p>
-            <p className="font-semibold text-sm md:text-base truncate">{vehicle.specs?.engine || 'N/A'}</p>
+            <p className="font-semibold text-sm truncate">{vehicle.specs?.engine || 'N/A'}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">VIN</p>
-            <p className="font-semibold text-sm md:text-base truncate">{vehicle.vin || 'N/A'}</p>
+            <p className="font-semibold text-sm truncate">{vehicle.vin || 'N/A'}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Engine Number</p>
-            <p className="font-semibold text-sm md:text-base truncate">{vehicle.engineNumber || 'N/A'}</p>
+            <p className="font-semibold text-sm truncate">{vehicle.engineNumber || 'N/A'}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Manufactured</p>
-            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
+            <p className="font-semibold text-sm"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Purchased</p>
-            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.purchasedDate} /></p>
+            <p className="font-semibold text-sm"><FormattedDate dateString={vehicle.purchasedDate} /></p>
         </div>
     </div>
   );
@@ -159,10 +159,10 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </div>
             <CardContent className="p-4 md:p-6">
                 <div className="md:hidden">
-                    <Accordion type="single" collapsible>
-                        <AccordionItem value="item-1">
-                            <AccordionTrigger>
-                                <span className="text-base font-semibold">View Vehicle Details</span>
+                    <Accordion type="single" collapsible className="w-full">
+                        <AccordionItem value="item-1" className="border-b-0">
+                            <AccordionTrigger className="bg-muted hover:bg-muted/90 px-4 py-3 rounded-lg text-base font-semibold hover:no-underline">
+                                Vehicle Details
                             </AccordionTrigger>
                             <AccordionContent className="pt-4">
                                 <VehicleSpecs />
@@ -456,3 +456,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
+
+    
