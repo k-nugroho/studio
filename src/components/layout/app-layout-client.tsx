@@ -155,11 +155,10 @@ function MobileHeader() {
 
 function LayoutContainer({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
   
-  if (!user) {
-    // This state should ideally not be reached if layout.tsx redirects.
+  if (isLoading || !user) {
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />

@@ -22,30 +22,21 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUserState] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({ children, initialUser }: { children: ReactNode, initialUser: User | null }) {
+  const [user, setUserState] = useState<User | null>(initialUser);
+  const [isLoading, setIsLoading] = useState(!initialUser);
 
   useEffect(() => {
-    const uid = Cookies.get('currentUserUid');
-    if (!uid) {
-        setIsLoading(false);
-        return;
+    if (user) {
+        const docRef = doc(db, "users", user.uid);
+        const unsubscribe = onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            }
+        });
+        return () => unsubscribe();
     }
-    
-    const docRef = doc(db, "users", uid);
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
-        if (docSnap.exists()) {
-            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-        } else {
-            setUserState(null);
-            Cookies.remove('currentUserUid');
-        }
-        setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+  }, [user?.uid]);
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
