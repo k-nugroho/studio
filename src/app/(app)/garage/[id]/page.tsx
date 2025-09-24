@@ -13,7 +13,8 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const vehicleId = params.id;
+  const resolvedParams = React.use(params);
+  const vehicleId = resolvedParams.id;
 
   useEffect(() => {
     if (!vehicleId) {

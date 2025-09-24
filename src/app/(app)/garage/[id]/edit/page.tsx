@@ -8,5 +8,3 @@ export default function EditVehiclePage({ params }: { params: { id: string } }) 
   const vehicleId = resolvedParams.id;
   return <EditVehicleClient vehicleId={vehicleId} />;
 }
-
-    

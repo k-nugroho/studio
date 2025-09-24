@@ -286,5 +286,3 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     
     return <EditWorkshopClient workshop={workshop} />;
 }
-
-    
