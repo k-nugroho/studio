@@ -36,6 +36,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '@/lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
+import { useAuth } from '@/hooks/use-auth';
 
 
 const formSchema = z.object({
@@ -46,19 +47,10 @@ const formSchema = z.object({
 export default function EditProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [user, setUser] = useState<User | null>(null);
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [open, setOpen] = useState(false);
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
-
-  useEffect(() => {
-    const userJson = localStorage.getItem('currentUser');
-    if (userJson) {
-      setUser(JSON.parse(userJson));
-    } else {
-      setUser(users[0]);
-    }
-  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -82,6 +74,9 @@ export default function EditProfilePage() {
     setIsUploading(true);
 
     try {
+      if (!storage) {
+          throw new Error("Firebase Storage is not initialized.");
+      }
       const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
@@ -107,11 +102,26 @@ export default function EditProfilePage() {
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) return;
+    if (!user || !db) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "User not found or database not available.",
+        });
+        return;
+    }
     
     setIsUploading(true);
     try {
-        const userIndex = users.findIndex(u => u.uid === user!.uid);
+        const userDocRef = doc(db, 'users', user.uid);
+        await updateDoc(userDocRef, {
+            name: values.name,
+            ridingStyle: values.ridingStyle,
+            photoURL: newAvatar || user.photoURL,
+        });
+
+        // Also update local mock data for immediate UI consistency
+        const userIndex = users.findIndex(u => u.uid === user.uid);
         if (userIndex !== -1) {
             const updatedUser = { 
                 ...users[userIndex], 
@@ -120,35 +130,28 @@ export default function EditProfilePage() {
             };
             users[userIndex] = updatedUser;
             localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-            
-            if (db) {
-                const userDocRef = doc(db, 'users', user.uid);
-                await updateDoc(userDocRef, {
-                    name: values.name,
-                    ridingStyle: values.ridingStyle,
-                    photoURL: newAvatar || user.photoURL,
-                });
-            }
         }
+
         toast({
-        title: "Profile Updated",
-        description: "Your profile details have been saved.",
+            title: "Profile Updated",
+            description: "Your profile details have been saved.",
         });
         router.push(`/profile`);
+        router.refresh();
 
     } catch(error) {
         console.error("Error saving profile:", error);
         toast({
             variant: "destructive",
             title: "Save Failed",
-            description: "Could not save your profile. Please try again.",
+            description: "Could not save your profile. Please check permissions and try again.",
         });
     } finally {
         setIsUploading(false);
     }
   }
   
-  if (!user) {
+  if (isAuthLoading || !user) {
     return (
         <div className="flex justify-center items-center h-full">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
