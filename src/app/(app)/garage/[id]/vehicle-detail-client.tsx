@@ -202,7 +202,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle>Installed Parts</CardTitle>
+                        <CardTitle>Parts</CardTitle>
                         <CardDescription>You have {customizations.length} parts installed.</CardDescription>
                     </div>
                     <Button asChild size="icon">
