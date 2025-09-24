@@ -9,14 +9,63 @@ import { Heart, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import FormattedDate from '../FormattedDate';
 import { placeholderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
 
 interface PostCardProps {
   post: AdventurePost;
 }
 
 export default function PostCard({ post }: PostCardProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
   
+  const handleFeatureNotImplemented = () => {
+    toast({
+      title: "Coming Soon!",
+      description: "This feature is under construction.",
+    });
+  };
+
+  const actionButtons = (
+     <div className="flex items-center gap-4">
+      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+        <Heart className="w-5 h-5" />
+        <span className="text-sm">{post.likeCount}</span>
+      </Button>
+      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+        <MessageCircle className="w-5 h-5" />
+        <span className="text-sm">{post.commentCount}</span>
+      </Button>
+      <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={handleFeatureNotImplemented}>
+        <Share2 className="w-5 h-5" />
+      </Button>
+    </div>
+  );
+
+  const guestActionButtons = (
+    <div className="flex items-center gap-4">
+        <LoginPromptDialog>
+            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+                <Heart className="w-5 h-5" />
+                <span className="text-sm">{post.likeCount}</span>
+            </Button>
+        </LoginPromptDialog>
+        <LoginPromptDialog>
+            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+                <MessageCircle className="w-5 h-5" />
+                <span className="text-sm">{post.commentCount}</span>
+            </Button>
+        </LoginPromptDialog>
+        <LoginPromptDialog>
+            <Button variant="ghost" size="sm" className="text-muted-foreground">
+                <Share2 className="w-5 h-5" />
+            </Button>
+        </LoginPromptDialog>
+    </div>
+  );
+
   return (
     <div className="border-b">
         <Card className="rounded-none shadow-none border-0">
@@ -43,25 +92,7 @@ export default function PostCard({ post }: PostCardProps) {
             </CardHeader>
              <CardHeader className="flex flex-col items-start gap-4 p-4 pt-0 pl-16">
                 <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center gap-4">
-                        <LoginPromptDialog>
-                            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
-                                <Heart className="w-5 h-5" />
-                                <span className="text-sm">{post.likeCount}</span>
-                            </Button>
-                        </LoginPromptDialog>
-                        <LoginPromptDialog>
-                            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
-                                <MessageCircle className="w-5 h-5" />
-                                <span className="text-sm">{post.commentCount}</span>
-                            </Button>
-                        </LoginPromptDialog>
-                        <LoginPromptDialog>
-                            <Button variant="ghost" size="sm" className="text-muted-foreground">
-                                <Share2 className="w-5 h-5" />
-                            </Button>
-                        </LoginPromptDialog>
-                    </div>
+                    {user ? actionButtons : guestActionButtons}
                 </div>
             </CardHeader>
         </Card>
