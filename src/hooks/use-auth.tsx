@@ -4,7 +4,7 @@
 import { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { db } from '@/lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 
 export type User = UserType;
 
@@ -14,13 +14,43 @@ const generateUsernameFromName = (name: string) => {
 
 interface AuthContextType {
     user: User | null;
+    isLoading: boolean;
     setUser: (user: User) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children, user: initialUser }: { children: ReactNode, user: User }) {
-  const [user, setUserState] = useState<User | null>(initialUser);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUserState] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Since this runs only on the client, it's safe to use cookies here.
+    const getCookie = (name: string) => {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop()?.split(';').shift();
+    }
+    
+    const uid = getCookie('currentUserUid');
+    
+    if (!uid) {
+        setIsLoading(false);
+        return;
+    }
+
+    const unsub = onSnapshot(doc(db, "users", uid), (doc) => {
+        if (doc.exists()) {
+            setUserState({ uid: doc.id, ...doc.data() } as User);
+        } else {
+            setUserState(null);
+        }
+        setIsLoading(false);
+    });
+    
+    return () => unsub();
+
+  }, []);
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
@@ -36,7 +66,7 @@ export function AuthProvider({ children, user: initialUser }: { children: ReactN
   }
 
   return (
-    <AuthContext.Provider value={{ user, setUser }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser }}>
       {children}
     </AuthContext.Provider>
   );
@@ -47,7 +77,5 @@ export function useAuth() {
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  // The isLoading property is no longer needed as the user is provided by the server layout.
-  // We return it as false to avoid breaking components that might still use it.
-  return { ...context, isLoading: false };
+  return context;
 }
