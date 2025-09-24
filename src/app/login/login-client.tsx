@@ -16,38 +16,65 @@ import Link from "next/link"
 import { Icons } from "@/components/icons"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
+import { useAuth } from "@/hooks/use-auth"
+import { users as mockUsers } from "@/lib/data"
 
-export default function LoginClient({ users }: { users: User[] }) {
+
+// This is a Client Component. It handles user interaction.
+export default function LoginClient({ initialUsers, initialError }: { initialUsers: User[], initialError: string | null }) {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [error, setError] = useState("")
+  const [error, setError] = useState(initialError)
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
+  const { setUser, seedAllData } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
+  const handleLogin = async (userToLogin: User) => {
+    setIsLoggingIn(true);
+    try {
+        // Set the user, which saves them to Firestore and local storage.
+        await setUser(userToLogin);
+        // Explicitly trigger seeding *after* the first user is created.
+        await seedAllData();
+
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, ${userToLogin.name}!`,
+        });
+        router.push("/home");
+      } catch (err) {
+        setError("Failed to log in. Please try again.");
+        console.error(err);
+      } finally {
+        setIsLoggingIn(false);
+      }
+  }
+
+  const handleSelectLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
 
     if (!selectedUserId) {
         setError("Please select a user to log in as.");
         return;
     }
 
-    const validUser = users.find(user => user.uid === selectedUserId);
+    const validUser = initialUsers.find(user => user.uid === selectedUserId);
 
     if (validUser) {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('currentUserUid', validUser.uid);
-        localStorage.setItem('currentUser', JSON.stringify(validUser));
-      }
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, ${validUser.name}!`,
-      })
-      router.push("/home")
+        await handleLogin(validUser);
     } else {
-      setError("The selected user could not be found.")
+      setError("The selected user could not be found.");
+    }
+  };
+
+  const handleDefaultUserLogin = async () => {
+    if (mockUsers.length > 0) {
+        await handleLogin(mockUsers[0]);
+    } else {
+        setError("No default users available to create.");
     }
   }
 
@@ -61,7 +88,7 @@ export default function LoginClient({ users }: { users: User[] }) {
                 </Link>
             </div>
             <Card>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSelectLogin}>
                     <CardHeader className="text-center">
                     <CardTitle>Switch User</CardTitle>
                     <CardDescription>Select a user to log in as.</CardDescription>
@@ -75,22 +102,35 @@ export default function LoginClient({ users }: { users: User[] }) {
                         </Alert>
                     )}
                     
-                    <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
-                        <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a user..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {users.map((user) => (
-                                <SelectItem key={user.uid} value={user.uid}>
-                                    {user.name} ({user.email})
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    {initialUsers.length > 0 ? (
+                        <>
+                            <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Select a user..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {initialUsers.map((user) => (
+                                        <SelectItem key={user.uid} value={user.uid}>
+                                            {user.name} ({user.email})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Button type="submit" className="w-full" disabled={!selectedUserId || isLoggingIn}>
+                                {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                Login as Selected User
+                            </Button>
+                        </>
+                    ) : (
+                        <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
+                            <p>No users found in the database. Select a default user below to create them and seed the database.</p>
+                             <Button type="button" className="w-full" onClick={handleDefaultUserLogin} disabled={isLoggingIn}>
+                                {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                Login as Default User
+                            </Button>
+                        </div>
+                    )}
                     
-                    <Button type="submit" className="w-full" disabled={!selectedUserId}>
-                        Login as Selected User
-                    </Button>
                     <Button variant="outline" className="w-full" disabled>
                         Sign in with Google (Disabled)
                     </Button>

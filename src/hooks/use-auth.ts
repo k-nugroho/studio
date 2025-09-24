@@ -16,12 +16,14 @@ async function seedCollection(collectionName: string, data: any[]) {
         console.log(`Seeding ${collectionName}...`);
         const batch = writeBatch(db);
         data.forEach((item) => {
-            // Use the provided 'id' field for the document ID
+            // Use the provided 'id' field for the document ID if it exists, otherwise generate one.
             const docRef = item.id ? doc(collectionRef, item.id) : doc(collectionRef);
             batch.set(docRef, item);
         });
         await batch.commit();
         console.log(`${collectionName} seeded.`);
+    } else {
+        console.log(`${collectionName} already has data, skipping seed.`);
     }
 }
 
@@ -32,6 +34,7 @@ export function useAuth() {
 
   const seedAllData = useCallback(async () => {
     // This is a comprehensive list of all data to be seeded.
+    console.log("Starting database seeding process...");
     await Promise.all([
         seedCollection('users', mockUsers as User[]),
         seedCollection('vehicles', mockVehicles as Vehicle[]),
@@ -43,6 +46,7 @@ export function useAuth() {
         seedCollection('adventurePosts', mockAdventurePosts as AdventurePost[]),
         seedCollection('favoriteSpots', mockFavoriteSpots as FavoriteSpot[]),
     ]);
+    console.log("Database seeding process complete.");
   }, []);
 
   useEffect(() => {
@@ -106,14 +110,12 @@ export function useAuth() {
             localStorage.setItem('currentUser', JSON.stringify(newUser));
             localStorage.setItem('currentUserUid', newUser.uid);
         }
-        
-        await seedAllData();
 
     } catch(error) {
         console.error("Error saving user to Firestore:", error);
         throw error;
     }
-  }, [seedAllData]);
+  }, []);
 
-  return { user, isLoading, setUser };
+  return { user, isLoading, setUser, seedAllData };
 }
