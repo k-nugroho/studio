@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import type { User } from '@/lib/types';
 import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -29,16 +29,16 @@ export function useAuth() {
         try {
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) {
-                setUser({ ...docSnap.data(), uid: docSnap.id } as User);
+                setUserState({ ...docSnap.data(), uid: docSnap.id } as User);
             } else {
                  if (typeof window !== 'undefined') {
                     localStorage.removeItem('currentUserUid');
                 }
-                setUser(null);
+                setUserState(null);
             }
         } catch (error) {
             console.error("Error fetching user:", error);
-            setUser(null);
+            setUserState(null);
         } finally {
             setIsLoading(false);
         }
@@ -52,15 +52,22 @@ export function useAuth() {
     if (typeof window !== 'undefined') {
       localStorage.setItem('currentUserUid', userToLogin.uid);
     }
-    setUser(userToLogin);
+    setUserState(userToLogin);
   };
   
   const logout = () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('currentUserUid');
     }
-    setUser(null);
+    setUserState(null);
+  }
+  
+  const setUser = async (userToUpdate: User) => {
+      if (!db || !userToUpdate) return;
+      const userRef = doc(db, "users", userToUpdate.uid);
+      await setDoc(userRef, userToUpdate, { merge: true });
+      setUserState(userToUpdate);
   }
 
-  return { user, isLoading, login, logout };
+  return { user, isLoading, login, logout, setUser };
 }

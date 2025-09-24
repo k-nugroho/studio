@@ -97,7 +97,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
             <Card>
                 <CardHeader className="text-center">
                 <CardTitle>Switch User</CardTitle>
-                <CardDescription>Select a user to log in as.</CardDescription>
+                <CardDescription>Select a user to log in as, or seed the database if empty.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                 {error && (
@@ -137,9 +137,6 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                     </div>
                 )}
                 
-                <Button variant="outline" className="w-full" disabled>
-                    Sign in with Google (Disabled)
-                </Button>
                 </CardContent>
                 <CardContent className="mt-4 text-center text-sm">
                     This is a simplified login for demonstration purposes.
