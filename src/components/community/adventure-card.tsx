@@ -60,16 +60,29 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
     });
   };
 
+  const CommentButton = () => (
+    <Button asChild={!onCommentClick} variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={onCommentClick}>
+        {onCommentClick ? (
+            <>
+                <MessageCircle className="w-5 h-5" />
+                <span className="text-sm">{post.commentCount}</span>
+            </>
+        ) : (
+            <Link href={`/social/${post.id}`}>
+                <MessageCircle className="w-5 h-5" />
+                <span className="text-sm">{post.commentCount}</span>
+            </Link>
+        )}
+    </Button>
+  );
+
   const actionButtons = (
     <div className="flex items-center gap-4">
       <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleLike} disabled={isLiking}>
         <Heart className={cn("w-5 h-5", isLiked && "text-red-500 fill-current")} />
         <span className="text-sm">{post.likeCount}</span>
       </Button>
-      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={onCommentClick}>
-        <MessageCircle className="w-5 h-5" />
-        <span className="text-sm">{post.commentCount}</span>
-      </Button>
+      <CommentButton />
     </div>
   );
 
@@ -82,9 +95,11 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
         </Button>
       </LoginPromptDialog>
       <LoginPromptDialog>
-        <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
-          <MessageCircle className="w-5 h-5" />
-          <span className="text-sm">{post.commentCount}</span>
+        <Button asChild variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+           <Link href={`/social/${post.id}`}>
+                <MessageCircle className="w-5 h-5" />
+                <span className="text-sm">{post.commentCount}</span>
+            </Link>
         </Button>
       </LoginPromptDialog>
     </div>
@@ -92,7 +107,7 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
   
   const postHeader = (
      <CardHeader className="flex flex-row items-start gap-3 p-4">
-        <Link href={`/profile/${post.author.username}`}>
+        <Link href={`/profile/${post.author.username || post.author.uid}`}>
             <Avatar>
                 <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
                 <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
@@ -101,7 +116,7 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
         <div className="flex flex-col flex-grow">
             <div className="flex justify-between items-start">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <Link href={`/profile/${post.author.username}`}>
+                    <Link href={`/profile/${post.author.username || post.author.uid}`}>
                         <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
                     </Link>
                     {post.author.username && <span className="text-sm text-muted-foreground">@{post.author.username}</span>}
