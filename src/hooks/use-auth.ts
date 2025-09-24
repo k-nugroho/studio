@@ -1,4 +1,6 @@
 
+'use client';
+
 import { useState, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { users as mockUsers } from '@/lib/data';
@@ -23,8 +25,12 @@ export function useAuth() {
   }, []);
 
   const setUser = useCallback((newUser: User) => {
+    // Update the React state for the hook
     setUserState(newUser);
+    
+    // Update localStorage for session persistence
     localStorage.setItem('currentUser', JSON.stringify(newUser));
+    
     // Also update the mock data array for consistency across the app
     const userIndex = mockUsers.findIndex(u => u.uid === newUser.uid);
     if (userIndex !== -1) {
