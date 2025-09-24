@@ -28,30 +28,24 @@ import {
   maintenanceItems,
   todos,
   adventurePosts,
-  users,
+  users as allUsers,
 } from '@/lib/data';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
 import FormattedDate from '@/components/FormattedDate';
+import type { User, Vehicle, AdventurePost, Maintenance } from '@/lib/types';
+import { placeholderImages } from '@/lib/placeholder-images';
 
 export default function HomePage() {
   const [greeting, setGreeting] = useState('Welcome back');
-  
-  const primaryVehicle = vehicles[0];
-  const upcomingMaintenance = maintenanceItems
-    .filter((item) => item.vehicleId === primaryVehicle.id && item.status !== 'Done')
-    .sort((a, b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime())[0];
-  
-  const urgentTodosCount = todos.filter(
-    (t) => t.vehicleId === primaryVehicle.id && t.isUrgent && !t.isDone
-  ).length;
-
-  const lastRide = adventurePosts[0];
-  const latestCommunityPost = adventurePosts[1];
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [primaryVehicle, setPrimaryVehicle] = useState<Vehicle | null>(null);
+  const [upcomingMaintenance, setUpcomingMaintenance] = useState<Maintenance | undefined>(undefined);
+  const [urgentTodosCount, setUrgentTodosCount] = useState(0);
+  const [lastRide, setLastRide] = useState<AdventurePost | null>(null);
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -62,13 +56,45 @@ export default function HomePage() {
     } else {
       setGreeting('Good evening');
     }
+    
+    const userJson = localStorage.getItem('currentUser');
+    const user = userJson ? JSON.parse(userJson) : allUsers[0];
+    setCurrentUser(user);
+
+    const userVehicles = vehicles.filter(v => v.ownerId === user.uid);
+    const vehicle = userVehicles.length > 0 ? userVehicles[0] : null;
+    setPrimaryVehicle(vehicle);
+
+    if (vehicle) {
+      const nextMaint = maintenanceItems
+        .filter((item) => item.vehicleId === vehicle.id && item.status !== 'Done')
+        .sort((a, b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime())[0];
+      setUpcomingMaintenance(nextMaint);
+
+      const urgentCount = todos.filter(
+        (t) => t.vehicleId === vehicle.id && t.isUrgent && !t.isDone
+      ).length;
+      setUrgentTodosCount(urgentCount);
+      
+      const userRides = adventurePosts.filter(p => p.author.uid === user.uid)
+        .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setLastRide(userRides.length > 0 ? userRides[0] : null);
+    }
   }, []);
+
+  const latestCommunityPost = adventurePosts
+    .filter(p => p.author.uid !== currentUser?.uid)
+    .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0] ?? adventurePosts[0];
+
+  if (!currentUser || !primaryVehicle) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold">
-          {greeting}, {users[0].name.split(' ')[0]}!
+          {greeting}, {currentUser.name.split(' ')[0]}!
         </h1>
         <p className="text-muted-foreground">
           Here's what's happening with your vehicles and community.
@@ -161,7 +187,7 @@ export default function HomePage() {
                     </Link>
                 </Button>
                 <Button asChild variant="outline" className="flex flex-col h-24 text-center col-span-2 bg-accent/50">
-                    <Link href="/plan">
+                    <Link href="/plan/ai">
                         <Bot className="w-6 h-6 mb-1" />
                         <span>AI Route Suggestion</span>
                     </Link>
@@ -174,17 +200,28 @@ export default function HomePage() {
                  <CardDescription>Your recent activity and suggestions.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Link href={`/logbook/${lastRide.adventureLogId}`}>
-                <Card className="h-full hover:bg-muted/50">
-                    <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2"><Route className="w-5 h-5"/>Last Ride</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="font-bold text-2xl">{lastRide.routeStats.distanceKm} km</div>
-                        <p className="text-xs text-muted-foreground truncate">{lastRide.caption}</p>
-                    </CardContent>
-                </Card>
-                </Link>
+                {lastRide ? (
+                    <Link href={`/logbook/${lastRide.adventureLogId}`}>
+                        <Card className="h-full hover:bg-muted/50">
+                            <CardHeader>
+                                <CardTitle className="text-lg flex items-center gap-2"><Route className="w-5 h-5"/>Last Ride</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="font-bold text-2xl">{lastRide.routeStats.distanceKm} km</div>
+                                <p className="text-xs text-muted-foreground truncate">{lastRide.caption}</p>
+                            </CardContent>
+                        </Card>
+                    </Link>
+                ) : (
+                    <Card className="h-full bg-muted/50">
+                        <CardHeader>
+                            <CardTitle className="text-lg flex items-center gap-2"><Route className="w-5 h-5"/>Last Ride</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground">No rides logged yet.</p>
+                        </CardContent>
+                    </Card>
+                )}
                 <Link href="/logbook">
                 <Card className="h-full hover:bg-muted/50">
                      <CardHeader>
@@ -216,7 +253,7 @@ export default function HomePage() {
             <CardContent>
                 <div className="flex items-center gap-3 mb-4">
                     <Avatar>
-                        <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint="profile person" />
+                        <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint={placeholderImages.find(p=>p.imageUrl === latestCommunityPost.author.photoURL)?.imageHint || 'profile person'} />
                         <AvatarFallback>{latestCommunityPost.author.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <p className="font-semibold">{latestCommunityPost.author.name}</p>
@@ -227,7 +264,7 @@ export default function HomePage() {
                     </div>
                     <div className="space-y-4">
                         <div className="relative aspect-video rounded-lg overflow-hidden flex-shrink-0">
-                            <Image src={latestCommunityPost.mediaURL} alt={latestCommunityPost.caption} fill className="object-cover" data-ai-hint="coastal road" />
+                            <Image src={latestCommunityPost.mediaURL} alt={latestCommunityPost.caption} fill className="object-cover" data-ai-hint={placeholderImages.find(p=>p.imageUrl === latestCommunityPost.mediaURL)?.imageHint || 'coastal road'} />
                         </div>
                         <p className="text-xs text-muted-foreground text-right">
                             <FormattedDate dateString={latestCommunityPost.createdAt} format="PP" />
