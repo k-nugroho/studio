@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState } from 'react';
-import type { AdventurePost, User } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import type { AdventurePost, User, Comment } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
-import { Heart, MessageCircle, Share2, MoreHorizontal, Loader2 } from 'lucide-react';
+import { Heart, MessageCircle, MoreHorizontal, Loader2 } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import FormattedDate from '../FormattedDate';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -15,6 +15,9 @@ import { useToast } from '@/hooks/use-toast';
 import { toggleLike, addComment } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import { Textarea } from '../ui/textarea';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import CommentCard from './comment-card';
 
 interface PostCardProps {
   post: AdventurePost;
@@ -27,6 +30,19 @@ export default function PostCard({ post }: PostCardProps) {
   const [isCommenting, setIsCommenting] = useState(false);
   const [showCommentInput, setShowCommentInput] = useState(false);
   const [commentText, setCommentText] = useState('');
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [isLoadingComments, setIsLoadingComments] = useState(false);
+
+  useEffect(() => {
+    if (!post.id) return;
+    setIsLoadingComments(true);
+    const q = query(collection(db, "comments"), where("postId", "==", post.id), orderBy("createdAt", "asc"));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        setComments(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment)));
+        setIsLoadingComments(false);
+    });
+    return () => unsubscribe();
+  }, [post.id]);
 
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
   
@@ -157,6 +173,16 @@ export default function PostCard({ post }: PostCardProps) {
                                 </Button>
                             </div>
                         </div>
+                    </div>
+                )}
+                 {comments.length > 0 && (
+                    <div className="w-full space-y-3 pt-2">
+                        {comments.map(comment => <CommentCard key={comment.id} comment={comment} />)}
+                    </div>
+                )}
+                {isLoadingComments && (
+                    <div className="w-full flex justify-center py-2">
+                        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                     </div>
                 )}
             </CardHeader>
