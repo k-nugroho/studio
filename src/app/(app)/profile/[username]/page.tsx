@@ -154,8 +154,8 @@ export default function UserProfilePage() {
         <div className="space-y-6">
             <Card>
                 <CardContent className="p-6">
-                    <div className="flex flex-col items-center sm:flex-row sm:items-start gap-6">
-                        <Avatar className="w-24 h-24 sm:w-32 sm:h-32 border-4 border-primary/20">
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-6">
+                        <Avatar className="w-32 h-32 sm:w-40 sm:h-40 border-4 border-primary/20">
                             <AvatarImage src={profileUser.photoURL} alt={profileUser.name} data-ai-hint={userImageHint} />
                             <AvatarFallback className="text-4xl">{profileUser.name.charAt(0)}</AvatarFallback>
                         </Avatar>
