@@ -88,7 +88,8 @@ export default function HomePage() {
       }
     });
 
-    const qRides = query(collection(db, "adventurePosts"), where("author.uid", "==", currentUser.uid), orderBy("createdAt", "desc"), limit(1));
+    // Removed orderBy to prevent index issues
+    const qRides = query(collection(db, "adventurePosts"), where("author.uid", "==", currentUser.uid), limit(1));
     const unsubRides = onSnapshot(qRides, (rideSnap) => {
       setLastRide(rideSnap.empty ? null : { id: rideSnap.docs[0].id, ...rideSnap.docs[0].data() } as AdventurePost);
     });
