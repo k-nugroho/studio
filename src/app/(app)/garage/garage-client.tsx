@@ -11,9 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { Settings, Wrench, CircleAlert, Plus, Bike } from "lucide-react";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
-import VehicleCardSkeleton from "@/components/garage/vehicle-card-skeleton";
 
-export default function GarageClient({ initialVehicles, currentUser, isLoading }: { initialVehicles: Vehicle[], currentUser: User, isLoading: boolean }) {
+export default function GarageClient({ userVehicles, currentUser }: { userVehicles: Vehicle[], currentUser: User }) {
   
   return (
     <div className="space-y-8">
@@ -33,13 +32,8 @@ export default function GarageClient({ initialVehicles, currentUser, isLoading }
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
-        {isLoading ? (
-          <>
-            <VehicleCardSkeleton />
-            <VehicleCardSkeleton />
-          </>
-        ) : initialVehicles.length > 0 ? (
-          initialVehicles.map((currentVehicle) => {
+        {userVehicles.length > 0 ? (
+          userVehicles.map((currentVehicle) => {
             const vehicleCustomizations = customizations.filter(c => c.vehicleId === currentVehicle.id);
             const vehicleMaintenance = maintenanceItems.filter(m => m.vehicleId === currentVehicle.id);
             const vehicleTodos = todos.filter(t => t.vehicleId === currentVehicle.id && t.isUrgent && !t.isDone);
