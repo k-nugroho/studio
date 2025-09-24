@@ -182,6 +182,8 @@ export default function EditProfileClient() {
                                     isUploading={isUploading}
                                     onUploadStart={() => setIsUploading(true)}
                                     onUploadComplete={() => setIsUploading(false)}
+                                    aspect={1}
+                                    circularCrop={true}
                                 />
                             </DialogContent>
                         </Dialog>

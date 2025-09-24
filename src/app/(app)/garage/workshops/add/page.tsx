@@ -177,6 +177,7 @@ export default function AddWorkshopPage() {
                                         isUploading={isUploading}
                                         onUploadStart={() => setIsUploading(true)}
                                         onUploadComplete={() => setIsUploading(false)}
+                                        aspect={16/9}
                                     />
                                 </DialogContent>
                             </Dialog>

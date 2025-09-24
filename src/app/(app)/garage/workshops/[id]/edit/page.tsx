@@ -188,6 +188,7 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
                                         isUploading={isUploading}
                                         onUploadStart={() => setIsUploading(true)}
                                         onUploadComplete={() => setIsUploading(false)}
+                                        aspect={16/9}
                                     />
                                 </DialogContent>
                             </Dialog>

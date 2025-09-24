@@ -208,6 +208,7 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
                                     isUploading={isUploading}
                                     onUploadStart={() => setIsUploading(true)}
                                     onUploadComplete={() => setIsUploading(false)}
+                                    aspect={16/9}
                                 />
                             </DialogContent>
                         </Dialog>

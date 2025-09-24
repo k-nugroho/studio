@@ -18,6 +18,8 @@ interface ImageUploaderProps {
   onUploadStart: () => void;
   onUploadComplete: () => void;
   isUploading: boolean;
+  aspect?: number;
+  circularCrop?: boolean;
 }
 
 function getCroppedImg(
@@ -58,7 +60,14 @@ function getCroppedImg(
 }
 
 
-export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, isUploading }: ImageUploaderProps) {
+export default function ImageCropper({ 
+    onCrop, 
+    onUploadStart, 
+    onUploadComplete, 
+    isUploading, 
+    aspect = 16 / 9, 
+    circularCrop = false 
+}: ImageUploaderProps) {
   const [imgSrc, setImgSrc] = useState('');
   const imgRef = useRef<HTMLImageElement>(null);
   const [crop, setCrop] = useState<Crop>();
@@ -131,7 +140,7 @@ export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, 
           unit: '%',
           width: 90,
         },
-        16 / 9,
+        aspect,
         width,
         height,
       ),
@@ -151,7 +160,8 @@ export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, 
               crop={crop}
               onChange={c => setCrop(c)}
               onComplete={(c) => setCompletedCrop(c)}
-              aspect={16 / 9}
+              aspect={aspect}
+              circularCrop={circularCrop}
             >
               <img
                 ref={imgRef}

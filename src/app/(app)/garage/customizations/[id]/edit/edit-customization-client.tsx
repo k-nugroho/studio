@@ -175,6 +175,7 @@ export default function EditCustomizationClient({ customization }: { customizati
                                     isUploading={isUploading}
                                     onUploadStart={() => setIsUploading(true)}
                                     onUploadComplete={() => setIsUploading(false)}
+                                    aspect={4/3}
                                 />
                             </DialogContent>
                         </Dialog>
