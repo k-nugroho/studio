@@ -2,17 +2,53 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
 import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
-import type { Vehicle, User } from "@/lib/types";
+import type { Vehicle, User, Maintenance, Todo, Customization } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Settings, Wrench, CircleAlert, Plus, Bike } from "lucide-react";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { db } from "@/lib/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
+
+interface VehicleSummary {
+  maintenanceCount: number;
+  customizationCount: number;
+  urgentTodoCount: number;
+}
 
 export default function GarageClient({ userVehicles, currentUser }: { userVehicles: Vehicle[], currentUser: User }) {
+  const [summaries, setSummaries] = useState<Record<string, VehicleSummary>>({});
+
+  useEffect(() => {
+    if (userVehicles.length === 0) return;
+
+    const unsubs: (() => void)[] = [];
+
+    userVehicles.forEach(vehicle => {
+      const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id));
+      const qCust = query(collection(db, "customizations"), where("vehicleId", "==", vehicle.id));
+      const qTodos = query(collection(db, "todos"), where("vehicleId", "==", vehicle.id), where("isUrgent", "==", true), where("isDone", "==", false));
+      
+      const unsubMaint = onSnapshot(qMaint, (snap) => {
+        setSummaries(prev => ({ ...prev, [vehicle.id]: { ...prev[vehicle.id], maintenanceCount: snap.size }}));
+      });
+      const unsubCust = onSnapshot(qCust, (snap) => {
+        setSummaries(prev => ({ ...prev, [vehicle.id]: { ...prev[vehicle.id], customizationCount: snap.size }}));
+      });
+      const unsubTodos = onSnapshot(qTodos, (snap) => {
+        setSummaries(prev => ({ ...prev, [vehicle.id]: { ...prev[vehicle.id], urgentTodoCount: snap.size }}));
+      });
+
+      unsubs.push(unsubMaint, unsubCust, unsubTodos);
+    });
+
+    return () => unsubs.forEach(unsub => unsub());
+
+  }, [userVehicles]);
   
   return (
     <div className="space-y-8">
@@ -34,9 +70,7 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
       <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
         {userVehicles.length > 0 ? (
           userVehicles.map((currentVehicle) => {
-            const vehicleCustomizations = customizations.filter(c => c.vehicleId === currentVehicle.id);
-            const vehicleMaintenance = maintenanceItems.filter(m => m.vehicleId === currentVehicle.id);
-            const vehicleTodos = todos.filter(t => t.vehicleId === currentVehicle.id && t.isUrgent && !t.isDone);
+            const summary = summaries[currentVehicle.id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0};
             const imageHint = placeholderImages.find(p => p.imageUrl === currentVehicle.photoURL)?.imageHint || 'motorcycle custom';
 
             return (
@@ -59,15 +93,15 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
                     <div className="flex justify-around w-full text-xs text-muted-foreground">
                         <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
                             <Wrench className="w-4 h-4" />
-                            <span>{vehicleMaintenance.length} Maintenance</span>
+                            <span>{summary.maintenanceCount} Maintenance</span>
                         </Link>
                         <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
                             <Settings className="w-4 h-4" />
-                            <span>{vehicleCustomizations.length} Customizations</span>
+                            <span>{summary.customizationCount} Customizations</span>
                         </Link>
-                        <Link href={`/garage/${currentVehicle.id}/todos`} className={`flex items-center gap-2 ${vehicleTodos.length > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                        <Link href={`/garage/${currentVehicle.id}/todos`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
                             <CircleAlert className="w-4 h-4" />
-                            <span>{vehicleTodos.length} Urgent Todos</span>
+                            <span>{summary.urgentTodoCount} Urgent Todos</span>
                         </Link>
                     </div>
                 </CardFooter>

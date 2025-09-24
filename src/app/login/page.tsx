@@ -1,45 +1,152 @@
 
-import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { users as mockUsers } from "@/lib/data";
-import type { User } from "@/lib/types";
-import LoginClient from './login-client';
+'use client';
 
-async function getUsers() {
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import Link from "next/link"
+import { Icons } from "@/components/icons"
+import { useToast } from "@/hooks/use-toast"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { AlertCircle, Loader2 } from "lucide-react"
+import type { User } from "@/lib/types";
+import { useAuth } from "@/hooks/use-auth";
+import { collection, getDocs, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+
+export default function LoginPage() {
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const { toast } = useToast();
+  const { setUser, isLoading: isAuthLoading } = useAuth();
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
     if (!db) {
-        console.error("Firestore database is not available.");
-        return [];
+      setError("Database connection is not available.");
+      setIsLoading(false);
+      return;
     }
 
-    try {
-        const usersCollectionRef = collection(db, "users");
-        const querySnapshot = await getDocs(usersCollectionRef);
-        
-        if (querySnapshot.empty) {
-          console.log("No users found in Firestore. Seeding database...");
-          const batch = writeBatch(db);
-          mockUsers.forEach(user => {
-            const userRef = doc(db, "users", user.uid);
-            batch.set(userRef, user);
-          });
-          await batch.commit();
-          console.log("Database seeded successfully with users.");
-          return mockUsers;
-        } else {
-          const fetchedUsers = querySnapshot.docs.map(doc => doc.data() as User);
-          return fetchedUsers;
+    const unsub = onSnapshot(collection(db, "users"), (snapshot) => {
+        if (snapshot.empty) {
+            // Seeding will be triggered on first login via useAuth's setUser
+            console.log("Users collection is empty. Waiting for seeding on login.");
         }
-      } catch (e) {
-        console.error("Error fetching or seeding users: ", e);
-        // In case of a server-side error, we can fall back to local mock data
-        // to at least allow the page to render.
-        return mockUsers;
+        const fetchedUsers = snapshot.docs.map(doc => doc.data() as User);
+        setUsers(fetchedUsers);
+        setIsLoading(false);
+    }, (err) => {
+        console.error("Error fetching users:", err);
+        setError("Could not load users from the database.");
+        setIsLoading(false);
+    });
+
+    return () => unsub();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+
+    if (!selectedUserId) {
+        setError("Please select a user to log in as.");
+        return;
+    }
+
+    const validUser = users.find(user => user.uid === selectedUserId);
+
+    if (validUser) {
+      try {
+        await setUser(validUser); // This will trigger seeding if needed
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, ${validUser.name}!`,
+        });
+        router.push("/home");
+      } catch (err) {
+        setError("Failed to set the user. Please try again.");
       }
-}
+    } else {
+      setError("The selected user could not be found.")
+    }
+  }
+  
+  if (isLoading) {
+    return (
+        <div className="flex min-h-screen items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+    );
+  }
 
-export const dynamic = 'force-dynamic';
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+       <div className="w-full max-w-md">
+            <div className="flex justify-center mb-6">
+                <Link href="/" className="flex items-center space-x-2 text-foreground">
+                    <Icons.logo className="h-8 w-8 text-primary" />
+                    <span className="text-2xl font-bold">RouteRider</span>
+                </Link>
+            </div>
+            <Card>
+                <form onSubmit={handleSubmit}>
+                    <CardHeader className="text-center">
+                    <CardTitle>Switch User</CardTitle>
+                    <CardDescription>Select a user to log in as.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                    {error && (
+                        <Alert variant="destructive">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertTitle>Login Failed</AlertTitle>
+                            <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                    )}
+                    
+                    {users.length > 0 ? (
+                        <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select a user..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {users.map((user) => (
+                                    <SelectItem key={user.uid} value={user.uid}>
+                                        {user.name} ({user.email})
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    ) : (
+                        <div className="text-center text-sm text-muted-foreground p-4 border rounded-md">
+                            No users found in the database. Select a default user below to create them.
+                        </div>
+                    )}
+                    
+                    <Button type="submit" className="w-full" disabled={!selectedUserId && users.length === 0}>
+                        Login as Selected User
+                    </Button>
 
-export default async function LoginPage() {
-    const users = await getUsers();
-    return <LoginClient users={users} />;
+                    <Button variant="outline" className="w-full" disabled>
+                        Sign in with Google (Disabled)
+                    </Button>
+                    </CardContent>
+                </form>
+                <CardContent className="mt-4 text-center text-sm">
+                    This is a simplified login for demonstration purposes.
+                </CardContent>
+            </Card>
+        </div>
+    </div>
+  )
 }

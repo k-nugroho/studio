@@ -2,22 +2,60 @@
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
-import { savedRoutes, vehicles } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as VehicleIcon } from 'lucide-react';
+import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as VehicleIcon, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import MapView from '@/components/plan/map-view';
-import type { SavedRoute } from '@/lib/types';
+import type { SavedRoute, Vehicle } from '@/lib/types';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { doc, onSnapshot, updateDoc, collection, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useAuth } from '@/hooks/use-auth';
 
-function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
+function PlanDetailClient({ routeId }: { routeId: string }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [route, setRoute] = useState(initialRoute);
+  const { user } = useAuth();
+  
+  const [route, setRoute] = useState<SavedRoute | null>(null);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!routeId) return;
+
+    const unsubRoute = onSnapshot(doc(db, "savedRoutes", routeId), (docSnap) => {
+        if (docSnap.exists()) {
+            setRoute({ id: docSnap.id, ...docSnap.data() } as SavedRoute);
+        } else {
+            setRoute(null);
+        }
+        setIsLoading(false);
+    });
+
+    return () => unsubRoute();
+  }, [routeId]);
+
+  useEffect(() => {
+    if (!user) return;
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubVehicles = onSnapshot(q, (snapshot) => {
+      setVehicles(snapshot.docs.map(v => ({ id: v.id, ...v.data() } as Vehicle)));
+    });
+    return () => unsubVehicles();
+  }, [user]);
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+
+  if (!route) {
+    notFound();
+  }
 
   const waypoints = route.mapPoints ? route.mapPoints.split(',').map(p => p.trim()) : [];
 
@@ -41,17 +79,19 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
     return url;
   }
 
-  const handleVehicleSelection = (selectedVehicleId: string) => {
-    const routeIndex = savedRoutes.findIndex(r => r.id === route.id);
-    if (routeIndex !== -1) {
-      savedRoutes[routeIndex].vehicleId = selectedVehicleId;
-      setRoute({ ...route, vehicleId: selectedVehicleId });
-
-      const selectedVehicle = vehicles.find(b => b.id === selectedVehicleId);
-      toast({
-        title: "Vehicle Assigned",
-        description: `This route has been assigned to your ${selectedVehicle?.brand} ${selectedVehicle?.model}.`,
-      });
+  const handleVehicleSelection = async (selectedVehicleId: string) => {
+    if (!route) return;
+    const routeRef = doc(db, "savedRoutes", route.id);
+    try {
+        await updateDoc(routeRef, { vehicleId: selectedVehicleId });
+        const selectedVehicle = vehicles.find(b => b.id === selectedVehicleId);
+        toast({
+            title: "Vehicle Assigned",
+            description: `This route has been assigned to your ${selectedVehicle?.brand} ${selectedVehicle?.model}.`,
+        });
+    } catch (error) {
+        console.error("Error assigning vehicle:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not assign vehicle."});
     }
   };
 
@@ -183,11 +223,5 @@ function PlanDetailClient({ route: initialRoute }: { route: SavedRoute }) {
 
 export default function PlanDetailPage({ params }: { params: { id: string } }) {
   const resolvedParams = React.use(params);
-  const route = savedRoutes.find(r => r.id === resolvedParams.id);
-
-  if (!route) {
-    notFound();
-  }
-
-  return <PlanDetailClient route={route} />;
+  return <PlanDetailClient routeId={resolvedParams.id} />;
 }

@@ -2,12 +2,11 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { maintenanceItems as allMaintenanceItems, todos as allTodos, customizations as allCustomizations, adventurePosts, workshops, savedRoutes as allSavedRoutes, users } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route } from "lucide-react"
-import type { Vehicle, Todo, Workshop, Maintenance } from "@/lib/types";
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2 } from "lucide-react"
+import type { Vehicle, Todo, Maintenance, Customization, AdventurePost, SavedRoute, User as UserType } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -15,16 +14,56 @@ import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useEffect, useState } from "react";
+import { db } from "@/lib/firebase";
+import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/firestore";
 
 export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const { toast } = useToast();
   const router = useRouter();
-  
-  const maintenanceItems = allMaintenanceItems.filter(m => m.vehicleId === vehicle.id);
-  const todos = allTodos.filter(t => t.vehicleId === vehicle.id);
-  const customizations = allCustomizations.filter(c => c.vehicleId === vehicle.id);
-  const relatedAdventures = adventurePosts.filter(p => p.vehicleId === vehicle.id);
-  const relatedRoutes = allSavedRoutes.filter(r => r.vehicleId === vehicle.id);
+
+  const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>([]);
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [customizations, setCustomizations] = useState<Customization[]>([]);
+  const [relatedAdventures, setRelatedAdventures] = useState<AdventurePost[]>([]);
+  const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
+  const [users, setUsers] = useState<UserType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!vehicle.id) return;
+    setIsLoading(true);
+
+    const unsubscribers = [
+      onSnapshot(query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id)), snap => 
+        setMaintenanceItems(snap.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance)))
+      ),
+      onSnapshot(query(collection(db, "todos"), where("vehicleId", "==", vehicle.id)), snap => 
+        setTodos(snap.docs.map(d => ({ id: d.id, ...d.data() } as Todo)))
+      ),
+      onSnapshot(query(collection(db, "customizations"), where("vehicleId", "==", vehicle.id)), snap => 
+        setCustomizations(snap.docs.map(d => ({ id: d.id, ...d.data() } as Customization)))
+      ),
+      onSnapshot(query(collection(db, "adventurePosts"), where("vehicleId", "==", vehicle.id)), snap => 
+        setRelatedAdventures(snap.docs.map(d => ({ id: d.id, ...d.data() } as AdventurePost)))
+      ),
+      onSnapshot(query(collection(db, "savedRoutes"), where("vehicleId", "==", vehicle.id)), snap => 
+        setRelatedRoutes(snap.docs.map(d => ({ id: d.id, ...d.data() } as SavedRoute)))
+      ),
+      onSnapshot(collection(db, "users"), snap => 
+        setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() } as UserType)))
+      ),
+    ];
+    
+    // A delay to show loading state for a bit, can be removed
+    const timer = setTimeout(() => setIsLoading(false), 300);
+
+    return () => {
+        unsubscribers.forEach(unsub => unsub());
+        clearTimeout(timer);
+    };
+
+  }, [vehicle.id]);
   
   const urgentTodosCount = todos.filter(t => t.isUrgent && !t.isDone).length;
 
@@ -32,19 +71,25 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
   const historyMaintenanceCount = maintenanceItems.filter(item => item.status === 'Done').length;
 
-  const handleTodoToggle = (todoId: string) => {
-    const globalIndex = allTodos.findIndex(t => t.id === todoId);
-    if (globalIndex > -1) {
-        allTodos[globalIndex].isDone = !allTodos[globalIndex].isDone;
+  const handleTodoToggle = async (todoId: string, currentStatus: boolean) => {
+    const todoRef = doc(db, 'todos', todoId);
+    try {
+        await updateDoc(todoRef, { isDone: !currentStatus });
         toast({
             title: "Todo Updated",
             description: `Todo status has been changed.`,
         });
-        router.refresh();
+    } catch (error) {
+        console.error("Error toggling todo:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to update todo."});
     }
   }
 
   const vehicleImageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
+  
+   if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
   
   return (
     <div className="space-y-8">
@@ -169,7 +214,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     <div className="text-center py-4 border-2 border-dashed rounded-lg">
                         <p className="text-muted-foreground mb-2">No customizations added yet.</p>
                         <Button asChild variant="outline" className="w-full sm:w-auto">
-                            <Link href={`/garage/customizations/add`}>
+                            <Link href={`/garage/customizations/add?vehicleId=${vehicle.id}`}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Add First Customization
                             </Link>
@@ -197,7 +242,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 <div className="space-y-4">
                     {todos.slice(0, 3).map(todo => (
                         <div key={todo.id} className="flex items-center gap-4">
-                            <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id)} />
+                            <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} />
                             <div className="flex-1">
                                 <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
                                     {todo.title}
@@ -359,9 +404,10 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 {relatedAdventures.length > 0 ? (
                     <div className="space-y-4">
                         {relatedAdventures.map(post => {
-                          const author = users.find(u => u.uid === post.author.uid) ?? users[0];
-                          const authorImageHint = placeholderImages.find(p => p.imageUrl === author.photoURL)?.imageHint || 'profile person';
+                          const author = users.find(u => u.uid === post.author.uid);
+                          const authorImageHint = placeholderImages.find(p => p.imageUrl === author?.photoURL)?.imageHint || 'profile person';
                           const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
+                          if (!author) return null;
                           return (
                             <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="block border rounded-lg p-4 hover:bg-muted/50">
                                 <div className="flex items-start gap-4">

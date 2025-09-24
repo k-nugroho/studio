@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { User, Vehicle, Maintenance, Customization, Todo, SavedRoute, Workshop, AdventurePost, FavoriteSpot } from '@/lib/types';
 import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch } from 'firebase/firestore';
-import { users as mockUsers, vehicles, maintenanceItems, customizations, todos, savedRoutes, workshops, adventurePosts, favoriteSpots } from '@/lib/data';
+import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
 
 
 async function seedCollection(collectionName: string, data: any[]) {
@@ -16,7 +16,8 @@ async function seedCollection(collectionName: string, data: any[]) {
         console.log(`Seeding ${collectionName}...`);
         const batch = writeBatch(db);
         data.forEach((item) => {
-            const docRef = doc(collectionRef, item.id);
+            // Use the provided 'id' field for the document ID
+            const docRef = item.id ? doc(collectionRef, item.id) : doc(collectionRef);
             batch.set(docRef, item);
         });
         await batch.commit();
@@ -28,6 +29,21 @@ async function seedCollection(collectionName: string, data: any[]) {
 export function useAuth() {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const seedAllData = useCallback(async () => {
+    // This is a comprehensive list of all data to be seeded.
+    await Promise.all([
+        seedCollection('users', mockUsers as User[]),
+        seedCollection('vehicles', mockVehicles as Vehicle[]),
+        seedCollection('maintenanceItems', mockMaintenance as Maintenance[]),
+        seedCollection('customizations', mockCustomizations as Customization[]),
+        seedCollection('todos', mockTodos as Todo[]),
+        seedCollection('savedRoutes', mockSavedRoutes as SavedRoute[]),
+        seedCollection('workshops', mockWorkshops as Workshop[]),
+        seedCollection('adventurePosts', mockAdventurePosts as AdventurePost[]),
+        seedCollection('favoriteSpots', mockFavoriteSpots as FavoriteSpot[]),
+    ]);
+  }, []);
 
   useEffect(() => {
     const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
@@ -91,24 +107,13 @@ export function useAuth() {
             localStorage.setItem('currentUserUid', newUser.uid);
         }
         
-        // Seed all other data on first login for this user if needed
-        await Promise.all([
-            seedCollection('vehicles', vehicles as Vehicle[]),
-            seedCollection('maintenanceItems', maintenanceItems as Maintenance[]),
-            seedCollection('customizations', customizations as Customization[]),
-            seedCollection('todos', todos as Todo[]),
-            seedCollection('savedRoutes', savedRoutes as SavedRoute[]),
-            seedCollection('workshops', workshops as Workshop[]),
-            seedCollection('adventurePosts', adventurePosts as AdventurePost[]),
-            seedCollection('favoriteSpots', favoriteSpots as FavoriteSpot[]),
-        ]);
-
+        await seedAllData();
 
     } catch(error) {
         console.error("Error saving user to Firestore:", error);
         throw error;
     }
-  }, []);
+  }, [seedAllData]);
 
   return { user, isLoading, setUser };
 }

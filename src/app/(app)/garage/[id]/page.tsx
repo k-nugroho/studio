@@ -20,6 +20,10 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
   const router = useRouter();
 
   useEffect(() => {
+    if (!user) {
+        setIsLoading(false);
+        return;
+    };
     if (!vehicleId) {
       setError("No vehicle ID provided.");
       setIsLoading(false);
@@ -30,10 +34,12 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         const vehicleData = { id: docSnap.id, ...docSnap.data() } as Vehicle;
-        // In a multi-user environment, we'd check ownership here.
-        // For this app, we'll assume the user has access if they have the link.
-        setVehicle(vehicleData);
-        setError(null);
+        if (vehicleData.ownerId !== user.uid) {
+            setError("You do not have permission to view this vehicle.");
+        } else {
+            setVehicle(vehicleData);
+            setError(null);
+        }
       } else {
         setError("Vehicle not found.");
       }

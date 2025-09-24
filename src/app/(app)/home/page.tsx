@@ -24,72 +24,105 @@ import {
   Users,
   Loader2,
 } from 'lucide-react';
-import {
-  vehicles,
-  maintenanceItems,
-  todos,
-  adventurePosts,
-  users as allUsers,
-} from '@/lib/data';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import FormattedDate from '@/components/FormattedDate';
-import type { User, Vehicle, AdventurePost, Maintenance } from '@/lib/types';
+import type { User, Vehicle, AdventurePost, Maintenance, Todo } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/hooks/use-auth';
+import { collection, query, where, onSnapshot, orderBy, limit } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export default function HomePage() {
+  const { user: currentUser, isLoading: isAuthLoading } = useAuth();
   const [greeting, setGreeting] = useState('Welcome back');
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  
   const [primaryVehicle, setPrimaryVehicle] = useState<Vehicle | null>(null);
   const [upcomingMaintenance, setUpcomingMaintenance] = useState<Maintenance | undefined>(undefined);
   const [urgentTodosCount, setUrgentTodosCount] = useState(0);
   const [lastRide, setLastRide] = useState<AdventurePost | null>(null);
+  const [latestCommunityPost, setLatestCommunityPost] = useState<AdventurePost | null>(null);
+  const [communityPostAuthor, setCommunityPostAuthor] = useState<User | null>(null);
+  
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const hour = new Date().getHours();
-    if (hour < 12) {
-      setGreeting('Good morning');
-    } else if (hour < 18) {
-      setGreeting('Good afternoon');
-    } else {
-      setGreeting('Good evening');
-    }
-    
-    const userJson = localStorage.getItem('currentUser');
-    const user = userJson ? JSON.parse(userJson) : allUsers[0];
-    setCurrentUser(user);
-
-    const userVehicles = vehicles.filter(v => v.ownerId === user.uid);
-    const vehicle = userVehicles.length > 0 ? userVehicles[0] : null;
-    setPrimaryVehicle(vehicle);
-
-    if (vehicle) {
-      const nextMaint = maintenanceItems
-        .filter((item) => item.vehicleId === vehicle.id && item.status !== 'Done')
-        .sort((a, b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime())[0];
-      setUpcomingMaintenance(nextMaint);
-
-      const urgentCount = todos.filter(
-        (t) => t.vehicleId === vehicle.id && t.isUrgent && !t.isDone
-      ).length;
-      setUrgentTodosCount(urgentCount);
-      
-      const userRides = adventurePosts.filter(p => p.author.uid === user.uid)
-        .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      setLastRide(userRides.length > 0 ? userRides[0] : null);
-    }
-    setIsLoading(false);
+    if (hour < 12) setGreeting('Good morning');
+    else if (hour < 18) setGreeting('Good afternoon');
+    else setGreeting('Good evening');
   }, []);
 
-  const latestCommunityPost = adventurePosts
-    .filter(p => p.author.uid !== currentUser?.uid)
-    .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0] ?? adventurePosts[0];
+  useEffect(() => {
+    if (isAuthLoading) return;
+    if (!currentUser) {
+      setIsLoading(false);
+      return;
+    }
 
-  if (isLoading) {
+    setIsLoading(true);
+
+    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid), limit(1));
+    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
+      if (!snapshot.empty) {
+        const vehicle = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Vehicle;
+        setPrimaryVehicle(vehicle);
+
+        const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id), where("status", "!=", "Done"), orderBy("plannedDate"), limit(1));
+        const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
+          setUpcomingMaintenance(maintSnap.empty ? undefined : { id: maintSnap.docs[0].id, ...maintSnap.docs[0].data() } as Maintenance);
+        });
+
+        const qTodos = query(collection(db, "todos"), where("vehicleId", "==", vehicle.id), where("isUrgent", "==", true), where("isDone", "==", false));
+        const unsubTodos = onSnapshot(qTodos, (todoSnap) => {
+          setUrgentTodosCount(todoSnap.size);
+        });
+
+        return () => {
+          unsubMaint();
+          unsubTodos();
+        };
+      } else {
+        setPrimaryVehicle(null);
+      }
+    });
+
+    const qRides = query(collection(db, "adventurePosts"), where("author.uid", "==", currentUser.uid), orderBy("createdAt", "desc"), limit(1));
+    const unsubRides = onSnapshot(qRides, (rideSnap) => {
+      setLastRide(rideSnap.empty ? null : { id: rideSnap.docs[0].id, ...rideSnap.docs[0].data() } as AdventurePost);
+    });
+
+    const qCommunity = query(collection(db, "adventurePosts"), where("author.uid", "!=", currentUser.uid), orderBy("author.uid"), orderBy("createdAt", "desc"), limit(1));
+    const unsubCommunity = onSnapshot(qCommunity, (commSnap) => {
+      if (!commSnap.empty) {
+        const post = { id: commSnap.docs[0].id, ...commSnap.docs[0].data() } as AdventurePost;
+        setLatestCommunityPost(post);
+        const qAuthor = query(collection(db, "users"), where("uid", "==", post.author.uid));
+        onSnapshot(qAuthor, (authorSnap) => {
+          if(!authorSnap.empty) {
+            setCommunityPostAuthor({ uid: authorSnap.docs[0].id, ...authorSnap.docs[0].data() } as User);
+          }
+        });
+      }
+    });
+    
+    // Ensures we see the loading state at least for a moment
+    const timer = setTimeout(() => setIsLoading(false), 500);
+
+    return () => {
+      unsubVehicles();
+      unsubRides();
+      unsubCommunity();
+      clearTimeout(timer);
+    };
+
+  }, [currentUser, isAuthLoading]);
+
+
+  if (isLoading || isAuthLoading) {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -284,12 +317,14 @@ export default function HomePage() {
                 </div>
             </CardHeader>
             <CardContent>
+                {latestCommunityPost && communityPostAuthor ? (
+                <>
                 <div className="flex items-center gap-3 mb-4">
                     <Avatar>
-                        <AvatarImage src={latestCommunityPost.author.photoURL} data-ai-hint={placeholderImages.find(p=>p.imageUrl === latestCommunityPost.author.photoURL)?.imageHint || 'profile person'} />
-                        <AvatarFallback>{latestCommunityPost.author.name.charAt(0)}</AvatarFallback>
+                        <AvatarImage src={communityPostAuthor.photoURL} data-ai-hint={placeholderImages.find(p=>p.imageUrl === communityPostAuthor.photoURL)?.imageHint || 'profile person'} />
+                        <AvatarFallback>{communityPostAuthor.name.charAt(0)}</AvatarFallback>
                     </Avatar>
-                    <p className="font-semibold">{latestCommunityPost.author.name}</p>
+                    <p className="font-semibold">{communityPostAuthor.name}</p>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-4">
@@ -304,6 +339,10 @@ export default function HomePage() {
                         </p>
                     </div>
                 </div>
+                </>
+                ) : (
+                    <p className="text-muted-foreground">No community posts to show right now.</p>
+                )}
             </CardContent>
        </Card>
     </div>

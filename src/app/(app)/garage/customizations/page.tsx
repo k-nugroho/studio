@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Image from 'next/image';
@@ -9,7 +8,7 @@ import { format } from 'date-fns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Pencil, Trash2, Bike } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, Bike, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,23 +21,56 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
-import { customizations as allCustomizations, vehicles } from '@/lib/data';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
+import { useState, useEffect } from 'react';
+import type { Customization, Vehicle } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { collection, query, where, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 
 export default function CustomizationsPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const { user, isLoading: isAuthLoading } = useAuth();
 
-  const handleDelete = (customizationId: string) => {
-    const globalIndex = allCustomizations.findIndex(c => c.id === customizationId);
-    if (globalIndex > -1) {
-        allCustomizations.splice(globalIndex, 1);
+  const [allCustomizations, setAllCustomizations] = useState<Customization[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) {
+        if (!isAuthLoading) setIsLoading(false);
+        return;
+    }
+    
+    const qCustomizations = query(collection(db, "customizations"), where("ownerId", "==", user.uid));
+    const unsubCustomizations = onSnapshot(qCustomizations, (snapshot) => {
+        setAllCustomizations(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Customization)));
+        setIsLoading(false);
+    });
+
+    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
+        setVehicles(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Vehicle)));
+    });
+
+    return () => {
+        unsubCustomizations();
+        unsubVehicles();
+    };
+  }, [user, isAuthLoading]);
+
+  const handleDelete = async (customizationId: string) => {
+    try {
+        await deleteDoc(doc(db, "customizations", customizationId));
         toast({
           title: "Customization Deleted",
           description: "The customization part has been removed from your inventory.",
         });
-        router.refresh();
+    } catch (error) {
+        console.error("Error deleting customization:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not delete the part." });
     }
   };
 
@@ -51,6 +83,10 @@ export default function CustomizationsPage() {
     if (!vehicleId) return null;
     const vehicle = vehicles.find(v => v.id === vehicleId);
     return vehicle ? `${vehicle.brand} ${vehicle.model}` : 'Unknown Vehicle';
+  }
+  
+  if (isLoading || isAuthLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
   return (

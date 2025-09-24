@@ -27,18 +27,20 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { vehicles, customizations } from '@/lib/data';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
-import { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
-import { storage } from '@/lib/firebase';
+import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import type { Vehicle } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
@@ -54,12 +56,28 @@ const formSchema = z.object({
   vehicleId: z.string().optional(),
 });
 
-export default function AddCustomizationPage() {
+function AddCustomizationForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
+  const { user, isLoading: isAuthLoading } = useAuth();
+  
   const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [newImage, setNewImage] = useState<string | null>(null);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+
+  const defaultVehicleId = searchParams.get('vehicleId') || 'none';
+
+  useEffect(() => {
+    if (!user) return;
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+    });
+    return () => unsubscribe();
+  }, [user]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -71,22 +89,19 @@ export default function AddCustomizationPage() {
       storeName: '',
       buyURL: '',
       photoURL: '',
-      vehicleId: 'none',
+      vehicleId: defaultVehicleId,
     },
   });
 
   const handleImageUpload = async (imageDataUrl: string) => {
     if (!storage) {
-        toast({
-            variant: "destructive",
-            title: "Storage Not Configured",
-            description: "Please configure Firebase Storage to upload images.",
-        });
+        toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
 
+    setIsUploading(true);
     try {
-      const partId = `cust-${Date.now()}`;
+      const partId = `cust-img-${Date.now()}`;
       const storageRef = ref(storage, `customization-photos/${partId}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
@@ -94,41 +109,46 @@ export default function AddCustomizationPage() {
       setNewImage(downloadURL);
       form.setValue('photoURL', downloadURL);
       setOpen(false);
-
-      toast({
-        title: "Image Uploaded",
-        description: "The image is ready. Save the form to add the part.",
-      });
+      toast({ title: "Image Uploaded", description: "The image is ready. Save the form to add the part." });
     } catch (error) {
       console.error("Error uploading image:", error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was a problem uploading your image.",
-      });
-      throw error;
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
     }
   };
 
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
     const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
-    const newCustomization = {
-      id: `cust-${Date.now()}`,
-      status: finalVehicleId ? 'Installed' as const : 'Available' as const,
-      ...values,
-      photoURL: newImage || `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
-      vehicleId: finalVehicleId,
-      installedAt: values.installedAt.toISOString(),
-    };
     
-    customizations.push(newCustomization);
+    try {
+        await addDoc(collection(db, "customizations"), {
+            ...values,
+            status: finalVehicleId ? 'Installed' : 'Available',
+            photoURL: newImage || `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
+            vehicleId: finalVehicleId,
+            installedAt: values.installedAt.toISOString(),
+            createdAt: serverTimestamp(),
+            ownerId: user?.uid, // Associate with user
+        });
 
-    toast({
-      title: "Part Added",
-      description: "The new part has been added to your inventory.",
-    });
-    router.push(`/garage/customizations`);
+        toast({
+            title: "Part Added",
+            description: "The new part has been added to your inventory.",
+        });
+        router.push(`/garage/customizations`);
+    } catch (error) {
+        console.error("Error adding customization: ", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not save the part."});
+    } finally {
+        setIsSubmitting(false);
+    }
+  }
+
+  if (isAuthLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin" /></div>;
   }
 
   return (
@@ -173,7 +193,7 @@ export default function AddCustomizationPage() {
                         </div>
                         <Dialog open={open} onOpenChange={setOpen}>
                             <DialogTrigger asChild>
-                                <Button variant="outline" disabled={!storage}>
+                                <Button type="button" variant="outline" disabled={!storage}>
                                     <Upload className="w-4 h-4 mr-2" />
                                     Upload Image
                                 </Button>
@@ -362,7 +382,10 @@ export default function AddCustomizationPage() {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Part</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Save Part
+                        </Button>
                     </div>
                 </form>
                 </Form>
@@ -370,4 +393,12 @@ export default function AddCustomizationPage() {
         </Card>
     </div>
   )
+}
+
+export default function AddCustomizationPage() {
+    return (
+        <Suspense fallback={<div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin"/></div>}>
+            <AddCustomizationForm />
+        </Suspense>
+    )
 }

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -14,9 +13,10 @@ import { Button } from "@/components/ui/button"
 import type { GenerateRouteSuggestionOutput } from "@/ai/flows/ai-route-suggestion"
 import { Map, Pin, Fuel, GlassWater, ArrowLeft, Bot, Save } from "lucide-react"
 import MapView from "./map-view";
-import { savedRoutes } from "@/lib/data";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 interface AiRouteSuggestionProps {
   suggestion: GenerateRouteSuggestionOutput;
@@ -28,30 +28,33 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
   const { toast } = useToast();
 
   const allWaypoints = suggestion.mapPoints.split(',').map(p => p.trim());
-  const mapWaypoints = allWaypoints.length > 1 
-    ? [allWaypoints[0], allWaypoints[allWaypoints.length - 1]]
-    : allWaypoints;
-
-  const handleSaveRoute = () => {
+  
+  const handleSaveRoute = async () => {
     const newRoute = {
-      id: `route-${Date.now()}`,
       name: suggestion.name,
       description: suggestion.routeDescription,
       distanceKm: suggestion.estimatedDistanceKm,
       estimatedTimeMin: suggestion.estimatedTimeMin,
       mapPoints: suggestion.mapPoints,
       createdBy: 'ai' as const,
-      createdAt: new Date().toISOString(),
+      createdAt: serverTimestamp(),
     };
 
-    savedRoutes.unshift(newRoute);
-
-    toast({
-      title: "Route Saved!",
-      description: `"${suggestion.name}" has been added to your plan list.`,
-    });
-
-    router.push(`/plan/${newRoute.id}`);
+    try {
+        const docRef = await addDoc(collection(db, "savedRoutes"), newRoute);
+        toast({
+          title: "Route Saved!",
+          description: `"${suggestion.name}" has been added to your plan list.`,
+        });
+        router.push(`/plan/${docRef.id}`);
+    } catch (error) {
+        console.error("Error saving route:", error);
+        toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: "Could not save the route to the database."
+        })
+    }
   };
 
   return (
@@ -73,7 +76,7 @@ export default function AiRouteSuggestion({ suggestion, onReset }: AiRouteSugges
 
         <div className="h-64 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
           <MapView 
-            waypoints={mapWaypoints} 
+            waypoints={allWaypoints}
             iconUrl="https://png.pngtree.com/png-vector/20240508/ourmid/pngtree-the-location-icon-features-a-stylized-red-pinpoint-shape-with-subtle-png-image_12382511.png"
           />
         </div>
