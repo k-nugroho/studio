@@ -17,27 +17,10 @@ export default function CommunityFeed() {
 
   useEffect(() => {
     setIsLoading(true);
-    // Fetch posts without server-side ordering by lastActivityAt to ensure all posts are retrieved.
-    const q = query(collection(db, "adventurePosts"));
+    const q = query(collection(db, "adventurePosts"), orderBy("lastActivityAt", "desc"));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
-      
-      // Sort on the client to handle posts that might not have `lastActivityAt` yet.
-      postsData.sort((a, b) => {
-        const getDate = (dateValue: any): Date => {
-            if (!dateValue) return new Date(0);
-            if (typeof dateValue?.toDate === 'function') return dateValue.toDate();
-            if (typeof dateValue === 'string' || typeof dateValue === 'number') return new Date(dateValue);
-            return new Date(0);
-        };
-        
-        const dateA = getDate(a.lastActivityAt || a.createdAt);
-        const dateB = getDate(b.lastActivityAt || b.createdAt);
-        
-        return dateB.getTime() - dateA.getTime();
-      });
-
       setPosts(postsData);
       setIsLoading(false);
     }, (error) => {
