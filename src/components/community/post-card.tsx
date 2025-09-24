@@ -120,11 +120,17 @@ export default function PostCard({ post }: PostCardProps) {
                             {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
                             {typeof post.createdAt === 'string' && post.createdAt && <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>}
                         </div>
+                        {user ? (
+                             <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+                                <MoreHorizontal className="w-4 h-4" />
+                             </Button>
+                        ) : (
                         <LoginPromptDialog>
                              <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
                                 <MoreHorizontal className="w-4 h-4" />
                              </Button>
                         </LoginPromptDialog>
+                        )}
                     </div>
                      <p className="text-sm">{post.caption}</p>
                 </div>
