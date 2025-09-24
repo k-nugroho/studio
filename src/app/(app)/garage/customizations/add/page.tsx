@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -25,7 +24,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { vehicles, customizations } from '@/lib/data';
@@ -33,6 +32,12 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ImageCropper from '@/components/image-cropper';
+import { storage } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import Image from 'next/image';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
@@ -44,13 +49,16 @@ const formSchema = z.object({
   storeName: z.string().optional(),
   buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   notes: z.string().optional(),
-  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  photoURL: z.string().optional().or(z.literal('')),
   vehicleId: z.string().optional(),
 });
 
 export default function AddCustomizationPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [newImage, setNewImage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -61,10 +69,48 @@ export default function AddCustomizationPage() {
       price: 0,
       storeName: '',
       buyURL: '',
-      photoURL: `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
+      photoURL: '',
       vehicleId: 'none',
     },
   });
+
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!storage) {
+        toast({
+            variant: "destructive",
+            title: "Storage Not Configured",
+            description: "Please configure Firebase Storage to upload images.",
+        });
+        return;
+    }
+    setIsUploading(true);
+    const partId = `cust-${Date.now()}`;
+
+    try {
+      const storageRef = ref(storage, `customization-photos/${partId}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      setNewImage(downloadURL);
+      form.setValue('photoURL', downloadURL);
+      setOpen(false);
+
+      toast({
+        title: "Image Uploaded",
+        description: "The image is ready. Save the form to apply changes.",
+      });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was a problem uploading your image.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
@@ -72,6 +118,7 @@ export default function AddCustomizationPage() {
       id: `cust-${Date.now()}`,
       status: finalVehicleId ? 'Installed' as const : 'Available' as const,
       ...values,
+      photoURL: newImage || `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
       vehicleId: finalVehicleId,
       installedAt: values.installedAt.toISOString(),
     };
@@ -108,6 +155,33 @@ export default function AddCustomizationPage() {
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="relative w-48 h-36 rounded-md bg-muted flex items-center justify-center">
+                            {newImage ? (
+                                <Image src={newImage} alt="Part preview" fill className="object-cover rounded-md" />
+                            ) : (
+                                <span className="text-xs text-muted-foreground">Part Image</span>
+                            )}
+                        </div>
+                        <Dialog open={open} onOpenChange={setOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" disabled={!storage}>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Image
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Upload Part Image</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper 
+                                    onCrop={handleImageUpload}
+                                    isUploading={isUploading}
+                                />
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+
                     <FormField
                         control={form.control}
                         name="name"
@@ -236,20 +310,6 @@ export default function AddCustomizationPage() {
                     
                      <FormField
                         control={form.control}
-                        name="photoURL"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Photo URL</FormLabel>
-                            <FormControl>
-                                <Input placeholder="https://example.com/photo.jpg" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-
-                    <FormField
-                        control={form.control}
                         name="vehicleId"
                         render={({ field }) => (
                             <FormItem>
@@ -301,3 +361,5 @@ export default function AddCustomizationPage() {
     </div>
   )
 }
+
+    

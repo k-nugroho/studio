@@ -35,9 +35,13 @@ export default function GarageClient({ initialVehicles, currentUser }: { initial
     
     try {
       if (db) {
-        await addDoc(collection(db, "vehicles"), vehicleWithMeta);
+        const docRef = await addDoc(collection(db, "vehicles"), vehicleWithMeta);
+        // This part would be handled by real-time listener, but for immediate feedback:
+        setVehicles(prev => [...prev, { ...vehicleWithMeta, id: docRef.id }]);
       } else {
         console.log("Running in fallback mode. Could not add to DB.");
+        const mockId = `vehicle-${Date.now()}`;
+        setVehicles(prev => [...prev, { ...vehicleWithMeta, id: mockId }]);
       }
 
       toast({
@@ -135,3 +139,5 @@ export default function GarageClient({ initialVehicles, currentUser }: { initial
     </div>
   )
 }
+
+    

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { workshops as initialWorkshops } from "@/lib/data";
@@ -35,9 +36,11 @@ export default function WorkshopsPage() {
                         <p className="text-muted-foreground">Your list of trusted service centers.</p>
                     </div>
                 </div>
-                <Button className="w-full sm:w-auto">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Workshop
+                <Button className="w-full sm:w-auto" asChild>
+                    <Link href="/garage/workshops/add">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Workshop
+                    </Link>
                 </Button>
             </div>
             {isLoading ? (
@@ -79,12 +82,16 @@ export default function WorkshopsPage() {
                     <HardHat className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold">No Workshops Yet</h3>
                     <p className="text-muted-foreground mb-4">Add your first workshop to get started.</p>
-                    <Button>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Workshop
+                    <Button asChild>
+                        <Link href="/garage/workshops/add">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Workshop
+                        </Link>
                     </Button>
                 </div>
             )}
         </div>
     )
 }
+
+    

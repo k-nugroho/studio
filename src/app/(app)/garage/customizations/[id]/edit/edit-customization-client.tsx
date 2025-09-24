@@ -24,7 +24,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { vehicles, customizations } from '@/lib/data';
@@ -33,6 +33,12 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
 import type { Customization } from '@/lib/types';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ImageCropper from '@/components/image-cropper';
+import { storage } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import Image from 'next/image';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
@@ -51,6 +57,9 @@ const formSchema = z.object({
 export default function EditCustomizationClient({ customization }: { customization: Customization }) {
   const router = useRouter();
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [newImage, setNewImage] = useState<string | null>(customization?.photoURL || null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -67,6 +76,27 @@ export default function EditCustomizationClient({ customization }: { customizati
     },
   });
 
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!storage) {
+        toast({ variant: "destructive", title: "Storage Not Configured" });
+        return;
+    }
+    setIsUploading(true);
+    try {
+      const storageRef = ref(storage, `customization-photos/${customization.id}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      setNewImage(downloadURL);
+      form.setValue('photoURL', downloadURL);
+      setOpen(false);
+      toast({ title: "Image Uploaded" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     const custId = customization.id;
     const custIndex = customizations.findIndex(c => c.id === custId);
@@ -75,6 +105,7 @@ export default function EditCustomizationClient({ customization }: { customizati
         customizations[custIndex] = {
             ...customizations[custIndex],
             ...values,
+            photoURL: newImage || customization.photoURL,
             vehicleId: finalVehicleId,
             installedAt: values.installedAt.toISOString(),
             status: finalVehicleId ? 'Installed' : 'Available',
@@ -111,6 +142,33 @@ export default function EditCustomizationClient({ customization }: { customizati
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="relative w-48 h-36 rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                            {newImage ? (
+                                <Image src={newImage} alt="Part preview" fill className="object-cover rounded-md" />
+                            ) : (
+                                <span className="text-xs text-muted-foreground">Part Image</span>
+                            )}
+                        </div>
+                        <Dialog open={open} onOpenChange={setOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" disabled={!storage}>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Image
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Upload Part Image</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper 
+                                    onCrop={handleImageUpload}
+                                    isUploading={isUploading}
+                                />
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+
                     <FormField
                         control={form.control}
                         name="name"
@@ -239,19 +297,6 @@ export default function EditCustomizationClient({ customization }: { customizati
                     
                      <FormField
                         control={form.control}
-                        name="photoURL"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Photo URL</FormLabel>
-                            <FormControl>
-                                <Input placeholder="https://example.com/photo.jpg" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
                         name="vehicleId"
                         render={({ field }) => (
                             <FormItem>
@@ -302,3 +347,5 @@ export default function EditCustomizationClient({ customization }: { customizati
     </div>
   )
 }
+
+    

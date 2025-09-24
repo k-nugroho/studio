@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -8,7 +7,7 @@ import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { workshops } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Trash2, GripVertical, User } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, GripVertical, User, Upload } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -18,7 +17,12 @@ import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Workshop } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import React from 'react';
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ImageCropper from '@/components/image-cropper';
+import { storage } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import Image from 'next/image';
 
 const mechanicSchema = z.object({
     id: z.string(),
@@ -40,6 +44,9 @@ const formSchema = z.object({
 function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
   const router = useRouter();
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [newImage, setNewImage] = useState<string | null>(workshop?.photoURL || null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,12 +66,34 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
     name: "mechanics",
   });
 
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!storage) {
+        toast({ variant: "destructive", title: "Storage Not Configured" });
+        return;
+    }
+    setIsUploading(true);
+    try {
+      const storageRef = ref(storage, `workshop-photos/${workshop.id}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      setNewImage(downloadURL);
+      form.setValue('photoURL', downloadURL);
+      setOpen(false);
+      toast({ title: "Image Uploaded" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     const workshopIndex = workshops.findIndex(w => w.id === workshop.id);
     if (workshopIndex !== -1) {
         (workshops[workshopIndex] as Workshop) = {
             ...workshops[workshopIndex],
             ...values,
+            photoURL: newImage || workshop.photoURL,
         };
     }
 
@@ -98,6 +127,32 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
                         <CardTitle>Workshop Details</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                                {newImage ? (
+                                    <Image src={newImage} alt="Workshop preview" fill className="object-cover rounded-md" />
+                                ) : (
+                                    <span className="text-sm text-muted-foreground">Workshop Image</span>
+                                )}
+                            </div>
+                            <Dialog open={open} onOpenChange={setOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline" disabled={!storage}>
+                                        <Upload className="w-4 h-4 mr-2" />
+                                        Upload Image
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Upload Workshop Image</DialogTitle>
+                                    </DialogHeader>
+                                    <ImageCropper 
+                                        onCrop={handleImageUpload}
+                                        isUploading={isUploading}
+                                    />
+                                </DialogContent>
+                            </Dialog>
+                        </div>
                         <div className="grid md:grid-cols-2 gap-6">
                             <FormField
                                 control={form.control}
@@ -149,17 +204,6 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
                                     <FormItem>
                                         <FormLabel>WhatsApp Number</FormLabel>
                                         <FormControl><Input placeholder="e.g., 628123456789" {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="photoURL"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Photo URL</FormLabel>
-                                        <FormControl><Input placeholder="https://example.com/photo.jpg" {...field} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -287,3 +331,5 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     
     return <EditWorkshopClient workshop={workshop} />;
 }
+
+    

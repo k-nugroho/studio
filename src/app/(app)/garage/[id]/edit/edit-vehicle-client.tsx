@@ -25,7 +25,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { vehicles } from '@/lib/data';
@@ -33,6 +33,11 @@ import type { Vehicle } from '@/lib/types';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ImageCropper from '@/components/image-cropper';
+import { storage } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import Image from 'next/image';
 
 const formSchema = z.object({
   brand: z.string().min(2, 'Brand is required'),
@@ -57,6 +62,9 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
   const { toast } = useToast();
 
   const [vehicle] = useState<Vehicle | undefined>(initialVehicle);
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [newImage, setNewImage] = useState<string | null>(initialVehicle?.photoURL || null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -82,10 +90,47 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
     notFound();
   }
 
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!storage) {
+        toast({
+            variant: "destructive",
+            title: "Storage Not Configured",
+            description: "Please configure Firebase Storage to upload images.",
+        });
+        return;
+    }
+    setIsUploading(true);
+
+    try {
+      const storageRef = ref(storage, `vehicle-photos/${vehicleId}/${Date.now()}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      setNewImage(downloadURL);
+      form.setValue('photoURL', downloadURL);
+      setOpen(false);
+
+      toast({
+        title: "Image Uploaded",
+        description: "The image is ready. Save the form to apply changes.",
+      });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was a problem uploading your image.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     const updatedVehicleData = {
       ...vehicle!,
       ...values,
+      photoURL: newImage || vehicle?.photoURL,
       manufacturedDate: values.manufacturedDate?.toISOString(),
       purchasedDate: values.purchasedDate?.toISOString(),
       specs: {
@@ -94,8 +139,6 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
         fuelConsumption: values.fuelConsumption || 0,
       }
     };
-    // In a real app, you would save this to a database
-    // For now, we just update the local data array
     const vehicleIndex = vehicles.findIndex(b => b.id === vehicleId);
     if (vehicleIndex !== -1) {
         vehicles[vehicleIndex] = updatedVehicleData;
@@ -128,6 +171,33 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                            {newImage ? (
+                                <Image src={newImage} alt="Vehicle preview" fill className="object-cover" />
+                            ) : (
+                                <span className="text-sm text-muted-foreground">Vehicle Image</span>
+                            )}
+                        </div>
+                         <Dialog open={open} onOpenChange={setOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" disabled={!storage}>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload New Image
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Upload Vehicle Image</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper 
+                                    onCrop={handleImageUpload}
+                                    isUploading={isUploading}
+                                />
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+
                     <div className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-4">
                             <FormField
@@ -194,19 +264,6 @@ export default function EditVehicleClient({ vehicleId }: { vehicleId: string }) 
                                   <FormMessage />
                                 </FormItem>
                               )}
-                            />
-                            <FormField
-                            control={form.control}
-                            name="photoURL"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Photo URL</FormLabel>
-                                <FormControl>
-                                    <Input {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
                             />
                         </div>
                         <div className="space-y-4">
