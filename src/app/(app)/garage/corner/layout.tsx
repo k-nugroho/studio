@@ -37,8 +37,6 @@ function CornerSubNav() {
           })}
         </div>
       </div>
-      {/* Spacer for the fixed sub-nav */}
-      {/* <div className="h-[49px] md:hidden" /> */}
     </>
   );
 }
