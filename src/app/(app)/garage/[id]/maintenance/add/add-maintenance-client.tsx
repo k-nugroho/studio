@@ -1,13 +1,14 @@
 
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -22,7 +23,6 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, CalendarIcon } from "lucide-react"
-import { vehicles, maintenanceItems, workshops } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -31,6 +31,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { useAuth } from '@/hooks/use-auth';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Switch } from '@/components/ui/switch';
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import type { Vehicle } from '@/lib/types';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   type: z.enum(['Checking', 'Regular Oil changes', 'Fixing', 'Customization', 'Other']),
@@ -38,45 +46,106 @@ const formSchema = z.object({
   planNotes: z.string().optional(),
   workshopId: z.string().optional(),
   status: z.enum(['Not Yet', 'Ongoing', 'Done']),
+  autoPostToFeed: z.boolean(),
+  postCaption: z.string().optional(),
 });
 
 
 export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
-  const vehicle = vehicles.find(b => b.id === vehicleId);
   const router = useRouter();
   const { toast } = useToast();
-
+  const { user } = useAuth();
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [workshops, setWorkshops] = useState<any[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: 'Fixing',
       planNotes: '',
       status: 'Not Yet',
+      autoPostToFeed: false,
+      postCaption: '',
     },
   });
 
+  const autoPostToFeed = useWatch({ control: form.control, name: 'autoPostToFeed' });
+
+  useEffect(() => {
+    if (!vehicleId) return;
+    const unsubVehicle = onSnapshot(doc(db, 'vehicles', vehicleId), (doc) => {
+        setVehicle(doc.exists() ? {id: doc.id, ...doc.data()} as Vehicle : null);
+    });
+    const unsubWorkshops = onSnapshot(collection(db, 'workshops'), (snap) => {
+        setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()})));
+    });
+    return () => {
+        unsubVehicle();
+        unsubWorkshops();
+    };
+  }, [vehicleId]);
+
   if (!vehicle) {
-    notFound();
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const newLog = {
-      id: `maint-${Date.now()}`,
-      vehicleId: vehicleId,
-      type: values.type,
-      status: values.status,
-      plannedDate: values.plannedDate.toISOString(),
-      planNotes: values.planNotes,
-      workshopId: values.workshopId,
-    };
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user || !vehicle) return;
+    setIsSubmitting(true);
     
-    maintenanceItems.unshift(newLog);
+    try {
+        const newLog = {
+          vehicleId: vehicleId,
+          type: values.type,
+          status: values.status,
+          plannedDate: values.plannedDate.toISOString(),
+          planNotes: values.planNotes,
+          workshopId: values.workshopId,
+          ownerId: user.uid,
+          createdAt: serverTimestamp(),
+        };
+        
+        await addDoc(collection(db, 'maintenanceItems'), newLog);
 
-    toast({
-      title: "Maintenance Plan Added",
-      description: "The new plan has been saved.",
-    });
-    router.push(`/garage/${vehicleId}/maintenance`);
+        toast({
+          title: "Maintenance Plan Added",
+          description: "The new plan has been saved.",
+        });
+
+        if (values.autoPostToFeed) {
+            const autoPostText = `Just scheduled a ${values.type} for my ${vehicle.name}. Keeping things in top shape!`;
+            const finalCaption = [autoPostText, values.postCaption].filter(Boolean).join('\n\n');
+            const time = serverTimestamp();
+
+            await addDoc(collection(db, 'adventurePosts'), {
+                author: {
+                    uid: user.uid,
+                    name: user.name,
+                    username: user.username,
+                    photoURL: user.photoURL,
+                },
+                caption: finalCaption,
+                type: 'text',
+                createdAt: time,
+                lastActivityAt: time,
+                likeCount: 0,
+                commentCount: 0,
+            });
+            toast({
+                title: "Posted to Feed!",
+                description: "Your maintenance plan has been shared."
+            });
+        }
+
+        router.push(`/garage/${vehicleId}/maintenance`);
+
+    } catch (error) {
+        console.error("Error adding maintenance plan:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not save the plan.'});
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -230,9 +299,54 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
                         )}
                     />
 
+                    <div className="space-y-4 rounded-lg border p-4">
+                        <FormField
+                            control={form.control}
+                            name="autoPostToFeed"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between">
+                                    <div className="space-y-0.5">
+                                        <FormLabel className="text-base">Post to feed</FormLabel>
+                                        <FormDescription>
+                                            Share this maintenance plan with the community.
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                        {autoPostToFeed && (
+                             <FormField
+                                control={form.control}
+                                name="postCaption"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Add a caption</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                        placeholder="Add a personal touch to your post... (optional)"
+                                        className="resize-none"
+                                        {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
+                    </div>
+
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Plan</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Save Plan
+                        </Button>
                     </div>
                 </form>
                 </Form>
@@ -241,3 +355,5 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
     </div>
   )
 }
+
+    
