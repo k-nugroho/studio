@@ -140,24 +140,28 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
   const postContent = (
      <>
         <CardHeader className="flex flex-row items-start gap-3 p-4">
-            <Avatar>
-            <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
-            <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <Link href={`/profile/${post.author.username}`}>
+                <Avatar>
+                    <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
+                    <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+            </Link>
             <div className="flex flex-col flex-grow">
                 <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
+                        <Link href={`/profile/${post.author.username}`}>
+                            <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
+                        </Link>
                         {post.author.username && <span className="text-sm text-muted-foreground">@{post.author.username}</span>}
                          <span className="text-sm text-muted-foreground">·</span>
-                         <span className="text-sm text-muted-foreground hover:underline">
+                         <Link href={`/social/${post.id}`} className="text-sm text-muted-foreground hover:underline">
                             {post.createdAt && typeof post.createdAt !== 'object' && (
                                 <FormattedDate dateString={post.createdAt as string} />
                             )}
                             {post.createdAt && typeof post.createdAt === 'object' && (
                                 <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} />
                             )}
-                         </span>
+                         </Link>
                     </div>
                     {user ? (
                          <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1" onClick={handleFeatureNotImplemented}>
@@ -198,7 +202,7 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
 
   const commentsSection = (
     <CardContent className="p-0">
-          {showCommentInput && (
+          {showCommentInput && user && (
               <div className="p-4 border-t flex items-start gap-3">
                   <Avatar className="w-10 h-10">
                       <AvatarImage src={user?.photoURL} />
@@ -256,9 +260,7 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
                   {commentsSection}
                 </>
              ) : (
-                <Link href={`/social/${post.id}`} className="block">
-                    {postContent}
-                </Link>
+                postContent
              )}
         </Card>
     </div>

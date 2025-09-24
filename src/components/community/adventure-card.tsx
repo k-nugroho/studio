@@ -141,55 +141,65 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
     </div>
   )
   
-  const postContent = (
-    <>
-      <CardHeader className="flex flex-row items-start gap-3 p-4">
-          <Avatar>
-          <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
-          <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col flex-grow">
-              <div className="flex justify-between items-start">
-                    <div className="flex items-center gap-2 flex-wrap">
+  const postHeader = (
+     <CardHeader className="flex flex-row items-start gap-3 p-4">
+        <Link href={`/profile/${post.author.username}`}>
+            <Avatar>
+                <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
+                <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+        </Link>
+        <div className="flex flex-col flex-grow">
+            <div className="flex justify-between items-start">
+                <div className="flex items-center gap-2 flex-wrap">
+                    <Link href={`/profile/${post.author.username}`}>
                         <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
-                        {post.author.username && <span className="text-sm text-muted-foreground">@{post.author.username}</span>}
-                        <span className="text-sm text-muted-foreground">·</span>
-                        <span className="text-sm text-muted-foreground hover:underline">
+                    </Link>
+                    {post.author.username && <span className="text-sm text-muted-foreground">@{post.author.username}</span>}
+                    <span className="text-sm text-muted-foreground">·</span>
+                    <Link href={`/social/${post.id}`} className="text-sm text-muted-foreground hover:underline">
                         {post.createdAt && typeof post.createdAt !== 'object' && (
                             <FormattedDate dateString={post.createdAt as string} />
                         )}
                         {post.createdAt && typeof post.createdAt === 'object' && (
                             <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} />
                         )}
-                        </span>
-                    </div>
-                   {user ? (
-                       <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1" onClick={handleFeatureNotImplemented}>
-                          <MoreHorizontal className="w-4 h-4" />
-                       </Button>
-                  ) : (
-                  <LoginPromptDialog>
-                       <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1">
-                          <MoreHorizontal className="w-4 h-4" />
-                       </Button>
-                  </LoginPromptDialog>
-                  )}
-              </div>
-              <p className="text-sm">{post.caption}</p>
-          </div>
+                    </Link>
+                </div>
+                {user ? (
+                    <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1" onClick={handleFeatureNotImplemented}>
+                        <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+                ) : (
+                <LoginPromptDialog>
+                    <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1">
+                        <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+                </LoginPromptDialog>
+                )}
+            </div>
+            <p className="text-sm">{post.caption}</p>
+        </div>
       </CardHeader>
+  );
+  
+  const postContent = (
+    <>
+      {postHeader}
       {post.mediaURL && (
           <CardContent className="p-0 pl-4 pr-4">
+            <Link href={`/social/${post.id}`} className="block">
               <div className="relative rounded-lg border overflow-hidden">
-              <Image
-                  src={post.mediaURL}
-                  alt={post.caption}
-                  width={500}
-                  height={500}
-                  className="object-contain w-full h-auto"
-                  data-ai-hint={postImageHint}
-              />
+                <Image
+                    src={post.mediaURL}
+                    alt={post.caption}
+                    width={500}
+                    height={500}
+                    className="object-contain w-full h-auto"
+                    data-ai-hint={postImageHint}
+                />
               </div>
+            </Link>
           </CardContent>
       )}
       {isDetailPage && post.createdAt && (
@@ -230,7 +240,7 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
 
   const commentsSection = (
     <CardContent className="p-0">
-          {showCommentInput && (
+          {showCommentInput && user && (
               <div className="p-4 border-t flex items-start gap-3">
                   <Avatar className="w-10 h-10">
                       <AvatarImage src={user?.photoURL} />
@@ -288,9 +298,7 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
               {commentsSection}
             </>
           ) : (
-            <Link href={`/social/${post.id}`} className="block">
-              {postContent}
-            </Link>
+            postContent
           )}
         </Card>
     </div>

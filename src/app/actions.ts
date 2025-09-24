@@ -36,6 +36,7 @@ export async function getAiRouteSuggestion(
 export async function toggleLike(postId: string, userId: string, isLiked: boolean) {
     if (!db) throw new Error("Firestore not initialized");
     const postRef = doc(db, "adventurePosts", postId);
+    const time = serverTimestamp();
 
     try {
         if (isLiked) {
@@ -48,6 +49,7 @@ export async function toggleLike(postId: string, userId: string, isLiked: boolea
             await updateDoc(postRef, {
                 likes: arrayUnion(userId),
                 likeCount: increment(1),
+                lastActivityAt: time,
             });
             return { success: true, message: "Post liked" };
         }
@@ -87,6 +89,7 @@ export async function addComment(postId: string, author: User, text: string, rep
     
     const postRef = doc(db, "adventurePosts", postId);
     const commentsColRef = collection(db, "comments");
+    const time = serverTimestamp();
 
     const newComment: any = {
         postId: postId,
@@ -97,7 +100,7 @@ export async function addComment(postId: string, author: User, text: string, rep
             photoURL: author.photoURL,
         },
         text: text,
-        createdAt: serverTimestamp(),
+        createdAt: time,
         likeCount: 0,
         likes: [],
     };
@@ -111,7 +114,7 @@ export async function addComment(postId: string, author: User, text: string, rep
 
         await updateDoc(postRef, {
             commentCount: increment(1),
-            lastActivityAt: serverTimestamp(),
+            lastActivityAt: time,
         });
 
         return { success: true, message: "Comment added" };

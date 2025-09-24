@@ -23,7 +23,7 @@ export default function ProfilePage() {
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-2xl mx-auto">
       <div>
         <h1 className="text-3xl font-bold">My Profile</h1>
         <p className="text-muted-foreground">
@@ -31,15 +31,18 @@ export default function ProfilePage() {
         </p>
       </div>
 
-      <Card className="max-w-2xl mx-auto">
-        <CardHeader className="text-center">
-            <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
+      <Card>
+        <CardHeader className="items-center text-center">
+            <Avatar className="w-24 h-24 mb-4 border-4 border-primary/20">
                 <AvatarImage src={user.photoURL} alt={user.name} data-ai-hint={userImageHint} />
                 <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <CardTitle className="text-3xl">{user.name}</CardTitle>
-            {user.username && <CardDescription>@{user.username}</CardDescription>}
-            <CardDescription>{user.email}</CardDescription>
+            <div className="flex items-center gap-2 text-muted-foreground">
+                <AtSign className="w-4 h-4" />
+                <span>{user.username}</span>
+            </div>
+            <p className="text-sm text-muted-foreground pt-2">{user.email}</p>
         </CardHeader>
         <CardContent className="space-y-6">
             <div className="border-t pt-6">
@@ -51,6 +54,18 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </div>
+             <div className="border-t pt-6">
+                 <div className="grid grid-cols-2 text-center">
+                     <div>
+                         <p className="font-bold text-2xl">{user.followers?.length || 0}</p>
+                         <p className="text-sm text-muted-foreground">Followers</p>
+                     </div>
+                      <div>
+                         <p className="font-bold text-2xl">{user.following?.length || 0}</p>
+                         <p className="text-sm text-muted-foreground">Following</p>
+                     </div>
+                 </div>
+             </div>
         </CardContent>
         <CardContent>
              <Button asChild className="w-full">

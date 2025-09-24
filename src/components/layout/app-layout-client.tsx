@@ -14,19 +14,18 @@ import {
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
-import LoginPromptDialog, { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
+import { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
-import React, { useState, useEffect } from 'react';
-import type { User as UserType } from '@/lib/types';
+import React from 'react';
 import { useAuth } from '@/hooks/use-auth';
 
 const menuItems = [
@@ -243,11 +242,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                        <span className="text-sm font-semibold text-sidebar-foreground">
-                        {user.name}
-                        </span>
-                        <Link href="/profile" className="text-xs text-muted-foreground hover:underline">
-                        View Profile
+                         <Link href="/profile" className="text-sm font-semibold text-sidebar-foreground hover:underline">
+                            {user.name}
+                        </Link>
+                        <Link href={`/profile/${user.username}`} className="text-xs text-muted-foreground hover:underline">
+                            View Public Profile
                         </Link>
                     </div>
                 </div>
@@ -264,7 +263,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                             <DropdownMenuItem asChild>
                                 <Link href="/profile">
                                     <User className="mr-2 h-4 w-4" />
-                                    <span>View Profile</span>
+                                    <span>My Profile</span>
                                 </Link>
                             </DropdownMenuItem>
                              <DropdownMenuItem asChild>
