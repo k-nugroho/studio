@@ -234,12 +234,12 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
                   </div>
               </div>
           )}
-           {comments.length > 0 && (
+           {isDetailPage && comments.length > 0 && (
               <div className="w-full space-y-3 pt-2">
                   {comments.map(comment => <CommentCard key={comment.id} comment={comment} onReply={handleReply} />)}
               </div>
           )}
-          {isLoadingComments && (
+          {isDetailPage && isLoadingComments && (
                <div className="w-full flex justify-center py-2">
                   <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                </div>
