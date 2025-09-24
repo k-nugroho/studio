@@ -11,8 +11,8 @@ export const users: User[] = [
     photoURL: getImage('user-2'),
     email: 'citra@rouerider.com',
     ridingStyle: 'Commuter',
-    followers: [],
-    following: [],
+    followers: ['user-1'],
+    following: ['user-1', 'user-3'],
     createdAt: new Date().toISOString(),
   },
   {
@@ -21,8 +21,8 @@ export const users: User[] = [
     photoURL: getImage('user-3'),
     email: 'agus@rouerider.com',
     ridingStyle: 'Off-road',
-    followers: [],
-    following: [],
+    followers: ['user-2'],
+    following: ['user-2'],
     createdAt: new Date().toISOString(),
   },
   {
@@ -31,8 +31,8 @@ export const users: User[] = [
     photoURL: getImage('user-1'),
     email: 'rider@rouerider.com',
     ridingStyle: 'Touring',
-    followers: [],
-    following: [],
+    followers: ['user-2'],
+    following: ['user-2'],
     createdAt: new Date().toISOString(),
   },
 ];
@@ -76,10 +76,10 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-3',
     adventureLogId: 'adv-3',
     author: users[1], // Agus Wijaya
-    vehicleId: 'vehicle-1',
+    vehicleId: 'vehicle-3',
     mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',
-    caption: 'Keliling kota malam-malam, cari angin segar. Jakarta tidak pernah tidur! 🌃 #NightRide #CityScape',
+    caption: 'Main lumpur di trek Hambalang. Seru abis! 🤘 #Offroad #Hambalang',
     createdAt: '2024-07-18T22:15:00Z',
     likeCount: 98,
     commentCount: 8,
@@ -140,6 +140,27 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2021-05-10',
         purchasedDate: '2021-06-15',
+    },
+    {
+        id: 'vehicle-3',
+        ownerId: 'user-3',
+        type: 'motorcycle',
+        brand: 'Kawasaki',
+        model: 'KLX 150',
+        year: 2023,
+        plate: 'F 9876 KLM',
+        vin: 'MH4LX150KKJ555555',
+        engineNumber: 'LX150E-555555',
+        fuelType: 'Pertamax',
+        odometer: 8000,
+        photoURL: 'https://picsum.photos/seed/klx150/600/400',
+        specs: {
+            engine: '144cc, Air-cooled, 4-stroke Single',
+            avgSpeed: 40,
+            fuelConsumption: 35
+        },
+        manufacturedDate: '2023-02-01',
+        purchasedDate: '2023-03-01',
     }
 ];
 
@@ -174,14 +195,32 @@ export let maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-4',
-        vehicleId: 'vehicle-1',
-        type: 'Other',
+        vehicleId: 'vehicle-2',
+        type: 'Regular Oil changes',
         status: 'Done',
-        plannedDate: '2024-03-15T00:00:00.000Z',
-        planNotes: 'Renew annual STNK.',
-        completionDate: '2024-03-15T00:00:00.000Z',
-        experienceNotes: 'Done via online app, very convenient.',
-    }
+        plannedDate: '2024-06-20T00:00:00.000Z',
+        completionDate: '2024-06-20T00:00:00.000Z',
+        experienceNotes: 'Ganti oli di dealer resmi.',
+        workshopId: 'ws-3',
+    },
+    {
+        id: 'maint-5',
+        vehicleId: 'vehicle-3',
+        type: 'Fixing',
+        status: 'Done',
+        plannedDate: '2024-05-10T00:00:00.000Z',
+        completionDate: '2024-05-11T00:00:00.000Z',
+        experienceNotes: 'Rantai motor kendor setelah off-road, sudah dikencangkan.',
+        workshopId: 'ws-2',
+    },
+    {
+        id: 'maint-6',
+        vehicleId: 'vehicle-3',
+        type: 'Customization',
+        status: 'Ongoing',
+        plannedDate: '2024-08-15T00:00:00.000Z',
+        planNotes: 'Pasang knalpot racing baru.',
+    },
 ];
 
 export let todos: Todo[] = [
@@ -197,17 +236,25 @@ export let todos: Todo[] = [
         id: 'todo-2',
         vehicleId: 'vehicle-1',
         title: 'Left mirror loose',
-        isUrgent: true,
-        isDone: false,
+        isUrgent: false,
+        isDone: true,
         notes: 'Tighten the nut at the base.'
     },
     {
         id: 'todo-3',
-        vehicleId: 'vehicle-1',
-        title: 'Install phone holder',
-        isUrgent: false,
-        isDone: true,
-    }
+        vehicleId: 'vehicle-2',
+        title: 'Ganti bohlam lampu depan',
+        isUrgent: true,
+        isDone: false,
+    },
+    {
+        id: 'todo-4',
+        vehicleId: 'vehicle-3',
+        title: 'Cuci motor setelah main lumpur',
+        isUrgent: true,
+        isDone: false,
+        notes: 'Pastikan bagian mesin dan rantai bersih.'
+    },
 ];
 
 export let customizations: Customization[] = [
@@ -238,7 +285,7 @@ export let customizations: Customization[] = [
     },
     {
         id: 'cust-3',
-        vehicleId: undefined,
+        vehicleId: undefined, // Available for any user
         name: 'Quad Lock Phone Mount',
         type: 'accessory',
         status: 'Available',
@@ -248,6 +295,39 @@ export let customizations: Customization[] = [
         storeName: 'Official Quad Lock Store',
         buyURL: 'https://www.quadlockcase.asia/'
     },
+    {
+        id: 'cust-4',
+        vehicleId: 'vehicle-2',
+        name: 'Box Givi',
+        type: 'accessory',
+        status: 'Installed',
+        installedAt: '2022-08-10',
+        notes: 'Top box untuk menyimpan barang.',
+        photoURL: 'https://picsum.photos/seed/givibox/400/300',
+        price: 1500000,
+    },
+    {
+        id: 'cust-5',
+        vehicleId: 'vehicle-3',
+        name: 'Hand Guard',
+        type: 'accessory',
+        status: 'Installed',
+        installedAt: '2023-04-01',
+        notes: 'Melindungi tangan saat off-road.',
+        photoURL: 'https://picsum.photos/seed/handguard/400/300',
+        price: 750000,
+    },
+    {
+        id: 'cust-6',
+        vehicleId: undefined, // Available for any user
+        name: 'Sarung Tangan Kulit',
+        type: 'accessory',
+        status: 'Available',
+        installedAt: '2024-01-01',
+        notes: 'Sarung tangan touring.',
+        photoURL: 'https://picsum.photos/seed/gloves/400/300',
+        price: 450000,
+    }
 ];
 
 export const favoriteSpots: FavoriteSpot[] = [
@@ -265,7 +345,7 @@ export const favoriteSpots: FavoriteSpot[] = [
     },
     {
         id: 'spot-2',
-        ownerId: 'user-1',
+        ownerId: 'user-2',
         spot: {
             name: 'Warungboto',
             category: 'scenic',
@@ -277,7 +357,7 @@ export const favoriteSpots: FavoriteSpot[] = [
     },
     {
         id: 'spot-3',
-        ownerId: 'user-1',
+        ownerId: 'user-3',
         spot: {
             name: 'Shell Pluit',
             category: 'gas',
@@ -313,12 +393,12 @@ export const savedRoutes: SavedRoute[] = [
     },
     {
         id: 'route-3',
-        vehicleId: 'vehicle-1',
-        name: 'Short City Escape',
-        description: 'A quick ride around the city to unwind after a long day.',
+        vehicleId: 'vehicle-3',
+        name: 'Hambalang Off-road Challenge',
+        description: 'A challenging off-road track near Sentul.',
         distanceKm: 45,
         estimatedTimeMin: 90,
-        mapPoints: 'Central Jakarta, SCBD, Monas, Old Town',
+        mapPoints: 'Sentul, Hambalang, Citeureup',
         createdBy: 'user',
         createdAt: '2024-07-18T12:00:00Z',
     }
