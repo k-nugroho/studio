@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { User, Vehicle, Maintenance, Customization, Todo, SavedRoute, Workshop, AdventurePost, FavoriteSpot } from '@/lib/types';
 import { db } from '@/lib/firebase';
-import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch, query, where } from 'firebase/firestore';
 import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
 
 
@@ -33,21 +33,46 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState(true);
 
   const seedAllData = useCallback(async () => {
-    // This is a comprehensive list of all data to be seeded.
-    console.log("Starting database seeding process...");
+    if (!user) {
+        console.warn("Cannot seed data, no user is logged in.");
+        return;
+    }
+
+    console.log("Starting database seeding process for user:", user.uid);
+    // Filter data that needs to be user-specific
+    const userVehicles = mockVehicles.filter(v => v.ownerId === user.uid);
+    const userVehicleIds = userVehicles.map(v => v.id);
+
+    const userMaintenance = mockMaintenance.filter(m => userVehicleIds.includes(m.vehicleId));
+    const userTodos = mockTodos.filter(t => userVehicleIds.includes(t.vehicleId));
+    const userCustomizations = mockCustomizations.map(c => ({...c, ownerId: user.uid })); // Assign ownerId
+    const userFavoriteSpots = mockFavoriteSpots.filter(s => s.ownerId === user.uid);
+    const userSavedRoutes = mockSavedRoutes.map(r => {
+        // Ensure the route is assigned to a vehicle this user owns
+        if (r.vehicleId && userVehicleIds.includes(r.vehicleId)) {
+            return {...r, ownerId: user.uid};
+        }
+        // If not, assign it to the first vehicle of the user, or leave it unassigned
+        return {...r, ownerId: user.uid, vehicleId: userVehicles[0]?.id || undefined };
+    });
+
+    // Adventure posts are tied to users
+    const userAdventurePosts = mockAdventurePosts.filter(p => p.author.uid === user.uid);
+
     await Promise.all([
-        seedCollection('users', mockUsers as User[]),
-        seedCollection('vehicles', mockVehicles as Vehicle[]),
-        seedCollection('maintenanceItems', mockMaintenance as Maintenance[]),
-        seedCollection('customizations', mockCustomizations as Customization[]),
-        seedCollection('todos', mockTodos as Todo[]),
-        seedCollection('savedRoutes', mockSavedRoutes as SavedRoute[]),
-        seedCollection('workshops', mockWorkshops as Workshop[]),
-        seedCollection('adventurePosts', mockAdventurePosts as AdventurePost[]),
-        seedCollection('favoriteSpots', mockFavoriteSpots as FavoriteSpot[]),
+        seedCollection('vehicles', userVehicles),
+        seedCollection('maintenanceItems', userMaintenance),
+        seedCollection('todos', userTodos),
+        seedCollection('customizations', userCustomizations),
+        seedCollection('favoriteSpots', userFavoriteSpots),
+        seedCollection('savedRoutes', userSavedRoutes),
+        seedCollection('adventurePosts', userAdventurePosts),
+        // Users and Workshops are not user-specific in this context, seed all
+        seedCollection('users', mockUsers),
+        seedCollection('workshops', mockWorkshops),
     ]);
     console.log("Database seeding process complete.");
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
@@ -63,11 +88,8 @@ export function useAuth() {
     
     const unsub = onSnapshot(doc(db, "users", storedUid), (docSnap) => {
         if (docSnap.exists()) {
-            const userData = docSnap.data() as User;
+            const userData = { ...docSnap.data(), uid: docSnap.id } as User;
             setUserState(userData);
-            if (typeof window !== 'undefined') {
-                 localStorage.setItem('currentUser', JSON.stringify(userData));
-            }
         } else {
             console.warn(`User with UID ${storedUid} not found in Firestore.`);
             if (typeof window !== 'undefined') {
@@ -107,7 +129,7 @@ export function useAuth() {
         await setDoc(doc(db, "users", newUser.uid), newUser, { merge: true });
         setUserState(newUser);
          if (typeof window !== 'undefined') {
-            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            // Keep UID in a separate item for easier access on app startup
             localStorage.setItem('currentUserUid', newUser.uid);
         }
 

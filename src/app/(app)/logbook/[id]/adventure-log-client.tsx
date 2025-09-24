@@ -1,23 +1,53 @@
+
 'use client';
 
-import { users, savedRoutes } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UserPlus, Image as ImageIcon, Video, ThumbsUp } from "lucide-react";
+import { UserPlus, Image as ImageIcon, Video, ThumbsUp, Loader2 } from "lucide-react";
 import Image from "next/image";
 import MapView from "@/components/plan/map-view";
-import type { AdventurePost } from "@/lib/types";
+import type { AdventurePost, User, SavedRoute } from "@/lib/types";
 import { placeholderImages } from "@/lib/placeholder-images";
+import { useEffect, useState } from "react";
+import { db } from "@/lib/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 
 export function AdventureLogClient({ log }: { log: AdventurePost }) {
+  const [route, setRoute] = useState<SavedRoute | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
   // Find a related route to display on map. This is a mock association.
-  const route = savedRoutes.find(r => r.id === `route-${log.id.split('-')[1]}`) ?? savedRoutes[0];
-  const waypoints = route.mapPoints.split(',').map(p => p.trim());
+  const routeId = `route-${log.id.split('-')[1]}`;
+  const waypoints = route ? route.mapPoints.split(',').map(p => p.trim()) : [];
+
+  useEffect(() => {
+    const unsubRoute = onSnapshot(collection(db, "savedRoutes"), snap => {
+        const routes = snap.docs.map(d => ({id: d.id, ...d.data()}) as SavedRoute);
+        setRoute(routes.find(r => r.id === routeId) || routes[0]);
+    });
+
+    const unsubUsers = onSnapshot(collection(db, "users"), snap => {
+        setUsers(snap.docs.map(d => ({id: d.id, ...d.data()}) as User));
+    });
+
+    const timer = setTimeout(() => setIsLoading(false), 500);
+
+    return () => {
+        unsubRoute();
+        unsubUsers();
+        clearTimeout(timer);
+    }
+  }, [routeId]);
+
+  if (isLoading || !route || users.length === 0) {
+      return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+  }
 
   const postAuthor = log.author;
-  const contributors = [users[1], users[2]];
+  const contributors = [users[1], users[2]].filter(Boolean); // Mock contributors
   const coverImage = placeholderImages.find(i => i.id === 'adventure-log-1-cover');
   const coverImageHint = coverImage?.imageHint || 'mountain road';
   const authorImageHint = placeholderImages.find(i => i.imageUrl === postAuthor.photoURL)?.imageHint || 'profile person';
@@ -113,7 +143,9 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                         <p className="font-semibold">{postAuthor.name}</p>
                     </div>
                     <p className="text-sm text-muted-foreground mb-2">The view from the top was worth the ride!</p>
-                    <div className="h-48 bg-muted rounded-lg mb-2"></div>
+                    <div className="relative h-48 bg-muted rounded-lg mb-2 overflow-hidden">
+                        <Image src={log.mediaURL} alt="Post media" fill className="object-cover" />
+                    </div>
                     <Button variant="ghost" size="sm"><ThumbsUp className="w-4 h-4 mr-2" /> Like</Button>
                 </div>
             </CardContent>

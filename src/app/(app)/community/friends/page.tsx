@@ -2,35 +2,63 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { users } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { UserPlus, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
 import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export default function FriendsPage() {
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const { user: currentUser, isLoading: isAuthLoading } = useAuth();
     const [friendList, setFriendList] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const userJson = localStorage.getItem('currentUser');
-        const user = userJson ? JSON.parse(userJson) : users[0];
-        setCurrentUser(user);
+        if (!currentUser) {
+            if (!isAuthLoading) setIsLoading(false);
+            return;
+        }
 
-        const friends = users.filter(u => user.following.includes(u.uid));
-        setFriendList(friends);
-        setIsLoading(false);
-    }, []);
+        const fetchFriends = async () => {
+            setIsLoading(true);
+            if (!currentUser.following || currentUser.following.length === 0) {
+                setFriendList([]);
+                setIsLoading(false);
+                return;
+            }
 
-    if (isLoading || !currentUser) {
+            try {
+                const usersRef = collection(db, "users");
+                // Firestore 'in' queries are limited to 10 items.
+                // For a real app with many friends, you'd need to fetch in chunks or redesign.
+                const q = query(usersRef, where('uid', 'in', currentUser.following.slice(0, 10)));
+                const querySnapshot = await getDocs(q);
+                const friends = querySnapshot.docs.map(doc => doc.data() as User);
+                setFriendList(friends);
+            } catch (error) {
+                console.error("Error fetching friends:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchFriends();
+    }, [currentUser, isAuthLoading]);
+
+    if (isLoading || isAuthLoading) {
         return (
             <div className="flex justify-center items-center h-64">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
+    }
+
+    if (!currentUser) {
+        return <p>Please log in to see your friends.</p>;
     }
 
     return (
@@ -47,7 +75,7 @@ export default function FriendsPage() {
                     </Button>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {friendList.map(friend => {
+                    {friendList.length > 0 ? friendList.map(friend => {
                         const imageHint = placeholderImages.find(p => p.imageUrl === friend.photoURL)?.imageHint || 'profile person';
                         return (
                             <div key={friend.uid} className="flex items-center justify-between p-3 border rounded-lg">
@@ -64,7 +92,9 @@ export default function FriendsPage() {
                                 <Button variant="outline" size="sm">View Profile</Button>
                             </div>
                         )
-                    })}
+                    }) : (
+                        <p className="text-center text-muted-foreground py-8">You haven't added any friends yet.</p>
+                    )}
                 </CardContent>
             </Card>
         </div>
