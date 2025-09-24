@@ -103,7 +103,7 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                     <CardContent className="space-y-4">
                         <div className="flex items-center gap-3">
                             <Avatar>
-                                <AvatarImage src={postAuthor.photoURL} data-ai-hint={authorImageHint}/>
+                                <AvatarImage src={postAuthor.photoURL} alt={postAuthor.name} data-ai-hint={authorImageHint}/>
                                 <AvatarFallback>{postAuthor.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <span>{postAuthor.name} (Owner)</span>
@@ -113,7 +113,7 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                             return (
                                 <div key={c.uid} className="flex items-center gap-3">
                                     <Avatar>
-                                        <AvatarImage src={c.photoURL} data-ai-hint={contributorImageHint}/>
+                                        <AvatarImage src={c.photoURL} alt={c.name} data-ai-hint={contributorImageHint}/>
                                         <AvatarFallback>{c.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <span>{c.name}</span>
@@ -138,7 +138,7 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                  <div className="border p-4 rounded-lg">
                     <div className="flex items-center gap-3 mb-2">
                         <Avatar>
-                            <AvatarImage src={postAuthor.photoURL} data-ai-hint={authorImageHint} />
+                            <AvatarImage src={postAuthor.photoURL} alt={postAuthor.name} data-ai-hint={authorImageHint} />
                         </Avatar>
                         <p className="font-semibold">{postAuthor.name}</p>
                     </div>
