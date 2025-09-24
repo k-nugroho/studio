@@ -1,11 +1,14 @@
 
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Progress } from './ui/progress';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { AlertCircle } from 'lucide-react';
 
 interface ImageUploaderProps {
   onCrop: (imageDataUrl: string) => Promise<void>;
@@ -37,19 +40,15 @@ export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, 
       });
       return;
     }
-    
+
     onUploadStart();
     try {
+      // The onCrop function now contains the full upload logic including progress.
       await onCrop(imgSrc);
     } catch (error) {
-       console.error("Upload failed:", error);
-       toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was a problem uploading your image. Please check the console for details.",
-      });
+      // Error is now handled inside parent component's onCrop implementation
     } finally {
-      onUploadComplete();
+      // onUploadComplete is called from within the onCrop implementation now
     }
   };
   

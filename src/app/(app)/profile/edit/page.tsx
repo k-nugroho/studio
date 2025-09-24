@@ -32,12 +32,13 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
 import ImageCropper from '@/components/image-cropper';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
 
 
 const formSchema = z.object({
@@ -53,6 +54,9 @@ export default function EditProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
+
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -71,62 +75,79 @@ export default function EditProfilePage() {
     }
   }, [user, form]);
 
-  const handleAvatarUpload = async (imageDataUrl: string) => {
-    if (!user) return;
-    if (!storage) {
-        toast({
-            variant: "destructive",
-            title: "Storage Not Configured",
-            description: "Firebase Storage is not properly configured. Please check your environment variables.",
-        });
-        return;
-    }
+  const handleAvatarUpload = (imageDataUrl: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+        if (!user || !storage) {
+            const errorMsg = "Firebase Storage is not properly configured.";
+            setUploadError(errorMsg);
+            toast({ variant: "destructive", title: "Storage Not Configured", description: errorMsg });
+            setIsUploading(false);
+            reject(new Error(errorMsg));
+            return;
+        }
 
-    try {
-      const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      setNewAvatar(downloadURL);
-      
-      const userIndex = users.findIndex(u => u.uid === user.uid);
-      if (userIndex !== -1) {
-          const updatedUser = { 
-              ...users[userIndex], 
-              photoURL: downloadURL,
-          };
-          users[userIndex] = updatedUser;
-          if (typeof window !== 'undefined') {
-              localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-          }
-      }
-      
-      setOpen(false);
+        const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
+        
+        // Convert base64 to blob
+        const byteCharacters = atob(imageDataUrl.split(',')[1]);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'image/jpeg' });
+        
+        const uploadTask = uploadBytesResumable(storageRef, blob);
 
-      toast({
-        title: "Avatar Updated",
-        description: "Your new avatar is ready. Save your profile to apply changes.",
-      });
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was a problem uploading your new avatar. Check the console for details.",
-      });
-      // Re-throw the error so the ImageCropper's finally block is aware of it
-      throw error;
-    }
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                setUploadProgress(progress);
+            },
+            (error) => {
+                console.error("Firebase upload error:", error);
+                const errorMsg = `Upload failed: ${error.message}. Please check storage rules in Firebase.`;
+                setUploadError(errorMsg);
+                toast({ variant: "destructive", title: "Upload Failed", description: errorMsg });
+                setIsUploading(false);
+                setUploadProgress(0);
+                reject(error);
+            },
+            async () => {
+                try {
+                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                    setNewAvatar(downloadURL);
+
+                    const userIndex = users.findIndex(u => u.uid === user.uid);
+                    if (userIndex !== -1) {
+                        const updatedUser = { ...users[userIndex], photoURL: downloadURL };
+                        users[userIndex] = updatedUser;
+                        if (typeof window !== 'undefined') {
+                            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                        }
+                    }
+                    
+                    toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
+                    setIsUploading(false);
+                    setOpen(false); // Close dialog on success
+                    resolve();
+                } catch(error) {
+                    const errorMsg = "Failed to get download URL.";
+                    setUploadError(errorMsg);
+                    console.error(errorMsg, error);
+                    toast({ variant: "destructive", title: "Error", description: errorMsg });
+                    setIsUploading(false);
+                    setUploadProgress(0);
+                    reject(error);
+                }
+            }
+        );
+    });
   };
-
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || !db) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "User not found or database not available.",
-        });
+        toast({ variant: "destructive", title: "Error", description: "User not found or database not available." });
         return;
     }
     
@@ -139,32 +160,19 @@ export default function EditProfilePage() {
             photoURL: newAvatar || user.photoURL,
         });
 
-        // Also update local mock data for immediate UI consistency
         const userIndex = users.findIndex(u => u.uid === user.uid);
         if (userIndex !== -1) {
-            const updatedUser = { 
-                ...users[userIndex], 
-                ...values,
-                photoURL: newAvatar || user.photoURL,
-            };
+            const updatedUser = { ...users[userIndex], ...values, photoURL: newAvatar || user.photoURL };
             users[userIndex] = updatedUser;
             localStorage.setItem('currentUser', JSON.stringify(updatedUser));
         }
 
-        toast({
-            title: "Profile Updated",
-            description: "Your profile details have been saved.",
-        });
+        toast({ title: "Profile Updated", description: "Your profile details have been saved." });
         router.push(`/profile`);
         router.refresh();
-
     } catch(error) {
         console.error("Error saving profile:", error);
-        toast({
-            variant: "destructive",
-            title: "Save Failed",
-            description: "Could not save your profile. Please check permissions and try again.",
-        });
+        toast({ variant: "destructive", title: "Save Failed", description: "Could not save your profile." });
     } finally {
         setIsSaving(false);
     }
@@ -180,6 +188,12 @@ export default function EditProfilePage() {
 
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
+  const resetUploadState = () => {
+    setIsUploading(false);
+    setUploadProgress(0);
+    setUploadError(null);
+  };
+
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
@@ -193,9 +207,7 @@ export default function EditProfilePage() {
         <Card className="max-w-2xl mx-auto">
             <CardHeader>
                 <CardTitle>Update Your Information</CardTitle>
-                <CardDescription>
-                    Keep your profile details up to date.
-                </CardDescription>
+                <CardDescription>Keep your profile details up to date.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -215,22 +227,30 @@ export default function EditProfilePage() {
                                 <AvatarImage src={newAvatar || undefined} alt={form.getValues('name')} data-ai-hint={userImageHint} />
                                 <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                             </Avatar>
-                             <Dialog open={open} onOpenChange={setOpen}>
+                             <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) resetUploadState(); setOpen(isOpen); }}>
                                 <DialogTrigger asChild>
                                     <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
                                         <Upload className="w-4 h-4" />
                                     </Button>
                                 </DialogTrigger>
                                 <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Upload New Avatar</DialogTitle>
-                                    </DialogHeader>
-                                    <ImageCropper 
-                                        onCrop={handleAvatarUpload}
-                                        isUploading={isUploading}
-                                        onUploadStart={() => setIsUploading(true)}
-                                        onUploadComplete={() => setIsUploading(false)}
-                                    />
+                                    <DialogHeader><DialogTitle>Upload New Avatar</DialogTitle></DialogHeader>
+                                    <div className="space-y-4">
+                                      <ImageCropper 
+                                          onCrop={handleAvatarUpload}
+                                          isUploading={isUploading}
+                                          onUploadStart={() => { setIsUploading(true); setUploadError(null); setUploadProgress(0); }}
+                                          onUploadComplete={() => { /* Handled in promise */ }}
+                                      />
+                                      {isUploading && <Progress value={uploadProgress} className="w-full" />}
+                                      {uploadError && (
+                                          <Alert variant="destructive">
+                                              <AlertCircle className="h-4 w-4" />
+                                              <AlertTitle>Upload Error</AlertTitle>
+                                              <AlertDescription>{uploadError}</AlertDescription>
+                                          </Alert>
+                                      )}
+                                    </div>
                                 </DialogContent>
                             </Dialog>
                         </div>
@@ -242,9 +262,7 @@ export default function EditProfilePage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Name</FormLabel>
-                        <FormControl>
-                            <Input placeholder="Your Name" {...field} />
-                        </FormControl>
+                        <FormControl><Input placeholder="Your Name" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -256,15 +274,8 @@ export default function EditProfilePage() {
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Riding Style</FormLabel>
-                            <Select
-                                onValueChange={field.onChange}
-                                value={field.value}
-                            >
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select your riding style" />
-                                </SelectTrigger>
-                                </FormControl>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Select your riding style" /></SelectTrigger></FormControl>
                                 <SelectContent>
                                 <SelectItem value="Touring">Touring</SelectItem>
                                 <SelectItem value="Commuter">Commuter</SelectItem>
