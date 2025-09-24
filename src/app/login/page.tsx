@@ -14,8 +14,8 @@ import { AlertCircle } from "lucide-react"
 import { users } from "@/lib/data"
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [email, setEmail] = useState("citra@rouerider.com")
+  const [password, setPassword] = useState("password")
   const [error, setError] = useState("")
   const router = useRouter()
   const { toast } = useToast()
@@ -29,6 +29,9 @@ export default function LoginPage() {
     if (validUser && password === "password") {
       // In a real app, you'd set a session/token here.
       // For this demo, we'll just celebrate the success.
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('currentUser', JSON.stringify(validUser));
+      }
       toast({
         title: "Login Successful",
         description: `Welcome back, ${validUser.name}!`,

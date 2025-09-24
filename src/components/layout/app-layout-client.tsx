@@ -26,6 +26,8 @@ import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
+import React, { useState, useEffect } from 'react';
+import type { User as UserType } from '@/lib/types';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -54,6 +56,24 @@ const mobileMenuItems = [
   { href: '/garage', label: 'Garage', icon: Wrench },
 ];
 
+function useCurrentUser() {
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const userJson = localStorage.getItem('currentUser');
+      if (userJson) {
+        setCurrentUser(JSON.parse(userJson));
+      } else {
+        // Fallback to the first user if none is in localStorage
+        setCurrentUser(users[0]);
+      }
+    }
+  }, []);
+
+  return currentUser;
+}
+
 
 function MobileBottomNav() {
   const pathname = usePathname();
@@ -75,7 +95,11 @@ function MobileBottomNav() {
 
 
 function MobileHeader() {
-    const user = users[0];
+    const user = useCurrentUser();
+
+    if (!user) {
+        return <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden" />;
+    }
     const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
     return (
@@ -146,9 +170,20 @@ function MobileHeader() {
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const user = users[0];
-  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
+  const user = useCurrentUser();
   const isMobile = useIsMobile();
+  
+  if (!user) {
+    // You can render a loading skeleton here
+    return (
+        <div className="flex items-center justify-center h-screen">
+            <div>Loading user...</div>
+        </div>
+    );
+  }
+  
+  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
+
 
   return (
     <SidebarProvider>

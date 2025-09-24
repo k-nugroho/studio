@@ -1,21 +1,42 @@
 
+'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Bike, Settings, HardHat } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { useState, useEffect } from "react"
+import type { User } from "@/lib/types"
 
 import { vehicles, customizations, workshops, users } from "@/lib/data"
 import { placeholderImages } from "@/lib/placeholder-images"
 
 export default function GarageDashboardPage() {
-    const currentUser = users[0];
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+    useEffect(() => {
+        const userJson = localStorage.getItem('currentUser');
+        if (userJson) {
+            setCurrentUser(JSON.parse(userJson));
+        } else {
+            setCurrentUser(users[0]);
+        }
+    }, []);
+
+    if (!currentUser) {
+        return <div>Loading...</div>;
+    }
+
     const userVehicles = vehicles.filter(v => v.ownerId === currentUser.uid);
     const vehicleCount = userVehicles.length;
 
-    const customizationCount = customizations.length;
-    const workshopCount = workshops.length;
+    const customizationCount = customizations.filter(c => {
+        const vehicle = vehicles.find(v => v.id === c.vehicleId);
+        return !c.vehicleId || vehicle?.ownerId === currentUser.uid;
+    }).length;
+
+    const workshopCount = workshops.length; // Assuming workshops are global
 
     const firstVehicleImage = userVehicles.length > 0 ? userVehicles[0].photoURL : placeholderImages.find(p => p.id === 'vehicle-1-photo')?.imageUrl;
     const firstCustomizationImage = customizations.length > 0 ? customizations[0].photoURL : placeholderImages.find(p => p.id === 'customization-1-photo')?.imageUrl;

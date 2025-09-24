@@ -8,9 +8,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Pencil, Mail, Bike } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import type { User } from '@/lib/types';
 
 export default function ProfilePage() {
-  const user = users[0];
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const userJson = localStorage.getItem('currentUser');
+    if (userJson) {
+        setUser(JSON.parse(userJson));
+    } else {
+        setUser(users[0]);
+    }
+  }, []);
+
+  if (!user) {
+    return <div>Loading profile...</div>;
+  }
+  
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   return (

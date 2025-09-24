@@ -6,13 +6,23 @@ const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.i
 
 export const users: User[] = [
   {
+    uid: 'user-1',
+    name: 'Weekend Rider',
+    photoURL: getImage('user-1'),
+    email: 'rider@rouerider.com',
+    ridingStyle: 'Touring',
+    followers: ['user-2', 'user-3'],
+    following: ['user-2', 'user-3'],
+    createdAt: new Date().toISOString(),
+  },
+  {
     uid: 'user-2',
     name: 'Citra Lestari',
     photoURL: getImage('user-2'),
     email: 'citra@rouerider.com',
     ridingStyle: 'Commuter',
     followers: ['user-1'],
-    following: ['user-1', 'user-3'],
+    following: ['user-1'],
     createdAt: new Date().toISOString(),
   },
   {
@@ -21,18 +31,8 @@ export const users: User[] = [
     photoURL: getImage('user-3'),
     email: 'agus@rouerider.com',
     ridingStyle: 'Off-road',
-    followers: ['user-2'],
-    following: ['user-2'],
-    createdAt: new Date().toISOString(),
-  },
-  {
-    uid: 'user-1',
-    name: 'Weekend Rider',
-    photoURL: getImage('user-1'),
-    email: 'rider@rouerider.com',
-    ridingStyle: 'Touring',
-    followers: ['user-2'],
-    following: ['user-2'],
+    followers: ['user-1'],
+    following: ['user-1'],
     createdAt: new Date().toISOString(),
   },
 ];
@@ -41,7 +41,7 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-1',
     adventureLogId: 'adv-1',
-    author: users[2], // Weekend Rider
+    author: users[0], // Weekend Rider
     vehicleId: 'vehicle-1',
     mediaURL: getImage('adventure-post-4-media'),
     type: 'photo',
@@ -58,7 +58,7 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-2',
     adventureLogId: 'adv-2',
-    author: users[0], // Citra Lestari
+    author: users[1], // Citra Lestari
     vehicleId: 'vehicle-2',
     mediaURL: getImage('adventure-post-2-media'),
     type: 'photo',
@@ -75,7 +75,7 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-3',
     adventureLogId: 'adv-3',
-    author: users[1], // Agus Wijaya
+    author: users[2], // Agus Wijaya
     vehicleId: 'vehicle-3',
     mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',

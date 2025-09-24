@@ -29,6 +29,8 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
+import { useEffect, useState } from 'react';
+import type { User } from '@/lib/types';
 
 
 const formSchema = z.object({
@@ -40,23 +42,47 @@ const formSchema = z.object({
 export default function EditProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
-  const user = users[0];
-  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const userJson = localStorage.getItem('currentUser');
+    if (userJson) {
+      setUser(JSON.parse(userJson));
+    } else {
+      setUser(users[0]);
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: user.name,
-      photoURL: user.photoURL,
-      ridingStyle: user.ridingStyle as any,
+      name: '',
+      photoURL: '',
     },
   });
+
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        name: user.name,
+        photoURL: user.photoURL,
+        ridingStyle: user.ridingStyle as any,
+      });
+    }
+  }, [user, form]);
+
 
   const photoURL = form.watch('photoURL');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // In a real app, you would save this to a database
-    users[0] = { ...users[0], ...values };
+    const userIndex = users.findIndex(u => u.uid === user!.uid);
+    if (userIndex !== -1) {
+        const updatedUser = { ...users[userIndex], ...values };
+        users[userIndex] = updatedUser;
+        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+    }
+
 
     toast({
       title: "Profile Updated",
@@ -64,6 +90,12 @@ export default function EditProfilePage() {
     });
     router.push(`/profile`);
   }
+  
+  if (!user) {
+    return <div>Loading...</div>;
+  }
+
+  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   return (
     <div className="space-y-8">
@@ -88,7 +120,7 @@ export default function EditProfilePage() {
                     <div className="flex justify-center">
                         <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
                             <AvatarImage src={photoURL} alt={form.getValues('name')} data-ai-hint={userImageHint} />
-                            <AvatarFallback>{form.getValues('name').charAt(0)}</AvatarFallback>
+                            <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                         </Avatar>
                     </div>
 
@@ -128,7 +160,7 @@ export default function EditProfilePage() {
                             <FormLabel>Riding Style</FormLabel>
                             <Select
                                 onValueChange={field.onChange}
-                                defaultValue={field.value}
+                                value={field.value}
                             >
                                 <FormControl>
                                 <SelectTrigger>
