@@ -14,16 +14,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 export default function VehiclesPage() {
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Wait until the user is loaded before fetching vehicles
-    if (isAuthLoading) return;
+    if (isAuthLoading) {
+      // Don't do anything until auth state is resolved.
+      // The loading UI will be shown.
+      return;
+    }
+
     if (!currentUser) {
-      // If there's no user after loading, we can't fetch vehicles.
       setError("You must be logged in to view your vehicles.");
-      setIsLoadingVehicles(false);
+      setIsLoading(false);
       return;
     }
 
@@ -31,28 +34,19 @@ export default function VehiclesPage() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const vehiclesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
       setVehicles(vehiclesData);
-      setError(null); // Clear any previous errors on successful fetch
-      setIsLoadingVehicles(false);
+      setError(null);
+      setIsLoading(false);
     }, (err) => {
       console.error("Error fetching vehicles: ", err);
       setError("Failed to load your vehicles. Please try refreshing the page.");
-      setIsLoadingVehicles(false);
+      setIsLoading(false);
     });
 
-    // Cleanup the subscription when the component unmounts
     return () => unsubscribe();
   }, [currentUser, isAuthLoading]);
 
-
-  if (isAuthLoading) {
-    return (
-        <div className="flex justify-center items-center h-full">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-    );
-  }
-  
-  if (isLoadingVehicles) {
+  // Combined loading state: show skeleton if auth or vehicle data is loading.
+  if (isLoading || isAuthLoading) {
     return (
         <div className="space-y-8">
             <div className="flex items-center justify-between">
