@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -28,7 +28,6 @@ import { Separator } from '../ui/separator';
 import React, { useState, useEffect } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
-import { usePathname } from 'next/navigation';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
