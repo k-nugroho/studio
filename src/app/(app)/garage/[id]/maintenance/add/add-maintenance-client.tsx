@@ -37,7 +37,7 @@ import { db } from '@/lib/firebase';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import type { Vehicle } from '@/lib/types';
+import type { Vehicle, Workshop } from '@/lib/types';
 import { useEffect } from 'react';
 
 const formSchema = z.object({
@@ -56,7 +56,7 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
   const { toast } = useToast();
   const { user } = useAuth();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-  const [workshops, setWorkshops] = useState<any[]>([]);
+  const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -78,7 +78,7 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
         setVehicle(doc.exists() ? {id: doc.id, ...doc.data()} as Vehicle : null);
     });
     const unsubWorkshops = onSnapshot(collection(db, 'workshops'), (snap) => {
-        setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()})));
+        setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()}) as Workshop));
     });
     return () => {
         unsubVehicle();
@@ -114,7 +114,15 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
         });
 
         if (values.autoPostToFeed) {
-            const autoPostText = `Just scheduled a ${values.type} for my ${vehicle.name}. Keeping things in top shape!`;
+            const workshopName = workshops.find(w => w.id === values.workshopId)?.name;
+            let autoPostText = `Just scheduled a ${values.type} for my ${vehicle.name}.`;
+            if (workshopName) {
+                autoPostText += ` at ${workshopName}.`;
+            }
+            if (values.planNotes) {
+                autoPostText += `\n\nDetails: ${values.planNotes}`;
+            }
+
             const finalCaption = [autoPostText, values.postCaption].filter(Boolean).join('\n\n');
             const time = serverTimestamp();
 

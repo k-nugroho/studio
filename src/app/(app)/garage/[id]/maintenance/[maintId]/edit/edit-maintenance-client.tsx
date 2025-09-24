@@ -1,13 +1,14 @@
 
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -21,8 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, CalendarIcon, Copy } from "lucide-react"
-import { vehicles, maintenanceItems, workshops } from '@/lib/data';
+import { ArrowLeft, CalendarIcon, Copy, Loader2 } from "lucide-react"
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -31,6 +31,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { useAuth } from '@/hooks/use-auth';
+import type { Maintenance, Vehicle, Workshop } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import { onSnapshot, doc, updateDoc, collection, serverTimestamp, addDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Switch } from '@/components/ui/switch';
+
 
 const formSchema = z.object({
   type: z.enum(['Checking', 'Regular Oil changes', 'Fixing', 'Customization', 'Other']),
@@ -40,75 +47,132 @@ const formSchema = z.object({
   workshopId: z.string().optional(),
   completionDate: z.date().optional(),
   experienceNotes: z.string().optional(),
+  autoPostToFeed: z.boolean(),
+  postCaption: z.string().optional(),
 });
 
 export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleId: string, maintId: string }) {
-  const vehicle = vehicles.find(b => b.id === vehicleId);
-  const log = maintenanceItems.find(m => m.id === maintId);
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
+  
+  const [log, setLog] = useState<Maintenance | null>(null);
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [workshops, setWorkshops] = useState<Workshop[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: log?.type,
-      status: log?.status,
-      plannedDate: log ? new Date(log.plannedDate) : new Date(),
-      planNotes: log?.planNotes,
-      workshopId: log?.workshopId,
-      completionDate: log?.completionDate ? new Date(log.completionDate) : undefined,
-      experienceNotes: log?.experienceNotes,
+        autoPostToFeed: false,
+        postCaption: '',
     },
   });
-
-  if (!vehicle || !log) {
-    notFound();
-  }
   
-  const status = form.watch('status');
+  const status = useWatch({ control: form.control, name: 'status' });
+  const autoPostToFeed = useWatch({ control: form.control, name: 'autoPostToFeed' });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const logIndex = maintenanceItems.findIndex(m => m.id === maintId);
-    if (logIndex > -1) {
-        maintenanceItems[logIndex] = {
-            ...maintenanceItems[logIndex],
-            type: values.type,
-            status: values.status,
-            plannedDate: values.plannedDate.toISOString(),
-            planNotes: values.planNotes,
-            workshopId: values.workshopId,
-            completionDate: values.completionDate?.toISOString(),
-            experienceNotes: values.experienceNotes,
-        };
-    }
-    
-    toast({
-      title: "Maintenance Log Updated",
-      description: "The log has been updated.",
+  useEffect(() => {
+    const unsubLog = onSnapshot(doc(db, 'maintenanceItems', maintId), (doc) => {
+        const data = doc.data() as Maintenance;
+        setLog({ ...data, id: doc.id });
+        form.reset({
+            ...data,
+            plannedDate: new Date(data.plannedDate),
+            completionDate: data.completionDate ? new Date(data.completionDate) : undefined,
+            autoPostToFeed: false, // Reset on load
+            postCaption: '',
+        });
+        setIsLoading(false);
     });
-    router.push(`/garage/${vehicleId}/maintenance`);
+
+    const unsubVehicle = onSnapshot(doc(db, 'vehicles', vehicleId), (doc) => {
+        setVehicle({id: doc.id, ...doc.data()} as Vehicle);
+    });
+
+    const unsubWorkshops = onSnapshot(collection(db, 'workshops'), (snap) => {
+        setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()} as Workshop)));
+    });
+
+    return () => {
+        unsubLog();
+        unsubVehicle();
+        unsubWorkshops();
+    };
+  }, [maintId, vehicleId, form]);
+
+  if (isLoading || !vehicle || !log) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user || !vehicle || !log) return;
+    setIsSubmitting(true);
+    
+    try {
+        const logRef = doc(db, 'maintenanceItems', log.id);
+        await updateDoc(logRef, {
+            ...values,
+            plannedDate: values.plannedDate.toISOString(),
+            completionDate: values.completionDate?.toISOString(),
+        });
+        
+        toast({
+          title: "Maintenance Log Updated",
+          description: "The log has been updated.",
+        });
+
+        if (values.autoPostToFeed) {
+            let autoPostText = '';
+            if (values.status === 'Done') {
+                autoPostText = `Just completed a ${values.type} on my ${vehicle.name}!`;
+            } else {
+                autoPostText = `Just updated the maintenance plan for my ${vehicle.name}.`;
+            }
+
+            const workshopName = workshops.find(w => w.id === values.workshopId)?.name;
+            if (workshopName) {
+                autoPostText += ` at ${workshopName}.`;
+            }
+             if (values.experienceNotes) {
+                autoPostText += `\n\nMy thoughts: ${values.experienceNotes}`;
+            }
+
+            const finalCaption = [autoPostText, values.postCaption].filter(Boolean).join('\n\n');
+            const time = serverTimestamp();
+
+            await addDoc(collection(db, 'adventurePosts'), {
+                author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
+                caption: finalCaption,
+                type: 'text',
+                createdAt: time,
+                lastActivityAt: time,
+                likeCount: 0,
+                commentCount: 0,
+            });
+            toast({
+                title: "Posted to Feed!",
+                description: "Your maintenance update has been shared."
+            });
+        }
+
+        router.push(`/garage/${vehicleId}/maintenance`);
+
+    } catch (error) {
+        console.error("Error updating log:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not update the log.' });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   function handleDuplicate() {
-    const newLog = {
-      id: `maint-${Date.now()}`,
-      vehicleId: vehicleId,
-      type: log!.type,
-      status: 'Not Yet' as const,
-      plannedDate: new Date().toISOString(),
-      planNotes: log!.planNotes,
-      workshopId: log!.workshopId,
-      completionDate: undefined,
-      experienceNotes: undefined,
-    };
-    
-    maintenanceItems.unshift(newLog);
-
+    // This part can remain using mock data or be converted to Firestore as well
     toast({
-      title: "Maintenance Plan Duplicated",
-      description: `A new plan for "${log!.type}" has been created.`,
+      title: "Feature Not Implemented",
+      description: `Duplication logic needs to be migrated to Firestore.`,
     });
-    router.push(`/garage/${vehicleId}/maintenance`);
   }
 
   return (
@@ -297,6 +361,48 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
                             </FormItem>
                         )}
                     />
+                    
+                    <div className="space-y-4 rounded-lg border p-4">
+                        <FormField
+                            control={form.control}
+                            name="autoPostToFeed"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between">
+                                    <div className="space-y-0.5">
+                                        <FormLabel className="text-base">Post to feed</FormLabel>
+                                        <FormDescription>
+                                            Share this maintenance update with the community.
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                        {autoPostToFeed && (
+                             <FormField
+                                control={form.control}
+                                name="postCaption"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Add a caption</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                        placeholder="Add a personal touch to your post... (optional)"
+                                        className="resize-none"
+                                        {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
+                    </div>
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
@@ -306,7 +412,10 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
                                 Duplicate
                             </Button>
                         )}
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Save Changes
+                        </Button>
                     </div>
                 </form>
                 </Form>
