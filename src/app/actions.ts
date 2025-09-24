@@ -56,15 +56,9 @@ const cleanData = (obj: any): any => {
 async function seedCollection(batch: any, collectionName: string, data: any[]) {
     if (!db) return;
     data.forEach((item) => {
-        const docId = item.id;
-        if (!docId && collectionName !== 'users') { // users have uid, not id
-             const itemWithId = { ...item, id: item.uid };
-             if (itemWithId.id) {
-                const docRef = doc(db, collectionName, itemWithId.id);
-                batch.set(docRef, cleanData(itemWithId));
-             }
-             return;
-        }
+        // Firestore uses 'uid' for users, but our mock data might use 'id'. Let's be consistent.
+        const docId = collectionName === 'users' ? item.uid : item.id;
+       
         if (!docId) {
             console.warn(`Skipping item in ${collectionName} due to missing id:`, item);
             return;
@@ -83,10 +77,7 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         console.log("Starting database seeding process...");
         const batch = writeBatch(db);
         
-        // Firestore uses 'uid' for users, but our mock data might use 'id'. Let's be consistent.
-        const usersWithId = mockUsers.map(u => ({ ...u, id: u.uid }));
-
-        await seedCollection(batch, 'users', usersWithId);
+        await seedCollection(batch, 'users', mockUsers);
         await seedCollection(batch, 'vehicles', mockVehicles);
         await seedCollection(batch, 'maintenanceItems', mockMaintenance);
         await seedCollection(batch, 'todos', mockTodos);
