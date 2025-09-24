@@ -18,7 +18,6 @@ import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
-import { useAuth } from "@/hooks/use-auth"
 import { seedDatabase } from "@/app/actions"
 
 // This is a Client Component. It handles user interaction.
@@ -29,7 +28,6 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
   const [isSeeding, setIsSeeding] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
-  const { setUser } = useAuth();
 
   const handleLogin = async () => {
     setError(null);
@@ -47,12 +45,17 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
 
     setIsLoggingIn(true);
     try {
-        await setUser(userToLogin);
+        // We are no longer using the useAuth hook for login.
+        // We just store the UID and reload. The AppLayout will pick up the new user.
+        if (typeof window !== "undefined") {
+            localStorage.setItem('currentUserUid', userToLogin.uid);
+        }
+        
         toast({
           title: "Login Successful",
           description: `Welcome back, ${userToLogin.name}!`,
         });
-        window.location.href = "/home";
+        window.location.href = "/home"; // Force reload to apply auth state
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
