@@ -130,38 +130,38 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </div>
             <CardContent className="p-4 md:p-6">
                 <div className="space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-sm">
                         <div>
-                            <p className="text-muted-foreground">Odometer</p>
-                            <p className="font-semibold text-lg">{vehicle.odometer.toLocaleString()} km</p>
+                            <p className="text-xs text-muted-foreground">Odometer</p>
+                            <p className="font-semibold text-base md:text-lg">{vehicle.odometer.toLocaleString()} km</p>
                         </div>
                             <div>
-                            <p className="text-muted-foreground">Plate Number</p>
-                            <p className="font-semibold text-lg">{vehicle.plate}</p>
+                            <p className="text-xs text-muted-foreground">Plate Number</p>
+                            <p className="font-semibold text-base md:text-lg">{vehicle.plate}</p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Fuel Type</p>
-                            <p className="font-semibold text-lg">{vehicle.fuelType}</p>
+                            <p className="text-xs text-muted-foreground">Fuel Type</p>
+                            <p className="font-semibold text-base md:text-lg">{vehicle.fuelType}</p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Engine</p>
-                            <p className="font-semibold">{vehicle.specs?.engine || 'N/A'}</p>
+                            <p className="text-xs text-muted-foreground">Engine</p>
+                            <p className="font-semibold text-base md:text-base truncate">{vehicle.specs?.engine || 'N/A'}</p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">VIN</p>
-                            <p className="font-semibold">{vehicle.vin || 'N/A'}</p>
+                            <p className="text-xs text-muted-foreground">VIN</p>
+                            <p className="font-semibold text-base md:text-base truncate">{vehicle.vin || 'N/A'}</p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Engine Number</p>
-                            <p className="font-semibold">{vehicle.engineNumber || 'N/A'}</p>
+                            <p className="text-xs text-muted-foreground">Engine Number</p>
+                            <p className="font-semibold text-base md:text-base truncate">{vehicle.engineNumber || 'N/A'}</p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Manufactured</p>
-                            <p className="font-semibold"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
+                            <p className="text-xs text-muted-foreground">Manufactured</p>
+                            <p className="font-semibold text-base md:text-base"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Purchased</p>
-                            <p className="font-semibold"><FormattedDate dateString={vehicle.purchasedDate} /></p>
+                            <p className="text-xs text-muted-foreground">Purchased</p>
+                            <p className="font-semibold text-base md:text-base"><FormattedDate dateString={vehicle.purchasedDate} /></p>
                         </div>
                     </div>
                 </div>
@@ -432,5 +432,3 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
-
-    
