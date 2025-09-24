@@ -48,6 +48,7 @@ export const adventurePosts: AdventurePost[] = [
     caption: 'Thinking about upgrading my exhaust system. Any recommendations for a Yamaha NMAX? Looking for something with a nice deep tone, but not too loud.',
     createdAt: '2024-07-21T09:00:00Z',
     likeCount: 25,
+    likes: ['user-2', 'user-3'],
     commentCount: 18,
   },
   {
@@ -60,6 +61,7 @@ export const adventurePosts: AdventurePost[] = [
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
     createdAt: '2024-07-20T08:00:00Z',
     likeCount: 152,
+    likes: ['user-2', 'user-3'],
     commentCount: 12,
     routeStats: {
       distanceKm: 120,
@@ -77,6 +79,7 @@ export const adventurePosts: AdventurePost[] = [
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
     createdAt: '2024-07-19T18:30:00Z',
     likeCount: 230,
+    likes: ['user-1', 'user-3'],
     commentCount: 25,
     routeStats: {
       distanceKm: 85,
@@ -94,6 +97,7 @@ export const adventurePosts: AdventurePost[] = [
     caption: 'Main lumpur di trek Hambalang. Seru abis! 🤘 #Offroad #Hambalang',
     createdAt: '2024-07-18T22:15:00Z',
     likeCount: 98,
+    likes: ['user-1'],
     commentCount: 8,
     routeStats: {
       distanceKm: 45,

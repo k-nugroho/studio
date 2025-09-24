@@ -18,7 +18,8 @@ import {
     adventurePosts as mockAdventurePosts, 
     favoriteSpots as mockFavoriteSpots 
 } from '@/lib/data';
-import { doc, writeBatch } from "firebase/firestore";
+import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import type { User } from '@/lib/types';
 
 // This is a server-only file.
 
@@ -30,6 +31,60 @@ export async function getAiRouteSuggestion(
   const result = await generateRouteSuggestion(input);
   console.log("AI route suggestion result:", result);
   return result;
+}
+
+export async function toggleLike(postId: string, userId: string, isLiked: boolean) {
+    if (!db) throw new Error("Firestore not initialized");
+    const postRef = doc(db, "adventurePosts", postId);
+
+    try {
+        if (isLiked) {
+            await updateDoc(postRef, {
+                likes: arrayRemove(userId),
+                likeCount: increment(-1),
+            });
+            return { success: true, message: "Post unliked" };
+        } else {
+            await updateDoc(postRef, {
+                likes: arrayUnion(userId),
+                likeCount: increment(1),
+            });
+            return { success: true, message: "Post liked" };
+        }
+    } catch (error) {
+        console.error("Error toggling like:", error);
+        return { success: false, message: "Failed to update like status." };
+    }
+}
+
+export async function addComment(postId: string, author: User, text: string) {
+    if (!db) throw new Error("Firestore not initialized");
+    
+    const postRef = doc(db, "adventurePosts", postId);
+    const commentsColRef = collection(db, "comments");
+
+    try {
+        await addDoc(commentsColRef, {
+            postId: postId,
+            author: {
+                uid: author.uid,
+                name: author.name,
+                username: author.username,
+                photoURL: author.photoURL,
+            },
+            text: text,
+            createdAt: serverTimestamp(),
+        });
+
+        await updateDoc(postRef, {
+            commentCount: increment(1),
+        });
+
+        return { success: true, message: "Comment added" };
+    } catch (error) {
+        console.error("Error adding comment:", error);
+        return { success: false, message: "Failed to add comment." };
+    }
 }
 
 

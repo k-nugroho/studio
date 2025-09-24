@@ -96,6 +96,19 @@ export type AdventureLog = {
   createdAt: string;
 };
 
+export type Comment = {
+    id: string;
+    postId: string;
+    author: {
+        uid: string;
+        name: string;
+        username?: string;
+        photoURL: string;
+    };
+    text: string;
+    createdAt: Timestamp | FieldValue;
+}
+
 export type AdventurePost = {
   id: string;
   adventureLogId?: string;
@@ -111,6 +124,7 @@ export type AdventurePost = {
   caption: string;
   createdAt: Timestamp | FieldValue | string;
   likeCount: number;
+  likes?: string[];
   commentCount: number;
   routeStats?: {
     distanceKm: number;

@@ -1,8 +1,9 @@
 
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
-import type { AdventurePost } from '@/lib/types';
+import type { AdventurePost, User } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -13,6 +14,9 @@ import FormattedDate from '../FormattedDate';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
+import { toggleLike, addComment } from '@/app/actions';
+import { Textarea } from '../ui/textarea';
+import { Loader2 } from 'lucide-react';
 
 interface AdventureCardProps {
   post: AdventurePost;
@@ -21,8 +25,44 @@ interface AdventureCardProps {
 export default function AdventureCard({ post }: AdventureCardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [isLiking, setIsLiking] = useState(false);
+  const [isCommenting, setIsCommenting] = useState(false);
+  const [showCommentInput, setShowCommentInput] = useState(false);
+  const [commentText, setCommentText] = useState('');
+
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
   const postImageHint = post.mediaURL ? (placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape') : '';
+
+  const isLiked = user && post.likes?.includes(user.uid);
+
+  const handleLike = async () => {
+    if (!user) return;
+    if (isLiking) return;
+    setIsLiking(true);
+    try {
+      await toggleLike(post.id, user.uid, !!isLiked);
+    } catch (error) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not update like.' });
+    } finally {
+      setIsLiking(false);
+    }
+  };
+  
+  const handleCommentSubmit = async () => {
+      if (!user || !commentText) return;
+      setIsCommenting(true);
+      try {
+          await addComment(post.id, user, commentText);
+          setCommentText('');
+          setShowCommentInput(false);
+          toast({ title: "Comment posted!" });
+      } catch (error) {
+          toast({ variant: 'destructive', title: 'Error', description: 'Could not post comment.' });
+      } finally {
+          setIsCommenting(false);
+      }
+  };
+
 
   const handleFeatureNotImplemented = () => {
     toast({
@@ -33,11 +73,11 @@ export default function AdventureCard({ post }: AdventureCardProps) {
 
   const actionButtons = (
     <div className="flex items-center gap-4">
-      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleFeatureNotImplemented}>
-        <Heart className="w-5 h-5" />
+      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleLike} disabled={isLiking}>
+        <Heart className={cn("w-5 h-5", isLiked && "text-red-500 fill-current")} />
         <span className="text-sm">{post.likeCount}</span>
       </Button>
-      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+      <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={() => setShowCommentInput(!showCommentInput)}>
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm">{post.commentCount}</span>
       </Button>
@@ -119,6 +159,29 @@ export default function AdventureCard({ post }: AdventureCardProps) {
             <div className="flex items-center justify-between w-full">
                 {user ? actionButtons : guestActionButtons}
             </div>
+             {showCommentInput && (
+                <div className="w-full flex items-start gap-3">
+                    <Avatar className="w-8 h-8">
+                        <AvatarImage src={user?.photoURL} />
+                        <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-grow space-y-2">
+                        <Textarea 
+                            placeholder="Write a comment..." 
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            rows={1}
+                            className="resize-none"
+                        />
+                        <div className="flex justify-end">
+                            <Button size="sm" onClick={handleCommentSubmit} disabled={isCommenting || !commentText}>
+                                {isCommenting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                                Post
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </CardContent>
       </Card>
     </div>
