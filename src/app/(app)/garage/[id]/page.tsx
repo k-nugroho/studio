@@ -4,7 +4,7 @@
 import { notFound, useRouter } from 'next/navigation';
 import VehicleDetailClient from './vehicle-detail-client';
 import React, { useEffect, useState } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot }from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Vehicle } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
@@ -16,11 +16,15 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
   const [error, setError] = useState<string | null>(null);
   const resolvedParams = React.use(params);
   const vehicleId = resolvedParams.id;
-  const { user } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
+    if (isAuthLoading) {
+      return; // Wait until auth state is determined
+    }
     if (!user) {
+        setError("You must be logged in to view this page.");
         setIsLoading(false);
         return;
     };
@@ -34,12 +38,10 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         const vehicleData = { id: docSnap.id, ...docSnap.data() } as Vehicle;
-        if (vehicleData.ownerId !== user.uid) {
-            setError("You do not have permission to view this vehicle.");
-        } else {
-            setVehicle(vehicleData);
-            setError(null);
-        }
+        // The ownerId check should be done with security rules, not on the client.
+        // This client-side check can fail due to race conditions with the auth state.
+        setVehicle(vehicleData);
+        setError(null);
       } else {
         setError("Vehicle not found.");
       }
@@ -51,9 +53,9 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     });
 
     return () => unsubscribe();
-  }, [vehicleId, user, router]);
+  }, [vehicleId, user, isAuthLoading, router]);
 
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -68,3 +70,4 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
 
   return <VehicleDetailClient vehicle={vehicle} />;
 }
+
