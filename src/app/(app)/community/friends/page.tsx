@@ -35,9 +35,10 @@ export default function FriendsPage() {
 
             try {
                 const usersRef = collection(db, "users");
-                // Firestore 'in' queries are limited to 10 items.
-                // For a real app with many friends, you'd need to fetch in chunks or redesign.
-                const q = query(usersRef, where('uid', 'in', currentUser.following.slice(0, 10)));
+                // Firestore 'in' queries are limited to 10 items per query.
+                // For a real app, you'd need to fetch in chunks if a user has more than 10 friends.
+                const friendIds = currentUser.following.slice(0, 10);
+                const q = query(usersRef, where('uid', 'in', friendIds));
                 const querySnapshot = await getDocs(q);
                 const friends = querySnapshot.docs.map(doc => ({ ...doc.data(), uid: doc.id } as User));
                 setFriendList(friends);

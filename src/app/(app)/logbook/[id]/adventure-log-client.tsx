@@ -12,43 +12,55 @@ import type { AdventurePost, User, SavedRoute } from "@/lib/types";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { collection, query, where, onSnapshot, doc, getDoc } from "firebase/firestore";
 import Link from "next/link";
 
 export function AdventureLogClient({ log }: { log: AdventurePost }) {
   const [route, setRoute] = useState<SavedRoute | null>(null);
-  const [users, setUsers] = useState<User[]>([]);
+  const [contributors, setContributors] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Find a related route to display on map. This is a mock association.
-  const routeId = `route-${log.id.split('-')[1]}`;
+  // Example: Associated route might be stored in the adventure log, or derived.
+  // For this mock, let's assume there's a related routeId if it exists.
+  const routeId = log.id ? `route-${log.id.split('-')[1]}` : null;
   const waypoints = route ? route.mapPoints.split(',').map(p => p.trim()) : [];
 
   useEffect(() => {
-    const unsubRoute = onSnapshot(collection(db, "savedRoutes"), snap => {
-        const routes = snap.docs.map(d => ({id: d.id, ...d.data()}) as SavedRoute);
-        setRoute(routes.find(r => r.id === routeId) || routes[0]);
-    });
+    let unsubRoute: () => void = () => {};
+    let unsubUsers: () => void = () => {};
+    
+    setIsLoading(true);
 
-    const unsubUsers = onSnapshot(collection(db, "users"), snap => {
-        setUsers(snap.docs.map(d => ({id: d.id, ...d.data()}) as User));
-    });
+    if (routeId) {
+      unsubRoute = onSnapshot(doc(db, "savedRoutes", routeId), (doc) => {
+        if (doc.exists()) {
+          setRoute({ id: doc.id, ...doc.data() } as SavedRoute);
+        }
+      });
+    }
 
-    const timer = setTimeout(() => setIsLoading(false), 500);
+    // Mock contributors for now, as we don't have this data structure
+    const fetchMockContributors = async () => {
+        const q = query(collection(db, "users"), where('uid', 'in', ['user-2', 'user-3']));
+        const snapshot = await getDocs(q);
+        setContributors(snapshot.docs.map(d => d.data() as User));
+    };
+    
+    fetchMockContributors();
+
+    const timer = setTimeout(() => setIsLoading(false), 300);
 
     return () => {
         unsubRoute();
-        unsubUsers();
         clearTimeout(timer);
     }
   }, [routeId]);
 
-  if (isLoading || !route || users.length === 0) {
+  if (isLoading) {
       return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
   }
 
   const postAuthor = log.author;
-  const contributors = [users[1], users[2]].filter(Boolean); // Mock contributors
   const coverImage = placeholderImages.find(i => i.id === 'adventure-log-1-cover');
   const coverImageHint = coverImage?.imageHint || 'mountain road';
   const authorImageHint = placeholderImages.find(i => i.imageUrl === postAuthor.photoURL)?.imageHint || 'profile person';
@@ -102,7 +114,7 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                         </Button>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <Link href={`/profile/${postAuthor.username}`} className="flex items-center gap-3">
+                        <Link href={`/profile/${postAuthor.username || postAuthor.uid}`} className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={postAuthor.photoURL} alt={postAuthor.name} data-ai-hint={authorImageHint}/>
                                 <AvatarFallback>{postAuthor.name.charAt(0)}</AvatarFallback>
@@ -112,7 +124,7 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                         {contributors.map(c => {
                             const contributorImageHint = placeholderImages.find(i => i.imageUrl === c.photoURL)?.imageHint || 'profile person';
                             return (
-                                <Link href={`/profile/${c.username}`} key={c.uid} className="flex items-center gap-3">
+                                <Link href={`/profile/${c.username || c.uid}`} key={c.uid} className="flex items-center gap-3">
                                     <Avatar>
                                         <AvatarImage src={c.photoURL} alt={c.name} data-ai-hint={contributorImageHint}/>
                                         <AvatarFallback>{c.name.charAt(0)}</AvatarFallback>
@@ -145,7 +157,7 @@ export function AdventureLogClient({ log }: { log: AdventurePost }) {
                     </div>
                     <p className="text-sm text-muted-foreground mb-2">The view from the top was worth the ride!</p>
                     <div className="relative h-48 bg-muted rounded-lg mb-2 overflow-hidden">
-                        <Image src={log.mediaURL} alt="Post media" fill className="object-cover" />
+                        {log.mediaURL && <Image src={log.mediaURL} alt="Post media" fill className="object-cover" />}
                     </div>
                     <Button variant="ghost" size="sm"><ThumbsUp className="w-4 h-4 mr-2" /> Like</Button>
                 </div>

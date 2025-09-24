@@ -1,15 +1,48 @@
 
+'use client';
+
 import Link from "next/link";
-import { adventurePosts } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import FormattedDate from "@/components/FormattedDate";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { Separator } from "@/components/ui/separator";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth.tsx";
+import { db } from "@/lib/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
+import type { AdventurePost } from "@/lib/types";
 
 export default function LogbookPage() {
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const [posts, setPosts] = useState<AdventurePost[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) {
+        if (!isAuthLoading) setIsLoading(false);
+        return;
+    }
+    const q = query(collection(db, "adventurePosts"), where("author.uid", "==", user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const userPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost))
+            .sort((a, b) => new Date(b.createdAt as string).getTime() - new Date(a.createdAt as string).getTime());
+        setPosts(userPosts);
+        setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, [user, isAuthLoading]);
+
+  if (isLoading || isAuthLoading) {
+      return (
+          <div className="flex justify-center items-center h-64">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+      );
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -26,7 +59,7 @@ export default function LogbookPage() {
       </div>
 
       <div className="max-w-2xl mx-auto space-y-8">
-        {adventurePosts.map((post) => {
+        {posts.length > 0 ? posts.map((post) => {
           const imageHint = post.mediaURL ? placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape' : '';
           return (
             <Card key={post.id} className="overflow-hidden">
@@ -37,7 +70,7 @@ export default function LogbookPage() {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                           <div className="absolute bottom-4 left-4 text-white">
                               <h3 className="font-bold text-2xl leading-tight">Trip to Puncak</h3>
-                              <p className="text-sm"><FormattedDate dateString={post.createdAt} format="PPP" /></p>
+                              <p className="text-sm"><FormattedDate dateString={post.createdAt as string} format="PPP" /></p>
                           </div>
                       </div>
                   </Link>
@@ -65,7 +98,13 @@ export default function LogbookPage() {
                     )}
                 </CardContent>
             </Card>
-        )})}
+        )}) : (
+            <Card>
+                <CardContent className="p-12 text-center text-muted-foreground">
+                    You haven't logged any adventures yet.
+                </CardContent>
+            </Card>
+        )}
       </div>
     </div>
   );
