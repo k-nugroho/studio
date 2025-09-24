@@ -95,20 +95,22 @@ export default function HomePage() {
       setLastRide(rideSnap.empty ? null : { id: rideSnap.docs[0].id, ...rideSnap.docs[0].data() } as AdventurePost);
     });
 
-    // To avoid the complex "!=" query which requires a composite index,
-    // we find another user and query their posts directly. This is simpler for a dashboard view.
-    const otherUserId = currentUser.uid === 'user-1' ? 'user-2' : 'user-1';
-    const qCommunity = query(collection(db, "adventurePosts"), where("author.uid", "==", otherUserId), orderBy("createdAt", "desc"), limit(1));
+    // Fetch the last 2 community posts, then find one that isn't the current user's.
+    // This avoids a complex query that requires a custom index.
+    const qCommunity = query(collection(db, "adventurePosts"), orderBy("createdAt", "desc"), limit(2));
     const unsubCommunity = onSnapshot(qCommunity, (commSnap) => {
       if (!commSnap.empty) {
-        const post = { id: commSnap.docs[0].id, ...commSnap.docs[0].data() } as AdventurePost;
-        setLatestCommunityPost(post);
-        // The author data is already in the post, so we can use that directly.
-        setCommunityPostAuthor(post.author);
+        const posts = commSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
+        const otherUserPost = posts.find(p => p.author.uid !== currentUser.uid);
+        const postToShow = otherUserPost || posts[0]; // Fallback to the latest post if both are from the same user
+
+        if (postToShow) {
+            setLatestCommunityPost(postToShow);
+            setCommunityPostAuthor(postToShow.author);
+        }
       }
     });
     
-    // Ensures we see the loading state at least for a moment
     const timer = setTimeout(() => setIsLoading(false), 500);
 
     return () => {
@@ -347,3 +349,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
