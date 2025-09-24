@@ -70,15 +70,15 @@ export default function HomePage() {
         // Fetch maintenance items for this vehicle
         const qMaint = query(
             collection(db, "maintenanceItems"), 
-            where("vehicleId", "==", vehicle.id),
-            orderBy("plannedDate", "asc")
+            where("vehicleId", "==", vehicle.id)
         );
         const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
-            const activeMaint = maintSnap.docs
-                .map(doc => doc.data() as Maintenance)
-                .find(m => m.status !== 'Done' && new Date(m.plannedDate) >= new Date());
+            const allMaintItems = maintSnap.docs.map(doc => doc.data() as Maintenance);
+            const activeMaint = allMaintItems
+                .filter(m => m.status !== 'Done' && new Date(m.plannedDate) >= new Date())
+                .sort((a,b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
             
-            setUpcomingMaintenance(activeMaint || null);
+            setUpcomingMaintenance(activeMaint.length > 0 ? activeMaint[0] : null);
         });
 
         return () => unsubMaint();
