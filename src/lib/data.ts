@@ -246,14 +246,6 @@ export let todos: Todo[] = [
         notes: 'Tighten the nut at the base.'
     },
     {
-        id: 'todo-3',
-        ownerId: 'user-2',
-        vehicleId: 'vehicle-2',
-        title: 'Ganti bohlam lampu depan',
-        isUrgent: true,
-        isDone: false,
-    },
-    {
         id: 'todo-4',
         ownerId: 'user-3',
         vehicleId: 'vehicle-3',
