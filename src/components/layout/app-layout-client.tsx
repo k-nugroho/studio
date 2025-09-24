@@ -37,9 +37,9 @@ const menuItems = [
     { href: '/plan/list', label: 'Plan List', icon: List },
   ] },
   { href: '/ride', label: 'Ride', icon: Bike, isCentral: true },
-  { href: '/community', label: 'Community', icon: Users, subItems: [
-    { href: '/community', label: 'Feed', icon: Newspaper },
-    { href: '/community/friends', label: 'Friends', icon: UserPlus },
+  { href: '/social', label: 'Social', icon: Users, subItems: [
+    { href: '/social', label: 'Feed', icon: Newspaper },
+    { href: '/social/friends', label: 'Friends', icon: UserPlus },
   ] },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
@@ -52,7 +52,7 @@ const mobileMenuItems = [
   { href: '/home', label: 'Home', icon: Home },
   { href: '/plan', label: 'Plan', icon: Map },
   { href: '/ride', label: 'Ride', icon: Bike },
-  { href: '/community', label: 'Community', icon: Users },
+  { href: '/social', label: 'Social', icon: Users },
   { href: '/garage', label: 'Garage', icon: Wrench },
 ];
 
