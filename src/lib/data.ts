@@ -1,3 +1,4 @@
+
 import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 import { placeholderImages } from './placeholder-images';
 
@@ -40,7 +41,7 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-1',
     adventureLogId: 'adv-1',
-    author: users[1], // Weekend Rider
+    author: users[2], // Weekend Rider
     vehicleId: 'vehicle-1',
     mediaURL: getImage('adventure-post-4-media'),
     type: 'photo',
@@ -57,8 +58,8 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-2',
     adventureLogId: 'adv-2',
-    author: users[2], // Citra Lestari
-    vehicleId: 'vehicle-1',
+    author: users[0], // Citra Lestari
+    vehicleId: 'vehicle-2',
     mediaURL: getImage('adventure-post-2-media'),
     type: 'photo',
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
@@ -74,7 +75,8 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-3',
     adventureLogId: 'adv-3',
-    author: users[0], // Agus Wijaya
+    author: users[1], // Agus Wijaya
+    vehicleId: 'vehicle-1',
     mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',
     caption: 'Keliling kota malam-malam, cari angin segar. Jakarta tidak pernah tidur! 🌃 #NightRide #CityScape',
@@ -300,7 +302,7 @@ export const savedRoutes: SavedRoute[] = [
     },
     {
         id: 'route-2',
-        vehicleId: 'vehicle-1',
+        vehicleId: 'vehicle-2',
         name: 'Coastal Cruise to Anyer',
         description: 'A relaxing ride along the coast to Anyer beach.',
         distanceKm: 85,
