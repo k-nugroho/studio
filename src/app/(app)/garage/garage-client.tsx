@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { workshops, maintenanceItems, todos, customizations } from "@/lib/data"
+import { maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
 import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
 import type { Vehicle, User } from "@/lib/types";

@@ -38,8 +38,6 @@ export default function LoginPage() {
             const usersCollectionRef = collection(db, "users");
             const querySnapshot = await getDocs(usersCollectionRef);
             
-            let usersData: User[];
-
             if (querySnapshot.empty) {
                 // If the collection is empty, seed it with mock data
                 toast({
@@ -53,16 +51,17 @@ export default function LoginPage() {
                 });
                 await batch.commit();
                 
-                // After seeding, the mockUsers array is our source of truth for this first load
-                usersData = mockUsers;
+                // After seeding, fetch the data again to ensure consistency
+                const newSnapshot = await getDocs(usersCollectionRef);
+                const usersData = newSnapshot.docs.map(doc => doc.data() as User);
+                setUsers(usersData);
 
             } else {
                 // If data exists, map it from the snapshot
-                usersData = querySnapshot.docs.map(doc => doc.data() as User);
+                const usersData = querySnapshot.docs.map(doc => doc.data() as User);
+                setUsers(usersData);
             }
             
-            setUsers(usersData);
-
         } catch (e) {
             console.error("Error fetching or seeding users: ", e);
             setError("Could not load or initialize users. Please check your Firestore setup and security rules.");

@@ -14,10 +14,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 export default function VehiclesPage() {
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // We can show the loading state even before auth is complete
+    setIsLoading(true);
+
     if (isAuthLoading) {
       // Don't do anything while authentication is in progress
       return;
@@ -26,7 +29,7 @@ export default function VehiclesPage() {
     if (!currentUser?.uid) {
       // If auth is finished and there's no user, set an error.
       setError("You must be logged in to view your vehicles.");
-      setIsLoadingVehicles(false);
+      setIsLoading(false);
       return;
     }
 
@@ -36,11 +39,11 @@ export default function VehiclesPage() {
       const vehiclesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
       setVehicles(vehiclesData);
       setError(null); // Clear previous errors on successful fetch
-      setIsLoadingVehicles(false);
+      setIsLoading(false);
     }, (err) => {
       console.error("Error fetching vehicles: ", err);
       setError("Failed to load your vehicles. Please try refreshing the page.");
-      setIsLoadingVehicles(false);
+      setIsLoading(false);
     });
 
     // Cleanup the listener when the component unmounts or dependencies change.
@@ -48,7 +51,7 @@ export default function VehiclesPage() {
   }, [currentUser, isAuthLoading]);
 
 
-  if (isAuthLoading || isLoadingVehicles) {
+  if (isLoading) {
     return (
         <div className="space-y-8">
             <div className="flex items-center justify-between">

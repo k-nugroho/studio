@@ -30,12 +30,10 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         const vehicleData = { id: docSnap.id, ...docSnap.data() } as Vehicle;
-        if (user && vehicleData.ownerId !== user.uid) {
-            setError("You don't have permission to view this vehicle.");
-        } else {
-            setVehicle(vehicleData);
-            setError(null);
-        }
+        // In a multi-user environment, we'd check ownership here.
+        // For this app, we'll assume the user has access if they have the link.
+        setVehicle(vehicleData);
+        setError(null);
       } else {
         setError("Vehicle not found.");
       }

@@ -5,11 +5,6 @@ import { useState, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
-import { users as mockUsers } from '@/lib/data';
-
-// Find the default user from the mock data
-const defaultMockUser = mockUsers.find(u => u.uid === 'user-1')!;
-
 
 export function useAuth() {
   const [user, setUserState] = useState<User | null>(null);
