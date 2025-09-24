@@ -14,12 +14,13 @@ import {
 } from "@/components/ui/alert-dialog"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 
 export function LogoutConfirmationDialog({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   const handleLogout = () => {
-    localStorage.removeItem('currentUser');
+    Cookies.remove('currentUserUid');
     router.push('/login');
   };
 

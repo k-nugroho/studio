@@ -4,7 +4,9 @@
 import { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { db } from '@/lib/firebase';
-import { doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot, getDoc } from 'firebase/firestore';
+import { getAuth, onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import Cookies from 'js-cookie';
 
 export type User = UserType;
 
@@ -20,29 +22,30 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children, initialUser }: { children: ReactNode, initialUser: User | null }) {
-  const [user, setUserState] = useState<User | null>(initialUser);
-  const [isLoading, setIsLoading] = useState(initialUser === null);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUserState] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!initialUser?.uid) {
+    const uid = Cookies.get('currentUserUid');
+    if (!uid) {
         setIsLoading(false);
         return;
     }
     
-    // Set up a real-time listener if there's an initial user
-    const unsub = onSnapshot(doc(db, "users", initialUser.uid), (doc) => {
-        if (doc.exists()) {
-            setUserState({ uid: doc.id, ...doc.data() } as User);
+    const docRef = doc(db, "users", uid);
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
         } else {
             setUserState(null);
+            Cookies.remove('currentUserUid');
         }
         setIsLoading(false);
     });
-    
-    return () => unsub();
 
-  }, [initialUser?.uid]);
+    return () => unsubscribe();
+  }, []);
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;

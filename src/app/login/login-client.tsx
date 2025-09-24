@@ -51,8 +51,9 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
           title: "Login Successful",
           description: `Welcome back, ${userToLogin.name}!`,
         });
-        // The redirect is now handled by the server action.
-        // No need for router.push() here.
+        
+        // The server action has set the cookie. Now navigate client-side.
+        router.push('/home');
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
@@ -72,6 +73,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                 title: "Database Seeded!",
                 description: "Mock data has been created. The page will now reload.",
             });
+            // Use window.location.reload() to ensure the server-fetched user list is updated.
             window.location.reload();
         } else {
             throw new Error(result.message);
