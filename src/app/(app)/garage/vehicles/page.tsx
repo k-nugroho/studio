@@ -14,14 +14,19 @@ export default function VehiclesPage() {
   const [isDataLoading, setIsDataLoading] = useState(true);
 
   useEffect(() => {
-    if (currentUser) {
-      const filteredVehicles = mockVehicles.filter(v => v.ownerId === currentUser.uid);
-      setUserVehicles(filteredVehicles);
-      setIsDataLoading(false);
-    }
+    // Simulate fetching data to demonstrate skeleton loader
+    const timer = setTimeout(() => {
+        if (currentUser) {
+            const filteredVehicles = mockVehicles.filter(v => v.ownerId === currentUser.uid);
+            setUserVehicles(filteredVehicles);
+        }
+        setIsDataLoading(false);
+    }, 1500); // 1.5 second delay
+
+    return () => clearTimeout(timer);
   }, [currentUser]);
 
-  if (isAuthLoading || isDataLoading) {
+  if (isAuthLoading || !currentUser) {
     return (
         <div className="flex justify-center items-center h-full">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -29,5 +34,5 @@ export default function VehiclesPage() {
     );
   }
 
-  return <GarageClient initialVehicles={userVehicles} currentUser={currentUser!} />;
+  return <GarageClient initialVehicles={userVehicles} currentUser={currentUser} isLoading={isDataLoading} />;
 }
