@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { adventurePosts } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,21 +42,25 @@ export default function LogbookPage() {
                 </Link>
                 <CardContent className="p-4 space-y-4">
                     <p className="text-sm text-muted-foreground">{post.caption}</p>
-                    <Separator />
-                     <div className="flex items-center justify-between text-sm text-muted-foreground">
-                        <div className="flex flex-col items-center">
-                            <span className="font-bold text-lg text-foreground">{post.routeStats.distanceKm}</span>
-                            <span className="text-xs">km</span>
-                        </div>
-                        <div className="flex flex-col items-center">
-                            <span className="font-bold text-lg text-foreground">{post.routeStats.durationMin}</span>
-                            <span className="text-xs">min</span>
-                        </div>
-                        <div className="flex flex-col items-center">
-                            <span className="font-bold text-lg text-foreground">{post.routeStats.avgKph}</span>
-                            <span className="text-xs">km/h avg</span>
-                        </div>
-                    </div>
+                    {post.routeStats && (
+                        <>
+                            <Separator />
+                            <div className="flex items-center justify-between text-sm text-muted-foreground">
+                                <div className="flex flex-col items-center">
+                                    <span className="font-bold text-lg text-foreground">{post.routeStats.distanceKm}</span>
+                                    <span className="text-xs">km</span>
+                                </div>
+                                <div className="flex flex-col items-center">
+                                    <span className="font-bold text-lg text-foreground">{post.routeStats.durationMin}</span>
+                                    <span className="text-xs">min</span>
+                                </div>
+                                <div className="flex flex-col items-center">
+                                    <span className="font-bold text-lg text-foreground">{post.routeStats.avgKph}</span>
+                                    <span className="text-xs">km/h avg</span>
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </CardContent>
             </Card>
         )})}
