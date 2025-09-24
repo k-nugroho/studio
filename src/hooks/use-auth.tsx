@@ -20,26 +20,18 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUserState] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({ children, initialUser }: { children: ReactNode, initialUser: User | null }) {
+  const [user, setUserState] = useState<User | null>(initialUser);
+  const [isLoading, setIsLoading] = useState(initialUser === null);
 
   useEffect(() => {
-    // Since this runs only on the client, it's safe to use cookies here.
-    const getCookie = (name: string) => {
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop()?.split(';').shift();
-    }
-    
-    const uid = getCookie('currentUserUid');
-    
-    if (!uid) {
+    if (!initialUser?.uid) {
         setIsLoading(false);
         return;
     }
-
-    const unsub = onSnapshot(doc(db, "users", uid), (doc) => {
+    
+    // Set up a real-time listener if there's an initial user
+    const unsub = onSnapshot(doc(db, "users", initialUser.uid), (doc) => {
         if (doc.exists()) {
             setUserState({ uid: doc.id, ...doc.data() } as User);
         } else {
@@ -50,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     return () => unsub();
 
-  }, []);
+  }, [initialUser?.uid]);
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
@@ -62,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       await setDoc(userRef, finalUserData, { merge: true });
-      setUserState(finalUserData);
+      // The onSnapshot listener will automatically update the state
   }
 
   return (
