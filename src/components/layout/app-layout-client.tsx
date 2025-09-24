@@ -18,7 +18,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
-import LoginPromptDialog from '../auth/login-prompt-dialog';
+import LoginPromptDialog, { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -126,12 +126,12 @@ function MobileHeader() {
                                     </Button>
                                   ))}
                                   <Separator className="my-2" />
-                                   <LoginPromptDialog>
+                                   <LogoutConfirmationDialog>
                                       <Button variant="ghost" className="justify-start text-lg">
                                           <LogOut className="w-5 h-5 mr-4" />
                                           <span>Log out</span>
                                       </Button>
-                                  </LoginPromptDialog>
+                                  </LogoutConfirmationDialog>
                                 </nav>
                              </div>
                         </SheetContent>
@@ -273,12 +273,12 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                                     <span>Settings</span>
                                 </Link>
                             </DropdownMenuItem>
-                            <LoginPromptDialog>
-                                <DropdownMenuItem>
+                            <LogoutConfirmationDialog>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                                     <LogOut className="mr-2 h-4 w-4" />
                                     <span>Log out</span>
                                 </DropdownMenuItem>
-                            </LoginPromptDialog>
+                            </LogoutConfirmationDialog>
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>

@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { ChevronRight, User, Shield, Database, LogOut } from "lucide-react";
 import Link from "next/link";
-import LoginPromptDialog from "@/components/auth/login-prompt-dialog";
+import { LogoutConfirmationDialog } from "@/components/auth/login-prompt-dialog";
 
 const settingsItems = [
     {
@@ -58,12 +58,12 @@ export default function SettingsPage() {
                     ))}
                 </CardContent>
                  <CardContent>
-                    <LoginPromptDialog>
+                    <LogoutConfirmationDialog>
                          <Button variant="outline" className="w-full">
                             <LogOut className="w-4 h-4 mr-2" />
                             Log Out
                         </Button>
-                    </LoginPromptDialog>
+                    </LogoutConfirmationDialog>
                 </CardContent>
             </Card>
         </div>
