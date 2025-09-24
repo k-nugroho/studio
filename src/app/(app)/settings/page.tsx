@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight, User, Shield, Database, LogOut } from "lucide-react";
 import Link from "next/link";
 import { LogoutConfirmationDialog } from "@/components/auth/login-prompt-dialog";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const settingsItems = [
     {
@@ -56,6 +57,15 @@ export default function SettingsPage() {
                             </div>
                         </Link>
                     ))}
+                     <div className="flex items-center justify-between p-4 rounded-lg">
+                        <div className="flex items-center gap-4">
+                            <div className="flex-grow">
+                                <p className="font-semibold">Theme</p>
+                                <p className="text-sm text-muted-foreground">Choose between light and dark mode.</p>
+                            </div>
+                        </div>
+                        <ThemeToggle />
+                    </div>
                 </CardContent>
                  <CardContent>
                     <LogoutConfirmationDialog>
