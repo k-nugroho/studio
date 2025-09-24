@@ -44,8 +44,6 @@ export default function HomePage() {
   const [upcomingMaintenance, setUpcomingMaintenance] = useState<Maintenance | undefined>(undefined);
   const [urgentTodosCount, setUrgentTodosCount] = useState(0);
   const [lastRide, setLastRide] = useState<AdventurePost | null>(null);
-  const [latestCommunityPost, setLatestCommunityPost] = useState<AdventurePost | null>(null);
-  const [communityPostAuthor, setCommunityPostAuthor] = useState<User | null>(null);
   
   const [isLoading, setIsLoading] = useState(true);
 
@@ -94,29 +92,12 @@ export default function HomePage() {
     const unsubRides = onSnapshot(qRides, (rideSnap) => {
       setLastRide(rideSnap.empty ? null : { id: rideSnap.docs[0].id, ...rideSnap.docs[0].data() } as AdventurePost);
     });
-
-    // Fetch the last 2 community posts, then find one that isn't the current user's.
-    // This avoids a complex query that requires a custom index.
-    const qCommunity = query(collection(db, "adventurePosts"), orderBy("createdAt", "desc"), limit(2));
-    const unsubCommunity = onSnapshot(qCommunity, (commSnap) => {
-      if (!commSnap.empty) {
-        const posts = commSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
-        const otherUserPost = posts.find(p => p.author.uid !== currentUser.uid);
-        const postToShow = otherUserPost || posts[0]; // Fallback to the latest post if both are from the same user
-
-        if (postToShow) {
-            setLatestCommunityPost(postToShow);
-            setCommunityPostAuthor(postToShow.author);
-        }
-      }
-    });
     
     const timer = setTimeout(() => setIsLoading(false), 500);
 
     return () => {
       unsubVehicles();
       unsubRides();
-      unsubCommunity();
       clearTimeout(timer);
     };
 
@@ -302,52 +283,6 @@ export default function HomePage() {
             </CardContent>
         </Card>
        </div>
-       <Card>
-            <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <CardTitle>Community Spotlight</CardTitle>
-                        <CardDescription>See what other riders are up to.</CardDescription>
-                    </div>
-                    <Button asChild variant="outline" className="w-full sm:w-auto">
-                        <Link href="/community">
-                            <Users className="w-4 h-4 mr-2" />
-                            View Feed
-                        </Link>
-                    </Button>
-                </div>
-            </CardHeader>
-            <CardContent>
-                {latestCommunityPost && communityPostAuthor ? (
-                <>
-                <div className="flex items-center gap-3 mb-4">
-                    <Avatar>
-                        <AvatarImage src={communityPostAuthor.photoURL} data-ai-hint={placeholderImages.find(p=>p.imageUrl === communityPostAuthor.photoURL)?.imageHint || 'profile person'} />
-                        <AvatarFallback>{communityPostAuthor.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <p className="font-semibold">{communityPostAuthor.name}</p>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-4">
-                        <p className="text-sm text-muted-foreground">{latestCommunityPost.caption}</p>
-                    </div>
-                    <div className="space-y-4">
-                        <div className="relative aspect-video rounded-lg overflow-hidden flex-shrink-0">
-                            <Image src={latestCommunityPost.mediaURL} alt={latestCommunityPost.caption} fill className="object-cover" data-ai-hint={placeholderImages.find(p=>p.imageUrl === latestCommunityPost.mediaURL)?.imageHint || 'coastal road'} />
-                        </div>
-                        <p className="text-xs text-muted-foreground text-right">
-                            <FormattedDate dateString={latestCommunityPost.createdAt} format="PP" />
-                        </p>
-                    </div>
-                </div>
-                </>
-                ) : (
-                    <p className="text-muted-foreground">No community posts to show right now.</p>
-                )}
-            </CardContent>
-       </Card>
     </div>
   );
 }
-
-    
