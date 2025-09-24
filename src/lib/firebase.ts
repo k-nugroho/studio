@@ -6,7 +6,6 @@ import { getStorage, type FirebaseStorage } from 'firebase/storage';
 const firebaseConfig = {
   apiKey: "AIzaSyCDSOyIPTeW8KOYWVqtT6kNLMVlCagPBwE",
   authDomain: "studio-6969855102-d1148.firebaseapp.com",
-  databaseURL: "https://studio-6969855102-d1148-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "studio-6969855102-d1148",
   storageBucket: "studio-6969855102-d1148.firebasestorage.app",
   messagingSenderId: "688852921492",
