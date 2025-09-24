@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -39,6 +40,8 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 
 const formSchema = z.object({
   name: z.string().min(1, "Vehicle name is required"),
@@ -57,6 +60,8 @@ const formSchema = z.object({
   engine: z.string().optional(),
   avgSpeed: z.coerce.number().optional(),
   fuelConsumption: z.coerce.number().optional(),
+  autoPostToFeed: z.boolean(),
+  postCaption: z.string().optional(),
 });
 
 export default function AddVehicleClient() {
@@ -86,10 +91,12 @@ export default function AddVehicleClient() {
       engine: '',
       avgSpeed: 0,
       fuelConsumption: 0,
+      autoPostToFeed: false,
+      postCaption: '',
     },
   });
 
-  const { brand, model } = useWatch({ control: form.control });
+  const { brand, model, autoPostToFeed } = useWatch({ control: form.control });
 
   useEffect(() => {
     const nameValue = form.getValues('name');
@@ -149,11 +156,12 @@ export default function AddVehicleClient() {
     setIsSaving(true);
 
     try {
+        const imageUrl = newImage || `https://picsum.photos/seed/vehicle-${Date.now()}/600/600`;
         const newVehicleData = {
           ...values,
           ownerId: user.uid,
           createdAt: serverTimestamp(),
-          photoURL: newImage || `https://picsum.photos/seed/vehicle-${Date.now()}/600/600`,
+          photoURL: imageUrl,
           manufacturedDate: values.manufacturedDate?.toISOString(),
           purchasedDate: values.purchasedDate?.toISOString(),
           specs: {
@@ -163,8 +171,8 @@ export default function AddVehicleClient() {
           }
         };
         
-        // Remove the fields that are not part of the main vehicle document structure
-        const { engine, avgSpeed, fuelConsumption, ...mainData } = newVehicleData;
+        // Remove fields not part of the main vehicle document structure for the vehicle itself
+        const { engine, avgSpeed, fuelConsumption, autoPostToFeed, postCaption, ...mainData } = newVehicleData;
 
         await addDoc(collection(db, 'vehicles'), mainData);
 
@@ -172,6 +180,33 @@ export default function AddVehicleClient() {
           title: "Vehicle Added",
           description: "Your new vehicle has been saved to your garage.",
         });
+
+        if (autoPostToFeed) {
+            const autoPostText = `Just got a new bike! Check out my ${values.name}.`;
+            const finalCaption = [autoPostText, values.postCaption].filter(Boolean).join('\n\n');
+            const time = serverTimestamp();
+
+            await addDoc(collection(db, 'adventurePosts'), {
+                author: {
+                    uid: user.uid,
+                    name: user.name,
+                    username: user.username,
+                    photoURL: user.photoURL,
+                },
+                caption: finalCaption,
+                type: 'photo',
+                mediaURL: imageUrl,
+                createdAt: time,
+                lastActivityAt: time,
+                likeCount: 0,
+                commentCount: 0,
+            });
+            toast({
+                title: "Posted to Feed!",
+                description: "Your new vehicle has been shared with the community."
+            });
+        }
+
         router.push(`/garage/vehicles`);
     } catch (error) {
         console.error("Error adding vehicle:", error);
@@ -528,6 +563,47 @@ export default function AddVehicleClient() {
                             )}
                             />
                          </div>
+                    </div>
+                     <div className="space-y-4 rounded-lg border p-4">
+                        <FormField
+                            control={form.control}
+                            name="autoPostToFeed"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between">
+                                    <div className="space-y-0.5">
+                                        <FormLabel className="text-base">Post to feed</FormLabel>
+                                        <FormDescription>
+                                            Share your new vehicle with the community.
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                        {autoPostToFeed && (
+                             <FormField
+                                control={form.control}
+                                name="postCaption"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Add a caption</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                        placeholder="Say something about your new bike! (optional)"
+                                        className="resize-none"
+                                        {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
                     </div>
 
 
