@@ -69,7 +69,14 @@ export default function UserProfilePage() {
                 const postsQuery = query(collection(db, "adventurePosts"), where("author.uid", "==", userData.uid));
                 const unsubPosts = onSnapshot(postsQuery, (postsSnap) => {
                     const posts = postsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
-                    posts.sort((a, b) => (b.createdAt as any).toMillis() - (a.createdAt as any).toMillis());
+                    posts.sort((a, b) => {
+                        const getDate = (dateValue: any): Date => {
+                            if (!dateValue) return new Date(0);
+                            if (typeof dateValue.toDate === 'function') return dateValue.toDate();
+                            return new Date(dateValue);
+                        }
+                        return getDate(b.createdAt).getTime() - getDate(a.createdAt).getTime();
+                    });
                     setUserPosts(posts);
                 });
 
