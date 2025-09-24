@@ -7,7 +7,17 @@ import {
   type GenerateRouteSuggestionOutput,
 } from '@/ai/flows/ai-route-suggestion';
 import { db } from '@/lib/firebase';
-import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
+import { 
+    users as mockUsers, 
+    vehicles as mockVehicles, 
+    maintenanceItems as mockMaintenance, 
+    customizations as mockCustomizations, 
+    todos as mockTodos, 
+    savedRoutes as mockSavedRoutes, 
+    workshops as mockWorkshops, 
+    adventurePosts as mockAdventurePosts, 
+    favoriteSpots as mockFavoriteSpots 
+} from '@/lib/data';
 import { doc, writeBatch } from "firebase/firestore";
 
 // This is a server-only file.
