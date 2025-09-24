@@ -1,7 +1,7 @@
 
 'use client';
 
-import Link from 'link';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { Vehicle, Todo } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
