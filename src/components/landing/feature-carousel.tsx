@@ -8,9 +8,11 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
+  type CarouselApi,
 } from "@/components/ui/carousel"
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Bike, Bot, Users } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const features = [
   {
@@ -50,29 +52,63 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ElementType, ti
 
 export default function FeatureCarousel() {
   const plugin = React.useRef(
-    Autoplay({ delay: 3000, stopOnInteraction: true })
-  )
+    Autoplay({ delay: 4000, stopOnInteraction: true })
+  );
+
+  const [api, setApi] = React.useState<CarouselApi>()
+  const [current, setCurrent] = React.useState(0)
+ 
+  React.useEffect(() => {
+    if (!api) {
+      return
+    }
+ 
+    setCurrent(api.selectedScrollSnap())
+ 
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap())
+    })
+  }, [api])
+
+  const scrollTo = (index: number) => {
+    api?.scrollTo(index);
+  }
 
   return (
-    <Carousel
-      plugins={[plugin.current]}
-      className="w-full"
-      onMouseEnter={plugin.current.stop}
-      onMouseLeave={plugin.current.reset}
-      opts={{
-        align: "start",
-        loop: true,
-      }}
-    >
-      <CarouselContent>
-        {features.map((feature, index) => (
-          <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-            <div className="p-1 h-full">
-              <FeatureCard {...feature} />
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-    </Carousel>
+    <div>
+        <Carousel
+        setApi={setApi}
+        plugins={[plugin.current]}
+        className="w-full"
+        onMouseEnter={plugin.current.stop}
+        onMouseLeave={plugin.current.play}
+        opts={{
+            align: "start",
+            loop: true,
+        }}
+        >
+        <CarouselContent>
+            {features.map((feature, index) => (
+            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                <div className="p-1 h-full">
+                <FeatureCard {...feature} />
+                </div>
+            </CarouselItem>
+            ))}
+        </CarouselContent>
+        </Carousel>
+         <div className="py-4 flex justify-center gap-2">
+            {features.map((_, index) => (
+                <button
+                    key={index}
+                    onClick={() => scrollTo(index)}
+                    className={cn(
+                        "h-2 w-2 rounded-full transition-all",
+                        current === index ? "w-4 bg-primary" : "bg-muted-foreground/50"
+                    )}
+                />
+            ))}
+        </div>
+    </div>
   )
 }
