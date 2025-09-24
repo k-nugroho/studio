@@ -37,10 +37,14 @@ export function useAuth() {
         } else {
             // If user doesn't exist in Firestore, find them in mock data and create them.
             const userToCreate = mockUsers.find(u => u.uid === uid) || defaultMockUser;
-            await setDoc(doc(db, "users", uid), userToCreate);
-            setUserState(userToCreate);
-             if (typeof window !== 'undefined') {
-                 localStorage.setItem('currentUser', JSON.stringify(userToCreate));
+            try {
+              await setDoc(doc(db, "users", uid), userToCreate);
+              setUserState(userToCreate);
+              if (typeof window !== 'undefined') {
+                  localStorage.setItem('currentUser', JSON.stringify(userToCreate));
+              }
+            } catch (error) {
+              console.error("Failed to create user in Firestore:", error)
             }
         }
         setIsLoading(false);
@@ -58,10 +62,14 @@ export function useAuth() {
         return;
     }
     try {
+        // This is the critical fix: Write the updated user object back to Firestore.
         await setDoc(doc(db, "users", newUser.uid), newUser, { merge: true });
+        
+        // This keeps the local state and localStorage in sync.
         setUserState(newUser);
          if (typeof window !== 'undefined') {
             localStorage.setItem('currentUser', JSON.stringify(newUser));
+            localStorage.setItem('currentUserUid', newUser.uid);
         }
     } catch(error) {
         console.error("Error saving user to Firestore:", error);
