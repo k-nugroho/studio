@@ -171,12 +171,12 @@ export default function GarageDashboardClient() {
             </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-3 gap-6">
             <Card className="flex flex-col">
                 <CardHeader className="flex-grow">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
-                            <Bike className="w-8 h-8" />
+                        <div className="flex-shrink-0 bg-primary/10 text-primary p-2 sm:p-3 rounded-full">
+                            <Bike className="w-6 h-6 sm:w-8 sm:h-8" />
                         </div>
                     </div>
                     <CardTitle>My Vehicles</CardTitle>
@@ -195,8 +195,8 @@ export default function GarageDashboardClient() {
              <Card className="flex flex-col">
                 <CardHeader className="flex-grow">
                      <div className="flex items-center gap-3 mb-4">
-                        <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
-                            <Package className="w-8 h-8" />
+                        <div className="flex-shrink-0 bg-primary/10 text-primary p-2 sm:p-3 rounded-full">
+                            <Package className="w-6 h-6 sm:w-8 sm:h-8" />
                         </div>
                     </div>
                     <CardTitle>Corner</CardTitle>
@@ -215,8 +215,8 @@ export default function GarageDashboardClient() {
              <Card className="flex flex-col">
                 <CardHeader className="flex-grow">
                      <div className="flex items-center gap-3 mb-4">
-                        <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
-                            <HardHat className="w-8 h-8" />
+                        <div className="flex-shrink-0 bg-primary/10 text-primary p-2 sm:p-3 rounded-full">
+                            <HardHat className="w-6 h-6 sm:w-8 sm:h-8" />
                         </div>
                     </div>
                     <CardTitle>Workshops</CardTitle>
@@ -287,5 +287,7 @@ export default function GarageDashboardClient() {
     </div>
   )
 }
+
+    
 
     
