@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
+import AddVehicleCard from "@/components/garage/add-vehicle-card";
 
 interface VehicleSummary {
   maintenanceCount: number;
@@ -85,6 +86,8 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
 
   }, [userVehicles, currentUser.uid]);
   
+  const placeholdersNeeded = Math.max(0, 2 - userVehicles.length);
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -103,59 +106,49 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
-        {userVehicles.length > 0 ? (
-          userVehicles.map((currentVehicle) => {
-            const summary = summaries[currentVehicle.id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0};
-            const imageHint = placeholderImages.find(p => p.imageUrl === currentVehicle.photoURL)?.imageHint || 'motorcycle custom';
+        {userVehicles.map((currentVehicle) => {
+          const summary = summaries[currentVehicle.id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0};
+          const imageHint = placeholderImages.find(p => p.imageUrl === currentVehicle.photoURL)?.imageHint || 'motorcycle custom';
 
-            return (
-              <Card key={currentVehicle.id} className="h-full flex flex-col">
-                <Link href={`/garage/${currentVehicle.id}`} className="flex-grow">
-                    <CardHeader>
-                      <CardTitle>{currentVehicle.name}</CardTitle>
-                      <CardDescription>
-                        {currentVehicle.brand} {currentVehicle.model} ({currentVehicle.year}) - Odo: {currentVehicle.odometer.toLocaleString()} km
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={currentVehicle.photoURL} alt={currentVehicle.name} fill className="object-cover" data-ai-hint={imageHint} />
-                      </div>
-                    </CardContent>
-                </Link>
-                <CardFooter className="flex-col items-start gap-4">
-                    <Separator />
-                    <div className="flex justify-around w-full text-xs text-muted-foreground">
-                        <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
-                            <Wrench className="w-4 h-4" />
-                            <span>{summary.maintenanceCount} Maintenance</span>
-                        </Link>
-                        <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
-                            <Settings className="w-4 h-4" />
-                            <span>{summary.customizationCount} Customizations</span>
-                        </Link>
-                        <Link href={`/garage/${currentVehicle.id}/todos`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
-                            <CircleAlert className="w-4 h-4" />
-                            <span>{summary.urgentTodoCount} Urgent Todos</span>
-                        </Link>
+          return (
+            <Card key={currentVehicle.id} className="h-full flex flex-col">
+              <Link href={`/garage/${currentVehicle.id}`} className="flex-grow">
+                  <CardHeader>
+                    <CardTitle>{currentVehicle.name}</CardTitle>
+                    <CardDescription>
+                      {currentVehicle.brand} {currentVehicle.model} ({currentVehicle.year}) - Odo: {currentVehicle.odometer.toLocaleString()} km
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="relative aspect-square rounded-lg overflow-hidden">
+                      <Image src={currentVehicle.photoURL} alt={currentVehicle.name} fill className="object-cover" data-ai-hint={imageHint} />
                     </div>
-                </CardFooter>
-              </Card>
-            )
-          })
-        ) : (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg md:col-span-2 lg:col-span-1 xl:col-span-2">
-              <Bike className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold">No Vehicles Yet</h3>
-              <p className="text-muted-foreground mb-4">Add your first vehicle to get started.</p>
-              <AddVehicleDialog ownerId={currentUser.uid}>
-                  <Button>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Vehicle
-                  </Button>
-              </AddVehicleDialog>
-          </div>
-        )}
+                  </CardContent>
+              </Link>
+              <CardFooter className="flex-col items-start gap-4">
+                  <Separator />
+                  <div className="flex justify-around w-full text-xs text-muted-foreground">
+                      <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
+                          <Wrench className="w-4 h-4" />
+                          <span>{summary.maintenanceCount} Maintenance</span>
+                      </Link>
+                      <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
+                          <Settings className="w-4 h-4" />
+                          <span>{summary.customizationCount} Customizations</span>
+                      </Link>
+                      <Link href={`/garage/${currentVehicle.id}/todos`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                          <CircleAlert className="w-4 h-4" />
+                          <span>{summary.urgentTodoCount} Urgent Todos</span>
+                      </Link>
+                  </div>
+              </CardFooter>
+            </Card>
+          )
+        })}
+        
+        {Array.from({ length: placeholdersNeeded }).map((_, index) => (
+            <AddVehicleCard key={`placeholder-${index}`} ownerId={currentUser.uid} />
+        ))}
       </div>
     </div>
   )
