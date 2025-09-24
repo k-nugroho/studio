@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -37,6 +38,7 @@ import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage'
 import { db, storage } from '@/lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const formSchema = z.object({
@@ -194,11 +196,22 @@ export default function EditProfilePage() {
                                 <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                             </Avatar>
                              <Dialog open={open} onOpenChange={setOpen}>
-                                <DialogTrigger asChild>
-                                    <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
-                                        <Upload className="w-4 h-4" />
-                                    </Button>
-                                </DialogTrigger>
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                             <DialogTrigger asChild>
+                                                <Button size="icon" className="absolute bottom-4 right-0 rounded-full" disabled={!storage}>
+                                                    <Upload className="w-4 h-4" />
+                                                </Button>
+                                            </DialogTrigger>
+                                        </TooltipTrigger>
+                                        {!storage && (
+                                            <TooltipContent>
+                                                <p>Storage not configured</p>
+                                            </TooltipContent>
+                                        )}
+                                    </Tooltip>
+                                </TooltipProvider>
                                 <DialogContent>
                                     <DialogHeader>
                                         <DialogTitle>Upload New Avatar</DialogTitle>
