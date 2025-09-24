@@ -79,7 +79,9 @@ export default function LoginClient() {
           description: `Welcome back, ${userToLogin.name}!`,
         });
         
-        router.push('/home');
+        // Force a hard refresh to ensure the new cookie is sent and the server-side auth check passes.
+        window.location.href = '/home';
+        
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
