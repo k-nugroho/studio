@@ -45,7 +45,7 @@ import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Part name is required'),
-  type: z.enum(['performance', 'cosmetic', 'accessory', 'gear']),
+  type: z.enum(['performance', 'cosmetic', 'accessory', 'gear', 'other']),
   purchasedAt: z.date({
     required_error: "A purchase date is required.",
   }),
@@ -239,6 +239,7 @@ export default function EditPartClient({ part }: { part: Customization }) {
                                     <SelectItem value="cosmetic">Cosmetic</SelectItem>
                                     <SelectItem value="accessory">Accessory</SelectItem>
                                     <SelectItem value="gear">Gear</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />

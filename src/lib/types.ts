@@ -67,7 +67,7 @@ export type Customization = {
   ownerId: string;
   vehicleId?: string;
   name: string;
-  type: 'performance' | 'cosmetic' | 'accessory' | 'gear';
+  type: 'performance' | 'cosmetic' | 'accessory' | 'gear' | 'other';
   status: 'Available' | 'Installed';
   notes?: string;
   purchasedAt: string;
