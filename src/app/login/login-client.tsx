@@ -20,14 +20,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth"
-import { users as mockUsers } from "@/lib/data"
-
 
 // This is a Client Component. It handles user interaction.
 export default function LoginClient({ initialUsers, initialError }: { initialUsers: User[], initialError: string | null }) {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState(initialError)
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
   const { setUser, seedAllData } = useAuth();
@@ -70,34 +69,23 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
     }
   };
 
-  const handleCreateAndLogin = async () => {
-    setIsLoggingIn(true);
+  const handleSeedDatabase = async () => {
+    setIsSeeding(true);
     setError(null);
 
     try {
-        const firstUser = mockUsers[0];
-        if (!firstUser) {
-            throw new Error("No mock users available to log in.");
-        }
-        
-        // 1. Log in as the first user. This will create the user doc and set auth context.
-        await setUser(firstUser);
-        
-        // 2. Now that the user is logged in, seed the rest of the data.
-        await seedAllData(firstUser);
-
+        await seedAllData();
         toast({
             title: "Database Seeded!",
-            description: "Mock data created. Welcome!",
+            description: "Mock data has been created. Please select a user to log in.",
         });
-        
-        // 3. Redirect to home page with a full page reload
-        window.location.href = "/home";
-
+        // Reload the page to fetch the new list of users
+        router.refresh();
     } catch (err: any) {
-        setError(err.message || "Failed to create users and seed data.");
-        console.error("Error creating mock users and seeding data:", err);
-        setIsLoggingIn(false);
+        setError(err.message || "Failed to seed data. Please check Firestore rules and console logs.");
+        console.error("Error seeding data:", err);
+    } finally {
+        setIsSeeding(false);
     }
   }
 
@@ -146,10 +134,10 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                         </>
                     ) : (
                         <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                            <p>No users found in the database. Click the button below to create mock data and log in.</p>
-                             <Button type="button" className="w-full" onClick={handleCreateAndLogin} disabled={isLoggingIn}>
-                                {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                                Create Mock Data & Login
+                            <p>No users found in the database. Click the button below to create mock data.</p>
+                             <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
+                                {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                Create Mock Data
                             </Button>
                         </div>
                     )}

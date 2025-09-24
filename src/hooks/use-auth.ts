@@ -31,7 +31,7 @@ const removeUndefined = (obj: any): any => {
 };
 
 
-async function seedCollection(batch: any, collectionName: string, data: any[], ownerId?: string) {
+async function seedCollection(batch: any, collectionName: string, data: any[]) {
     if (!db) return;
     console.log(`Seeding ${collectionName}...`);
 
@@ -43,18 +43,8 @@ async function seedCollection(batch: any, collectionName: string, data: any[], o
         }
         const docRef = doc(db, collectionName, docId);
         
-        let itemData = { ...item };
-        // Assign to the logged-in user if the collection is user-specific
-        if (ownerId && 'ownerId' in item) { 
-            itemData.ownerId = ownerId;
-        }
-        if (ownerId && collectionName === 'adventurePosts') {
-             itemData.author.uid = ownerId;
-        }
-
-
         // Clean the data before setting it in the batch
-        const cleanedData = removeUndefined(itemData);
+        const cleanedData = removeUndefined(item);
         batch.set(docRef, cleanedData);
     });
 }
@@ -64,7 +54,7 @@ export function useAuth() {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const seedAllData = useCallback(async (loggedInUser: User) => {
+  const seedAllData = useCallback(async () => {
     if (!db) {
         console.error("Firestore not available. Cannot seed data.");
         throw new Error("Firestore not available.");
@@ -73,42 +63,14 @@ export function useAuth() {
     console.log("Starting database seeding process for all collections...");
     const batch = writeBatch(db);
 
-    // Seed all users
     await seedCollection(batch, 'users', mockUsers);
-    
-    // Seed data related to the logged-in user
-    const userVehicles = mockVehicles.filter(v => v.ownerId === 'user-1');
-    const userVehicleIds = userVehicles.map(v => v.id);
-    
-    await seedCollection(batch, 'vehicles', userVehicles, loggedInUser.uid);
-    
-    const userMaintenance = mockMaintenance.filter(m => userVehicleIds.includes(m.vehicleId));
-    await seedCollection(batch, 'maintenanceItems', userMaintenance);
-    
-    const userTodos = mockTodos.filter(t => userVehicleIds.includes(t.vehicleId));
-    await seedCollection(batch, 'todos', userTodos);
-    
-    const userCustomizations = mockCustomizations.map(c => ({...c, ownerId: loggedInUser.uid }));
-    await seedCollection(batch, 'customizations', userCustomizations);
-    
-    const userFavoriteSpots = mockFavoriteSpots.filter(s => s.ownerId === 'user-1');
-    await seedCollection(batch, 'favoriteSpots', userFavoriteSpots, loggedInUser.uid);
-    
-    const userSavedRoutes = mockSavedRoutes.map(r => {
-        return {...r, ownerId: loggedInUser.uid, vehicleId: userVehicles[0]?.id || undefined };
-    });
-    await seedCollection(batch, 'savedRoutes', userSavedRoutes);
-
-    // Map adventure post author UIDs correctly
-    const userAdventurePosts = mockAdventurePosts.map(p => {
-        if (p.author.uid === 'user-1') return { ...p, author: { ...p.author, uid: loggedInUser.uid }};
-        const mockAuthor = mockUsers.find(u => u.uid === p.author.uid);
-        if (mockAuthor) return { ...p, author: mockAuthor };
-        return p;
-    });
-    await seedCollection(batch, 'adventurePosts', userAdventurePosts);
-
-    // Workshops are not user-specific in this context
+    await seedCollection(batch, 'vehicles', mockVehicles);
+    await seedCollection(batch, 'maintenanceItems', mockMaintenance);
+    await seedCollection(batch, 'todos', mockTodos);
+    await seedCollection(batch, 'customizations', mockCustomizations);
+    await seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
+    await seedCollection(batch, 'savedRoutes', mockSavedRoutes);
+    await seedCollection(batch, 'adventurePosts', mockAdventurePosts);
     await seedCollection(batch, 'workshops', mockWorkshops);
 
     await batch.commit();
