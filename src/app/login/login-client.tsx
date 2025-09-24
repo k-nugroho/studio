@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import { useState } from "react"
@@ -74,25 +75,23 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
     setError(null);
 
     try {
-        // 1. Seed just the users first.
-        await seedAllData(true); // Pass true to only seed users
-        
-        // 2. Log in as the first user. This will set the auth context.
         const firstUser = mockUsers[0];
         if (!firstUser) {
             throw new Error("No mock users available to log in.");
         }
-        await setUser(firstUser); // This logs the user in
         
-        // 3. Now that the user is logged in, seed the rest of the data.
-        await seedAllData(false); // Pass false to seed everything else
+        // 1. Log in as the first user. This will create the user doc and set auth context.
+        await setUser(firstUser);
+        
+        // 2. Now that the user is logged in, seed the rest of the data.
+        await seedAllData(firstUser);
 
         toast({
             title: "Database Seeded!",
             description: "Mock data created. Welcome!",
         });
         
-        // 4. Redirect to home page with a full page reload
+        // 3. Redirect to home page with a full page reload
         window.location.href = "/home";
 
     } catch (err: any) {
