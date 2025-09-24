@@ -123,7 +123,12 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                     <div>
                         <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
                         {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
-                        {typeof post.createdAt === 'string' && post.createdAt && <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>}
+                        {post.createdAt && typeof post.createdAt !== 'object' && (
+                            <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt as string} /></span>
+                        )}
+                         {post.createdAt && typeof post.createdAt === 'object' && (
+                             <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} /></span>
+                        )}
                     </div>
                 </div>
                 <p className="text-sm">{post.caption}</p>
