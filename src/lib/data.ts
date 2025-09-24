@@ -5,6 +5,16 @@ const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.i
 
 export const users: User[] = [
   {
+    uid: 'user-3',
+    name: 'Agus Wijaya',
+    photoURL: getImage('user-3'),
+    email: 'agus@rouerider.com',
+    ridingStyle: 'Off-road',
+    followers: [],
+    following: [],
+    createdAt: new Date().toISOString(),
+  },
+  {
     uid: 'user-1',
     name: 'Weekend Rider',
     photoURL: getImage('user-1'),
@@ -24,23 +34,13 @@ export const users: User[] = [
     following: [],
     createdAt: new Date().toISOString(),
   },
-  {
-    uid: 'user-3',
-    name: 'Agus Wijaya',
-    photoURL: getImage('user-3'),
-    email: 'agus@rouerider.com',
-    ridingStyle: 'Off-road',
-    followers: [],
-    following: [],
-    createdAt: new Date().toISOString(),
-  },
 ];
 
 export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-1',
     adventureLogId: 'adv-1',
-    author: users[0],
+    author: users[1], // Weekend Rider
     vehicleId: 'vehicle-1',
     mediaURL: getImage('adventure-post-4-media'),
     type: 'photo',
@@ -57,7 +57,7 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-2',
     adventureLogId: 'adv-2',
-    author: users[1],
+    author: users[2], // Citra Lestari
     vehicleId: 'vehicle-1',
     mediaURL: getImage('adventure-post-2-media'),
     type: 'photo',
@@ -74,7 +74,7 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-3',
     adventureLogId: 'adv-3',
-    author: users[2],
+    author: users[0], // Agus Wijaya
     mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',
     caption: 'Keliling kota malam-malam, cari angin segar. Jakarta tidak pernah tidur! 🌃 #NightRide #CityScape',
