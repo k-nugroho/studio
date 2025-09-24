@@ -83,6 +83,7 @@ export default function EditCustomizationClient({ customization }: { customizati
         return;
     }
 
+    setIsUploading(true);
     try {
       const storageRef = ref(storage, `customization-photos/${customization.id}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
@@ -94,6 +95,8 @@ export default function EditCustomizationClient({ customization }: { customizati
     } catch (error) {
       toast({ variant: "destructive", title: "Upload Failed" });
       throw error;
+    } finally {
+        setIsUploading(false);
     }
   };
 
@@ -161,7 +164,7 @@ export default function EditCustomizationClient({ customization }: { customizati
                         </div>
                         <Dialog open={open} onOpenChange={setOpen}>
                             <DialogTrigger asChild>
-                                <Button variant="outline" disabled={!storage}>
+                                <Button type="button" variant="outline" disabled={!storage}>
                                     <Upload className="w-4 h-4 mr-2" />
                                     Upload Image
                                 </Button>

@@ -47,7 +47,6 @@ const formSchema = z.object({
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
   fuelType: z.enum(['Pertamax', 'Pertalite', 'Solar']),
-  photoURL: z.string().url('Must be a valid URL'),
 });
 
 interface AddVehicleDialogProps {
@@ -72,7 +71,6 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
       vin: '',
       engineNumber: '',
       fuelType: 'Pertamax',
-      photoURL: `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`,
     },
   });
 
@@ -83,6 +81,7 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
         ...values,
         ownerId: ownerId,
         createdAt: serverTimestamp(),
+        photoURL: `https://picsum.photos/seed/vehicle-${Date.now()}/600/400`,
     };
 
     try {
@@ -94,7 +93,6 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
         });
         setOpen(false);
         form.reset();
-        form.setValue('photoURL', `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`);
     } catch (e) {
         console.error("Error adding document: ", e);
         toast({
@@ -256,19 +254,6 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
                   <FormLabel>Engine Number (Optional)</FormLabel>
                   <FormControl>
                     <Input placeholder="Engine serial number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="photoURL"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Photo URL</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
