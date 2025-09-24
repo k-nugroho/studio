@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2 } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown } from "lucide-react"
 import type { Vehicle, Todo, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
@@ -17,6 +17,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/firestore";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const { toast } = useToast();
@@ -87,6 +93,43 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
   
+  const VehicleSpecs = () => (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-sm">
+        <div>
+            <p className="text-xs text-muted-foreground">Odometer</p>
+            <p className="font-semibold text-base md:text-lg">{vehicle.odometer.toLocaleString()} km</p>
+        </div>
+            <div>
+            <p className="text-xs text-muted-foreground">Plate Number</p>
+            <p className="font-semibold text-base md:text-lg">{vehicle.plate}</p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">Fuel Type</p>
+            <p className="font-semibold text-base md:text-lg">{vehicle.fuelType}</p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">Engine</p>
+            <p className="font-semibold text-sm md:text-base truncate">{vehicle.specs?.engine || 'N/A'}</p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">VIN</p>
+            <p className="font-semibold text-sm md:text-base truncate">{vehicle.vin || 'N/A'}</p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">Engine Number</p>
+            <p className="font-semibold text-sm md:text-base truncate">{vehicle.engineNumber || 'N/A'}</p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">Manufactured</p>
+            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">Purchased</p>
+            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.purchasedDate} /></p>
+        </div>
+    </div>
+  );
+
   return (
     <div className="space-y-8">
       <div className="hidden md:flex items-center gap-4">
@@ -115,41 +158,20 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
             </div>
             <CardContent className="p-4 md:p-6">
-                <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-sm">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Odometer</p>
-                            <p className="font-semibold text-base md:text-lg">{vehicle.odometer.toLocaleString()} km</p>
-                        </div>
-                            <div>
-                            <p className="text-xs text-muted-foreground">Plate Number</p>
-                            <p className="font-semibold text-base md:text-lg">{vehicle.plate}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground">Fuel Type</p>
-                            <p className="font-semibold text-base md:text-lg">{vehicle.fuelType}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground">Engine</p>
-                            <p className="font-semibold text-sm md:text-base truncate">{vehicle.specs?.engine || 'N/A'}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground">VIN</p>
-                            <p className="font-semibold text-sm md:text-base truncate">{vehicle.vin || 'N/A'}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground">Engine Number</p>
-                            <p className="font-semibold text-sm md:text-base truncate">{vehicle.engineNumber || 'N/A'}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground">Manufactured</p>
-                            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground">Purchased</p>
-                            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.purchasedDate} /></p>
-                        </div>
-                    </div>
+                <div className="md:hidden">
+                    <Accordion type="single" collapsible>
+                        <AccordionItem value="item-1">
+                            <AccordionTrigger>
+                                <span className="text-base font-semibold">View Vehicle Details</span>
+                            </AccordionTrigger>
+                            <AccordionContent className="pt-4">
+                                <VehicleSpecs />
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </div>
+                <div className="hidden md:block">
+                     <VehicleSpecs />
                 </div>
             </CardContent>
              <CardFooter className="p-4 md:p-6">
