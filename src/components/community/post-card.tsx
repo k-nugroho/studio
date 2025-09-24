@@ -39,6 +39,8 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
 
   useEffect(() => {
     if (!post.id) return;
+    if (!isDetailPage) return;
+    
     setIsLoadingComments(true);
     const q = query(collection(db, "comments"), where("postId", "==", post.id));
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -52,7 +54,7 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
         setIsLoadingComments(false);
     });
     return () => unsubscribe();
-  }, [post.id]);
+  }, [post.id, isDetailPage]);
 
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
   
@@ -144,9 +146,18 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
             </Avatar>
             <div className="flex flex-col flex-grow">
                 <div className="flex justify-between items-start">
-                    <div>
+                    <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
-                        {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
+                        {post.author.username && <span className="text-sm text-muted-foreground">@{post.author.username}</span>}
+                         <span className="text-sm text-muted-foreground">·</span>
+                         <span className="text-sm text-muted-foreground hover:underline">
+                            {post.createdAt && typeof post.createdAt !== 'object' && (
+                                <FormattedDate dateString={post.createdAt as string} />
+                            )}
+                            {post.createdAt && typeof post.createdAt === 'object' && (
+                                <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} />
+                            )}
+                         </span>
                     </div>
                     {user ? (
                          <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1" onClick={handleFeatureNotImplemented}>
@@ -163,20 +174,22 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
                  <p className="text-sm">{post.caption}</p>
             </div>
         </CardHeader>
-         <CardContent className="flex flex-col items-start gap-4 p-4 pt-0 pl-16">
-            <div className="w-full">
-              {post.createdAt && typeof post.createdAt !== 'object' && (
-                <span className="text-xs text-muted-foreground">
-                  <FormattedDate dateString={post.createdAt as string} format="h:mm a · MMM d, yyyy" />
-                </span>
-              )}
-              {post.createdAt && typeof post.createdAt === 'object' && (
-                  <span className="text-xs text-muted-foreground">
-                    <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} format="h:mm a · MMM d, yyyy" />
-                  </span>
-              )}
-            </div>
-            <div className="flex items-center justify-between w-full border-t pt-4">
+         <CardContent className="flex flex-col items-start gap-4 p-4 pt-0">
+             {isDetailPage && post.createdAt && (
+                <div className="w-full pl-12">
+                  {post.createdAt && typeof post.createdAt !== 'object' && (
+                    <span className="text-xs text-muted-foreground hover:underline">
+                      <FormattedDate dateString={post.createdAt as string} format="h:mm a · MMM d, yyyy" />
+                    </span>
+                  )}
+                  {post.createdAt && typeof post.createdAt === 'object' && (
+                      <span className="text-xs text-muted-foreground hover:underline">
+                        <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} format="h:mm a · MMM d, yyyy" />
+                      </span>
+                  )}
+                </div>
+             )}
+            <div className="flex items-center justify-between w-full border-t pt-4 pl-12">
                 {user ? actionButtons : guestActionButtons}
             </div>
         </CardContent>
