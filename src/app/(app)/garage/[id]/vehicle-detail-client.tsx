@@ -251,56 +251,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </Card>
 
             <Card>
-                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <CardTitle>Fixing Todos</CardTitle>
-                        <CardDescription>You have {todos.length} tasks, {urgentTodosCount} are urgent.</CardDescription>
-                    </div>
-                     <Button asChild className="w-full sm:w-auto">
-                        <Link href={`/garage/${vehicle.id}/todos`}>
-                            <Hammer className="w-4 h-4 mr-2" />
-                            Manage Todos
-                        </Link>
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    {todos.length > 0 ? (
-                    <div className="space-y-4">
-                        {todos.slice(0, 3).map(todo => (
-                            <div key={todo.id} className="flex items-center gap-4">
-                                <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} />
-                                <div className="flex-1">
-                                    <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                                        {todo.title}
-                                    </label>
-                                </div>
-                                {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
-                            </div>
-                        ))}
-                         {todos.length > 3 && (
-                            <div className="pt-2">
-                                <Link href={`/garage/${vehicle.id}/todos`} className="text-sm font-semibold text-primary hover:underline flex items-center">
-                                    <MoreHorizontal className="w-4 h-4 mr-1" />
-                                    View all {todos.length} todos
-                                </Link>
-                            </div>
-                        )}
-                    </div>
-                    ) : (
-                        <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
-                            <Button asChild className="w-full sm:w-auto">
-                                <Link href={`/garage/${vehicle.id}/todos/add`}>
-                                    <Plus className="w-4 h-4 mr-2" />
-                                    Add First Todo
-                                </Link>
-                            </Button>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-
-            <Card>
               <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                       <CardTitle>Maintenance</CardTitle>
@@ -360,6 +310,59 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                   )}
               </CardContent>
+            </Card>
+        </div>
+      </div>
+      
+      <div className="space-y-8">
+            <Card>
+                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <CardTitle>Fixing Todos</CardTitle>
+                        <CardDescription>You have {todos.length} tasks, {urgentTodosCount} are urgent.</CardDescription>
+                    </div>
+                     <Button asChild className="w-full sm:w-auto">
+                        <Link href={`/garage/${vehicle.id}/todos`}>
+                            <Hammer className="w-4 h-4 mr-2" />
+                            Manage Todos
+                        </Link>
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    {todos.length > 0 ? (
+                    <div className="space-y-4">
+                        {todos.slice(0, 3).map(todo => (
+                            <div key={todo.id} className="flex items-center gap-4">
+                                <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} />
+                                <div className="flex-1">
+                                    <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                        {todo.title}
+                                    </label>
+                                </div>
+                                {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
+                            </div>
+                        ))}
+                         {todos.length > 3 && (
+                            <div className="pt-2">
+                                <Link href={`/garage/${vehicle.id}/todos`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                    <MoreHorizontal className="w-4 h-4 mr-1" />
+                                    View all {todos.length} todos
+                                </Link>
+                            </div>
+                        )}
+                    </div>
+                    ) : (
+                        <div className="text-center py-4 border-2 border-dashed rounded-lg">
+                            <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
+                            <Button asChild className="w-full sm:w-auto">
+                                <Link href={`/garage/${vehicle.id}/todos/add`}>
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Add First Todo
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
+                </CardContent>
             </Card>
 
             <Card>
@@ -459,7 +462,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     )}
                 </CardContent>
             </Card>
-        </div>
       </div>
     </div>
   )
