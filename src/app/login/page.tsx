@@ -31,13 +31,14 @@ export default function LoginPage() {
   const { toast } = useToast()
 
   useEffect(() => {
-    const fetchUsers = async () => {
+    const fetchAndSeedUsers = async () => {
+        setIsLoadingUsers(true);
         try {
             const usersCollectionRef = collection(db, "users");
-            const querySnapshot = await getDocs(usersCollectionRef);
+            let querySnapshot = await getDocs(usersCollectionRef);
             
+            // If the collection is empty, seed it with mock data
             if (querySnapshot.empty) {
-                // If the collection is empty, seed it with mock data
                 const batch = writeBatch(db);
                 mockUsers.forEach(user => {
                     const userRef = doc(db, "users", user.uid);
@@ -45,16 +46,18 @@ export default function LoginPage() {
                 });
                 await batch.commit();
                 
-                setUsers(mockUsers);
-                 toast({
+                // After seeding, refetch the data
+                querySnapshot = await getDocs(usersCollectionRef);
+
+                toast({
                     title: "Database Seeded",
                     description: "Initial user accounts have been created for you.",
                 });
-
-            } else {
-                const usersData = querySnapshot.docs.map(doc => doc.data() as User);
-                setUsers(usersData);
             }
+            
+            const usersData = querySnapshot.docs.map(doc => doc.data() as User);
+            setUsers(usersData);
+
         } catch (e) {
             console.error("Error fetching or seeding users: ", e);
             setError("Could not load or initialize users in the database.");
@@ -62,7 +65,7 @@ export default function LoginPage() {
             setIsLoadingUsers(false);
         }
     };
-    fetchUsers();
+    fetchAndSeedUsers();
   }, [toast]);
 
   const handleSubmit = (e: React.FormEvent) => {
