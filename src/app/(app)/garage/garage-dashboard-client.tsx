@@ -3,18 +3,104 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Bike, Package, HardHat, Loader2 } from "lucide-react"
+import { ArrowRight, Bike, Package, HardHat, Loader2, Wrench, CircleAlert, CheckCircle2 } from "lucide-react"
 import Link from "next/link"
-import { collection, query, where, onSnapshot, getCountFromServer } from "firebase/firestore"
+import { collection, query, where, onSnapshot, orderBy, limit } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { useState, useEffect } from "react";
+import type { Vehicle, Maintenance, Todo, Customization } from "@/lib/types";
+import Image from "next/image"
+import { Badge } from "@/components/ui/badge"
+import FormattedDate from "@/components/FormattedDate"
+
+function VehicleHealthCard({ vehicle, todos, maintenance }: { vehicle: Vehicle, todos: Todo[], maintenance: Maintenance[] }) {
+    const urgentTodos = todos.filter(t => t.vehicleId === vehicle.id && t.isUrgent && !t.isDone).length;
+    const upcomingMaint = maintenance.filter(m => m.vehicleId === vehicle.id && m.status !== 'Done').length;
+    const attentionItems = urgentTodos + upcomingMaint;
+
+    let healthStatus: "Excellent" | "Good" | "Needs Attention" = "Excellent";
+    let healthColor = "text-green-600";
+    if (attentionItems > 2) {
+        healthStatus = "Needs Attention";
+        healthColor = "text-destructive";
+    } else if (attentionItems > 0) {
+        healthStatus = "Good";
+        healthColor = "text-amber-600";
+    }
+
+    return (
+        <Card className="overflow-hidden">
+            <Link href={`/garage/${vehicle.id}`}>
+                <div className="relative aspect-video">
+                    <Image src={vehicle.photoURL} alt={vehicle.name} fill className="object-cover" />
+                </div>
+                <CardContent className="p-4">
+                    <p className="font-semibold truncate">{vehicle.brand} {vehicle.model}</p>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{vehicle.year}</span>
+                        <span>{vehicle.odometer.toLocaleString()} km</span>
+                    </div>
+                     <div className={`mt-2 text-sm font-semibold flex items-center gap-1 ${healthColor}`}>
+                        <CheckCircle2 className="w-4 h-4" /> {healthStatus}
+                    </div>
+                </CardContent>
+            </Link>
+        </Card>
+    )
+}
+
+function UpcomingTask({ item }: { item: Todo | Maintenance }) {
+    const isTodo = 'title' in item;
+    const link = isTodo ? `/garage/corner/todos/${item.id}/edit` : `/garage/${item.vehicleId}/maintenance/${item.id}/edit`;
+    const title = isTodo ? (item as Todo).title : (item as Maintenance).type;
+    const date = isTodo ? undefined : (item as Maintenance).plannedDate;
+
+    return (
+        <Link href={link} className="block p-3 rounded-md hover:bg-muted/50">
+            <div className="flex items-start gap-3">
+                 <div className="flex-shrink-0 pt-1">
+                    {isTodo ? <CircleAlert className="w-4 h-4 text-destructive" /> : <Wrench className="w-4 h-4 text-primary" />}
+                 </div>
+                 <div>
+                    <p className="font-semibold text-sm leading-tight">{title}</p>
+                    {date && <p className="text-xs text-muted-foreground"><FormattedDate dateString={date} format="MMM d, yyyy" /></p>}
+                 </div>
+            </div>
+        </Link>
+    )
+}
+
+function RecentLog({ item }: { item: Customization | Maintenance }) {
+    const isCustomization = 'purchasedAt' in item;
+    const title = isCustomization ? `Added ${(item as Customization).name}` : `Completed ${(item as Maintenance).type}`;
+    const date = isCustomization ? (item as Customization).purchasedAt : (item as Maintenance).completionDate;
+    const link = isCustomization ? `/garage/corner/inventory/${item.id}/edit` : `/garage/${item.vehicleId}/maintenance/${item.id}/edit`;
+
+    return (
+         <Link href={link} className="block p-3 rounded-md hover:bg-muted/50">
+            <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 pt-1">
+                    {isCustomization ? <Package className="w-4 h-4 text-primary" /> : <CheckCircle2 className="w-4 h-4 text-green-600" />}
+                </div>
+                <div>
+                    <p className="font-semibold text-sm leading-tight">{title}</p>
+                    {date && <p className="text-xs text-muted-foreground"><FormattedDate dateString={date} format="MMM d, yyyy" /></p>}
+                 </div>
+            </div>
+        </Link>
+    )
+}
+
 
 export default function GarageDashboardClient() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-    const [vehicleCount, setVehicleCount] = useState(0);
-    const [customizationCount, setCustomizationCount] = useState(0);
-    const [workshopCount, setWorkshopCount] = useState(0);
+    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+    const [maintenance, setMaintenance] = useState<Maintenance[]>([]);
+    const [todos, setTodos] = useState<Todo[]>([]);
+    const [customizations, setCustomizations] = useState<Customization[]>([]);
+    const [workshops, setWorkshops] = useState<Workshop[]>([]);
+
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -23,28 +109,28 @@ export default function GarageDashboardClient() {
             return;
         }
 
-        const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
-        const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
-            setVehicleCount(snapshot.size);
-        });
+        const unsubscribers = [
+            onSnapshot(query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid)), snap => {
+                setVehicles(snap.docs.map(d => ({id: d.id, ...d.data()}) as Vehicle));
+            }),
+            onSnapshot(query(collection(db, "maintenanceItems"), where("ownerId", "==", currentUser.uid)), snap => {
+                setMaintenance(snap.docs.map(d => ({id: d.id, ...d.data()}) as Maintenance));
+            }),
+            onSnapshot(query(collection(db, "todos"), where("ownerId", "==", currentUser.uid)), snap => {
+                setTodos(snap.docs.map(d => ({id: d.id, ...d
+.data()}) as Todo));
+            }),
+            onSnapshot(query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid)), snap => {
+                setCustomizations(snap.docs.map(d => ({id: d.id, ...d.data()}) as Customization));
+            }),
+            onSnapshot(collection(db, "workshops"), snap => {
+                setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()}) as Workshop));
+            }),
+        ];
         
-        const qCustomizations = query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid));
-        const unsubCustomizations = onSnapshot(qCustomizations, (snapshot) => {
-            setCustomizationCount(snapshot.size);
-        });
-
-        const qWorkshops = query(collection(db, "workshops"));
-        const unsubWorkshops = onSnapshot(qWorkshops, (snapshot) => {
-            setWorkshopCount(snapshot.size);
-        });
-
         setIsLoading(false);
 
-        return () => {
-            unsubVehicles();
-            unsubCustomizations();
-            unsubWorkshops();
-        };
+        return () => unsubscribers.forEach(unsub => unsub());
 
     }, [currentUser, isAuthLoading]);
 
@@ -63,6 +149,18 @@ export default function GarageDashboardClient() {
             </div>
         );
     }
+
+    const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone);
+    const upcomingMaintenance = maintenance.filter(m => m.status !== 'Done' && new Date(m.plannedDate) >= new Date()).sort((a,b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
+    const upcomingTasks = [...urgentTodos, ...upcomingMaintenance].slice(0, 5);
+
+    const completedMaintenance = maintenance.filter(m => m.status === 'Done' && m.completionDate).sort((a, b) => new Date(b.completionDate!).getTime() - new Date(a.completionDate!).getTime());
+    const recentParts = customizations.sort((a,b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime());
+    const recentLogs = [...completedMaintenance, ...recentParts].sort((a,b) => {
+        const dateA = 'completionDate' in a ? new Date(a.completionDate!) : new Date(a.purchasedAt);
+        const dateB = 'completionDate' in b ? new Date(b.completionDate!) : new Date(b.purchasedAt);
+        return dateB.getTime() - dateA.getTime();
+    }).slice(0, 5);
 
   return (
     <div className="space-y-8">
@@ -83,7 +181,7 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>My Vehicles</CardTitle>
                     <CardDescription>
-                        Manage details, maintenance, and customizations for your {vehicleCount} vehicle(s).
+                        Manage details, maintenance, and customizations for your {vehicles.length} vehicle(s).
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
@@ -103,7 +201,7 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>Corner</CardTitle>
                     <CardDescription>
-                        Keep track of your {customizationCount} owned parts, whether installed or in inventory.
+                        Keep track of your {customizations.length} owned parts, whether installed or in inventory.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
@@ -123,7 +221,7 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>Workshops</CardTitle>
                     <CardDescription>
-                        Access your list of {workshopCount} saved favorite workshops and service centers.
+                        Access your list of {workshops.length} saved favorite workshops and service centers.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
@@ -135,6 +233,59 @@ export default function GarageDashboardClient() {
                 </CardFooter>
             </Card>
         </div>
+
+        <div className="grid lg:grid-cols-2 gap-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Vehicle Fleet</CardTitle>
+                    <CardDescription>At-a-glance summary of your vehicles' health.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {vehicles.length > 0 ? (
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            {vehicles.map(v => <VehicleHealthCard key={v.id} vehicle={v} todos={todos} maintenance={maintenance} />)}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-8">No vehicles in your garage yet.</p>
+                    )}
+                </CardContent>
+            </Card>
+
+             <div className="space-y-8">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>What's Next?</CardTitle>
+                        <CardDescription>Upcoming maintenance and urgent todos.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {upcomingTasks.length > 0 ? (
+                            <div className="divide-y divide-border -mx-6">
+                                {upcomingTasks.map(item => <UpcomingTask key={item.id} item={item} />)}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">No upcoming tasks. You're all clear!</p>
+                        )}
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Garage Log</CardTitle>
+                        <CardDescription>Recently added parts and completed services.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {recentLogs.length > 0 ? (
+                            <div className="divide-y divide-border -mx-6">
+                                {recentLogs.map(item => <RecentLog key={item.id} item={item} />)}
+                            </div>
+                        ) : (
+                             <p className="text-sm text-muted-foreground text-center py-4">No recent activity to show.</p>
+                        )}
+                    </CardContent>
+                </Card>
+             </div>
+        </div>
     </div>
   )
 }
+
+    
