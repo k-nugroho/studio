@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { format as formatDate, formatRelative, isToday, type FormatOptions } from 'date-fns';
+import { format as formatDate, formatDistanceToNowStrict, isToday, type FormatOptions, differenceInHours } from 'date-fns';
 
 interface FormattedDateProps {
   dateString?: string | { toDate: () => Date };
@@ -27,11 +27,12 @@ export default function FormattedDate({
           ? dateString.toDate() 
           : new Date(dateString);
 
-        if (isToday(date)) {
-            // formatRelative returns "today at 3:00 PM", so we customize it.
-            const relative = formatRelative(date, new Date());
-            // Simplistic replacement, could be more robust with regex
-            setFormattedDate(relative.replace('today at ', ''));
+        if (differenceInHours(new Date(), date) < 24) {
+            setFormattedDate(formatDistanceToNowStrict(date, { addSuffix: false })
+                .replace(/ minutes| minute/, 'm')
+                .replace(/ hours| hour/, 'h')
+                .replace(/ seconds| second/, 's')
+            );
         } else {
             setFormattedDate(formatDate(date, format, options));
         }
