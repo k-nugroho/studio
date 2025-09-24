@@ -110,17 +110,17 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         {vehicle.year}
                     </CardDescription>
                 </div>
-                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                 <div className="flex flex-row gap-2 w-full sm:w-auto">
+                    <Button asChild variant="outline" size="icon" className="sm:w-auto sm:px-4 sm:py-2">
                         <Link href={`/garage/${vehicle.id}/gallery`}>
-                            <Images className="w-4 h-4 mr-2" />
-                            Gallery
+                            <Images className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Gallery</span>
                         </Link>
                     </Button>
-                    <Button asChild className="w-full sm:w-auto">
+                    <Button asChild size="icon" className="sm:w-auto sm:px-4 sm:py-2">
                         <Link href={`/garage/${vehicle.id}/edit`}>
-                            <Pencil className="w-4 h-4 mr-2" />
-                            Edit
+                            <Pencil className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Edit</span>
                         </Link>
                     </Button>
                  </div>
