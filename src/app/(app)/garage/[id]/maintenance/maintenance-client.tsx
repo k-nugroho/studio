@@ -7,7 +7,7 @@ import { format } from 'date-fns';
 import type { Vehicle, Maintenance, Workshop } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin, CheckCircle2, History, Settings, Bike } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin, CheckCircle2, History, Settings, Bike, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,38 +21,82 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { maintenanceItems, workshops, vehicles } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import FormattedDate from '@/components/FormattedDate';
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
 
 
 export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: string }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { user, isLoading: isAuthLoading } = useAuth();
   
-  const vehicle = vehicles.find(b => b.id === vehicleId);
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>([]);
+  const [workshops, setWorkshops] = useState<Workshop[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+
+  useEffect(() => {
+    if (!user) {
+        if (!isAuthLoading) setIsLoading(false);
+        return;
+    }
+    
+    const vehicleRef = doc(db, 'vehicles', vehicleId);
+    const unsubVehicle = onSnapshot(vehicleRef, (doc) => {
+        if (doc.exists() && doc.data().ownerId === user.uid) {
+            setVehicle({ id: doc.id, ...doc.data() } as Vehicle);
+        } else {
+            setVehicle(null); // Triggers notFound()
+        }
+    });
+
+    const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicleId));
+    const unsubMaint = onSnapshot(qMaint, (snapshot) => {
+        const logs = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance));
+        logs.sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
+        setMaintenanceLogs(logs);
+        setIsLoading(false);
+    });
+
+    const qWorkshops = query(collection(db, "workshops"));
+    const unsubWorkshops = onSnapshot(qWorkshops, (snapshot) => {
+        setWorkshops(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Workshop)));
+    });
+
+    return () => {
+        unsubVehicle();
+        unsubMaint();
+        unsubWorkshops();
+    };
+  }, [vehicleId, user, isAuthLoading]);
+  
+  if (isLoading || isAuthLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
 
   if (!vehicle) {
     notFound();
   }
 
-  const getMaintenanceLogs = () => maintenanceItems
-    .filter(m => m.vehicleId === vehicleId)
-    .sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
+  const activeItems = maintenanceLogs.filter(item => item.status !== 'Done');
+  const historyItems = maintenanceLogs.filter(item => item.status === 'Done');
 
-  const activeItems = getMaintenanceLogs().filter(item => item.status !== 'Done');
-  const historyItems = getMaintenanceLogs().filter(item => item.status === 'Done');
-
-  const handleDelete = (maintId: string) => {
-    const globalIndex = maintenanceItems.findIndex(m => m.id === maintId);
-    if (globalIndex > -1) {
-        maintenanceItems.splice(globalIndex, 1);
+  const handleDelete = async (maintId: string) => {
+    const logRef = doc(db, 'maintenanceItems', maintId);
+    try {
+        await deleteDoc(logRef);
         toast({
           title: "Log Deleted",
           description: "The maintenance log has been removed.",
         });
-        // Force a re-render by navigating to the same page
-        router.refresh();
+    } catch (error) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the log.'});
+        console.error("Error deleting log: ", error);
     }
   };
 
@@ -72,10 +116,6 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
     return workshops.find(w => w.id === workshopId);
   }
   
-  const getVehicleById = (vehicleId: string): Vehicle | undefined => {
-    return vehicles.find(v => v.id === vehicleId);
-  }
-
   const generateGoogleMapsUrl = (address: string) => {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   }
@@ -156,7 +196,6 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
   }
 
   const MaintenanceHistoryItem = ({ item }: { item: Maintenance }) => {
-    const vehicle = getVehicleById(item.vehicleId);
     return (
       <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}/edit`}>
         <div className="border p-2 rounded-lg hover:bg-muted/50">
