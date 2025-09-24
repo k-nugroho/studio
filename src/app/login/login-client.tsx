@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth"
+import { seedDatabase } from "@/app/actions"
 
 // This is a Client Component. It handles user interaction.
 export default function LoginClient({ initialUsers, initialError }: { initialUsers: User[], initialError: string | null }) {
@@ -28,7 +29,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
   const [isSeeding, setIsSeeding] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
-  const { setUser, seedAndLogin } = useAuth();
+  const { setUser } = useAuth();
 
   const handleLogin = async () => {
     setError(null);
@@ -65,13 +66,17 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
     setError(null);
 
     try {
-        await seedAndLogin();
-        toast({
-            title: "Database Seeded & Logged In!",
-            description: "Mock data has been created and you are now logged in. The page will reload.",
-        });
-        // Hard reload to fetch the new list of users and clear state
-        window.location.href = "/home";
+        const result = await seedDatabase();
+        if (result.success) {
+            toast({
+                title: "Database Seeded!",
+                description: "Mock data has been created. The page will now reload.",
+            });
+            // Hard reload to fetch the new list of users and clear state
+            window.location.reload();
+        } else {
+            throw new Error(result.message);
+        }
     } catch (err: any) {
         setError(err.message || "Failed to seed data. Please check Firestore rules and console logs.");
         console.error("Error seeding data:", err);
@@ -124,10 +129,10 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                     </>
                 ) : (
                     <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                        <p>No users found in the database. Click the button below to create mock data and log in.</p>
+                        <p>No users found in the database. Click the button below to create mock data.</p>
                          <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
                             {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Create Mock Data & Login
+                            Seed Database
                         </Button>
                     </div>
                 )}

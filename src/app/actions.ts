@@ -1,3 +1,4 @@
+
 'use server';
 
 import {
@@ -5,6 +6,9 @@ import {
   type GenerateRouteSuggestionInput,
   type GenerateRouteSuggestionOutput,
 } from '@/ai/flows/ai-route-suggestion';
+import { db } from '@/lib/firebase';
+import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
+import { doc, writeBatch } from "firebase/firestore";
 
 // This is a server-only file.
 
@@ -12,14 +16,70 @@ export async function getAiRouteSuggestion(
   input: GenerateRouteSuggestionInput
 ): Promise<GenerateRouteSuggestionOutput> {
   // In a real app, you might add user authentication checks here.
-  // For example:
-  // const user = await getCurrentUser();
-  // if (!user) {
-  //   throw new Error("Authentication required");
-  // }
-  
   console.log("Generating AI route suggestion with input:", input);
   const result = await generateRouteSuggestion(input);
   console.log("AI route suggestion result:", result);
   return result;
+}
+
+
+const cleanData = (obj: any): any => {
+    if (obj === null || typeof obj !== 'object') {
+        return obj;
+    }
+    if (Array.isArray(obj)) {
+        return obj.map(item => cleanData(item)).filter(item => item !== undefined);
+    }
+    const newObj: { [key: string]: any } = {};
+    for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            const value = obj[key];
+            if (value !== undefined) {
+                newObj[key] = cleanData(value);
+            }
+        }
+    }
+    return newObj;
+};
+
+
+async function seedCollection(batch: any, collectionName: string, data: any[]) {
+    if (!db) return;
+    data.forEach((item) => {
+        const docId = item.id;
+        if (!docId) {
+            console.warn(`Skipping item in ${collectionName} due to missing id:`, item);
+            return;
+        }
+        const docRef = doc(db, collectionName, docId);
+        batch.set(docRef, cleanData(item));
+    });
+}
+
+export async function seedDatabase(): Promise<{ success: boolean, message: string }> {
+    if (!db) {
+        return { success: false, message: "Firestore is not available." };
+    }
+
+    try {
+        console.log("Starting database seeding process...");
+        const batch = writeBatch(db);
+        
+        seedCollection(batch, 'users', mockUsers);
+        seedCollection(batch, 'vehicles', mockVehicles);
+        seedCollection(batch, 'maintenanceItems', mockMaintenance);
+        seedCollection(batch, 'todos', mockTodos);
+        seedCollection(batch, 'customizations', mockCustomizations);
+        seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
+        seedCollection(batch, 'savedRoutes', mockSavedRoutes);
+        seedCollection(batch, 'adventurePosts', mockAdventurePosts);
+        seedCollection(batch, 'workshops', mockWorkshops);
+        
+        await batch.commit();
+        console.log("Database seeding completed successfully.");
+        return { success: true, message: "Database seeded successfully!" };
+    } catch (error: any) {
+        console.error("Error seeding database:", error);
+        return { success: false, message: `Seeding failed: ${error.message}` };
+    }
 }
