@@ -26,19 +26,26 @@ export default function LoginPage() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState("")
   const [users, setUsers] = useState<User[]>([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter()
   const { toast } = useToast()
 
   useEffect(() => {
     const fetchAndSeedUsers = async () => {
-        setIsLoadingUsers(true);
+        setIsLoading(true);
+        setError("");
         try {
             const usersCollectionRef = collection(db, "users");
-            let querySnapshot = await getDocs(usersCollectionRef);
+            const querySnapshot = await getDocs(usersCollectionRef);
             
-            // If the collection is empty, seed it with mock data
+            let usersData: User[];
+
             if (querySnapshot.empty) {
+                // If the collection is empty, seed it with mock data
+                toast({
+                    title: "Setting Up Your Account",
+                    description: "Creating initial user accounts for demonstration.",
+                });
                 const batch = writeBatch(db);
                 mockUsers.forEach(user => {
                     const userRef = doc(db, "users", user.uid);
@@ -46,25 +53,24 @@ export default function LoginPage() {
                 });
                 await batch.commit();
                 
-                // After seeding, refetch the data
-                querySnapshot = await getDocs(usersCollectionRef);
+                // After seeding, the mockUsers array is our source of truth for this first load
+                usersData = mockUsers;
 
-                toast({
-                    title: "Database Seeded",
-                    description: "Initial user accounts have been created for you.",
-                });
+            } else {
+                // If data exists, map it from the snapshot
+                usersData = querySnapshot.docs.map(doc => doc.data() as User);
             }
             
-            const usersData = querySnapshot.docs.map(doc => doc.data() as User);
             setUsers(usersData);
 
         } catch (e) {
             console.error("Error fetching or seeding users: ", e);
-            setError("Could not load or initialize users in the database.");
+            setError("Could not load or initialize users. Please check your Firestore setup and security rules.");
         } finally {
-            setIsLoadingUsers(false);
+            setIsLoading(false);
         }
     };
+
     fetchAndSeedUsers();
   }, [toast]);
 
@@ -81,8 +87,8 @@ export default function LoginPage() {
 
     if (validUser) {
       if (typeof window !== 'undefined') {
+        // Set both the UID and the full object for faster initial loads on other pages.
         localStorage.setItem('currentUserUid', validUser.uid);
-        // Also pre-emptively set the user object to avoid flashes of old content
         localStorage.setItem('currentUser', JSON.stringify(validUser));
       }
       toast({
@@ -91,7 +97,7 @@ export default function LoginPage() {
       })
       router.push("/home")
     } else {
-      setError("Selected user could not be found.")
+      setError("The selected user could not be found.")
     }
   }
 
@@ -119,7 +125,7 @@ export default function LoginPage() {
                         </Alert>
                     )}
                     
-                    {isLoadingUsers ? (
+                    {isLoading ? (
                          <div className="flex items-center justify-center h-10">
                             <Loader2 className="w-6 h-6 animate-spin text-primary" />
                          </div>
@@ -138,7 +144,7 @@ export default function LoginPage() {
                         </Select>
                     )}
                     
-                    <Button type="submit" className="w-full" disabled={!selectedUserId || isLoadingUsers}>
+                    <Button type="submit" className="w-full" disabled={!selectedUserId || isLoading}>
                         Login as Selected User
                     </Button>
                     <Button variant="outline" className="w-full" disabled>

@@ -1,13 +1,14 @@
 
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import VehicleDetailClient from './vehicle-detail-client';
 import React, { useEffect, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Vehicle } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function VehicleDetailPage({ params }: { params: { id: string } }) {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -15,6 +16,8 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
   const [error, setError] = useState<string | null>(null);
   const resolvedParams = React.use(params);
   const vehicleId = resolvedParams.id;
+  const { user } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
     if (!vehicleId) {
@@ -26,8 +29,13 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     const docRef = doc(db, 'vehicles', vehicleId);
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
-        setVehicle({ id: docSnap.id, ...docSnap.data() } as Vehicle);
-        setError(null);
+        const vehicleData = { id: docSnap.id, ...docSnap.data() } as Vehicle;
+        if (user && vehicleData.ownerId !== user.uid) {
+            setError("You don't have permission to view this vehicle.");
+        } else {
+            setVehicle(vehicleData);
+            setError(null);
+        }
       } else {
         setError("Vehicle not found.");
       }
@@ -39,7 +47,7 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     });
 
     return () => unsubscribe();
-  }, [vehicleId]);
+  }, [vehicleId, user, router]);
 
   if (isLoading) {
     return (
@@ -49,14 +57,9 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
     );
   }
 
-  if (error) {
+  if (error || !vehicle) {
     // This will trigger the not-found UI
     notFound();
-  }
-  
-  if (!vehicle) {
-      // Should be covered by the error state, but as a fallback
-      notFound();
   }
 
   return <VehicleDetailClient vehicle={vehicle} />;
