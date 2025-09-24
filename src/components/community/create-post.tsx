@@ -83,6 +83,7 @@ export default function CreatePost() {
                 author: {
                     uid: user.uid,
                     name: user.name,
+                    username: user.username,
                     photoURL: user.photoURL,
                 },
                 caption: values.text,

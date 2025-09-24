@@ -6,6 +6,10 @@ import type { User } from '@/lib/types';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
+const generateUsernameFromName = (name: string) => {
+    return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+}
+
 export function useAuth() {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,7 +33,13 @@ export function useAuth() {
         try {
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) {
-                setUserState({ ...docSnap.data(), uid: docSnap.id } as User);
+                let userData = { ...docSnap.data(), uid: docSnap.id } as User;
+                if (!userData.username) {
+                    userData.username = generateUsernameFromName(userData.name);
+                    // Optionally, save the generated username back to Firestore
+                    // await setDoc(docRef, { username: userData.username }, { merge: true });
+                }
+                setUserState(userData);
             } else {
                  if (typeof window !== 'undefined') {
                     localStorage.removeItem('currentUserUid');
@@ -65,8 +75,14 @@ export function useAuth() {
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
       const userRef = doc(db, "users", userToUpdate.uid);
-      await setDoc(userRef, userToUpdate, { merge: true });
-      setUserState(userToUpdate);
+      
+      let finalUserData = { ...userToUpdate };
+      if (!finalUserData.username) {
+          finalUserData.username = generateUsernameFromName(finalUserData.name);
+      }
+      
+      await setDoc(userRef, finalUserData, { merge: true });
+      setUserState(finalUserData);
   }
 
   return { user, isLoading, login, logout, setUser };

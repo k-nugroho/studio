@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { Pencil, Bike, Loader2 } from 'lucide-react';
+import { Pencil, Bike, Loader2, AtSign } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -38,6 +38,7 @@ export default function ProfilePage() {
                 <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <CardTitle className="text-3xl">{user.name}</CardTitle>
+            {user.username && <CardDescription>@{user.username}</CardDescription>}
             <CardDescription>{user.email}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

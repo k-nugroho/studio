@@ -3,6 +3,7 @@
 export type User = {
   uid: string;
   name: string;
+  username?: string;
   photoURL: string;
   email: string;
   ridingStyle?: string;
@@ -95,8 +96,13 @@ export type AdventureLog = {
 
 export type AdventurePost = {
   id: string;
-  adventureLogId: string;
-  author: User;
+  adventureLogId?: string;
+  author: {
+      uid: string;
+      name: string;
+      username?: string;
+      photoURL: string;
+  };
   vehicleId?: string;
   mediaURL?: string;
   type: 'photo' | 'video' | 'text';

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -22,15 +23,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Upload, AlertCircle } from "lucide-react"
+import { ArrowLeft, Loader2, Upload, AtSign } from "lucide-react"
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
 import { storage } from '@/lib/firebase';
@@ -38,6 +38,7 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),
+  username: z.string().min(3, 'Username must be at least 3 characters.').regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores.'),
   ridingStyle: z.enum(['Touring', 'Commuter', 'Off-road', 'Sport', 'Cruiser']),
 });
 
@@ -54,6 +55,7 @@ export default function EditProfileClient() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
+      username: '',
       ridingStyle: 'Touring',
     },
   });
@@ -62,6 +64,7 @@ export default function EditProfileClient() {
     if (user) {
       form.reset({
         name: user.name,
+        username: user.username || '',
         ridingStyle: user.ridingStyle as any,
       });
       setNewAvatar(user.photoURL);
@@ -116,6 +119,7 @@ export default function EditProfileClient() {
       const updatedUser = { 
         ...user, 
         name: values.name,
+        username: values.username,
         ridingStyle: values.ridingStyle,
         photoURL: newAvatar || user.photoURL,
       };
@@ -201,6 +205,24 @@ export default function EditProfileClient() {
                     )}
                     />
                     
+                    <FormField
+                      control={form.control}
+                      name="username"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Username</FormLabel>
+                           <div className="relative">
+                               <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                               <FormControl><Input placeholder="your_username" className="pl-8" {...field} /></FormControl>
+                           </div>
+                          <FormDescription>
+                              This is your unique name on RouteRider.
+                          </FormDescription>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+
                     <FormField
                         control={form.control}
                         name="ridingStyle"

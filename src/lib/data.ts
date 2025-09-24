@@ -8,6 +8,7 @@ export const users: User[] = [
   {
     uid: 'user-1',
     name: 'Weekend Rider',
+    username: 'weekend_rider',
     photoURL: getImage('user-1'),
     email: 'rider@rouerider.com',
     ridingStyle: 'Touring',
@@ -18,6 +19,7 @@ export const users: User[] = [
   {
     uid: 'user-2',
     name: 'Citra Lestari',
+    username: 'citra_lestari',
     photoURL: getImage('user-2'),
     email: 'citra@rouerider.com',
     ridingStyle: 'Commuter',
@@ -28,6 +30,7 @@ export const users: User[] = [
   {
     uid: 'user-3',
     name: 'Agus Wijaya',
+    username: 'agus_wijaya',
     photoURL: getImage('user-3'),
     email: 'agus@rouerider.com',
     ridingStyle: 'Off-road',
@@ -40,7 +43,6 @@ export const users: User[] = [
 export const adventurePosts: AdventurePost[] = [
    {
     id: 'post-4',
-    adventureLogId: 'adv-4',
     author: users[0], // Weekend Rider
     type: 'text',
     caption: 'Thinking about upgrading my exhaust system. Any recommendations for a Yamaha NMAX? Looking for something with a nice deep tone, but not too loud.',
