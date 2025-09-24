@@ -217,15 +217,17 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                             {customizationsToShow.map(customization => {
                                 const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
                                 return (
-                                <div key={customization.id} className="flex items-center gap-4">
-                                    <div className="relative w-16 h-12 rounded-md overflow-hidden">
-                                        {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint}/>}
+                                <Link key={customization.id} href={`/garage/corner/inventory/${customization.id}/edit`} className="block p-2 -m-2 rounded-lg hover:bg-muted/50">
+                                    <div className="flex items-center gap-4">
+                                        <div className="relative w-16 h-12 rounded-md overflow-hidden">
+                                            {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint}/>}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold">{customization.name}</p>
+                                            <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="font-semibold">{customization.name}</p>
-                                        <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
-                                    </div>
-                                </div>
+                                </Link>
                             )})}
                             {customizations.length > customizationsToShow.length && (
                                 <div className="pt-2">
