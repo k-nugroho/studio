@@ -31,11 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Plus } from 'lucide-react';
-import type { Vehicle } from '@/lib/types';
-import { vehicles } from '@/lib/data';
+import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
+import { db } from '@/lib/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import type { Vehicle } from '@/lib/types';
+
 
 const formSchema = z.object({
   type: z.enum(['motorcycle', 'car']),
@@ -59,7 +60,6 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -80,25 +80,32 @@ export default function AddVehicleDialog({ ownerId, children }: AddVehicleDialog
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
-    const newVehicle: Vehicle = {
-        id: `vehicle-${Date.now()}`,
-        ownerId: ownerId,
+    const newVehicleData = {
         ...values,
-        createdAt: new Date().toISOString(),
+        ownerId: ownerId,
+        createdAt: serverTimestamp(),
     };
 
-    vehicles.push(newVehicle);
-
-    toast({
-        title: "Vehicle Added",
-        description: `${newVehicle.brand} ${newVehicle.model} has been added.`,
-    });
-
-    setIsSubmitting(false);
-    setOpen(false);
-    form.reset();
-    form.setValue('photoURL', `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`);
-    router.refresh(); // Re-fetch server data
+    try {
+        const docRef = await addDoc(collection(db, "vehicles"), newVehicleData);
+        console.log("Document written with ID: ", docRef.id);
+        toast({
+            title: "Vehicle Added",
+            description: `${values.brand} ${values.model} has been added.`,
+        });
+        setOpen(false);
+        form.reset();
+        form.setValue('photoURL', `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/600/400`);
+    } catch (e) {
+        console.error("Error adding document: ", e);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not add the vehicle. Please try again.",
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (

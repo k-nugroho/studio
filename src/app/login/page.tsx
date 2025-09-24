@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,15 +16,34 @@ import Link from "next/link"
 import { Icons } from "@/components/icons"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { AlertCircle } from "lucide-react"
-import { users } from "@/lib/data"
+import { AlertCircle, Loader2 } from "lucide-react"
+import { collection, getDocs } from "firebase/firestore"
+import { db } from "@/lib/firebase"
 import type { User } from "@/lib/types";
 
 export default function LoginPage() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState("")
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
   const router = useRouter()
   const { toast } = useToast()
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+        try {
+            const querySnapshot = await getDocs(collection(db, "users"));
+            const usersData = querySnapshot.docs.map(doc => doc.data() as User);
+            setUsers(usersData);
+        } catch (e) {
+            console.error("Error fetching users: ", e);
+            setError("Could not load users from the database.");
+        } finally {
+            setIsLoadingUsers(false);
+        }
+    };
+    fetchUsers();
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -39,7 +58,7 @@ export default function LoginPage() {
 
     if (validUser) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem('currentUser', JSON.stringify(validUser));
+        localStorage.setItem('currentUserUid', validUser.uid);
       }
       toast({
         title: "Login Successful",
@@ -74,20 +93,27 @@ export default function LoginPage() {
                             <AlertDescription>{error}</AlertDescription>
                         </Alert>
                     )}
-                    <Select onValueChange={setSelectedUserId}>
-                        <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a user..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {users.map((user) => (
-                                <SelectItem key={user.uid} value={user.uid}>
-                                    {user.name} ({user.email})
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
                     
-                    <Button type="submit" className="w-full" disabled={!selectedUserId}>
+                    {isLoadingUsers ? (
+                         <div className="flex items-center justify-center h-10">
+                            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                         </div>
+                    ) : (
+                        <Select onValueChange={setSelectedUserId}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select a user..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {users.map((user) => (
+                                    <SelectItem key={user.uid} value={user.uid}>
+                                        {user.name} ({user.email})
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+                    
+                    <Button type="submit" className="w-full" disabled={!selectedUserId || isLoadingUsers}>
                         Login as Selected User
                     </Button>
                     <Button variant="outline" className="w-full" disabled>
