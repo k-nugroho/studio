@@ -154,7 +154,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </CardDescription>
                 </div>
             </CardHeader>
-            <div className="relative aspect-video w-full">
+            <div className="relative aspect-square w-full">
                 <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
             </div>
             <CardContent className="p-4 md:p-6">
@@ -456,5 +456,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
+
+    
 
     

@@ -197,7 +197,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                       </Alert>
                     )}
                     <div className="flex flex-col items-center gap-4">
-                        <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                        <div className="relative w-full aspect-square max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
                             {newImage ? (
                                 <Image src={newImage} alt="Vehicle preview" fill className="object-cover" />
                             ) : (
@@ -220,7 +220,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                                     isUploading={isUploading}
                                     onUploadStart={() => setIsUploading(true)}
                                     onUploadComplete={() => setIsUploading(false)}
-                                    aspect={16/9}
+                                    aspect={1}
                                 />
                             </DialogContent>
                         </Dialog>
@@ -491,5 +491,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
     </div>
   )
 }
+
+    
 
     
