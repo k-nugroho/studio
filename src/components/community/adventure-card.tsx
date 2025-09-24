@@ -33,7 +33,7 @@ export default function AdventureCard({ post }: AdventureCardProps) {
                     <div>
                         <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
                         {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
-                        <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>
+                        {post.createdAt && <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>}
                     </div>
                 </div>
                 <p className="text-sm">{post.caption}</p>
