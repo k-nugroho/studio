@@ -1,5 +1,7 @@
 
 
+import type { Timestamp, FieldValue } from 'firebase/firestore';
+
 export type User = {
   uid: string;
   name: string;
@@ -107,7 +109,7 @@ export type AdventurePost = {
   mediaURL?: string;
   type: 'photo' | 'video' | 'text';
   caption: string;
-  createdAt: string;
+  createdAt: Timestamp | FieldValue | string;
   likeCount: number;
   commentCount: number;
   routeStats?: {
