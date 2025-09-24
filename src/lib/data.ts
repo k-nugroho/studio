@@ -5,6 +5,16 @@ const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.i
 
 export const users: User[] = [
   {
+    uid: 'user-2',
+    name: 'Citra Lestari',
+    photoURL: getImage('user-2'),
+    email: 'citra@rouerider.com',
+    ridingStyle: 'Commuter',
+    followers: [],
+    following: [],
+    createdAt: new Date().toISOString(),
+  },
+  {
     uid: 'user-3',
     name: 'Agus Wijaya',
     photoURL: getImage('user-3'),
@@ -20,16 +30,6 @@ export const users: User[] = [
     photoURL: getImage('user-1'),
     email: 'rider@rouerider.com',
     ridingStyle: 'Touring',
-    followers: [],
-    following: [],
-    createdAt: new Date().toISOString(),
-  },
-  {
-    uid: 'user-2',
-    name: 'Citra Lestari',
-    photoURL: getImage('user-2'),
-    email: 'citra@rouerider.com',
-    ridingStyle: 'Commuter',
     followers: [],
     following: [],
     createdAt: new Date().toISOString(),
