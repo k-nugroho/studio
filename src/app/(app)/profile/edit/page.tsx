@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -71,6 +70,15 @@ export default function EditProfilePage() {
     }
   }, [user, form]);
   
+  const resetUploadState = () => {
+    setIsUploading(false);
+    setUploadProgress(0);
+    setUploadError(null);
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  }
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -88,13 +96,16 @@ export default function EditProfilePage() {
     setIsUploading(true);
     setUploadProgress(0);
     setUploadError(null);
+    console.log("Starting upload for file:", file.name);
 
-    const storageRef = ref(storage, `avatars/${user.uid}-${Date.now()}`);
+    // Simplified and more robust storage path
+    const storageRef = ref(storage, `avatars/${user.uid}`);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
     uploadTask.on('state_changed',
         (snapshot) => {
             const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            console.log('Upload is ' + progress + '% done');
             setUploadProgress(progress);
         },
         (error) => {
@@ -106,20 +117,24 @@ export default function EditProfilePage() {
                 case 'storage/canceled':
                     errorMessage = "Upload was canceled.";
                     break;
-                case 'storage/unknown':
-                    errorMessage = "An unknown error occurred. Please check the browser console and network tab.";
+                default:
+                    errorMessage = `An unknown error occurred: ${error.message}`;
                     break;
             }
+            console.error("Upload error:", error);
             setUploadError(errorMessage);
             setIsUploading(false);
         },
         async () => {
             try {
                 const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                console.log("Upload successful, download URL:", downloadURL);
                 setNewAvatar(downloadURL);
                 toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
             } catch(error) {
-                setUploadError("Failed to get download URL after upload.");
+                const errorMessage = "Failed to get download URL after upload.";
+                console.error(errorMessage, error);
+                setUploadError(errorMessage);
             } finally {
                 setIsUploading(false);
             }
@@ -215,7 +230,7 @@ export default function EditProfilePage() {
                         )}
                         
                         {uploadError && (
-                            <Alert variant="destructive" className="text-left">
+                            <Alert variant="destructive" className="text-left mt-4">
                                 <AlertCircle className="h-4 w-4" />
                                 <AlertTitle>Upload Error</AlertTitle>
                                 <AlertDescription>{uploadError}</AlertDescription>
@@ -258,7 +273,7 @@ export default function EditProfilePage() {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit" disabled={isSaving}>
+                        <Button type="submit" disabled={isSaving || isUploading}>
                             {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Save Changes
                         </Button>
