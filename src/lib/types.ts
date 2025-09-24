@@ -69,8 +69,8 @@ export type Customization = {
   name: string;
   type: 'performance' | 'cosmetic' | 'accessory' | 'gear' | 'other';
   status: 'Available' | 'Installed';
-  notes?: string;
   purchasedAt: string;
+  notes?: string;
   photoURL?: string;
   price?: number;
   storeName?: string;
