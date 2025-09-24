@@ -16,10 +16,18 @@ export default function CommunityFeed() {
 
   useEffect(() => {
     setIsLoading(true);
-    const q = query(collection(db, "adventurePosts"), orderBy("createdAt", "desc"));
+    const q = query(collection(db, "adventurePosts"), orderBy("lastActivityAt", "desc"));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
+      
+      // Fallback sorting for older posts that might not have lastActivityAt
+      postsData.sort((a, b) => {
+        const dateA = a.lastActivityAt ? (a.lastActivityAt as any).toDate() : (a.createdAt as any).toDate();
+        const dateB = b.lastActivityAt ? (b.lastActivityAt as any).toDate() : (b.createdAt as any).toDate();
+        return dateB.getTime() - dateA.getTime();
+      });
+
       setPosts(postsData);
       setIsLoading(false);
     }, (error) => {
@@ -53,4 +61,3 @@ export default function CommunityFeed() {
     </div>
   );
 }
-

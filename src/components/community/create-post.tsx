@@ -81,6 +81,8 @@ export default function CreatePost() {
                 const snapshot = await uploadBytes(storageRef, imageFile);
                 mediaURL = await getDownloadURL(snapshot.ref);
             }
+            
+            const time = serverTimestamp();
 
             const postData: any = {
                 author: {
@@ -91,7 +93,8 @@ export default function CreatePost() {
                 },
                 caption: values.text,
                 type: imageFile ? 'photo' : 'text',
-                createdAt: serverTimestamp(),
+                createdAt: time,
+                lastActivityAt: time,
                 likeCount: 0,
                 commentCount: 0,
             };

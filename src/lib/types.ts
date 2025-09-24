@@ -126,6 +126,7 @@ export type AdventurePost = {
   type: 'photo' | 'video' | 'text';
   caption: string;
   createdAt: Timestamp | FieldValue | string;
+  lastActivityAt?: Timestamp | FieldValue | string;
   likeCount: number;
   likes?: string[];
   commentCount: number;

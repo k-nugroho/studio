@@ -111,6 +111,7 @@ export async function addComment(postId: string, author: User, text: string, rep
 
         await updateDoc(postRef, {
             commentCount: increment(1),
+            lastActivityAt: serverTimestamp(),
         });
 
         return { success: true, message: "Comment added" };
