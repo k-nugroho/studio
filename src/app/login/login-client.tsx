@@ -108,7 +108,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                     </Alert>
                 )}
                 
-                {initialUsers.length > 0 ? (
+                {initialUsers && initialUsers.length > 0 ? (
                     <>
                         <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
                             <SelectTrigger className="w-full">
