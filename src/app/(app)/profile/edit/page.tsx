@@ -32,7 +32,7 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
 import ImageCropper from '@/components/image-cropper';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -303,3 +303,5 @@ export default function EditProfilePage() {
     </div>
   )
 }
+
+    
