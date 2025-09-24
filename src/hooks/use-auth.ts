@@ -5,18 +5,10 @@ import { useState, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { users as mockUsers } from '@/lib/data';
 
-// Default user for first-time login
-const defaultMockUser = {
-    uid: 'user-1',
-    name: 'Weekend Rider',
-    photoURL: 'https://images.unsplash.com/photo-1607073806996-6583a2833865?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9maWxlJTIwcGVyc29ufGVufDB8fHx8MTc1ODU4MzI1MXww&ixlib=rb-4.1.0&q=80&w=1080',
-    email: 'rider@rouerider.com',
-    ridingStyle: 'Touring' as const,
-    followers: ['user-2', 'user-3'],
-    following: ['user-2', 'user-3'],
-    createdAt: new Date().toISOString(),
-};
+// Find the default user from the mock data
+const defaultMockUser = mockUsers.find(u => u.uid === 'user-1')!;
 
 
 export function useAuth() {
@@ -24,20 +16,32 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedUid = localStorage.getItem('currentUserUid');
+    // Correctly get the stored UID, or use the default.
+    const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
     const uid = storedUid || defaultMockUser.uid;
 
     if (!storedUid) {
-        localStorage.setItem('currentUserUid', uid);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('currentUserUid', uid);
+        }
     }
     
     const unsub = onSnapshot(doc(db, "users", uid), async (docSnap) => {
         if (docSnap.exists()) {
-            setUserState(docSnap.data() as User);
+            const userData = docSnap.data() as User;
+            setUserState(userData);
+            // Also update localStorage whenever user data changes
+            if (typeof window !== 'undefined') {
+                 localStorage.setItem('currentUser', JSON.stringify(userData));
+            }
         } else {
-            // If user doesn't exist in Firestore, create them from mock data
-            await setDoc(doc(db, "users", uid), defaultMockUser);
-            setUserState(defaultMockUser);
+            // If user doesn't exist in Firestore, find them in mock data and create them.
+            const userToCreate = mockUsers.find(u => u.uid === uid) || defaultMockUser;
+            await setDoc(doc(db, "users", uid), userToCreate);
+            setUserState(userToCreate);
+             if (typeof window !== 'undefined') {
+                 localStorage.setItem('currentUser', JSON.stringify(userToCreate));
+            }
         }
         setIsLoading(false);
     }, (error) => {
@@ -56,6 +60,9 @@ export function useAuth() {
     try {
         await setDoc(doc(db, "users", newUser.uid), newUser, { merge: true });
         setUserState(newUser);
+         if (typeof window !== 'undefined') {
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+        }
     } catch(error) {
         console.error("Error saving user to Firestore:", error);
     }
