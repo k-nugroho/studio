@@ -8,16 +8,13 @@ import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch, query, where, getDoc } from 'firebase/firestore';
 import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
 
-// Firestore cannot store 'undefined'. This function recursively removes any fields with 'undefined' as their value.
 const removeUndefined = (obj: any): any => {
     if (obj === null || typeof obj !== 'object') {
         return obj;
     }
-
     if (Array.isArray(obj)) {
-        return obj.map(item => removeUndefined(item));
+        return obj.map(item => removeUndefined(item)).filter(item => item !== undefined);
     }
-
     const newObj: { [key: string]: any } = {};
     for (const key in obj) {
         if (Object.prototype.hasOwnProperty.call(obj, key)) {
@@ -43,7 +40,6 @@ async function seedCollection(batch: any, collectionName: string, data: any[]) {
         }
         const docRef = doc(db, collectionName, docId);
         
-        // Clean the data before setting it in the batch
         const cleanedData = removeUndefined(item);
         batch.set(docRef, cleanedData);
     });
@@ -76,6 +72,18 @@ export function useAuth() {
     await batch.commit();
     console.log("Database seeding batch committed successfully.");
   }, []);
+
+  const seedAndLogin = useCallback(async () => {
+    await seedAllData();
+    const firstUser = mockUsers[0];
+    if (firstUser) {
+        await setDoc(doc(db, "users", firstUser.uid), firstUser);
+        localStorage.setItem('currentUserUid', firstUser.uid);
+        setUserState(firstUser);
+    } else {
+        throw new Error("No default user found in mock data to log in.");
+    }
+  }, [seedAllData]);
 
   useEffect(() => {
     const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
@@ -131,7 +139,6 @@ export function useAuth() {
         await setDoc(doc(db, "users", newUser.uid), cleanedUser, { merge: true });
         setUserState(newUser);
          if (typeof window !== 'undefined') {
-            // Keep UID in a separate item for easier access on app startup
             localStorage.setItem('currentUserUid', newUser.uid);
         }
 
@@ -141,5 +148,5 @@ export function useAuth() {
     }
   }, []);
 
-  return { user, isLoading, setUser, seedAllData };
+  return { user, isLoading, setUser, seedAndLogin };
 }
