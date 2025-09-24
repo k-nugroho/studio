@@ -24,31 +24,66 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
   const [summaries, setSummaries] = useState<Record<string, VehicleSummary>>({});
 
   useEffect(() => {
-    if (userVehicles.length === 0) return;
+    if (!userVehicles.length || !currentUser.uid) return;
 
-    const unsubs: (() => void)[] = [];
+    const vehicleIds = userVehicles.map(v => v.id);
 
-    userVehicles.forEach(vehicle => {
-      const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id));
-      const qCust = query(collection(db, "customizations"), where("vehicleId", "==", vehicle.id));
-      const qTodos = query(collection(db, "todos"), where("vehicleId", "==", vehicle.id), where("isUrgent", "==", true), where("isDone", "==", false));
-      
-      const unsubMaint = onSnapshot(qMaint, (snap) => {
-        setSummaries(prev => ({ ...prev, [vehicle.id]: { ...prev[vehicle.id], maintenanceCount: snap.size }}));
-      });
-      const unsubCust = onSnapshot(qCust, (snap) => {
-        setSummaries(prev => ({ ...prev, [vehicle.id]: { ...prev[vehicle.id], customizationCount: snap.size }}));
-      });
-      const unsubTodos = onSnapshot(qTodos, (snap) => {
-        setSummaries(prev => ({ ...prev, [vehicle.id]: { ...prev[vehicle.id], urgentTodoCount: snap.size }}));
-      });
-
-      unsubs.push(unsubMaint, unsubCust, unsubTodos);
+    const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "in", vehicleIds));
+    const qCust = query(collection(db, "customizations"), where("vehicleId", "in", vehicleIds));
+    const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false));
+    
+    const unsubMaint = onSnapshot(qMaint, (snap) => {
+        const counts = snap.docs.reduce((acc, doc) => {
+            const vehicleId = doc.data().vehicleId;
+            acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+        setSummaries(prev => {
+            const newSummaries = { ...prev };
+            vehicleIds.forEach(id => {
+                newSummaries[id] = { ...newSummaries[id], maintenanceCount: counts[id] || 0 };
+            });
+            return newSummaries;
+        });
     });
 
-    return () => unsubs.forEach(unsub => unsub());
+    const unsubCust = onSnapshot(qCust, (snap) => {
+        const counts = snap.docs.reduce((acc, doc) => {
+            const vehicleId = doc.data().vehicleId;
+            acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+         setSummaries(prev => {
+            const newSummaries = { ...prev };
+            vehicleIds.forEach(id => {
+                newSummaries[id] = { ...newSummaries[id], customizationCount: counts[id] || 0 };
+            });
+            return newSummaries;
+        });
+    });
 
-  }, [userVehicles]);
+    const unsubTodos = onSnapshot(qTodos, (snap) => {
+       const counts = snap.docs.reduce((acc, doc) => {
+            const vehicleId = doc.data().vehicleId;
+            acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+        setSummaries(prev => {
+            const newSummaries = { ...prev };
+            vehicleIds.forEach(id => {
+                newSummaries[id] = { ...newSummaries[id], urgentTodoCount: counts[id] || 0 };
+            });
+            return newSummaries;
+        });
+    });
+
+    return () => {
+      unsubMaint();
+      unsubCust();
+      unsubTodos();
+    }
+
+  }, [userVehicles, currentUser.uid]);
   
   return (
     <div className="space-y-8">
@@ -125,3 +160,5 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
     </div>
   )
 }
+
+    

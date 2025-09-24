@@ -6,7 +6,7 @@ import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2 } from "lucide-react"
-import type { Vehicle, Todo, Maintenance, Customization, AdventurePost, SavedRoute, User as UserType } from "@/lib/types";
+import type { Vehicle, Todo, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -27,7 +27,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const [customizations, setCustomizations] = useState<Customization[]>([]);
   const [relatedAdventures, setRelatedAdventures] = useState<AdventurePost[]>([]);
   const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
-  const [users, setUsers] = useState<UserType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -49,9 +48,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
       ),
       onSnapshot(query(collection(db, "savedRoutes"), where("vehicleId", "==", vehicle.id)), snap => 
         setRelatedRoutes(snap.docs.map(d => ({ id: d.id, ...d.data() } as SavedRoute)))
-      ),
-      onSnapshot(collection(db, "users"), snap => 
-        setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() } as UserType)))
       ),
     ];
     
@@ -404,10 +400,9 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                 {relatedAdventures.length > 0 ? (
                     <div className="space-y-4">
                         {relatedAdventures.map(post => {
-                          const author = users.find(u => u.uid === post.author.uid);
+                          const author = post.author;
                           const authorImageHint = placeholderImages.find(p => p.imageUrl === author?.photoURL)?.imageHint || 'profile person';
                           const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
-                          if (!author) return null;
                           return (
                             <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="block border rounded-lg p-4 hover:bg-muted/50">
                                 <div className="flex items-start gap-4">
@@ -437,3 +432,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
+
+    
