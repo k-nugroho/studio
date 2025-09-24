@@ -82,7 +82,7 @@ export default function CreatePost() {
                 mediaURL = await getDownloadURL(snapshot.ref);
             }
 
-            await addDoc(collection(db, 'adventurePosts'), {
+            const postData: any = {
                 author: {
                     uid: user.uid,
                     name: user.name,
@@ -91,11 +91,16 @@ export default function CreatePost() {
                 },
                 caption: values.text,
                 type: imageFile ? 'photo' : 'text',
-                mediaURL: mediaURL || undefined,
                 createdAt: serverTimestamp(),
                 likeCount: 0,
                 commentCount: 0,
-            });
+            };
+
+            if (mediaURL) {
+                postData.mediaURL = mediaURL;
+            }
+
+            await addDoc(collection(db, 'adventurePosts'), postData);
             
             form.reset();
             removeImage();
