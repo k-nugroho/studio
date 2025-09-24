@@ -11,6 +11,7 @@ import { Icons } from "@/components/icons"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle } from "lucide-react"
+import { users } from "@/lib/data"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -23,14 +24,14 @@ export default function LoginPage() {
     e.preventDefault()
     setError("")
 
-    // Dummy user credentials
-    const dummyEmail = "rider@rouerider.com"
-    const dummyPassword = "password"
+    const validUser = users.find(user => user.email === email);
 
-    if (email === dummyEmail && password === dummyPassword) {
+    if (validUser && password === "password") {
+      // In a real app, you'd set a session/token here.
+      // For this demo, we'll just celebrate the success.
       toast({
         title: "Login Successful",
-        description: "Welcome back!",
+        description: `Welcome back, ${validUser.name}!`,
       })
       router.push("/home")
     } else {
