@@ -1,21 +1,27 @@
+
 'use client'
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import Link from "next/link"
 import { Icons } from "@/components/icons"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle } from "lucide-react"
 import { users } from "@/lib/data"
+import type { User } from "@/lib/types";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("citra@rouerider.com")
-  const [password, setPassword] = useState("password")
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState("")
   const router = useRouter()
   const { toast } = useToast()
@@ -24,11 +30,14 @@ export default function LoginPage() {
     e.preventDefault()
     setError("")
 
-    const validUser = users.find(user => user.email === email);
+    if (!selectedUserId) {
+        setError("Please select a user to log in.");
+        return;
+    }
 
-    if (validUser && password === "password") {
-      // In a real app, you'd set a session/token here.
-      // For this demo, we'll just celebrate the success.
+    const validUser = users.find(user => user.uid === selectedUserId);
+
+    if (validUser) {
       if (typeof window !== 'undefined') {
         localStorage.setItem('currentUser', JSON.stringify(validUser));
       }
@@ -38,7 +47,7 @@ export default function LoginPage() {
       })
       router.push("/home")
     } else {
-      setError("Invalid email or password. Please try again.")
+      setError("Selected user could not be found.")
     }
   }
 
@@ -54,8 +63,8 @@ export default function LoginPage() {
             <Card>
                 <form onSubmit={handleSubmit}>
                     <CardHeader className="text-center">
-                    <CardTitle>Welcome Back</CardTitle>
-                    <CardDescription>Sign in to continue to your account</CardDescription>
+                    <CardTitle>Switch User</CardTitle>
+                    <CardDescription>Select a user to log in as.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                     {error && (
@@ -65,45 +74,29 @@ export default function LoginPage() {
                             <AlertDescription>{error}</AlertDescription>
                         </Alert>
                     )}
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input 
-                            id="email" 
-                            type="email" 
-                            placeholder="m@example.com" 
-                            required 
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <div className="flex items-center">
-                        <Label htmlFor="password">Password</Label>
-                        <Link href="#" className="ml-auto inline-block text-sm underline">
-                            Forgot your password?
-                        </Link>
-                        </div>
-                        <Input 
-                            id="password" 
-                            type="password" 
-                            required 
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    </div>
-                    <Button type="submit" className="w-full">
-                        Sign In
+                    <Select onValueChange={setSelectedUserId}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select a user..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {users.map((user) => (
+                                <SelectItem key={user.uid} value={user.uid}>
+                                    {user.name} ({user.email})
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    
+                    <Button type="submit" className="w-full" disabled={!selectedUserId}>
+                        Login as Selected User
                     </Button>
-                    <Button variant="outline" className="w-full">
-                        Sign in with Google
+                    <Button variant="outline" className="w-full" disabled>
+                        Sign in with Google (Disabled)
                     </Button>
                     </CardContent>
                 </form>
                 <CardContent className="mt-4 text-center text-sm">
-                Don&apos;t have an account?{' '}
-                <Link href="#" className="underline">
-                    Sign up
-                </Link>
+                    This is a simplified login for demonstration purposes.
                 </CardContent>
             </Card>
         </div>
