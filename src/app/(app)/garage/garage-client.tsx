@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { workshops, maintenanceItems, todos, customizations, vehicles as initialVehiclesData } from "@/lib/data"
+import { workshops, maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
 import { useState, useEffect } from "react";
 import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
@@ -17,16 +17,13 @@ import { placeholderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
 
 export default function GarageClient({ initialVehicles, currentUser }: { initialVehicles: Vehicle[], currentUser: User }) {
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (currentUser) {
-      setVehicles(initialVehicles.filter(v => v.ownerId === currentUser.uid));
-      setIsLoading(false);
-    }
-  }, [initialVehicles, currentUser]);
+    setVehicles(initialVehicles);
+  }, [initialVehicles]);
 
 
   const handleAddVehicle = async (newVehicle: Omit<Vehicle, 'id' | 'ownerId'>) => {
@@ -35,21 +32,12 @@ export default function GarageClient({ initialVehicles, currentUser }: { initial
       ownerId: currentUser.uid,
       createdAt: new Date().toISOString()
     };
-
-    const tempId = `temp-${Date.now()}`;
-    const optimisticVehicle = { ...vehicleWithMeta, id: tempId };
-    setVehicles(prev => [...prev, optimisticVehicle]);
     
     try {
       if (db) {
-        // In a real app, we would use the initialVehicles passed down from the server
-        // but for this mock, we modify a global-like object.
-        const docRef = await addDoc(collection(db, "vehicles"), vehicleWithMeta);
-        initialVehiclesData.unshift({ ...vehicleWithMeta, id: docRef.id });
-        setVehicles(prev => prev.map(v => v.id === tempId ? { ...vehicleWithMeta, id: docRef.id } : v));
+        await addDoc(collection(db, "vehicles"), vehicleWithMeta);
       } else {
-        initialVehiclesData.unshift({ ...vehicleWithMeta, id: tempId });
-        console.log("Running in fallback mode. Vehicle added to local state.");
+        console.log("Running in fallback mode. Could not add to DB.");
       }
 
       toast({
@@ -58,7 +46,6 @@ export default function GarageClient({ initialVehicles, currentUser }: { initial
       });
     } catch (error) {
       console.error("Error adding vehicle: ", error);
-      setVehicles(prev => prev.filter(v => v.id !== tempId));
       toast({
         variant: "destructive",
         title: "Error",

@@ -1,32 +1,43 @@
 
 'use client';
 
-import { adminDb } from "@/lib/firebase-admin";
+import { db } from "@/lib/firebase";
 import type { Vehicle, User } from "@/lib/types";
 import GarageClient from "../garage-client";
-import { vehicles as mockVehicles, users as mockUsers } from "@/lib/data";
+import { users as mockUsers } from "@/lib/data";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { useAuth } from "@/hooks/use-auth";
 
-// This is now a Server Component
+// This is now a Client Component that fetches data
 export default function VehiclesPage() {
-  const [initialVehicles, setInitialVehicles] = useState<Vehicle[]>(mockVehicles);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [initialVehicles, setInitialVehicles] = useState<Vehicle[]>([]);
+  const { user: currentUser, isLoading: isAuthLoading } = useAuth();
+  const [isDataLoading, setIsDataLoading] = useState(true);
 
   useEffect(() => {
-    const userJson = localStorage.getItem('currentUser');
-    if (userJson) {
-        setCurrentUser(JSON.parse(userJson));
-    } else {
-        setCurrentUser(mockUsers[0]);
-    }
-    
-    // In a real app with server-side fetching, we'd pass this from a server component.
-    // For this mock, we just use the static data.
-    setInitialVehicles(mockVehicles);
-  }, []);
+    if (!currentUser || !db) return;
 
-  if (!currentUser) {
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const vehiclesData: Vehicle[] = [];
+      querySnapshot.forEach((doc) => {
+        vehiclesData.push({ id: doc.id, ...doc.data() } as Vehicle);
+      });
+      setInitialVehicles(vehiclesData);
+      setIsDataLoading(false);
+    }, (error) => {
+      console.error("Error fetching vehicles:", error);
+      setIsDataLoading(false);
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, [currentUser]);
+
+  if (isAuthLoading || isDataLoading) {
     return (
         <div className="flex justify-center items-center h-full">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -35,7 +46,7 @@ export default function VehiclesPage() {
   }
 
   // Pass the server-fetched (or mock) data to the client component as a prop
-  return <GarageClient initialVehicles={initialVehicles} currentUser={currentUser} />;
+  return <GarageClient initialVehicles={initialVehicles} currentUser={currentUser!} />;
 }
 
     

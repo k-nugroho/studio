@@ -16,11 +16,10 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { users } from '@/lib/data';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
@@ -28,6 +27,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../u
 import { Separator } from '../ui/separator';
 import React, { useState, useEffect } from 'react';
 import type { User as UserType } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -56,25 +56,6 @@ const mobileMenuItems = [
   { href: '/garage', label: 'Garage', icon: Wrench },
 ];
 
-function useCurrentUser() {
-  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const userJson = localStorage.getItem('currentUser');
-      if (userJson) {
-        setCurrentUser(JSON.parse(userJson));
-      } else {
-        // Fallback to the first user if none is in localStorage
-        setCurrentUser(users[0]);
-      }
-    }
-  }, []);
-
-  return currentUser;
-}
-
-
 function MobileBottomNav() {
   const pathname = usePathname();
   return (
@@ -95,10 +76,14 @@ function MobileBottomNav() {
 
 
 function MobileHeader() {
-    const user = useCurrentUser();
+    const { user, isLoading } = useAuth();
 
-    if (!user) {
-        return <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden" />;
+    if (isLoading || !user) {
+        return (
+            <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden flex items-center justify-center">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </header>
+        );
     }
     const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
@@ -170,16 +155,24 @@ function MobileHeader() {
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const user = useCurrentUser();
+  const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
   
-  if (!user) {
-    // You can render a loading skeleton here
+  if (isLoading) {
     return (
         <div className="flex items-center justify-center h-screen">
-            <div>Loading user...</div>
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
     );
+  }
+  
+  if (!user) {
+      // This could redirect to a login page in a real app
+      return (
+          <div className="flex items-center justify-center h-screen">
+              <div>Please log in to continue.</div>
+          </div>
+      );
   }
   
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
