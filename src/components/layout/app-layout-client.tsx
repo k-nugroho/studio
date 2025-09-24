@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -28,6 +28,7 @@ import { Separator } from '../ui/separator';
 import React, { useState, useEffect } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
+import { usePathname } from '@/hooks/use-pathname';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -58,6 +59,8 @@ const mobileMenuItems = [
 
 function MobileBottomNav() {
   const pathname = usePathname();
+  if (!pathname) return null;
+
   return (
     <div className="fixed bottom-0 left-0 right-0 h-16 bg-bottom-nav border-t border-bottom-nav z-50 md:hidden">
       <div className="relative flex justify-around items-center h-full">
@@ -195,7 +198,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => {
               if (item.isCentral) return null;
-              const isActive = pathname.startsWith(item.href);
+              const isActive = pathname?.startsWith(item.href);
               return (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
@@ -212,13 +215,13 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                   <SidebarMenuSub>
                     {item.subItems.map(subItem => {
                       // Exact match for the parent link
-                      const isSubActive = subItem.href === item.href ? pathname === subItem.href : pathname.startsWith(subItem.href);
+                      const isSubActive = subItem.href === item.href ? pathname === subItem.href : pathname?.startsWith(subItem.href);
                       return (
                        <SidebarMenuItem key={subItem.href}>
                         <SidebarMenuButton
                           asChild
                           size="sm"
-                          isActive={isSubActive}
+                          isActive={!!isSubActive}
                           tooltip={{children: subItem.label, side: 'right'}}
                         >
                           <Link href={subItem.href}>
