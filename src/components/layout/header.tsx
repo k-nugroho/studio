@@ -17,7 +17,8 @@ export default function Header() {
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-            <Button onClick={() => router.push('/login')}>Login</Button>
+            <Button variant="ghost" onClick={() => router.push('/login')}>Login</Button>
+            <Button onClick={() => router.push('/login')}>Sign Up</Button>
         </div>
       </div>
     </header>
