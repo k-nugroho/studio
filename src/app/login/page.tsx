@@ -17,9 +17,10 @@ import { Icons } from "@/components/icons"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
-import { collection, getDocs } from "firebase/firestore"
+import { collection, getDocs, writeBatch } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import type { User } from "@/lib/types";
+import { users as mockUsers } from "@/lib/data";
 
 export default function LoginPage() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -32,25 +33,46 @@ export default function LoginPage() {
   useEffect(() => {
     const fetchUsers = async () => {
         try {
-            const querySnapshot = await getDocs(collection(db, "users"));
-            const usersData = querySnapshot.docs.map(doc => doc.data() as User);
-            setUsers(usersData);
+            const usersCollection = collection(db, "users");
+            const querySnapshot = await getDocs(usersCollection);
+            
+            if (querySnapshot.empty) {
+                // If the collection is empty, seed it with mock data
+                const batch = writeBatch(db);
+                mockUsers.forEach(user => {
+                    const userRef = querySnapshot.docs.find(d => d.id === user.uid)?.ref;
+                    if (userRef) { // this check is likely redundant on empty snapshot but good practice
+                      batch.set(userRef, user);
+                    }
+                });
+                await batch.commit();
+                
+                setUsers(mockUsers);
+                 toast({
+                    title: "Database Seeded",
+                    description: "Initial user accounts have been created for you.",
+                });
+
+            } else {
+                const usersData = querySnapshot.docs.map(doc => doc.data() as User);
+                setUsers(usersData);
+            }
         } catch (e) {
-            console.error("Error fetching users: ", e);
-            setError("Could not load users from the database.");
+            console.error("Error fetching or seeding users: ", e);
+            setError("Could not load or initialize users in the database.");
         } finally {
             setIsLoadingUsers(false);
         }
     };
     fetchUsers();
-  }, []);
+  }, [toast]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
 
     if (!selectedUserId) {
-        setError("Please select a user to log in.");
+        setError("Please select a user to log in as.");
         return;
     }
 
