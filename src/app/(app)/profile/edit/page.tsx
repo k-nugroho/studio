@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { users } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -92,7 +92,11 @@ export default function EditProfilePage() {
   }
   
   if (!user) {
-    return <div>Loading...</div>;
+    return (
+        <div className="flex justify-center items-center h-full">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+    );
   }
 
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';

@@ -1,20 +1,27 @@
 'use client';
 
-import { workshops } from "@/lib/data";
+import { workshops as initialWorkshops } from "@/lib/data";
 import type { Workshop } from "@/lib/types";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, HardHat, Plus } from "lucide-react";
+import { ArrowLeft, HardHat, Plus, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { placeholderImages } from "@/lib/placeholder-images";
 
 export default function WorkshopsPage() {
-    const [workshopList] = useState<Workshop[]>(workshops);
+    const [workshopList, setWorkshopList] = useState<Workshop[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
+
+    useEffect(() => {
+        // Simulate fetching data
+        setWorkshopList(initialWorkshops);
+        setIsLoading(false);
+    }, []);
 
     return (
         <div className="space-y-8">
@@ -33,7 +40,11 @@ export default function WorkshopsPage() {
                     Add Workshop
                 </Button>
             </div>
-            {workshopList.length > 0 ? (
+            {isLoading ? (
+                <div className="flex justify-center items-center h-64">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                </div>
+            ) : workshopList.length > 0 ? (
                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {workshopList.map(workshop => {
                         const imageHint = placeholderImages.find(p => p.imageUrl === workshop.photoURL)?.imageHint || 'garage tools';

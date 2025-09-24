@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { Pencil, Mail, Bike } from 'lucide-react';
+import { Pencil, Mail, Bike, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
@@ -24,7 +24,11 @@ export default function ProfilePage() {
   }, []);
 
   if (!user) {
-    return <div>Loading profile...</div>;
+    return (
+        <div className="flex justify-center items-center h-full">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+    );
   }
   
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';

@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Bike, Settings, HardHat } from "lucide-react"
+import { ArrowRight, Bike, Settings, HardHat, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import type { User } from "@/lib/types"
@@ -25,17 +25,21 @@ export default function GarageDashboardPage() {
     }, []);
 
     if (!currentUser) {
-        return <div>Loading...</div>;
+        return (
+            <div className="flex justify-center items-center h-full">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+        );
     }
 
     const userVehicles = vehicles.filter(v => v.ownerId === currentUser.uid);
     const vehicleCount = userVehicles.length;
 
     const customizationCount = customizations.filter(c => {
-        // Count parts installed on user's vehicles + parts not installed on any vehicle
-        const vehicle = vehicles.find(v => v.id === c.vehicleId);
-        return !c.vehicleId || vehicle?.ownerId === currentUser.uid;
+        const isOwned = userVehicles.some(v => v.id === c.vehicleId);
+        return isOwned || !c.vehicleId;
     }).length;
+    
 
     const workshopCount = workshops.length; // Assuming workshops are global
 

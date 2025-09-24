@@ -1,12 +1,37 @@
+
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { users } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { placeholderImages } from "@/lib/placeholder-images";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Loader2 } from "lucide-react";
+import type { User } from "@/lib/types";
+import { useState, useEffect } from "react";
 
 export default function FriendsPage() {
-    const friendList = users.slice(1); // Exclude the main user
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [friendList, setFriendList] = useState<User[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const userJson = localStorage.getItem('currentUser');
+        const user = userJson ? JSON.parse(userJson) : users[0];
+        setCurrentUser(user);
+
+        const friends = users.filter(u => user.following.includes(u.uid));
+        setFriendList(friends);
+        setIsLoading(false);
+    }, []);
+
+    if (isLoading || !currentUser) {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-8">
