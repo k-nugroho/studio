@@ -7,6 +7,28 @@ import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch, query, where } from 'firebase/firestore';
 import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
 
+// Firestore cannot store 'undefined'. This function recursively removes any fields with 'undefined' as their value.
+const removeUndefined = (obj: any) => {
+    if (typeof obj !== 'object' || obj === null) {
+        return obj;
+    }
+
+    if (Array.isArray(obj)) {
+        return obj.map(item => removeUndefined(item));
+    }
+
+    const newObj: { [key: string]: any } = {};
+    for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            const value = obj[key];
+            if (value !== undefined) {
+                newObj[key] = removeUndefined(value);
+            }
+        }
+    }
+    return newObj;
+};
+
 
 async function seedCollection(batch: any, collectionName: string, data: any[], ownerId?: string) {
     if (!db) return;
@@ -19,11 +41,15 @@ async function seedCollection(batch: any, collectionName: string, data: any[], o
             return;
         }
         const docRef = doc(db, collectionName, docId);
+        
+        let itemData = { ...item };
         if (ownerId && item.ownerId) { // Assign to the logged-in user if applicable
-            batch.set(docRef, { ...item, ownerId: ownerId });
-        } else {
-            batch.set(docRef, item);
+            itemData.ownerId = ownerId;
         }
+
+        // Clean the data before setting it in the batch
+        const cleanedData = removeUndefined(itemData);
+        batch.set(docRef, cleanedData);
     });
 }
 
@@ -47,7 +73,7 @@ export function useAuth() {
     const userVehicles = mockVehicles.filter(v => v.ownerId === userToSeedFor.uid);
     const userVehicleIds = userVehicles.map(v => v.id);
 
-    await seedCollection(batch, 'vehicles', userVehicles);
+    await seedCollection(batch, 'vehicles', userVehicles, userToSeedFor.uid);
 
     const userMaintenance = mockMaintenance.filter(m => userVehicleIds.includes(m.vehicleId));
     await seedCollection(batch, 'maintenanceItems', userMaintenance);
@@ -60,7 +86,7 @@ export function useAuth() {
     await seedCollection(batch, 'customizations', userCustomizations);
     
     const userFavoriteSpots = mockFavoriteSpots.filter(s => s.ownerId === userToSeedFor.uid);
-    await seedCollection(batch, 'favoriteSpots', userFavoriteSpots);
+    await seedCollection(batch, 'favoriteSpots', userFavoriteSpots, userToSeedFor.uid);
 
     const userSavedRoutes = mockSavedRoutes.map(r => {
         return {...r, ownerId: userToSeedFor.uid, vehicleId: userVehicles[0]?.id || undefined };
