@@ -111,6 +111,7 @@ export default function AddWorkshopPage() {
             description: "The new workshop has been saved.",
         });
         router.push(`/garage/workshops`);
+        router.refresh();
     } catch(error) {
         console.error("Error adding workshop: ", error);
         toast({
@@ -352,5 +353,3 @@ export default function AddWorkshopPage() {
     </div>
   );
 }
-
-    

@@ -1,54 +1,31 @@
 
-
-'use client'
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Settings, Loader2, Package, Hammer } from "lucide-react"
 import Link from "next/link"
-import { useState, useEffect } from "react"
-import type { User } from "@/lib/types"
-import { useAuth } from "@/hooks/use-auth"
-import { collection, query, where, onSnapshot } from "firebase/firestore"
+import { getAuthenticatedUser } from "@/lib/auth"
+import { collection, query, where, getCountFromServer } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 
 
-export default function CornerDashboardPage() {
-    const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-    const [inventoryCount, setInventoryCount] = useState(0);
-    const [todosCount, setTodosCount] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
+export default async function CornerDashboardPage() {
+    const currentUser = await getAuthenticatedUser();
 
-    useEffect(() => {
-        if (isAuthLoading || !currentUser) return;
-
-        const qCustomizations = query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid));
-        const unsubCustomizations = onSnapshot(qCustomizations, (snapshot) => {
-            setInventoryCount(snapshot.size);
-        });
-
-        const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid));
-        const unsubTodos = onSnapshot(qTodos, (snapshot) => {
-            setTodosCount(snapshot.size);
-            setIsLoading(false);
-        });
-
-        return () => {
-            unsubCustomizations();
-            unsubTodos();
-        };
-
-    }, [currentUser, isAuthLoading]);
-
-    if (isLoading || isAuthLoading) {
+    if (!currentUser) {
         return (
             <div className="flex justify-center items-center h-full">
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <p>Please log in to view the corner.</p>
             </div>
         );
     }
   
-  if (!currentUser) return null; // Or a login prompt
+    const qCustomizations = query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid));
+    const customizationsSnap = await getCountFromServer(qCustomizations);
+    const inventoryCount = customizationsSnap.data().count;
+
+    const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid));
+    const todosSnap = await getCountFromServer(qTodos);
+    const todosCount = todosSnap.data().count;
 
   return (
     <div className="space-y-8">

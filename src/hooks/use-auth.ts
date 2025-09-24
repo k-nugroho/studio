@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -16,25 +15,25 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    let isMounted = true;
-    const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
-    
-    if (!storedUid) {
-        if(isMounted) setIsLoading(false);
-        return;
-    }
-    
-    if (!db) {
-        console.error("Firestore not initialized");
-        if(isMounted) setIsLoading(false);
-        return;
-    }
-
-    const fetchUser = async (uid: string) => {
-        const docRef = doc(db, "users", uid);
+    const fetchUser = async () => {
         try {
+            // Since this runs on the client, we can't use server-side `cookies()`.
+            // We need a client-side way to get the cookie.
+            const cookie = document.cookie.split('; ').find(row => row.startsWith('currentUserUid='));
+            const uid = cookie ? cookie.split('=')[1] : null;
+
+            if (!uid) {
+                setUserState(null);
+                return;
+            }
+
+            if (!db) {
+                console.error("Firestore not initialized");
+                return;
+            }
+
+            const docRef = doc(db, "users", uid);
             const docSnap = await getDoc(docRef);
-            if (!isMounted) return;
 
             if (docSnap.exists()) {
                 let userData = { ...docSnap.data(), uid: docSnap.id } as User;
@@ -43,43 +42,18 @@ export function useAuth() {
                 }
                 setUserState(userData);
             } else {
-                 if (typeof window !== 'undefined') {
-                    localStorage.removeItem('currentUserUid');
-                }
                 setUserState(null);
             }
         } catch (error) {
-            console.error("Error fetching user:", error);
-            if (isMounted) {
-                setUserState(null);
-            }
+            console.error("Error fetching user in useAuth:", error);
+            setUserState(null);
         } finally {
-            if (isMounted) {
-                setIsLoading(false);
-            }
+            setIsLoading(false);
         }
     };
-
-    fetchUser(storedUid);
-
-    return () => {
-      isMounted = false;
-    };
+    
+    fetchUser();
   }, []);
-
-  const login = (userToLogin: User) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('currentUserUid', userToLogin.uid);
-    }
-    setUserState(userToLogin);
-  };
-  
-  const logout = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('currentUserUid');
-    }
-    setUserState(null);
-  }
   
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
@@ -94,5 +68,5 @@ export function useAuth() {
       setUserState(finalUserData);
   }
 
-  return { user, isLoading, login, logout, setUser };
+  return { user, isLoading, setUser };
 }

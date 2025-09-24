@@ -20,6 +20,7 @@ import {
 } from '@/lib/data';
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import type { User } from '@/lib/types';
+import { cookies } from 'next/headers'
 
 // This is a server-only file.
 
@@ -31,6 +32,10 @@ export async function getAiRouteSuggestion(
   const result = await generateRouteSuggestion(input);
   console.log("AI route suggestion result:", result);
   return result;
+}
+
+export async function switchUser(uid: string) {
+    cookies().set('currentUserUid', uid);
 }
 
 export async function toggleLike(postId: string, userId: string, isLiked: boolean) {

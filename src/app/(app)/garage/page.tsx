@@ -1,66 +1,39 @@
 
-'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Bike, Settings, HardHat, Loader2, Package } from "lucide-react"
+import { ArrowRight, Bike, Settings, HardHat, Package } from "lucide-react"
 import Link from "next/link"
-import { useState, useEffect } from "react"
-import type { User, Vehicle, Customization, Workshop } from "@/lib/types"
-import { useAuth } from "@/hooks/use-auth"
-import { collection, query, where, onSnapshot } from "firebase/firestore"
+import { collection, query, where, getDocs,getCountFromServer } from "firebase/firestore"
 import { db } from "@/lib/firebase"
+import { getAuthenticatedUser } from "@/lib/auth"
 
 
-export default function GarageDashboardPage() {
-    const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-    const [vehicleCount, setVehicleCount] = useState(0);
-    const [customizationCount, setCustomizationCount] = useState(0);
-    const [workshopCount, setWorkshopCount] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        if (isAuthLoading || !currentUser) return;
-
-        const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
-        const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
-            setVehicleCount(snapshot.size);
-            
-            if (snapshot.size > 0) {
-                const vehicleIds = snapshot.docs.map(doc => doc.id);
-                const qCustomizations = query(collection(db, "customizations"), where("vehicleId", "in", vehicleIds));
-                const unsubCustomizations = onSnapshot(qCustomizations, (custSnap) => {
-                    setCustomizationCount(custSnap.size);
-                });
-                return () => unsubCustomizations();
-            } else {
-                setCustomizationCount(0);
-            }
-        });
-
-        const qWorkshops = query(collection(db, "workshops"));
-        const unsubWorkshops = onSnapshot(qWorkshops, (snapshot) => {
-            setWorkshopCount(snapshot.size);
-        });
-
-        setIsLoading(false);
-
-        return () => {
-            unsubVehicles();
-            unsubWorkshops();
-        };
-
-    }, [currentUser, isAuthLoading]);
-
-    if (isLoading || isAuthLoading) {
+export default async function GarageDashboardPage() {
+    const currentUser = await getAuthenticatedUser();
+    
+    if (!currentUser) {
         return (
-            <div className="flex justify-center items-center h-full">
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+             <div className="flex justify-center items-center h-full">
+                <p>Please log in to view your garage.</p>
             </div>
-        );
+        )
     }
-  
-  if (!currentUser) return null; // Or a login prompt
+
+    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
+    const vehiclesSnap = await getDocs(qVehicles);
+    const vehicleCount = vehiclesSnap.size;
+    
+    let customizationCount = 0;
+    if(vehicleCount > 0) {
+        const vehicleIds = vehiclesSnap.docs.map(doc => doc.id);
+        const qCustomizations = query(collection(db, "customizations"), where("vehicleId", "in", vehicleIds));
+        const customizationsSnap = await getDocs(qCustomizations);
+        customizationCount = customizationsSnap.size;
+    }
+    
+    const workshopsSnap = await getCountFromServer(collection(db, "workshops"));
+    const workshopCount = workshopsSnap.data().count;
 
   return (
     <div className="space-y-8">
@@ -106,7 +79,7 @@ export default function GarageDashboardPage() {
                 </CardHeader>
                 <CardFooter>
                     <Button asChild className="w-full">
-                        <Link href="/garage/corner/customizations">
+                        <Link href="/garage/corner/inventory">
                             Manage Inventory <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>

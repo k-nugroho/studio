@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
-import { seedDatabase } from "@/app/actions"
+import { seedDatabase, switchUser } from "@/app/actions"
 
 // This is a Client Component. It handles user interaction.
 export default function LoginClient({ initialUsers, initialError }: { initialUsers: User[], initialError: string | null }) {
@@ -45,9 +45,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
 
     setIsLoggingIn(true);
     try {
-        if (typeof window !== "undefined") {
-            localStorage.setItem('currentUserUid', userToLogin.uid);
-        }
+        await switchUser(userToLogin.uid);
         
         toast({
           title: "Login Successful",

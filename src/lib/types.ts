@@ -37,7 +37,7 @@ export type Vehicle = {
   };
   manufacturedDate?: string;
   purchasedDate?: string;
-  createdAt?: string;
+  createdAt?: FieldValue;
 };
 
 export type Maintenance = {
@@ -80,7 +80,7 @@ export type Customization = {
   price?: number;
   storeName?: string;
   buyURL?: string;
-  createdAt?: string;
+  createdAt?: FieldValue;
 };
 
 export type AdventureLog = {
@@ -160,7 +160,7 @@ export type SavedRoute = {
   estimatedTimeMin: number;
   mapPoints: string;
   createdBy: 'user' | 'ai';
-  createdAt: string;
+  createdAt: FieldValue;
   plannedDate?: string;
   hasReminder?: boolean;
 }
@@ -182,4 +182,5 @@ export type Workshop = {
   whatsapp?: string;
   notes?: string;
   mechanics?: Mechanic[];
+  createdAt?: FieldValue;
 };

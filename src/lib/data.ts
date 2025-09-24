@@ -1,6 +1,7 @@
 
 import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
 import { placeholderImages } from './placeholder-images';
+import { serverTimestamp } from 'firebase/firestore';
 
 const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.imageUrl || '';
 
@@ -136,6 +137,7 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2022-01-15',
         purchasedDate: '2022-03-20',
+        createdAt: serverTimestamp(),
     },
     {
         id: 'vehicle-2',
@@ -158,6 +160,7 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2021-05-10',
         purchasedDate: '2021-06-15',
+        createdAt: serverTimestamp(),
     },
     {
         id: 'vehicle-3',
@@ -180,6 +183,7 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2023-02-01',
         purchasedDate: '2023-03-01',
+        createdAt: serverTimestamp(),
     }
 ];
 
@@ -284,7 +288,8 @@ export let customizations: Customization[] = [
         photoURL: getImage('customization-3-photo'),
         price: 1200000,
         storeName: 'Official Quad Lock Store',
-        buyURL: 'https://www.quadlockcase.asia/'
+        buyURL: 'https://www.quadlockcase.asia/',
+        createdAt: serverTimestamp(),
     },
     {
         id: 'cust-6',
@@ -297,6 +302,7 @@ export let customizations: Customization[] = [
         notes: 'Sarung tangan touring.',
         photoURL: 'https://picsum.photos/seed/gloves/400/300',
         price: 450000,
+        createdAt: serverTimestamp(),
     }
 ];
 
@@ -348,7 +354,7 @@ export const savedRoutes: SavedRoute[] = [
         estimatedTimeMin: 180,
         mapPoints: 'Bogor, Cisarua, Puncak Pass, Cianjur, Bogor',
         createdBy: 'user',
-        createdAt: '2024-07-20T10:00:00Z',
+        createdAt: serverTimestamp(),
     },
     {
         id: 'route-2',
@@ -359,7 +365,7 @@ export const savedRoutes: SavedRoute[] = [
         estimatedTimeMin: 150,
         mapPoints: 'Jakarta, Serang, Anyer',
         createdBy: 'ai',
-        createdAt: '2024-07-19T11:00:00Z',
+        createdAt: serverTimestamp(),
     },
     {
         id: 'route-3',
@@ -370,7 +376,7 @@ export const savedRoutes: SavedRoute[] = [
         estimatedTimeMin: 90,
         mapPoints: 'Sentul, Hambalang, Citeureup',
         createdBy: 'user',
-        createdAt: '2024-07-18T12:00:00Z',
+        createdAt: serverTimestamp(),
     }
 ];
 
@@ -387,7 +393,8 @@ export let workshops: Workshop[] = [
         mechanics: [
             { id: 'mech-1', name: 'Budi', rating: 'good', whatsapp: '6281200000001' },
             { id: 'mech-2', name: 'Joko', rating: 'bad', whatsapp: '6281200000002' },
-        ]
+        ],
+        createdAt: serverTimestamp(),
     },
     {
         id: 'ws-2',
@@ -400,7 +407,8 @@ export let workshops: Workshop[] = [
         notes: 'Specializes in custom airbrush and body painting.',
          mechanics: [
             { id: 'mech-3', name: 'Asep', rating: 'good', whatsapp: '6281200000003' },
-        ]
+        ],
+        createdAt: serverTimestamp(),
     },
     {
         id: 'ws-3',
@@ -409,6 +417,7 @@ export let workshops: Workshop[] = [
         address: 'Jl. Dewi Sartika No. 255, Cawang',
         geo: { lat: -6.24, lng: 106.86 },
         photoURL: getImage('workshop-3-photo'),
-        notes: 'Official Honda dealer and service center.'
+        notes: 'Official Honda dealer and service center.',
+        createdAt: serverTimestamp(),
     },
 ];

@@ -65,7 +65,9 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
     const unsubTodos = onSnapshot(qTodos, (snap) => {
        const counts = snap.docs.reduce((acc, doc) => {
             const vehicleId = doc.data().vehicleId;
-            acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            if (vehicleId) {
+                acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            }
             return acc;
         }, {} as Record<string, number>);
         setSummaries(prev => {
