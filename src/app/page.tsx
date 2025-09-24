@@ -7,23 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import FormattedDate from '@/components/FormattedDate';
-
-const FeatureCard = ({ icon, title, description }: { icon: React.ElementType, title: string, description: string }) => {
-  const Icon = icon;
-  return (
-    <Card className="text-center flex flex-col">
-      <CardHeader className="items-center">
-        <div className="p-4 bg-primary/10 rounded-full mb-2 text-primary">
-          <Icon className="w-8 h-8" />
-        </div>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex-grow">
-        <p className="text-muted-foreground">{description}</p>
-      </CardContent>
-    </Card>
-  );
-};
+import FeatureCarousel from '@/components/landing/feature-carousel';
 
 const StepCard = ({ number, title, description, imageUrl, imageHint }: { number: string, title: string, description: string, imageUrl: string, imageHint: string }) => (
     <div className="flex flex-col md:flex-row items-center gap-8 even:md:flex-row-reverse">
@@ -84,11 +68,7 @@ export default function Home() {
                 From maintenance logs to AI-powered planning, we've got you covered.
               </p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              <FeatureCard icon={Bike} title="Smart Garage" description="Keep detailed records of your vehicles, track maintenance schedules, and manage your custom parts inventory." />
-              <FeatureCard icon={Bot} title="AI Route Planner" description="Describe your perfect ride, and our AI will generate a custom route with waypoints, estimated time, and notable spots." />
-              <FeatureCard icon={Users} title="Thriving Community" description="Share your adventures, follow other riders, and engage in conversations about everything motorcycle-related." />
-            </div>
+            <FeatureCarousel />
           </div>
         </section>
 
