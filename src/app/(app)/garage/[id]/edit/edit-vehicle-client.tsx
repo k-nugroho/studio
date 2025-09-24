@@ -25,7 +25,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle, Trash2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import type { Vehicle } from '@/lib/types';
@@ -36,10 +36,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import ImageCropper from '@/components/image-cropper';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const formSchema = z.object({
   name: z.string().min(1, "Vehicle name is required"),
@@ -171,15 +182,61 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
     }
   }
 
+  const handleDelete = async () => {
+    setIsSaving(true);
+    const vehicleRef = doc(db, 'vehicles', vehicle.id);
+    try {
+        await deleteDoc(vehicleRef);
+        toast({
+            title: "Vehicle Deleted",
+            description: "The vehicle has been removed from your garage.",
+        });
+        router.push(`/garage/vehicles`);
+    } catch (error) {
+        console.error("Error deleting vehicle:", error);
+        toast({
+            variant: "destructive",
+            title: "Deletion Failed",
+            description: "Could not delete the vehicle. Please try again.",
+        });
+    } finally {
+        setIsSaving(false);
+    }
+  }
+
+
   return (
     <div className="space-y-8">
-        <div className="flex items-center gap-4">
-             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicle.id}`}>
-                    <ArrowLeft />
-                </Link>
-            </Button>
-            <h1 className="text-2xl font-bold">Edit {vehicle.name}</h1>
+        <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+                 <Button variant="outline" size="icon" asChild>
+                    <Link href={`/garage/${vehicle.id}`}>
+                        <ArrowLeft />
+                    </Link>
+                </Button>
+                <h1 className="text-2xl font-bold">Edit {vehicle.name}</h1>
+            </div>
+             <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive" size="sm" disabled={isSaving}>
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete Vehicle
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete this
+                        vehicle and all its associated data (maintenance logs, todos, etc.).
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
         <Card>
             <CardHeader>
