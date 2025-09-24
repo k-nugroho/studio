@@ -25,7 +25,7 @@ import React from 'react';
 import FormattedDate from '@/components/FormattedDate';
 import { notFound, useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 
 function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
@@ -227,8 +227,6 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
   );
 }
 
-
-import { doc, getDoc } from 'firebase/firestore';
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
