@@ -10,13 +10,10 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // This is a mock authentication hook.
-    // In a real app, you would use a proper authentication provider.
     const userJson = localStorage.getItem('currentUser');
     if (userJson) {
       setUserState(JSON.parse(userJson));
     } else {
-      // If no user is in localStorage, default to the first user for demo purposes.
       const defaultUser = mockUsers[0];
       setUserState(defaultUser);
       localStorage.setItem('currentUser', JSON.stringify(defaultUser));
@@ -40,3 +37,5 @@ export function useAuth() {
 
   return { user, isLoading, setUser };
 }
+
+    
