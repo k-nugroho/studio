@@ -89,6 +89,20 @@ export default function EditProfilePage() {
       const downloadURL = await getDownloadURL(storageRef);
       
       setNewAvatar(downloadURL);
+      
+      // Immediately update the mock data source for UI consistency
+      const userIndex = users.findIndex(u => u.uid === user.uid);
+      if (userIndex !== -1) {
+          const updatedUser = { 
+              ...users[userIndex], 
+              photoURL: downloadURL,
+          };
+          users[userIndex] = updatedUser;
+          if (typeof window !== 'undefined') {
+              localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+          }
+      }
+      
       setOpen(false);
 
       toast({
@@ -278,5 +292,3 @@ export default function EditProfilePage() {
     </div>
   )
 }
-
-    
