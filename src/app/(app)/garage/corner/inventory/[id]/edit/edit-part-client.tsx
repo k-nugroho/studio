@@ -28,48 +28,45 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
-import React, { useState, useEffect, Suspense } from 'react';
+import type { Customization, Vehicle } from '@/lib/types';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { doc, updateDoc, collection, onSnapshot, query, where } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import type { Vehicle } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
-  name: z.string().min(2, 'Customization name is required'),
-  type: z.enum(['performance', 'cosmetic', 'accessory']),
-  installedAt: z.date({
+  name: z.string().min(2, 'Part name is required'),
+  type: z.enum(['performance', 'cosmetic', 'accessory', 'gear']),
+  purchasedAt: z.date({
     required_error: "A purchase date is required.",
   }),
   price: z.coerce.number().min(0).optional(),
   storeName: z.string().optional(),
   buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   notes: z.string().optional(),
-  photoURL: z.string().optional().or(z.literal('')),
+  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   vehicleId: z.string().optional(),
 });
 
-function AddCustomizationForm() {
+export default function EditPartClient({ part }: { part: Customization }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { toast } = useToast();
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user } = useAuth();
   
   const [open, setOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newImage, setNewImage] = useState<string | null>(part?.photoURL || null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-
-  const defaultVehicleId = searchParams.get('vehicleId') || 'none';
 
   useEffect(() => {
     if (!user) return;
@@ -83,93 +80,86 @@ function AddCustomizationForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: '',
-      type: 'accessory',
-      notes: '',
-      price: 0,
-      storeName: '',
-      buyURL: '',
-      photoURL: '',
-      vehicleId: defaultVehicleId,
+      name: part?.name || '',
+      type: part?.type || 'accessory',
+      purchasedAt: part ? new Date(part.purchasedAt) : new Date(),
+      price: part?.price || 0,
+      storeName: part?.storeName || '',
+      buyURL: part?.buyURL || '',
+      notes: part?.notes || '',
+      photoURL: part?.photoURL || '',
+      vehicleId: part?.vehicleId || 'none',
     },
   });
 
   const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage) {
+    if (!storage || !user) {
         toast({ variant: "destructive", title: "Storage Not Configured" });
         return;
     }
 
     setIsUploading(true);
     try {
-      const partId = `cust-img-${Date.now()}`;
-      const storageRef = ref(storage, `customization-photos/${partId}`);
+      const storageRef = ref(storage, `inventory-photos/${user.uid}/${part.id}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
-      
       setNewImage(downloadURL);
       form.setValue('photoURL', downloadURL);
       setOpen(false);
-      toast({ title: "Image Uploaded", description: "The image is ready. Save the form to add the part." });
+      toast({ title: "Image Uploaded" });
     } catch (error) {
-      console.error("Error uploading image:", error);
       toast({ variant: "destructive", title: "Upload Failed" });
+      throw error;
     } finally {
-      setIsUploading(false);
+        setIsUploading(false);
     }
   };
 
-
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
+    const partRef = doc(db, 'customizations', part.id);
     const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
     
     try {
-        await addDoc(collection(db, "customizations"), {
+        await updateDoc(partRef, {
             ...values,
-            status: finalVehicleId ? 'Installed' : 'Available',
-            photoURL: newImage || `https://picsum.photos/seed/cust-${Date.now()}/400/300`,
+            photoURL: newImage || part.photoURL,
             vehicleId: finalVehicleId,
-            installedAt: values.installedAt.toISOString(),
-            createdAt: serverTimestamp(),
-            ownerId: user?.uid, // Associate with user
+            purchasedAt: values.purchasedAt.toISOString(),
+            status: finalVehicleId ? 'Installed' : 'Available',
         });
 
         toast({
-            title: "Part Added",
-            description: "The new part has been added to your inventory.",
+            title: "Part Updated",
+            description: "The part details have been saved.",
         });
-        router.push(`/garage/corner/customizations`);
+        router.push(`/garage/corner/inventory`);
     } catch (error) {
-        console.error("Error adding customization: ", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not save the part."});
+        console.error("Error updating part:", error);
+        toast({ variant: "destructive", title: "Update failed", description: "Could not save the part."});
     } finally {
         setIsSubmitting(false);
     }
-  }
-
-  if (isAuthLoading) {
-    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin" /></div>;
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/corner/customizations`}>
+                <Link href={`/garage/corner/inventory`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Add Part to Inventory</h1>
-                <p className="text-muted-foreground">Add a new customization part you own.</p>
+                <h1 className="text-2xl font-bold">Edit Item</h1>
+                <p className="text-muted-foreground">Editing "{part.name}"</p>
             </div>
         </div>
         <Card>
             <CardHeader>
-                <CardTitle>New Part Details</CardTitle>
+                <CardTitle>Edit Item Details</CardTitle>
                 <CardDescription>
-                    Fill out the form below to add a new part to your inventory.
+                    Update the information for this part or gear.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -189,7 +179,7 @@ function AddCustomizationForm() {
                             {newImage ? (
                                 <Image src={newImage} alt="Part preview" fill className="object-cover rounded-md" />
                             ) : (
-                                <span className="text-xs text-muted-foreground">Part Image</span>
+                                <span className="text-xs text-muted-foreground">Item Image</span>
                             )}
                         </div>
                         <Dialog open={open} onOpenChange={setOpen}>
@@ -201,7 +191,7 @@ function AddCustomizationForm() {
                             </DialogTrigger>
                             <DialogContent>
                                 <DialogHeader>
-                                    <DialogTitle>Upload Part Image</DialogTitle>
+                                    <DialogTitle>Upload Item Image</DialogTitle>
                                 </DialogHeader>
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
@@ -219,7 +209,7 @@ function AddCustomizationForm() {
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Part Name</FormLabel>
+                            <FormLabel>Item Name</FormLabel>
                             <FormControl>
                                 <Input placeholder="e.g., Akrapovič Exhaust" {...field} />
                             </FormControl>
@@ -241,13 +231,14 @@ function AddCustomizationForm() {
                                 >
                                     <FormControl>
                                     <SelectTrigger>
-                                        <SelectValue placeholder="Select customization type" />
+                                        <SelectValue placeholder="Select item type" />
                                     </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
                                     <SelectItem value="performance">Performance</SelectItem>
                                     <SelectItem value="cosmetic">Cosmetic</SelectItem>
                                     <SelectItem value="accessory">Accessory</SelectItem>
+                                    <SelectItem value="gear">Gear</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -256,7 +247,7 @@ function AddCustomizationForm() {
                         />
                         <FormField
                             control={form.control}
-                            name="installedAt"
+                            name="purchasedAt"
                             render={({ field }) => (
                                 <FormItem className="flex flex-col">
                                 <FormLabel>Purchase Date</FormLabel>
@@ -363,7 +354,6 @@ function AddCustomizationForm() {
                             </FormItem>
                         )}
                     />
-
                      <FormField
                         control={form.control}
                         name="notes"
@@ -372,7 +362,7 @@ function AddCustomizationForm() {
                             <FormLabel>Notes (Optional)</FormLabel>
                             <FormControl>
                                 <Textarea
-                                placeholder="Any additional notes about the customization..."
+                                placeholder="Any additional notes about the item..."
                                 className="resize-none"
                                 {...field}
                                 />
@@ -386,7 +376,7 @@ function AddCustomizationForm() {
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
                         <Button type="submit" disabled={isSubmitting}>
                             {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Save Part
+                            Save Changes
                         </Button>
                     </div>
                 </form>
@@ -396,13 +386,3 @@ function AddCustomizationForm() {
     </div>
   )
 }
-
-export default function AddCustomizationPage() {
-    return (
-        <Suspense fallback={<div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin"/></div>}>
-            <AddCustomizationForm />
-        </Suspense>
-    )
-}
-
-    

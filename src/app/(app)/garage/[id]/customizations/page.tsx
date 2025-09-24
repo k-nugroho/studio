@@ -1,18 +1,16 @@
 
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import type { Vehicle, Customization } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Wrench, Package } from 'lucide-react';
-
+import { ArrowLeft, Plus, Wrench, Package, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { customizations as allCustomizations } from '@/lib/data';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -24,50 +22,82 @@ import {
 } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import React from 'react';
+import FormattedDate from '@/components/FormattedDate';
+import { notFound, useRouter } from 'next/navigation';
+import { db } from '@/lib/firebase';
+import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { useAuth } from '@/hooks/use-auth';
 
-
-function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Vehicle; initialCustomizations: Customization[] }) {
+function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
   const { toast } = useToast();
-  const [installedCustomizations, setInstalledCustomizations] = useState<Customization[]>(initialCustomizations);
-  const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>(() => allCustomizations.filter(c => c.status === 'Available'));
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const [installedCustomizations, setInstalledCustomizations] = useState<Customization[]>([]);
+  const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [open, setOpen] = useState(false);
 
-  const handleAssignCustomization = (customizationId: string) => {
-    const custIndex = allCustomizations.findIndex(c => c.id === customizationId);
-    if (custIndex !== -1) {
-        allCustomizations[custIndex].vehicleId = vehicle.id;
-        allCustomizations[custIndex].status = 'Installed';
-
-        const updatedInstalled = [...installedCustomizations, allCustomizations[custIndex]];
-        setInstalledCustomizations(updatedInstalled);
-        setAvailableCustomizations(prev => prev.filter(c => c.id !== customizationId));
-    }
-    
-    setOpen(false);
-    toast({
-      title: "Customization Assigned",
-      description: "The part has been installed on your vehicle.",
+  useEffect(() => {
+    if (!user) return;
+    setIsLoading(true);
+    const q = query(collection(db, "customizations"), where("ownerId", "==", user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const allParts = snapshot.docs.map(d => ({id: d.id, ...d.data()}) as Customization);
+        setInstalledCustomizations(allParts.filter(p => p.vehicleId === vehicle.id));
+        setAvailableCustomizations(allParts.filter(p => p.status === 'Available'));
+        setIsLoading(false);
     });
+    return () => unsubscribe();
+  }, [user, vehicle.id]);
+
+
+  const handleAssignCustomization = async (customizationId: string) => {
+    const partToAssign = availableCustomizations.find(p => p.id === customizationId);
+    if (!partToAssign) return;
+
+    const partRef = doc(db, 'customizations', customizationId);
+    try {
+        await updateDoc(partRef, {
+            vehicleId: vehicle.id,
+            status: 'Installed'
+        });
+        setOpen(false);
+        toast({
+          title: "Part Assigned",
+          description: "The part has been installed on your vehicle.",
+        });
+    } catch (error) {
+        console.error("Error assigning part: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not assign part.' });
+    }
   };
 
-  const handleUnassign = (customizationId: string) => {
-    const custIndex = allCustomizations.findIndex(c => c.id === customizationId);
-    if (custIndex > -1) {
-      allCustomizations[custIndex].vehicleId = undefined;
-      allCustomizations[custIndex].status = 'Available';
-       setAvailableCustomizations(prev => [...prev, allCustomizations[custIndex]]);
+  const handleUnassign = async (customizationId: string) => {
+    const partRef = doc(db, 'customizations', customizationId);
+    try {
+        await updateDoc(partRef, {
+            vehicleId: null,
+            status: 'Available'
+        });
+        toast({
+          title: "Part Unassigned",
+          description: "The part has been returned to your inventory.",
+        });
+    } catch (error) {
+        console.error("Error unassigning part: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not unassign part.' });
     }
-     setInstalledCustomizations(prev => prev.filter(c => c.id !== customizationId));
-     toast({
-      title: "Customization Unassigned",
-      description: "The part has been returned to your inventory.",
-    });
   }
 
 
   const formatPrice = (price?: number) => {
     if (price === undefined) return 'N/A';
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(price);
+  }
+  
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
   return (
@@ -86,7 +116,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
         </div>
          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <Button asChild variant="outline" className="w-full sm:w-auto">
-              <Link href={`/garage/customizations`}>
+              <Link href={`/garage/corner/inventory`}>
                   <Package className="w-4 h-4 mr-2" />
                   View Inventory
               </Link>
@@ -117,7 +147,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                 </Select>
                 <DialogFooter>
                     <Button asChild variant="secondary">
-                        <Link href="/garage/customizations/add">
+                        <Link href="/garage/corner/inventory/add">
                             <Plus className="w-4 h-4 mr-2" />
                             Add New Part to Inventory
                         </Link>
@@ -174,7 +204,7 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
                             </div>
                             <div>
                                 <p className="text-muted-foreground">Purchased</p>
-                                <p className="font-semibold">{format(new Date(customization.installedAt), 'MMM d, yyyy')}</p>
+                                <p className="font-semibold"><FormattedDate dateString={customization.purchasedAt} format="MMM d, yyyy" /></p>
                             </div>
                         </div>
                          {customization.notes && <p className="text-sm text-muted-foreground mt-3">Notes: {customization.notes}</p>}
@@ -198,19 +228,35 @@ function CustomizationsClient({ vehicle, initialCustomizations }: { vehicle: Veh
 }
 
 
-import { notFound } from 'next/navigation';
-import { customizations as allCustomizationsData, vehicles } from '@/lib/data';
+import { doc, getDoc } from 'firebase/firestore';
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const resolvedParams = React.use(params);
   const vehicleId = resolvedParams.id;
-  const vehicle = vehicles.find(b => b.id === vehicleId);
+  
+  useEffect(() => {
+    if (!vehicleId) {
+        setIsLoading(false);
+        return;
+    }
+    const docRef = doc(db, 'vehicles', vehicleId);
+    getDoc(docRef).then(docSnap => {
+        if (docSnap.exists()) {
+            setVehicle({ id: docSnap.id, ...docSnap.data() } as Vehicle);
+        }
+        setIsLoading(false);
+    })
+  }, [vehicleId]);
+  
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
   
   if (!vehicle) {
     notFound();
   }
-  
-  const initialCustomizations = allCustomizationsData.filter(c => c.vehicleId === vehicleId && c.status === 'Installed');
 
-  return <CustomizationsClient vehicle={vehicle} initialCustomizations={initialCustomizations} />;
+  return <CustomizationsClient vehicle={vehicle} />;
 }

@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const subNavItems = [
-  { href: '/garage/corner/customizations', label: 'Customizations' },
+  { href: '/garage/corner/inventory', label: 'Inventory' },
 ];
 
 function CornerSubNav() {

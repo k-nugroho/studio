@@ -1,9 +1,10 @@
 
+
 'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Settings, Loader2, ShoppingBasket } from "lucide-react"
+import { ArrowRight, Settings, Loader2, Package } from "lucide-react"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import type { User } from "@/lib/types"
@@ -14,7 +15,7 @@ import { db } from "@/lib/firebase"
 
 export default function CornerDashboardPage() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-    const [customizationCount, setCustomizationCount] = useState(0);
+    const [inventoryCount, setInventoryCount] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -22,7 +23,7 @@ export default function CornerDashboardPage() {
 
         const qCustomizations = query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid));
         const unsubCustomizations = onSnapshot(qCustomizations, (snapshot) => {
-            setCustomizationCount(snapshot.size);
+            setInventoryCount(snapshot.size);
             setIsLoading(false);
         });
 
@@ -49,17 +50,17 @@ export default function CornerDashboardPage() {
                 <CardHeader className="flex-grow">
                      <div className="flex items-center gap-3 mb-4">
                         <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
-                            <Settings className="w-8 h-8" />
+                            <Package className="w-8 h-8" />
                         </div>
                     </div>
-                    <CardTitle>Customizations</CardTitle>
+                    <CardTitle>My Inventory</CardTitle>
                     <CardDescription>
-                        Keep track of your {customizationCount} owned parts, whether installed or in inventory.
+                        Keep track of your {inventoryCount} owned parts and gear, whether installed or in storage.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
                     <Button asChild className="w-full">
-                        <Link href="/garage/corner/customizations">
+                        <Link href="/garage/corner/inventory">
                             Manage Inventory <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>

@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown, Package } from "lucide-react"
 import type { Vehicle, Todo, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
@@ -201,8 +202,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle>Customizations</CardTitle>
-                        <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
+                        <CardTitle>Installed Parts</CardTitle>
+                        <CardDescription>You have {customizations.length} parts installed.</CardDescription>
                     </div>
                     <Button asChild size="icon">
                         <Link href={`/garage/${vehicle.id}/customizations`}>
@@ -230,18 +231,18 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                 <div className="pt-2">
                                     <Link href={`/garage/${vehicle.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
                                         <MoreHorizontal className="w-4 h-4 mr-1" />
-                                        View all {customizations.length} customizations
+                                        View all {customizations.length} installed parts
                                     </Link>
                                 </div>
                             )}
                         </div>
                     ) : (
                         <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground mb-2">No customizations added yet.</p>
+                            <p className="text-muted-foreground mb-2">No parts installed yet.</p>
                             <Button asChild variant="outline" className="w-full sm:w-auto">
-                                <Link href={`/garage/customizations/add?vehicleId=${vehicle.id}`}>
+                                <Link href={`/garage/${vehicle.id}/customizations`}>
                                     <Plus className="w-4 h-4 mr-2" />
-                                    Add First Customization
+                                    Assign First Part
                                 </Link>
                             </Button>
                         </div>
@@ -463,5 +464,3 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
-
-    

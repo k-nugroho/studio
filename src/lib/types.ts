@@ -1,4 +1,5 @@
 
+
 export type User = {
   uid: string;
   name: string;
@@ -63,16 +64,18 @@ export type Todo = {
 
 export type Customization = {
   id: string;
+  ownerId: string;
   vehicleId?: string;
   name: string;
-  type: 'performance' | 'cosmetic' | 'accessory';
+  type: 'performance' | 'cosmetic' | 'accessory' | 'gear';
   status: 'Available' | 'Installed';
   notes?: string;
-  installedAt: string; // Should probably be purchase date now
+  purchasedAt: string;
   photoURL?: string;
   price?: number;
   storeName?: string;
   buyURL?: string;
+  createdAt?: string;
 };
 
 export type AdventureLog = {
