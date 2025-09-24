@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2, Upload, AlertCircle } from "lucide-react"
-import { users } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -76,9 +75,11 @@ export default function EditProfilePage() {
   }, [user, form]);
 
   const handleAvatarUpload = (imageDataUrl: string): Promise<void> => {
+    console.log("Step 1: handleAvatarUpload started.");
     return new Promise((resolve, reject) => {
         if (!user || !storage) {
             const errorMsg = "Firebase Storage is not properly configured.";
+            console.error("Upload Error:", errorMsg);
             setUploadError(errorMsg);
             toast({ variant: "destructive", title: "Storage Not Configured", description: errorMsg });
             setIsUploading(false);
@@ -98,14 +99,16 @@ export default function EditProfilePage() {
         const blob = new Blob([byteArray], { type: 'image/jpeg' });
         
         const uploadTask = uploadBytesResumable(storageRef, blob);
+        console.log("Step 2: Upload task created.");
 
         uploadTask.on('state_changed',
             (snapshot) => {
                 const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                console.log(`Step 3: Upload is ${progress}% done`);
                 setUploadProgress(progress);
             },
             (error) => {
-                console.error("Firebase upload error:", error);
+                console.error("Step 4 (Error): Firebase upload error occurred.", error);
                 const errorMsg = `Upload failed: ${error.message}. Please check storage rules in Firebase.`;
                 setUploadError(errorMsg);
                 toast({ variant: "destructive", title: "Upload Failed", description: errorMsg });
@@ -115,12 +118,15 @@ export default function EditProfilePage() {
             },
             async () => {
                 try {
+                    console.log("Step 4 (Success): Upload completed.");
                     const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                    console.log("Step 5: Got download URL:", downloadURL);
                     setNewAvatar(downloadURL);
 
                     if (user) {
                         const updatedUser = { ...user, photoURL: downloadURL };
                         setUser(updatedUser); // This will update auth context and localStorage
+                        console.log("Step 6: User state updated in context.");
                     }
                     
                     toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
@@ -129,12 +135,12 @@ export default function EditProfilePage() {
                     resolve();
                 } catch(error) {
                     const errorMsg = "Failed to get download URL.";
+                    console.error("Step 5 (Error):", errorMsg, error);
                     setUploadError(errorMsg);
-                    console.error(errorMsg, error);
                     toast({ variant: "destructive", title: "Error", description: errorMsg });
                     setIsUploading(false);
                     setUploadProgress(0);
-                    reject(error);
+                    reject(error as Error);
                 }
             }
         );
