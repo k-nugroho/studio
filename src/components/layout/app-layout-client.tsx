@@ -28,7 +28,7 @@ import { Separator } from '../ui/separator';
 import React, { useState, useEffect } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
-import { usePathname } from '@/hooks/use-pathname';
+import { usePathname } from 'next/navigation';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -59,7 +59,6 @@ const mobileMenuItems = [
 
 function MobileBottomNav() {
   const pathname = usePathname();
-  if (!pathname) return null;
 
   return (
     <div className="fixed bottom-0 left-0 right-0 h-16 bg-bottom-nav border-t border-bottom-nav z-50 md:hidden">

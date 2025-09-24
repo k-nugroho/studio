@@ -49,7 +49,7 @@ const formSchema = z.object({
 export default function EditProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading, setUser } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [open, setOpen] = useState(false);
@@ -118,13 +118,9 @@ export default function EditProfilePage() {
                     const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
                     setNewAvatar(downloadURL);
 
-                    const userIndex = users.findIndex(u => u.uid === user.uid);
-                    if (userIndex !== -1) {
-                        const updatedUser = { ...users[userIndex], photoURL: downloadURL };
-                        users[userIndex] = updatedUser;
-                        if (typeof window !== 'undefined') {
-                            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-                        }
+                    if (user) {
+                        const updatedUser = { ...user, photoURL: downloadURL };
+                        setUser(updatedUser); // This will update auth context and localStorage
                     }
                     
                     toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
@@ -160,12 +156,8 @@ export default function EditProfilePage() {
             photoURL: newAvatar || user.photoURL,
         });
 
-        const userIndex = users.findIndex(u => u.uid === user.uid);
-        if (userIndex !== -1) {
-            const updatedUser = { ...users[userIndex], ...values, photoURL: newAvatar || user.photoURL };
-            users[userIndex] = updatedUser;
-            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-        }
+        const updatedUser = { ...user, ...values, photoURL: newAvatar || user.photoURL };
+        setUser(updatedUser);
 
         toast({ title: "Profile Updated", description: "Your profile details have been saved." });
         router.push(`/profile`);

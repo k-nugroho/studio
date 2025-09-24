@@ -1,10 +1,10 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { users as mockUsers } from '@/lib/data';
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -12,15 +12,25 @@ export function useAuth() {
     // In a real app, you would use a proper authentication provider.
     const userJson = localStorage.getItem('currentUser');
     if (userJson) {
-      setUser(JSON.parse(userJson));
+      setUserState(JSON.parse(userJson));
     } else {
       // If no user is in localStorage, default to the first user for demo purposes.
       const defaultUser = mockUsers[0];
-      setUser(defaultUser);
+      setUserState(defaultUser);
       localStorage.setItem('currentUser', JSON.stringify(defaultUser));
     }
     setIsLoading(false);
   }, []);
 
-  return { user, isLoading };
+  const setUser = useCallback((newUser: User) => {
+    setUserState(newUser);
+    localStorage.setItem('currentUser', JSON.stringify(newUser));
+    // Also update the mock data array for consistency across the app
+    const userIndex = mockUsers.findIndex(u => u.uid === newUser.uid);
+    if (userIndex !== -1) {
+        mockUsers[userIndex] = newUser;
+    }
+  }, []);
+
+  return { user, isLoading, setUser };
 }

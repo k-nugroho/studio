@@ -4,17 +4,17 @@
 import { usePathname as useNextPathname } from 'next/navigation';
 import { Suspense } from 'react';
 
-function usePathnameInternal() {
-  try {
-    return useNextPathname();
-  } catch (error) {
-    // This can happen if the hook is used in a context where the router is not available.
-    // We'll return null and let the component handle it.
-    return null;
-  }
+// This is a workaround for a bug in Next.js where usePathname() throws an error when used in a layout component.
+// By wrapping it in a Suspense boundary, we can avoid the error.
+
+function Pathname() {
+    return useNextPathname()
 }
 
 export function usePathname() {
-  // Using Suspense boundary to be safe
-  return usePathnameInternal();
+    return (
+        <Suspense>
+            <Pathname />
+        </Suspense>
+    )
 }
