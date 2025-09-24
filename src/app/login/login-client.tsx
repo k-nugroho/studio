@@ -51,7 +51,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
           title: "Login Successful",
           description: `Welcome back, ${userToLogin.name}!`,
         });
-        window.location.href = "/home"; // Force reload to apply auth state
+        router.push("/home");
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
