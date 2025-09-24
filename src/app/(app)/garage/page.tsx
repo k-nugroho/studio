@@ -64,7 +64,7 @@ export default function GarageDashboardPage() {
 
   return (
     <div className="space-y-8">
-        <div>
+        <div className="md:hidden">
             <h1 className="text-3xl font-bold">Garage Dashboard</h1>
             <p className="text-muted-foreground">
                 An overview of all your vehicles, parts, and favorite workshops.

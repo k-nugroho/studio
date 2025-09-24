@@ -29,7 +29,7 @@ const settingsItems = [
 export default function SettingsPage() {
     return (
         <div className="space-y-8">
-            <div className="hidden md:block">
+            <div className="md:hidden">
                 <h1 className="text-3xl font-bold">Settings</h1>
                 <p className="text-muted-foreground">
                     Manage your account and app preferences.

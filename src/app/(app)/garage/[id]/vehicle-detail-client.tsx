@@ -206,8 +206,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                     <Button asChild className="w-full sm:w-auto">
                     <Link href={`/garage/${vehicle.id}/customizations`}>
-                        <Settings className="w-4 h-4 mr-2" />
-                        Manage
+                        <Settings className="w-4 h-4 sm:mr-2" />
+                        <span className="hidden sm:inline">Manage</span>
                     </Link>
                     </Button>
                 </CardHeader>
@@ -259,14 +259,14 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                   <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                     <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/maintenance/add`}>
-                            <Plus className="w-4 h-4 mr-2" />
-                            Add Plan
+                            <Plus className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Add Plan</span>
                         </Link>
                     </Button>
                     <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/maintenance`}>
-                            <Wrench className="w-4 h-4 mr-2" />
-                            Manage Plans
+                            <Wrench className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Manage Plans</span>
                         </Link>
                     </Button>
                   </div>
@@ -323,8 +323,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                      <Button asChild className="w-full sm:w-auto">
                         <Link href={`/garage/${vehicle.id}/todos`}>
-                            <Hammer className="w-4 h-4 mr-2" />
-                            Manage Todos
+                            <Hammer className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Manage Todos</span>
                         </Link>
                     </Button>
                 </CardHeader>
@@ -373,8 +373,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                      <Button asChild className="w-full sm:w-auto">
                         <Link href="/plan">
-                            <Plus className="w-4 h-4 mr-2" />
-                            New Plan
+                            <Plus className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">New Plan</span>
                         </Link>
                     </Button>
                 </CardHeader>
@@ -424,8 +424,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                      <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link href="/logbook">
-                            <Notebook className="w-4 h-4 mr-2" />
-                            View Logbook
+                            <Notebook className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">View Logbook</span>
                         </Link>
                     </Button>
                 </CardHeader>

@@ -19,7 +19,7 @@ export default function PlanDashboardPage() {
 
   return (
     <div className="space-y-8">
-        <div className="hidden md:block">
+        <div className="md:hidden">
             <h1 className="text-3xl font-bold">Plan a Ride</h1>
             <p className="text-muted-foreground">
                 Generate a route with AI, build one manually, or view your saved plans.
