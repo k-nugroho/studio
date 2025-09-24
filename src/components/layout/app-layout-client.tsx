@@ -1,4 +1,5 @@
 
+
 'use client';
 import {
   SidebarProvider,
@@ -107,7 +108,7 @@ function MobileHeader() {
                                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <Link href="/profile" className="block">
+                                        <Link href={`/profile/${user.username || user.uid}`} className="block">
                                             <p className="font-bold">{user.name}</p>
                                             <p className="text-xs text-muted-foreground hover:underline">View Profile</p>
                                         </Link>
@@ -242,7 +243,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                         <Link href="/profile" className="text-sm font-semibold text-sidebar-foreground hover:underline">
+                         <Link href={`/profile/${user.username || user.uid}`} className="text-sm font-semibold text-sidebar-foreground hover:underline">
                             {user.name}
                         </Link>
                         {user.username && <Link href={`/profile/${user.username}`} className="text-xs text-muted-foreground hover:underline">

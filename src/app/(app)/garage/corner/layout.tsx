@@ -1,14 +1,13 @@
-
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { Hammer, Package } from 'lucide-react';
 
 const subNavItems = [
-  { href: '/garage/corner/inventory', label: 'Inventory' },
-  { href: '/garage/corner/todos', label: 'Todos' },
+  { href: '/garage/corner/inventory', label: 'Inventory', icon: Package },
+  { href: '/garage/corner/todos', label: 'Todos', icon: Hammer },
 ];
 
 function CornerSubNav() {
@@ -16,7 +15,7 @@ function CornerSubNav() {
   
   return (
     <>
-      <div className="fixed top-16 left-0 right-0 z-30 bg-subnav border-b border-subnav md:hidden">
+      <div className="md:hidden border-b -mt-8 mb-8">
         <div className="flex items-center justify-around">
           {subNavItems.map((item) => {
             const isActive = pathname.startsWith(item.href);
@@ -25,20 +24,21 @@ function CornerSubNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex-1 py-3 text-center text-sm font-medium border-b-2',
+                  'flex-1 py-3 text-center text-sm font-medium border-b-2 flex items-center justify-center gap-2',
                   isActive
-                    ? 'border-subnav-active text-subnav-active'
-                    : 'border-transparent text-subnav hover:bg-muted/50'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:bg-muted/50'
                 )}
               >
-                {item.label}
+                <item.icon className="w-4 h-4" />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </div>
       </div>
       {/* Spacer for the fixed sub-nav */}
-      <div className="h-[49px] md:hidden" />
+      {/* <div className="h-[49px] md:hidden" /> */}
     </>
   );
 }

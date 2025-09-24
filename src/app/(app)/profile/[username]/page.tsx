@@ -1,10 +1,11 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
-import { collection, query, where, getDocs, onSnapshot, updateDoc, arrayUnion, arrayRemove, doc } from 'firebase/firestore';
+import { collection, query, where, getDocs, onSnapshot, updateDoc, arrayUnion, arrayRemove, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { User, AdventurePost, Vehicle } from '@/lib/types';
 import { Loader2, AtSign, MapPin, Bike, Heart } from 'lucide-react';
@@ -54,24 +55,26 @@ export default function UserProfilePage() {
         }
         
         const fetchUser = async () => {
-            let userQuery;
-            // Check if usernameOrId could be a UID (Firestore IDs are typically 20 alphanumeric chars)
-            if (usernameOrId.length === 20 && /^[a-zA-Z0-9]+$/.test(usernameOrId)) {
+            let userDoc;
+            // Check if usernameOrId could be a UID (Firestore IDs are typically 20-28 alphanumeric chars)
+            if (usernameOrId.length >= 20 && /^[a-zA-Z0-9]+$/.test(usernameOrId)) {
                  const docRef = doc(db, "users", usernameOrId);
                  const docSnap = await getDoc(docRef);
                  if (docSnap.exists()) {
-                     return docSnap;
+                    userDoc = docSnap;
                  }
             }
             
-            // Fallback to querying by username
-            userQuery = query(collection(db, "users"), where("username", "==", usernameOrId));
-            const querySnapshot = await getDocs(userQuery);
+            // If not found by UID, fall back to querying by username
+            if (!userDoc) {
+                const userQuery = query(collection(db, "users"), where("username", "==", usernameOrId));
+                const querySnapshot = await getDocs(userQuery);
 
-            if (!querySnapshot.empty) {
-                return querySnapshot.docs[0];
+                if (!querySnapshot.empty) {
+                    userDoc = querySnapshot.docs[0];
+                }
             }
-            return null;
+            return userDoc || null;
         }
 
         const setupListeners = (userDoc: any) => {
@@ -85,8 +88,9 @@ export default function UserProfilePage() {
                  posts.sort((a, b) => {
                     const getDate = (dateValue: any): Date => {
                         if (!dateValue) return new Date(0);
-                        if (typeof dateValue.toDate === 'function') return dateValue.toDate();
-                        return new Date(dateValue);
+                        if (typeof dateValue?.toDate === 'function') return dateValue.toDate();
+                        if (typeof dateValue === 'string' || typeof dateValue === 'number') return new Date(dateValue);
+                        return new Date(0);
                     }
                     return getDate(b.createdAt).getTime() - getDate(a.createdAt).getTime();
                 });

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +39,7 @@ export default function FriendsPage() {
                 // For a real app with many friends, you'd need to fetch in chunks or redesign.
                 const q = query(usersRef, where('uid', 'in', currentUser.following.slice(0, 10)));
                 const querySnapshot = await getDocs(q);
-                const friends = querySnapshot.docs.map(doc => doc.data() as User);
+                const friends = querySnapshot.docs.map(doc => ({ ...doc.data(), uid: doc.id } as User));
                 setFriendList(friends);
             } catch (error) {
                 console.error("Error fetching friends:", error);
@@ -63,7 +64,7 @@ export default function FriendsPage() {
     }
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 max-w-2xl mx-auto">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -19,13 +20,13 @@ export function useAuth() {
     const storedUid = typeof window !== 'undefined' ? localStorage.getItem('currentUserUid') : null;
     
     if (!storedUid) {
-        setIsLoading(false);
+        if(isMounted) setIsLoading(false);
         return;
     }
     
     if (!db) {
         console.error("Firestore not initialized");
-        setIsLoading(false);
+        if(isMounted) setIsLoading(false);
         return;
     }
 
