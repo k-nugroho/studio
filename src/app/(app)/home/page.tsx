@@ -22,6 +22,7 @@ import {
   BookOpen,
   CircleAlert,
   Users,
+  Loader2,
 } from 'lucide-react';
 import {
   vehicles,
@@ -87,7 +88,11 @@ export default function HomePage() {
     .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0] ?? adventurePosts[0];
 
   if (!currentUser || !primaryVehicle) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   return (
@@ -276,3 +281,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { adminDb } from "@/lib/firebase-admin";
@@ -7,6 +6,7 @@ import type { Vehicle, User } from "@/lib/types";
 import GarageClient from "../garage-client";
 import { vehicles as mockVehicles, users as mockUsers } from "@/lib/data";
 import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 // This is now a Server Component
 export default function VehiclesPage() {
@@ -28,8 +28,8 @@ export default function VehiclesPage() {
 
   if (!currentUser) {
     return (
-        <div className="flex justify-center items-center h-64">
-            <p>Loading user data...</p>
+        <div className="flex justify-center items-center h-full">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
     );
   }
@@ -37,3 +37,5 @@ export default function VehiclesPage() {
   // Pass the server-fetched (or mock) data to the client component as a prop
   return <GarageClient initialVehicles={initialVehicles} currentUser={currentUser} />;
 }
+
+    
