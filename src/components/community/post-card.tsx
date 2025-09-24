@@ -20,6 +20,7 @@ import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import CommentCard from './comment-card';
 import Link from 'next/link';
+import QuickCommentSheet from './quick-comment-sheet';
 
 interface PostCardProps {
   post: AdventurePost;
@@ -56,21 +57,40 @@ export default function PostCard({ post, isDetailPage = false, onCommentClick }:
     });
   };
 
-  const CommentButton = () => (
-    <Button asChild={!onCommentClick} variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={onCommentClick}>
-        {onCommentClick ? (
-            <>
-                <MessageCircle className="w-5 h-5" />
-                <span className="text-sm">{post.commentCount}</span>
-            </>
-        ) : (
-            <Link href={`/social/${post.id}`}>
-                <MessageCircle className="w-5 h-5" />
-                <span className="text-sm">{post.commentCount}</span>
-            </Link>
-        )}
-    </Button>
-  );
+  const CommentButton = () => {
+    const buttonContent = (
+        <>
+            <MessageCircle className="w-5 h-5" />
+            <span className="text-sm">{post.commentCount}</span>
+        </>
+    );
+
+    if (isDetailPage) {
+        return (
+            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground" onClick={onCommentClick}>
+                {buttonContent}
+            </Button>
+        );
+    }
+    
+    if (!user) {
+        return (
+            <LoginPromptDialog>
+                <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+                    {buttonContent}
+                </Button>
+            </LoginPromptDialog>
+        )
+    }
+
+    return (
+        <QuickCommentSheet post={post}>
+            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+                {buttonContent}
+            </Button>
+        </QuickCommentSheet>
+    );
+  };
 
   const actionButtons = (
      <div className="flex items-center gap-4">
@@ -90,14 +110,7 @@ export default function PostCard({ post, isDetailPage = false, onCommentClick }:
                 <span className="text-sm">{post.likeCount}</span>
             </Button>
         </LoginPromptDialog>
-        <LoginPromptDialog>
-            <Button asChild variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
-                 <Link href={`/social/${post.id}`}>
-                    <MessageCircle className="w-5 h-5" />
-                    <span className="text-sm">{post.commentCount}</span>
-                </Link>
-            </Button>
-        </LoginPromptDialog>
+        <CommentButton />
     </div>
   );
   
