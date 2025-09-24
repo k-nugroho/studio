@@ -6,7 +6,7 @@ import { workshops, maintenanceItems, todos, customizations } from "@/lib/data"
 import Image from "next/image"
 import { useState, useEffect } from "react";
 import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
-import type { Vehicle } from "@/lib/types";
+import type { Vehicle, User } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Settings, Wrench, CircleAlert, HardHat, Loader2, ArrowLeft, Plus, Bike } from "lucide-react";
@@ -16,19 +16,19 @@ import { useToast } from "@/hooks/use-toast";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
 
-export default function GarageClient({ initialVehicles }: { initialVehicles: Vehicle[] }) {
+export default function GarageClient({ initialVehicles, currentUser }: { initialVehicles: Vehicle[], currentUser: User }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
   const { toast } = useToast();
 
   useEffect(() => {
-    setVehicles(initialVehicles);
-  }, [initialVehicles]);
+    setVehicles(initialVehicles.filter(v => v.ownerId === currentUser.uid));
+  }, [initialVehicles, currentUser]);
 
 
   const handleAddVehicle = async (newVehicle: Omit<Vehicle, 'id' | 'ownerId'>) => {
     const vehicleWithMeta = {
       ...newVehicle,
-      ownerId: 'user-1',
+      ownerId: currentUser.uid,
       createdAt: new Date().toISOString()
     };
 

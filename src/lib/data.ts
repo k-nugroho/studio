@@ -117,6 +117,27 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2022-01-15',
         purchasedDate: '2022-03-20',
+    },
+    {
+        id: 'vehicle-2',
+        ownerId: 'user-2',
+        type: 'motorcycle',
+        brand: 'Honda',
+        model: 'Vario 150',
+        year: 2021,
+        plate: 'D 5678 ABC',
+        vin: 'MH1KF111XKJ987654',
+        engineNumber: 'KF11E-987654',
+        fuelType: 'Pertalite',
+        odometer: 25000,
+        photoURL: "https://picsum.photos/seed/vario/600/400",
+        specs: {
+            engine: '150cc, 4-stroke, SOHC, eSP',
+            avgSpeed: 50,
+            fuelConsumption: 52
+        },
+        manufacturedDate: '2021-05-10',
+        purchasedDate: '2021-06-15',
     }
 ];
 

@@ -1,13 +1,14 @@
 
 
 import { adminDb } from "@/lib/firebase-admin";
-import type { Vehicle } from "@/lib/types";
+import type { Vehicle, User } from "@/lib/types";
 import GarageClient from "../garage-client";
-import { vehicles as mockVehicles } from "@/lib/data";
+import { vehicles as mockVehicles, users as mockUsers } from "@/lib/data";
 
 // This is now a Server Component
 export default async function VehiclesPage() {
   let initialVehicles: Vehicle[] = [];
+  const currentUser = mockUsers[0]; // The first user is the logged in one
 
   // Try fetching from Firestore, but fall back to mock data on error
   // This approach ensures the page loads fast even if Firestore is slow or down.
@@ -19,7 +20,7 @@ export default async function VehiclesPage() {
         initialVehicles = vehiclesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
       } else {
         // If the collection is empty, use mock data as a starting point.
-        initialVehles = mockVehicles;
+        initialVehicles = mockVehicles;
       }
     } else {
         // If adminDb is null, it means initialization failed. Use mock data.
@@ -32,5 +33,5 @@ export default async function VehiclesPage() {
   }
 
   // Pass the server-fetched (or mock) data to the client component as a prop
-  return <GarageClient initialVehicles={initialVehicles} />;
+  return <GarageClient initialVehicles={initialVehicles} currentUser={currentUser} />;
 }
