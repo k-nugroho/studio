@@ -245,9 +245,9 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                          <Link href="/profile" className="text-sm font-semibold text-sidebar-foreground hover:underline">
                             {user.name}
                         </Link>
-                        <Link href={`/profile/${user.username}`} className="text-xs text-muted-foreground hover:underline">
+                        {user.username && <Link href={`/profile/${user.username}`} className="text-xs text-muted-foreground hover:underline">
                             View Public Profile
-                        </Link>
+                        </Link>}
                     </div>
                 </div>
                  <DropdownMenu>
