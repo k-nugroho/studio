@@ -6,15 +6,18 @@ import { ArrowRight, Bike, Settings, HardHat } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 
-import { vehicles, customizations, workshops } from "@/lib/data"
+import { vehicles, customizations, workshops, users } from "@/lib/data"
 import { placeholderImages } from "@/lib/placeholder-images"
 
 export default function GarageDashboardPage() {
-    const vehicleCount = vehicles.length;
+    const currentUser = users[0];
+    const userVehicles = vehicles.filter(v => v.ownerId === currentUser.uid);
+    const vehicleCount = userVehicles.length;
+
     const customizationCount = customizations.length;
     const workshopCount = workshops.length;
 
-    const firstVehicleImage = vehicles.length > 0 ? vehicles[0].photoURL : placeholderImages.find(p => p.id === 'vehicle-1-photo')?.imageUrl;
+    const firstVehicleImage = userVehicles.length > 0 ? userVehicles[0].photoURL : placeholderImages.find(p => p.id === 'vehicle-1-photo')?.imageUrl;
     const firstCustomizationImage = customizations.length > 0 ? customizations[0].photoURL : placeholderImages.find(p => p.id === 'customization-1-photo')?.imageUrl;
     const firstWorkshopImage = workshops.length > 0 ? workshops[0].photoURL : placeholderImages.find(p => p.id === 'workshop-1-photo')?.imageUrl;
 
