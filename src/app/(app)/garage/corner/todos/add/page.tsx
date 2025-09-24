@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -15,78 +16,103 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft } from "lucide-react"
-import { vehicles, todos } from '@/lib/data';
-import { notFound, useRouter } from 'next/navigation';
+import { ArrowLeft, Loader2 } from "lucide-react"
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import React from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
+import type { Vehicle } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { collection, addDoc, query, where, onSnapshot } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters long.'),
   notes: z.string().optional(),
   isUrgent: z.boolean(),
   isDone: z.boolean(),
+  vehicleId: z.string().optional(),
 });
 
-function EditTodoClient({ vehicleId, todoId }: { vehicleId: string, todoId: string }) {
-  const vehicle = vehicles.find(b => b.id === vehicleId);
-  const todo = todos.find(t => t.id === todoId);
-  
+function AddTodoClient() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const searchParams = useSearchParams();
+  const defaultVehicleId = searchParams.get('vehicleId') || 'none';
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: todo?.title,
-      notes: todo?.notes,
-      isUrgent: todo?.isUrgent,
-      isDone: todo?.isDone,
+      title: '',
+      notes: '',
+      isUrgent: false,
+      isDone: false,
+      vehicleId: defaultVehicleId,
     },
   });
+  
+  useEffect(() => {
+    if (!user) return;
+    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
+        setVehicles(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Vehicle)));
+    });
+    return () => unsubVehicles();
+  }, [user]);
 
-  if (!vehicle || !todo) {
-    notFound();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) return;
+    setIsSubmitting(true);
+    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
+
+    try {
+        await addDoc(collection(db, 'todos'), {
+            ...values,
+            vehicleId: finalVehicleId,
+            ownerId: user.uid
+        });
+        toast({
+          title: "Todo Added",
+          description: "The new todo item has been saved.",
+        });
+        router.push(`/garage/corner/todos`);
+    } catch (error) {
+        console.error("Error adding todo:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not add todo.' });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const todoIndex = todos.findIndex(t => t.id === todoId);
-    if (todoIndex > -1) {
-        todos[todoIndex] = {
-            ...todos[todoIndex],
-            ...values,
-        };
-    }
-
-    toast({
-      title: "Todo Updated",
-      description: "The todo item has been updated.",
-    });
-    router.push(`/garage/${vehicleId}/todos`);
+  if (isAuthLoading) {
+      return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin" /></div>
   }
 
   return (
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicleId}/todos`}>
+                <Link href={`/garage/corner/todos`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Edit Todo Item</h1>
-                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
+                <h1 className="text-2xl font-bold">Add Todo Item</h1>
+                <p className="text-muted-foreground">Create a new task for yourself or a vehicle.</p>
             </div>
         </div>
         <Card>
             <CardHeader>
-                <CardTitle>Edit Details</CardTitle>
+                <CardTitle>New Todo Details</CardTitle>
                 <CardDescription>
-                    Update the details for this todo item.
+                    Fill out the form below to add a new item to your todo list.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -101,6 +127,30 @@ function EditTodoClient({ vehicleId, todoId }: { vehicleId: string, todoId: stri
                             <FormControl>
                                 <Input placeholder="e.g., Check brake pads" {...field} />
                             </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    
+                    <FormField
+                        control={form.control}
+                        name="vehicleId"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Assign to Vehicle (Optional)</FormLabel>
+                             <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a vehicle" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="none">General (Unassigned)</SelectItem>
+                                    {vehicles.map(v => (
+                                        <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <FormMessage />
                             </FormItem>
                         )}
@@ -162,7 +212,10 @@ function EditTodoClient({ vehicleId, todoId }: { vehicleId: string, todoId: stri
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="w-4 h-4 animate-spin mr-2"/>}
+                            Save Todo
+                        </Button>
                     </div>
                 </form>
                 </Form>
@@ -172,8 +225,10 @@ function EditTodoClient({ vehicleId, todoId }: { vehicleId: string, todoId: stri
   )
 }
 
-export default function EditTodoPage({ params }: { params: { id: string, todoId: string } }) {
-  const resolvedParams = React.use(params);
-  const { id: vehicleId, todoId } = resolvedParams;
-  return <EditTodoClient vehicleId={vehicleId} todoId={todoId} />;
+export default function AddTodoPage() {
+    return (
+        <Suspense fallback={<div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin"/></div>}>
+            <AddTodoClient />
+        </Suspense>
+    );
 }

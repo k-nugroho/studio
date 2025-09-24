@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 
 const subNavItems = [
   { href: '/garage/corner/inventory', label: 'Inventory' },
+  { href: '/garage/corner/todos', label: 'Todos' },
 ];
 
 function CornerSubNav() {
@@ -52,7 +53,7 @@ export default function CornerLayout({ children }: { children: React.ReactNode }
       <div className="hidden md:block space-y-2 mb-8">
         <h1 className="text-3xl font-bold">Rider's Corner</h1>
         <p className="text-muted-foreground">
-            Manage your parts inventory and more.
+            Manage your parts inventory, todos, and more.
         </p>
       </div>
       {showSubNav && <CornerSubNav />}

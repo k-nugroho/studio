@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Settings, Loader2, Package } from "lucide-react"
+import { ArrowRight, Settings, Loader2, Package, Hammer } from "lucide-react"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import type { User } from "@/lib/types"
@@ -16,6 +16,7 @@ import { db } from "@/lib/firebase"
 export default function CornerDashboardPage() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
     const [inventoryCount, setInventoryCount] = useState(0);
+    const [todosCount, setTodosCount] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -24,11 +25,17 @@ export default function CornerDashboardPage() {
         const qCustomizations = query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid));
         const unsubCustomizations = onSnapshot(qCustomizations, (snapshot) => {
             setInventoryCount(snapshot.size);
+        });
+
+        const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid));
+        const unsubTodos = onSnapshot(qTodos, (snapshot) => {
+            setTodosCount(snapshot.size);
             setIsLoading(false);
         });
 
         return () => {
             unsubCustomizations();
+            unsubTodos();
         };
 
     }, [currentUser, isAuthLoading]);
@@ -62,6 +69,26 @@ export default function CornerDashboardPage() {
                     <Button asChild className="w-full">
                         <Link href="/garage/corner/inventory">
                             Manage Inventory <ArrowRight className="w-4 h-4 ml-2" />
+                        </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
+             <Card className="flex flex-col">
+                <CardHeader className="flex-grow">
+                     <div className="flex items-center gap-3 mb-4">
+                        <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
+                            <Hammer className="w-8 h-8" />
+                        </div>
+                    </div>
+                    <CardTitle>My Todos</CardTitle>
+                    <CardDescription>
+                        Manage your {todosCount} general and vehicle-specific tasks.
+                    </CardDescription>
+                </CardHeader>
+                <CardFooter>
+                    <Button asChild className="w-full">
+                        <Link href="/garage/corner/todos">
+                            Manage Todos <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>
                 </CardFooter>

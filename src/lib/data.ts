@@ -229,6 +229,7 @@ export let maintenanceItems: Maintenance[] = [
 export let todos: Todo[] = [
     {
         id: 'todo-1',
+        ownerId: 'user-1',
         vehicleId: 'vehicle-1',
         title: 'Brake pads squeaking',
         isUrgent: true,
@@ -237,6 +238,7 @@ export let todos: Todo[] = [
     },
     {
         id: 'todo-2',
+        ownerId: 'user-1',
         vehicleId: 'vehicle-1',
         title: 'Left mirror loose',
         isUrgent: false,
@@ -245,6 +247,7 @@ export let todos: Todo[] = [
     },
     {
         id: 'todo-3',
+        ownerId: 'user-2',
         vehicleId: 'vehicle-2',
         title: 'Ganti bohlam lampu depan',
         isUrgent: true,
@@ -252,6 +255,7 @@ export let todos: Todo[] = [
     },
     {
         id: 'todo-4',
+        ownerId: 'user-3',
         vehicleId: 'vehicle-3',
         title: 'Cuci motor setelah main lumpur',
         isUrgent: true,

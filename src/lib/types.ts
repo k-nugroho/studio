@@ -55,7 +55,8 @@ export type Maintenance = {
 
 export type Todo = {
   id: string;
-  vehicleId: string;
+  ownerId: string;
+  vehicleId?: string;
   title: string;
   isUrgent: boolean;
   notes?: string;

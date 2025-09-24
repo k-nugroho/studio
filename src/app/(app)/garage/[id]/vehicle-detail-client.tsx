@@ -318,11 +318,11 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle>Fixing Todos</CardTitle>
+                        <CardTitle>Todos</CardTitle>
                         <CardDescription>You have {todos.length} tasks, {urgentTodosCount} are urgent.</CardDescription>
                     </div>
                      <Button asChild className="w-full sm:w-auto">
-                        <Link href={`/garage/${vehicle.id}/todos`}>
+                        <Link href={`/garage/corner/todos?vehicleId=${vehicle.id}`}>
                             <Hammer className="w-4 h-4 sm:mr-2" />
                             <span className="hidden sm:inline">Manage Todos</span>
                         </Link>
@@ -344,7 +344,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         ))}
                          {todos.length > 3 && (
                             <div className="pt-2">
-                                <Link href={`/garage/${vehicle.id}/todos`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                <Link href={`/garage/corner/todos?vehicleId=${vehicle.id}`} className="text-sm font-semibold text-primary hover:underline flex items-center">
                                     <MoreHorizontal className="w-4 h-4 mr-1" />
                                     View all {todos.length} todos
                                 </Link>
@@ -353,9 +353,9 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                     </div>
                     ) : (
                         <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground mb-2">No fixing todos for this vehicle yet.</p>
+                            <p className="text-muted-foreground mb-2">No todos for this vehicle yet.</p>
                             <Button asChild className="w-full sm:w-auto">
-                                <Link href={`/garage/${vehicle.id}/todos/add`}>
+                                <Link href={`/garage/corner/todos/add?vehicleId=${vehicle.id}`}>
                                     <Plus className="w-4 h-4 mr-2" />
                                     Add First Todo
                                 </Link>
