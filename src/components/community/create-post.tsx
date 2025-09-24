@@ -14,7 +14,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Image as ImageIcon, MapPin, X } from 'lucide-react';
+import { Loader2, Image as ImageIcon, MapPin, X, AtSign } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem } from '../ui/form';
 import { Separator } from '../ui/separator';
 import Image from 'next/image';
@@ -152,8 +152,8 @@ export default function CreatePost() {
                             )}
                         </div>
                     </div>
-                    <div className="flex items-center justify-end pl-16">
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between pl-16">
+                        <div className="flex items-center gap-1">
                              <input
                                 type="file"
                                 ref={fileInputRef}
@@ -164,10 +164,15 @@ export default function CreatePost() {
                             <Button variant="ghost" size="icon" type="button" className="text-primary" onClick={() => fileInputRef.current?.click()}>
                                 <ImageIcon className="w-5 h-5" />
                             </Button>
-                                <Button variant="ghost" size="icon" type="button" className="text-primary disabled:opacity-50" disabled>
+                            <Button variant="ghost" size="icon" type="button" className="text-primary disabled:opacity-50" disabled>
+                                <AtSign className="w-5 h-5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" type="button" className="text-primary disabled:opacity-50" disabled>
                                 <MapPin className="w-5 h-5" />
                             </Button>
-                            <Separator orientation="vertical" className="h-6 mx-2" />
+                        </div>
+                         <div className="flex items-center">
+                            <Separator orientation="vertical" className="h-6 mx-4" />
                             <Button type="submit" disabled={isSubmitting || (!form.getValues('text') && !imageFile)}>
                                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                                 Post
@@ -179,5 +184,3 @@ export default function CreatePost() {
         </div>
     );
 }
-
-    
