@@ -11,6 +11,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import Link from "next/link";
 
 export default function FriendsPage() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
@@ -79,7 +80,7 @@ export default function FriendsPage() {
                         const imageHint = placeholderImages.find(p => p.imageUrl === friend.photoURL)?.imageHint || 'profile person';
                         return (
                             <div key={friend.uid} className="flex items-center justify-between p-3 border rounded-lg">
-                                <div className="flex items-center gap-3">
+                                <Link href={`/profile/${friend.username}`} className="flex items-center gap-3">
                                     <Avatar>
                                         <AvatarImage src={friend.photoURL} alt={friend.name} data-ai-hint={imageHint} />
                                         <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
@@ -88,8 +89,10 @@ export default function FriendsPage() {
                                         <p className="font-semibold">{friend.name}</p>
                                         <p className="text-sm text-muted-foreground">{friend.ridingStyle} rider</p>
                                     </div>
-                                </div>
-                                <Button variant="outline" size="sm">View Profile</Button>
+                                </Link>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={`/profile/${friend.username}`}>View Profile</Link>
+                                </Button>
                             </div>
                         )
                     }) : (
