@@ -69,9 +69,15 @@ export default function HomePage() {
         const vehicle = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Vehicle;
         setPrimaryVehicle(vehicle);
 
-        const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id), where("status", "!=", "Done"), orderBy("plannedDate"), limit(1));
+        // Fetch all maintenance items and filter/sort on the client
+        const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id));
         const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
-          setUpcomingMaintenance(maintSnap.empty ? undefined : { id: maintSnap.docs[0].id, ...maintSnap.docs[0].data() } as Maintenance);
+          const allMaintItems = maintSnap.docs.map(doc => doc.data() as Maintenance);
+          const upcoming = allMaintItems
+            .filter(item => item.status !== 'Done')
+            .sort((a, b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
+          
+          setUpcomingMaintenance(upcoming[0]);
         });
 
         const qTodos = query(collection(db, "todos"), where("vehicleId", "==", vehicle.id), where("isUrgent", "==", true), where("isDone", "==", false));
@@ -88,7 +94,6 @@ export default function HomePage() {
       }
     });
 
-    // Removed orderBy to prevent index issues
     const qRides = query(collection(db, "adventurePosts"), where("author.uid", "==", currentUser.uid), limit(1));
     const unsubRides = onSnapshot(qRides, (rideSnap) => {
       setLastRide(rideSnap.empty ? null : { id: rideSnap.docs[0].id, ...rideSnap.docs[0].data() } as AdventurePost);
