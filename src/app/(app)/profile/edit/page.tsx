@@ -31,10 +31,10 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import React, { useEffect, useState, useRef } from 'react';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { doc, updateDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
+import { users } from '@/lib/data';
 
 
 const formSchema = z.object({
@@ -87,83 +87,38 @@ export default function EditProfilePage() {
   };
 
   const handleAvatarUpload = (file: File) => {
-    if (!user || !storage) {
-        const errorMsg = "Firebase Storage is not properly configured.";
-        setUploadError(errorMsg);
-        return;
-    }
-
-    setIsUploading(true);
-    setUploadProgress(0);
-    setUploadError(null);
-    console.log("Starting upload for file:", file.name);
-
-    // Simplified and more robust storage path
-    const storageRef = ref(storage, `user-content/${user.uid}/avatars/avatar.jpg`);
-    const uploadTask = uploadBytesResumable(storageRef, file);
-
-    uploadTask.on('state_changed',
-        (snapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            console.log('Upload is ' + progress + '% done');
-            setUploadProgress(progress);
-        },
-        (error) => {
-            let errorMessage = "An unknown error occurred during upload.";
-            switch (error.code) {
-                case 'storage/unauthorized':
-                    errorMessage = "Permission denied. Please check your Firebase Storage security rules.";
-                    break;
-                case 'storage/canceled':
-                    errorMessage = "Upload was canceled.";
-                    break;
-                default:
-                    errorMessage = `An unknown error occurred: ${error.message}`;
-                    break;
-            }
-            console.error("Upload error:", error);
-            setUploadError(errorMessage);
-            setIsUploading(false);
-        },
-        async () => {
-            try {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                console.log("Upload successful, download URL:", downloadURL);
-                setNewAvatar(downloadURL);
-                toast({ title: "Avatar Ready", description: "Save profile to apply changes." });
-            } catch(error) {
-                const errorMessage = "Failed to get download URL after upload.";
-                console.error(errorMessage, error);
-                setUploadError(errorMessage);
-            } finally {
-                setIsUploading(false);
-            }
-        }
-    );
+    // This functionality is currently under review.
+    setUploadError("File upload is temporarily disabled pending fixes. You can still save other profile data.");
+    console.log("File upload initiated but is disabled.");
   };
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user || !db) {
-        toast({ variant: "destructive", title: "Error", description: "User not found or database not available." });
+    if (!user) {
+        toast({ variant: "destructive", title: "Error", description: "User not found." });
         return;
     }
     
     setIsSaving(true);
+    
+    // Simulate a network delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
     try {
-        const userDocRef = doc(db, 'users', user.uid);
-        await updateDoc(userDocRef, {
-            name: values.name,
-            ridingStyle: values.ridingStyle,
-            photoURL: newAvatar || user.photoURL,
-        });
+      const updatedUser = { 
+        ...user, 
+        name: values.name,
+        ridingStyle: values.ridingStyle,
+        photoURL: newAvatar || user.photoURL,
+      };
 
-        const updatedUser = { ...user, ...values, photoURL: newAvatar || user.photoURL };
-        setUser(updatedUser);
+      // Call the setUser function from our hook to update the state everywhere
+      setUser(updatedUser);
 
-        toast({ title: "Profile Updated", description: "Your profile details have been saved." });
-        router.push(`/profile`);
-        router.refresh();
+      toast({ title: "Profile Updated", description: "Your profile details have been saved." });
+      router.push(`/profile`);
+      router.refresh();
+
     } catch(error) {
         console.error("Error saving profile:", error);
         toast({ variant: "destructive", title: "Save Failed", description: "Could not save your profile." });
@@ -200,15 +155,6 @@ export default function EditProfilePage() {
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                    {!storage && (
-                      <Alert variant="destructive">
-                          <AlertCircle className="h-4 w-4" />
-                          <AlertTitle>Image Upload Disabled</AlertTitle>
-                          <AlertDescription>
-                              To change your profile picture, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
-                          </AlertDescription>
-                      </Alert>
-                    )}
                     <div className="space-y-4 text-center">
                         <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-primary/20">
                             <AvatarImage src={newAvatar || undefined} alt={form.getValues('name')} data-ai-hint={userImageHint} />
@@ -217,22 +163,15 @@ export default function EditProfilePage() {
                         
                         <Input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileSelect} className="hidden" />
                         
-                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading || !storage}>
+                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={true}>
                             <Upload className="w-4 h-4 mr-2" />
-                            {isUploading ? 'Uploading...' : 'Change Avatar'}
+                            Change Avatar (Disabled)
                         </Button>
-                        
-                        {isUploading && (
-                           <div className="px-4">
-                            <Progress value={uploadProgress} className="w-full" />
-                            <p className="text-xs text-muted-foreground mt-1">{Math.round(uploadProgress)}%</p>
-                           </div>
-                        )}
                         
                         {uploadError && (
                             <Alert variant="destructive" className="text-left mt-4">
                                 <AlertCircle className="h-4 w-4" />
-                                <AlertTitle>Upload Error</AlertTitle>
+                                <AlertTitle>Upload Notice</AlertTitle>
                                 <AlertDescription>{uploadError}</AlertDescription>
                             </Alert>
                         )}
@@ -273,7 +212,7 @@ export default function EditProfilePage() {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit" disabled={isSaving || isUploading}>
+                        <Button type="submit" disabled={isSaving}>
                             {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Save Changes
                         </Button>

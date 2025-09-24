@@ -32,10 +32,11 @@ export function useAuth() {
     const userIndex = mockUsers.findIndex(u => u.uid === newUser.uid);
     if (userIndex !== -1) {
         mockUsers[userIndex] = newUser;
+    } else {
+        // If user is not in the mock array, add them.
+        mockUsers.push(newUser);
     }
   }, []);
 
   return { user, isLoading, setUser };
 }
-
-    
