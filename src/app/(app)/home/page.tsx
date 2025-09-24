@@ -261,8 +261,14 @@ export default function HomePage() {
                                 <CardTitle className="text-lg flex items-center gap-2"><Route className="w-5 h-5"/>Last Ride</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="font-bold text-2xl">{lastRide.routeStats.distanceKm} km</div>
-                                <p className="text-xs text-muted-foreground truncate">{lastRide.caption}</p>
+                                {lastRide.routeStats ? (
+                                    <>
+                                        <div className="font-bold text-2xl">{lastRide.routeStats.distanceKm} km</div>
+                                        <p className="text-xs text-muted-foreground truncate">{lastRide.caption}</p>
+                                    </>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground truncate">{lastRide.caption}</p>
+                                )}
                             </CardContent>
                         </Card>
                     </Link>
@@ -292,5 +298,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
