@@ -22,6 +22,7 @@ export type Vehicle = {
   brand: string;
   model: string;
   year: number;
+  color?: string;
   fuelBrand: 'Pertamina' | 'Shell' | 'BP' | 'Vivo' | 'Other';
   odometer: number;
   photoURL: string;

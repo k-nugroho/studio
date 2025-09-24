@@ -105,6 +105,10 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <p className="font-semibold">{vehicle.plate}</p>
         </div>
         <div>
+            <p className="text-xs text-muted-foreground">Color</p>
+            <p className="font-semibold">{vehicle.color || 'N/A'}</p>
+        </div>
+        <div>
             <p className="text-xs text-muted-foreground">Fuel Brand</p>
             <p className="font-semibold">{vehicle.fuelBrand}</p>
         </div>

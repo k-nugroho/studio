@@ -45,6 +45,7 @@ const formSchema = z.object({
   brand: z.string().min(2, 'Brand is required'),
   model: z.string().min(1, 'Model is required'),
   year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
+  color: z.string().optional(),
   odometer: z.coerce.number().min(0),
   plate: z.string().min(3, "Plate number is required"),
   vin: z.string().optional(),
@@ -75,6 +76,7 @@ export default function AddVehicleClient() {
       brand: '',
       model: '',
       year: new Date().getFullYear(),
+      color: '',
       odometer: 0,
       plate: '',
       vin: '',
@@ -303,6 +305,19 @@ export default function AddVehicleClient() {
                                 <FormMessage />
                                 </FormItem>
                             )}
+                            />
+                             <FormField
+                              control={form.control}
+                              name="color"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Color</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="e.g., Matte Black" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
                             />
                             <FormField
                             control={form.control}
