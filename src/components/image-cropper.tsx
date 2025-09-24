@@ -86,7 +86,7 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
       outputSize
     );
 
-    const base64Image = canvas.toDataURL('image/jpeg');
+    const base64Image = canvas.toDataURL('image/jpeg', 0.8);
     onCrop(base64Image);
   };
   
