@@ -1,7 +1,7 @@
 
 'use client';
 
-import Link from 'next/link';
+import Link from 'link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { Vehicle, Todo } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,8 +52,18 @@ export default function ManageTodosClient() {
         return;
     }
     
-    const qTodos = query(collection(db, "todos"), where("ownerId", "==", user.uid));
-    const unsubTodos = onSnapshot(qTodos, (snapshot) => {
+    setIsLoading(true);
+    let todosQuery;
+    
+    if (filter === 'all') {
+        todosQuery = query(collection(db, "todos"), where("ownerId", "==", user.uid));
+    } else if (filter === 'unassigned') {
+        todosQuery = query(collection(db, "todos"), where("ownerId", "==", user.uid), where("vehicleId", "==", null));
+    } else {
+        todosQuery = query(collection(db, "todos"), where("ownerId", "==", user.uid), where("vehicleId", "==", filter));
+    }
+
+    const unsubTodos = onSnapshot(todosQuery, (snapshot) => {
         setTodos(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Todo)));
         setIsLoading(false);
     });
@@ -67,7 +77,7 @@ export default function ManageTodosClient() {
         unsubTodos();
         unsubVehicles();
     };
-  }, [user, isAuthLoading]);
+  }, [user, isAuthLoading, filter]);
 
   const handleDelete = async (todoId: string) => {
     try {
@@ -102,13 +112,7 @@ export default function ManageTodosClient() {
     return vehicle ? `${vehicle.brand} ${vehicle.model}` : "Unknown Vehicle";
   }
 
-  const filteredTodos = todos.filter(todo => {
-    if (filter === 'all') return true;
-    if (filter === 'unassigned') return !todo.vehicleId;
-    return todo.vehicleId === filter;
-  });
-
-  if (isLoading || isAuthLoading) {
+  if (isAuthLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
@@ -139,7 +143,7 @@ export default function ManageTodosClient() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <CardTitle>Todo List</CardTitle>
-                    <CardDescription>You have {todos.length} total todo items.</CardDescription>
+                    <CardDescription>You have {todos.length} todo items in this view.</CardDescription>
                 </div>
                 <div className="w-full sm:w-64">
                     <Select value={filter} onValueChange={setFilter}>
@@ -159,69 +163,71 @@ export default function ManageTodosClient() {
             </div>
         </CardHeader>
         <CardContent>
-          {filteredTodos.length > 0 ? (
-            <div className="space-y-4">
-              {filteredTodos.map(todo => (
-                <div key={todo.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
-                    <div className="flex items-start sm:items-center gap-4 flex-1">
-                        <Checkbox id={`todo-manage-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} className="mt-1 sm:mt-0"/>
-                        <div className="flex-1">
-                            <label htmlFor={`todo-manage-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                                {todo.title}
-                            </label>
-                            {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
-                            <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                                <Bike className="w-3 h-3" />
-                                {getVehicleName(todo.vehicleId)}
+            {isLoading ? (
+                <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+            ) : todos.length > 0 ? (
+                <div className="space-y-4">
+                {todos.map(todo => (
+                    <div key={todo.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
+                        <div className="flex items-start sm:items-center gap-4 flex-1">
+                            <Checkbox id={`todo-manage-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} className="mt-1 sm:mt-0"/>
+                            <div className="flex-1">
+                                <label htmlFor={`todo-manage-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                    {todo.title}
+                                </label>
+                                {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
+                                <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                                    <Bike className="w-3 h-3" />
+                                    {getVehicleName(todo.vehicleId)}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4 self-end sm:self-center">
+                            {todo.isUrgent && !todo.isDone && <Badge variant="destructive" className="w-full justify-center sm:w-auto">Urgent</Badge>}
+
+                            <div className="flex gap-2 ml-auto">
+                                <Button variant="outline" size="icon" asChild>
+                                    <Link href={`/garage/corner/todos/${todo.id}/edit`}>
+                                        <Pencil className="w-4 h-4" />
+                                    </Link>
+                                </Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="icon">
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete this todo item.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDelete(todo.id)}>
+                                            Delete
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                             </div>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4 self-end sm:self-center">
-                        {todo.isUrgent && !todo.isDone && <Badge variant="destructive" className="w-full justify-center sm:w-auto">Urgent</Badge>}
-
-                        <div className="flex gap-2 ml-auto">
-                            <Button variant="outline" size="icon" asChild>
-                                <Link href={`/garage/corner/todos/${todo.id}/edit`}>
-                                    <Pencil className="w-4 h-4" />
-                                </Link>
-                            </Button>
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button variant="destructive" size="icon">
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        This action cannot be undone. This will permanently delete this todo item.
-                                    </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleDelete(todo.id)}>
-                                        Delete
-                                    </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        </div>
-                    </div>
+                ))}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">No todos found for this filter.</p>
-              <Button asChild>
-                <Link href={`/garage/corner/todos/add`}>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add a Todo
-                </Link>
-              </Button>
-            </div>
-          )}
+            ) : (
+                <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                <p className="text-muted-foreground mb-4">No todos found for this filter.</p>
+                <Button asChild>
+                    <Link href={`/garage/corner/todos/add`}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add a Todo
+                    </Link>
+                </Button>
+                </div>
+            )}
         </CardContent>
       </Card>
     </div>
