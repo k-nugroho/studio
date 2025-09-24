@@ -204,11 +204,10 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         <CardTitle>Customizations</CardTitle>
                         <CardDescription>You have {customizations.length} customizations installed.</CardDescription>
                     </div>
-                    <Button asChild className="w-full sm:w-auto">
-                    <Link href={`/garage/${vehicle.id}/customizations`}>
-                        <Settings className="w-4 h-4 sm:mr-2" />
-                        <span className="hidden sm:inline">Manage</span>
-                    </Link>
+                    <Button asChild size="icon">
+                        <Link href={`/garage/${vehicle.id}/customizations`}>
+                            <Settings className="w-4 h-4" />
+                        </Link>
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -257,16 +256,14 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                       <CardDescription>{activeMaintenance.length} upcoming plans and {historyMaintenanceCount} logs in history.</CardDescription>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                    <Button asChild className="w-full sm:w-auto">
+                    <Button asChild size="icon">
                         <Link href={`/garage/${vehicle.id}/maintenance/add`}>
-                            <Plus className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">Add Plan</span>
+                            <Plus className="w-4 h-4" />
                         </Link>
                     </Button>
-                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                    <Button asChild variant="outline" size="icon">
                         <Link href={`/garage/${vehicle.id}/maintenance`}>
-                            <Wrench className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">Manage Plans</span>
+                            <Wrench className="w-4 h-4" />
                         </Link>
                     </Button>
                   </div>
@@ -466,3 +463,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
+
+    
