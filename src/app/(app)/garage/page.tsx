@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Bike, Settings, HardHat, Loader2 } from "lucide-react"
+import { ArrowRight, Bike, Settings, HardHat, Loader2, ShoppingBasket } from "lucide-react"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import type { User, Vehicle, Customization, Workshop } from "@/lib/types"
@@ -96,17 +96,17 @@ export default function GarageDashboardPage() {
                 <CardHeader className="flex-grow">
                      <div className="flex items-center gap-3 mb-4">
                         <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
-                            <Settings className="w-8 h-8" />
+                            <ShoppingBasket className="w-8 h-8" />
                         </div>
                     </div>
-                    <CardTitle>Customizations</CardTitle>
+                    <CardTitle>Corner</CardTitle>
                     <CardDescription>
                         Keep track of your {customizationCount} owned parts, whether installed or in inventory.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
                     <Button asChild className="w-full">
-                        <Link href="/garage/customizations">
+                        <Link href="/garage/corner/customizations">
                             Manage Inventory <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>

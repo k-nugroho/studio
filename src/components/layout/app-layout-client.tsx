@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2, ShoppingBasket } from 'lucide-react';
 import { Button } from '../ui/button';
 import LoginPromptDialog, { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -43,7 +43,7 @@ const menuItems = [
   ] },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
-    { href: '/garage/customizations', label: 'Customizations', icon: Package },
+    { href: '/garage/corner', label: 'Corner', icon: ShoppingBasket },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
 ];

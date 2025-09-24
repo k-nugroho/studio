@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 const subNavItems = [
   { href: '/garage/vehicles', label: 'Vehicles' },
-  { href: '/garage/customizations', label: 'Customizations' },
+  { href: '/garage/corner', label: 'Corner' },
   { href: '/garage/workshops', label: 'Workshops' },
 ];
 
