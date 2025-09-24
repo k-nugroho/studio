@@ -78,9 +78,10 @@ export default function FriendsPage() {
                 <CardContent className="space-y-4">
                     {friendList.length > 0 ? friendList.map(friend => {
                         const imageHint = placeholderImages.find(p => p.imageUrl === friend.photoURL)?.imageHint || 'profile person';
+                        const profileUrl = `/profile/${friend.username || friend.uid}`;
                         return (
                             <div key={friend.uid} className="flex items-center justify-between p-3 border rounded-lg">
-                                <Link href={`/profile/${friend.username}`} className="flex items-center gap-3">
+                                <Link href={profileUrl} className="flex items-center gap-3">
                                     <Avatar>
                                         <AvatarImage src={friend.photoURL} alt={friend.name} data-ai-hint={imageHint} />
                                         <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
@@ -91,7 +92,7 @@ export default function FriendsPage() {
                                     </div>
                                 </Link>
                                 <Button variant="outline" size="sm" asChild>
-                                    <Link href={`/profile/${friend.username}`}>View Profile</Link>
+                                    <Link href={profileUrl}>View Profile</Link>
                                 </Button>
                             </div>
                         )

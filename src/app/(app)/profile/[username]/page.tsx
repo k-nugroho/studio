@@ -45,63 +45,82 @@ export default function UserProfilePage() {
     const [isFollowing, setIsFollowing] = useState(false);
     const [isUpdatingFollow, setIsUpdatingFollow] = useState(false);
 
-    const username = Array.isArray(params.username) ? params.username[0] : params.username;
+    const usernameOrId = Array.isArray(params.username) ? params.username[0] : params.username;
 
     useEffect(() => {
-        if (!username) {
+        if (!usernameOrId) {
             setIsLoading(false);
             return;
         }
+        
+        const fetchUser = async () => {
+            let userQuery;
+            // Check if usernameOrId could be a UID (Firestore IDs are typically 20 alphanumeric chars)
+            if (usernameOrId.length === 20 && /^[a-zA-Z0-9]+$/.test(usernameOrId)) {
+                 const docRef = doc(db, "users", usernameOrId);
+                 const docSnap = await getDoc(docRef);
+                 if (docSnap.exists()) {
+                     return docSnap;
+                 }
+            }
+            
+            // Fallback to querying by username
+            userQuery = query(collection(db, "users"), where("username", "==", usernameOrId));
+            const querySnapshot = await getDocs(userQuery);
 
-        const usersRef = collection(db, "users");
-        const q = query(usersRef, where("username", "==", username));
+            if (!querySnapshot.empty) {
+                return querySnapshot.docs[0];
+            }
+            return null;
+        }
 
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            if (snapshot.empty) {
+        const setupListeners = (userDoc: any) => {
+            const userData = { ...userDoc.data(), uid: userDoc.id } as User;
+            setProfileUser(userData);
+
+            // Fetch posts
+            const postsQuery = query(collection(db, "adventurePosts"), where("author.uid", "==", userData.uid));
+            const unsubPosts = onSnapshot(postsQuery, (postsSnap) => {
+                const posts = postsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
+                 posts.sort((a, b) => {
+                    const getDate = (dateValue: any): Date => {
+                        if (!dateValue) return new Date(0);
+                        if (typeof dateValue.toDate === 'function') return dateValue.toDate();
+                        return new Date(dateValue);
+                    }
+                    return getDate(b.createdAt).getTime() - getDate(a.createdAt).getTime();
+                });
+                setUserPosts(posts);
+            });
+
+            // Fetch vehicles
+            const vehiclesQuery = query(collection(db, "vehicles"), where("ownerId", "==", userData.uid));
+            const unsubVehicles = onSnapshot(vehiclesQuery, (vehiclesSnap) => {
+                setUserVehicles(vehiclesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+            });
+            
+            setIsLoading(false);
+            
+            return () => {
+                unsubPosts();
+                unsubVehicles();
+            };
+        }
+
+
+        fetchUser().then(userDoc => {
+            if (userDoc) {
+                return setupListeners(userDoc);
+            } else {
                 setProfileUser(null);
                 setIsLoading(false);
-            } else {
-                const userDoc = snapshot.docs[0];
-                const userData = { ...userDoc.data(), uid: userDoc.id } as User;
-                setProfileUser(userData);
-
-                // Fetch posts
-                const postsQuery = query(collection(db, "adventurePosts"), where("author.uid", "==", userData.uid));
-                const unsubPosts = onSnapshot(postsQuery, (postsSnap) => {
-                    const posts = postsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
-                    posts.sort((a, b) => {
-                        const getDate = (dateValue: any): Date => {
-                            if (!dateValue) return new Date(0);
-                            if (typeof dateValue.toDate === 'function') return dateValue.toDate();
-                            return new Date(dateValue);
-                        }
-                        return getDate(b.createdAt).getTime() - getDate(a.createdAt).getTime();
-                    });
-                    setUserPosts(posts);
-                });
-
-                // Fetch vehicles
-                const vehiclesQuery = query(collection(db, "vehicles"), where("ownerId", "==", userData.uid));
-                const unsubVehicles = onSnapshot(vehiclesQuery, (vehiclesSnap) => {
-                    setUserVehicles(vehiclesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
-                });
-                
-                setIsLoading(false);
-                
-                // Return cleanup functions for nested listeners
-                return () => {
-                    unsubPosts();
-                    unsubVehicles();
-                };
             }
-        }, (error) => {
+        }).catch(error => {
             console.error("Error fetching user profile:", error);
             setIsLoading(false);
         });
 
-        // Return the cleanup function for the main listener
-        return () => unsubscribe();
-    }, [username]);
+    }, [usernameOrId]);
 
     useEffect(() => {
         if (currentUser && profileUser) {
