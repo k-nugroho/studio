@@ -71,25 +71,12 @@ export default function LoginClient() {
     }
 
     setIsLoggingIn(true);
-    try {
-        // The server action will now handle the redirect
-        await switchUser(userToLogin.uid);
-        
-        // This toast may not be visible as the page will redirect immediately,
-        // but it's good practice to have it.
-        toast({
-          title: "Login Successful",
-          description: `Welcome back, ${userToLogin.name}! Redirecting...`,
-        });
-        
-      } catch (err) {
-        setError("Failed to log in. Please try again.");
-        console.error(err);
-      } finally {
-        // In a successful case, the user will be redirected. 
-        // In an error case, we want to stop the loading spinner.
-        setIsLoggingIn(false);
-      }
+    // The server action will handle the redirect, so we don't need a try/catch here.
+    // An error during the redirect will be handled by Next.js's error overlay.
+    await switchUser(userToLogin.uid);
+    // The line below will likely not be reached because of the redirect,
+    // so we can set the loading state indefinitely on the client.
+    // setIsLoggingIn(false) is not strictly necessary.
   }
 
   const handleSeedDatabase = async () => {
