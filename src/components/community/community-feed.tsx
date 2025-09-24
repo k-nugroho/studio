@@ -24,8 +24,16 @@ export default function CommunityFeed() {
       
       // Sort on the client to handle posts that might not have `lastActivityAt` yet.
       postsData.sort((a, b) => {
-        const dateA = a.lastActivityAt ? (a.lastActivityAt as any).toDate() : (a.createdAt as any).toDate();
-        const dateB = b.lastActivityAt ? (b.lastActivityAt as any).toDate() : (b.createdAt as any).toDate();
+        const getDate = (dateValue: any): Date => {
+          if (!dateValue) return new Date(0);
+          if (typeof dateValue === 'string') return new Date(dateValue);
+          if (typeof dateValue.toDate === 'function') return dateValue.toDate();
+          return new Date(0);
+        };
+        
+        const dateA = getDate(a.lastActivityAt || a.createdAt);
+        const dateB = getDate(b.lastActivityAt || b.createdAt);
+        
         return dateB.getTime() - dateA.getTime();
       });
 
