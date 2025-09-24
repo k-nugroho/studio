@@ -318,7 +318,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                                             {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
                                         </Badge>
                                     </div>
-                                    <p className="text-sm text-muted-foreground truncate">{route.description}</p>
+                                    <p className="text-sm text-muted-foreground sm:truncate">{route.description}</p>
                                 </div>
                                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                                     <Button asChild variant="outline" className="w-full sm:w-auto">
