@@ -110,20 +110,6 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         {vehicle.year}
                     </CardDescription>
                 </div>
-                 <div className="flex flex-row gap-2 w-full sm:w-auto">
-                    <Button asChild variant="outline" size="icon" className="sm:w-auto sm:px-4 sm:py-2">
-                        <Link href={`/garage/${vehicle.id}/gallery`}>
-                            <Images className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">Gallery</span>
-                        </Link>
-                    </Button>
-                    <Button asChild size="icon" className="sm:w-auto sm:px-4 sm:py-2">
-                        <Link href={`/garage/${vehicle.id}/edit`}>
-                            <Pencil className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">Edit</span>
-                        </Link>
-                    </Button>
-                 </div>
             </CardHeader>
             <div className="relative aspect-video w-full">
                 <Image src={vehicle.photoURL} alt={`${vehicle.brand} ${vehicle.model}`} fill className="object-cover" data-ai-hint={vehicleImageHint} />
@@ -168,6 +154,21 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             </CardContent>
         </Card>
         
+        <div className="flex flex-row gap-2 w-full">
+            <Button asChild variant="outline" className="flex-1">
+                <Link href={`/garage/${vehicle.id}/gallery`}>
+                    <Images className="w-4 h-4 sm:mr-2" />
+                    <span className="sm:inline">Gallery</span>
+                </Link>
+            </Button>
+            <Button asChild className="flex-1">
+                <Link href={`/garage/${vehicle.id}/edit`}>
+                    <Pencil className="w-4 h-4 sm:mr-2" />
+                    <span className="sm:inline">Edit</span>
+                </Link>
+            </Button>
+        </div>
+
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -432,3 +433,5 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
+
+    
