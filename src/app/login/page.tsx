@@ -32,11 +32,6 @@ export default function LoginPage() {
 
   useEffect(() => {
     const fetchUsers = async () => {
-        if (!db) {
-            setError("Database connection is not available.");
-            setIsLoadingUsers(false);
-            return;
-        }
         try {
             const usersCollectionRef = collection(db, "users");
             const querySnapshot = await getDocs(usersCollectionRef);
