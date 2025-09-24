@@ -167,7 +167,7 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
                         <div className="flex flex-col items-center gap-4">
                             <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
                                 {newImage ? (
-                                    <Image src={newImage} alt="Workshop preview" fill className="object-cover rounded-md" />
+                                    <Image src={newImage} alt={workshop.name || "Workshop image"} fill className="object-cover rounded-md" />
                                 ) : (
                                     <span className="text-sm text-muted-foreground">Workshop Image</span>
                                 )}
