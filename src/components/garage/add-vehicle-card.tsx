@@ -4,7 +4,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Bike, Plus } from "lucide-react"
-import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
+import Link from "next/link";
 
 interface AddVehicleCardProps {
   ownerId: string;
@@ -24,12 +24,12 @@ export default function AddVehicleCard({ ownerId }: AddVehicleCardProps) {
                 <p className="text-sm text-muted-foreground mb-4">
                     Start tracking maintenance, parts, and rides.
                 </p>
-                <AddVehicleDialog ownerId={ownerId}>
-                    <Button>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Vehicle
-                    </Button>
-                </AddVehicleDialog>
+                <Button asChild>
+                  <Link href="/garage/vehicles/add">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Vehicle
+                  </Link>
+                </Button>
             </div>
         </CardContent>
     </Card>

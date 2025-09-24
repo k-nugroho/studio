@@ -3,11 +3,10 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import Image from "next/image"
-import AddVehicleDialog from "@/components/garage/add-vehicle-dialog";
-import type { Vehicle, User, Maintenance, Todo, Customization } from "@/lib/types";
+import type { Vehicle, User } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
-import { Settings, Wrench, CircleAlert, Plus, Bike } from "lucide-react";
+import { Settings, Wrench, CircleAlert, Plus } from "lucide-react";
 import { placeholderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
@@ -97,12 +96,12 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
                 Manage your vehicles and keep them in top shape.
             </p>
         </div>
-        <AddVehicleDialog ownerId={currentUser.uid}>
-          <Button className="w-full md:w-auto">
+        <Button asChild className="w-full md:w-auto">
+          <Link href="/garage/vehicles/add">
             <Plus className="w-4 h-4 mr-2" />
             Add Vehicle
-          </Button>
-        </AddVehicleDialog>
+          </Link>
+        </Button>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
@@ -136,7 +135,7 @@ export default function GarageClient({ userVehicles, currentUser }: { userVehicl
                           <Settings className="w-4 h-4" />
                           <span>{summary.customizationCount} Customizations</span>
                       </Link>
-                      <Link href={`/garage/${currentVehicle.id}/todos`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                      <Link href={`/garage/corner/todos?vehicleId=${currentVehicle.id}`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
                           <CircleAlert className="w-4 h-4" />
                           <span>{summary.urgentTodoCount} Urgent Todos</span>
                       </Link>
