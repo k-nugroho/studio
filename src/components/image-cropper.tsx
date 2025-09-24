@@ -9,7 +9,7 @@ import { Input } from './ui/input';
 import { Loader2 } from 'lucide-react';
 
 interface ImageCropperProps {
-  onCrop: (imageDataUrl: string) => void;
+  onCrop: (imageDataUrl: string) => Promise<void>;
   isUploading: boolean;
 }
 
@@ -47,7 +47,7 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
     setCrop(initialCrop);
   }
 
-  const handleCrop = () => {
+  const handleCrop = async () => {
     const image = imgRef.current;
     const canvas = previewCanvasRef.current;
 
@@ -87,7 +87,7 @@ export default function ImageCropper({ onCrop, isUploading }: ImageCropperProps)
     );
 
     const base64Image = canvas.toDataURL('image/jpeg', 0.8);
-    onCrop(base64Image);
+    await onCrop(base64Image);
   };
   
   return (
