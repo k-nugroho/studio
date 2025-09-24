@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import React, { useState, useEffect } from 'react';
 import { doc, onSnapshot, updateDoc, collection, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 
 function PlanDetailClient({ routeId }: { routeId: string }) {
   const router = useRouter();

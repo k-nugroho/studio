@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import FormattedDate from '../FormattedDate';
 import { Button } from '../ui/button';
 import { Heart, MessageCircle } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { toggleCommentLike } from '@/app/actions';

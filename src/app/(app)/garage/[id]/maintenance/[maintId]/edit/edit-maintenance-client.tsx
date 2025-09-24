@@ -31,7 +31,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import type { Maintenance, Vehicle, Workshop } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { onSnapshot, doc, updateDoc, collection, serverTimestamp, addDoc } from 'firebase/firestore';

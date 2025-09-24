@@ -32,7 +32,7 @@ import { useState, useEffect } from 'react';
 import FormattedDate from '@/components/FormattedDate';
 import type { User, Vehicle, AdventurePost, Maintenance, Todo } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, onSnapshot, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 

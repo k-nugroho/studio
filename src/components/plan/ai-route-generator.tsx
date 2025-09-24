@@ -33,7 +33,7 @@ import AiRouteSuggestion from "./ai-route-suggestion"
 import { useToast } from "@/hooks/use-toast"
 import { Textarea } from "../ui/textarea"
 import type { Vehicle, User } from "@/lib/types"
-import { useAuth } from "@/hooks/use-auth"
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, onSnapshot } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 

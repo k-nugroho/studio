@@ -42,7 +42,7 @@ import { addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'f
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import type { Vehicle } from '@/lib/types';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { Switch } from '@/components/ui/switch';
 
 const formSchema = z.object({

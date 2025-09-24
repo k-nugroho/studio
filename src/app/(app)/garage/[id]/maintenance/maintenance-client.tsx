@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { notFound } from 'next/navigation';
 import FormattedDate from '@/components/FormattedDate';
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
 

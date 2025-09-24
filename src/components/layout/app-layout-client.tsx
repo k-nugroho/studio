@@ -26,7 +26,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
 import React from 'react';
-import { useAuth, AuthProvider, type User as AuthUser } from '@/hooks/use-auth';
+import { useAuth, type User as AuthUser } from '@/hooks/use-auth.tsx';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -287,8 +287,6 @@ function LayoutContainer({ children }: { children: React.ReactNode }) {
 
 export function AppLayoutClient({ children, user }: { children: React.ReactNode, user: AuthUser }) {
   return (
-    <AuthProvider user={user}>
       <LayoutContainer>{children}</LayoutContainer>
-    </AuthProvider>
   );
 }

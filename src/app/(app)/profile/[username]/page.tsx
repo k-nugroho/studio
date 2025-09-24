@@ -1,10 +1,9 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import { notFound, useParams } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, getDocs, onSnapshot, updateDoc, arrayUnion, arrayRemove, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { User, AdventurePost, Vehicle } from '@/lib/types';

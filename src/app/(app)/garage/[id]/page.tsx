@@ -9,7 +9,7 @@ import { doc, onSnapshot }from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Vehicle } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 
 export default function VehicleDetailPage({ params }: { params: { id: string } }) {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -11,7 +10,7 @@ import { Heart, MessageCircle, MoreHorizontal, Loader2 } from 'lucide-react';
 import LoginPromptDialog from '../auth/login-prompt-dialog';
 import FormattedDate from '../FormattedDate';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
 import { toggleLike, addComment } from '@/app/actions';
 import { cn } from '@/lib/utils';

@@ -40,7 +40,7 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc, collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import {
   AlertDialog,
   AlertDialogAction,

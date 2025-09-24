@@ -10,7 +10,7 @@ import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import AdventureCard from './adventure-card';
 import PostCard from './post-card';
 import CommentCard from './comment-card';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
