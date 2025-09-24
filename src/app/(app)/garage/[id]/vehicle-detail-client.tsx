@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -131,43 +131,44 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground">Engine</p>
-                            <p className="font-semibold text-base md:text-base truncate">{vehicle.specs?.engine || 'N/A'}</p>
+                            <p className="font-semibold text-sm md:text-base truncate">{vehicle.specs?.engine || 'N/A'}</p>
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground">VIN</p>
-                            <p className="font-semibold text-base md:text-base truncate">{vehicle.vin || 'N/A'}</p>
+                            <p className="font-semibold text-sm md:text-base truncate">{vehicle.vin || 'N/A'}</p>
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground">Engine Number</p>
-                            <p className="font-semibold text-base md:text-base truncate">{vehicle.engineNumber || 'N/A'}</p>
+                            <p className="font-semibold text-sm md:text-base truncate">{vehicle.engineNumber || 'N/A'}</p>
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground">Manufactured</p>
-                            <p className="font-semibold text-base md:text-base"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
+                            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.manufacturedDate} /></p>
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground">Purchased</p>
-                            <p className="font-semibold text-base md:text-base"><FormattedDate dateString={vehicle.purchasedDate} /></p>
+                            <p className="font-semibold text-sm md:text-base"><FormattedDate dateString={vehicle.purchasedDate} /></p>
                         </div>
                     </div>
                 </div>
             </CardContent>
+             <CardFooter className="p-4 md:p-6">
+                <div className="flex flex-row gap-2 w-full">
+                    <Button asChild variant="outline" className="flex-1">
+                        <Link href={`/garage/${vehicle.id}/gallery`}>
+                            <Images className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Gallery</span>
+                        </Link>
+                    </Button>
+                    <Button asChild className="flex-1">
+                        <Link href={`/garage/${vehicle.id}/edit`}>
+                            <Pencil className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Edit</span>
+                        </Link>
+                    </Button>
+                </div>
+            </CardFooter>
         </Card>
-        
-        <div className="flex flex-row gap-2 w-full">
-            <Button asChild variant="outline" className="flex-1">
-                <Link href={`/garage/${vehicle.id}/gallery`}>
-                    <Images className="w-4 h-4 sm:mr-2" />
-                    <span className="sm:inline">Gallery</span>
-                </Link>
-            </Button>
-            <Button asChild className="flex-1">
-                <Link href={`/garage/${vehicle.id}/edit`}>
-                    <Pencil className="w-4 h-4 sm:mr-2" />
-                    <span className="sm:inline">Edit</span>
-                </Link>
-            </Button>
-        </div>
 
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -433,5 +434,3 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
     </div>
   )
 }
-
-    
