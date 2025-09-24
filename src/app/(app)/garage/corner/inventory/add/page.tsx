@@ -2,13 +2,14 @@
 
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -42,6 +43,7 @@ import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import type { Vehicle } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
+import { Switch } from '@/components/ui/switch';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Part name is required'),
@@ -55,6 +57,8 @@ const formSchema = z.object({
   notes: z.string().optional(),
   photoURL: z.string().optional().or(z.literal('')),
   vehicleId: z.string().optional(),
+  autoPostToFeed: z.boolean(),
+  postCaption: z.string().optional(),
 });
 
 function AddPartForm() {
@@ -71,15 +75,6 @@ function AddPartForm() {
 
   const defaultVehicleId = searchParams.get('vehicleId') || 'none';
 
-  useEffect(() => {
-    if (!user) return;
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
-    });
-    return () => unsubscribe();
-  }, [user]);
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -91,8 +86,23 @@ function AddPartForm() {
       buyURL: '',
       photoURL: '',
       vehicleId: defaultVehicleId,
+      autoPostToFeed: false,
+      postCaption: '',
     },
   });
+
+  const autoPostToFeed = useWatch({ control: form.control, name: 'autoPostToFeed' });
+
+
+  useEffect(() => {
+    if (!user) return;
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+    });
+    return () => unsubscribe();
+  }, [user]);
+
 
   const handleImageUpload = async (imageDataUrl: string) => {
     if (!storage || !user) {
@@ -126,12 +136,18 @@ function AddPartForm() {
     const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
     
     try {
+        const imageUrl = newImage || `https://picsum.photos/seed/part-${Date.now()}/400/300`;
         await addDoc(collection(db, "customizations"), {
-            ...values,
-            status: finalVehicleId ? 'Installed' : 'Available',
-            photoURL: newImage || `https://picsum.photos/seed/part-${Date.now()}/400/300`,
-            vehicleId: finalVehicleId,
+            name: values.name,
+            type: values.type,
             purchasedAt: values.purchasedAt.toISOString(),
+            price: values.price,
+            storeName: values.storeName,
+            buyURL: values.buyURL,
+            notes: values.notes,
+            status: finalVehicleId ? 'Installed' : 'Available',
+            photoURL: imageUrl,
+            vehicleId: finalVehicleId,
             createdAt: serverTimestamp(),
             ownerId: user.uid,
         });
@@ -140,6 +156,33 @@ function AddPartForm() {
             title: "Part Added",
             description: "The new part has been added to your inventory.",
         });
+
+        if (values.autoPostToFeed) {
+            const autoPostText = `Just got a new ${values.type} part! Check out my ${values.name}.`;
+            const finalCaption = [autoPostText, values.postCaption].filter(Boolean).join('\n\n');
+            const time = serverTimestamp();
+
+            await addDoc(collection(db, 'adventurePosts'), {
+                author: {
+                    uid: user.uid,
+                    name: user.name,
+                    username: user.username,
+                    photoURL: user.photoURL,
+                },
+                caption: finalCaption,
+                type: 'photo',
+                mediaURL: imageUrl,
+                createdAt: time,
+                lastActivityAt: time,
+                likeCount: 0,
+                commentCount: 0,
+            });
+            toast({
+                title: "Posted to Feed!",
+                description: "Your new part has been shared with the community."
+            });
+        }
+        
         router.push(`/garage/corner/inventory`);
     } catch (error) {
         console.error("Error adding part: ", error);
@@ -384,6 +427,48 @@ function AddPartForm() {
                             </FormItem>
                         )}
                     />
+
+                    <div className="space-y-4 rounded-lg border p-4">
+                        <FormField
+                            control={form.control}
+                            name="autoPostToFeed"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between">
+                                    <div className="space-y-0.5">
+                                        <FormLabel className="text-base">Post to feed</FormLabel>
+                                        <FormDescription>
+                                            Share your new part with the community.
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                        {autoPostToFeed && (
+                             <FormField
+                                control={form.control}
+                                name="postCaption"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Add a caption</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                        placeholder="Say something about your new part! (optional)"
+                                        className="resize-none"
+                                        {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
+                    </div>
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
