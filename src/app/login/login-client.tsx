@@ -51,7 +51,8 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
           title: "Login Successful",
           description: `Welcome back, ${userToLogin.name}!`,
         });
-        router.push("/home");
+        // The redirect is now handled by the server action.
+        // No need for router.push() here.
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
