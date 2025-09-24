@@ -1,7 +1,7 @@
 
 'use client'
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,15 +19,42 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
 import { seedDatabase, switchUser } from "@/app/actions"
+import { collection, getDocs, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
-// This is a Client Component. It handles user interaction.
-export default function LoginClient({ initialUsers, initialError }: { initialUsers: User[], initialError: string | null }) {
+// This is a Client Component. It handles user interaction and data fetching.
+export default function LoginClient() {
+  const [users, setUsers] = useState<User[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [error, setError] = useState(initialError)
+  const [error, setError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isSeeding, setIsSeeding] = useState(false);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
   const router = useRouter()
   const { toast } = useToast()
+
+  useEffect(() => {
+    if (!db) {
+        setError("Could not connect to the database.");
+        setIsLoadingUsers(false);
+        return;
+    }
+
+    const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
+        if (!snapshot.empty) {
+            setUsers(snapshot.docs.map(doc => ({ ...doc.data(), uid: doc.id } as User)));
+        } else {
+            setUsers([]);
+        }
+        setIsLoadingUsers(false);
+    }, (err) => {
+        console.error("Failed to fetch users client-side:", err);
+        setError("Could not fetch user list. Please ensure Firestore is set up correctly.");
+        setIsLoadingUsers(false);
+    });
+    
+    return () => unsubscribe();
+  }, []);
 
   const handleLogin = async () => {
     setError(null);
@@ -37,7 +64,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
         return;
     }
     
-    const userToLogin = initialUsers.find(user => user.uid === selectedUserId);
+    const userToLogin = users.find(user => user.uid === selectedUserId);
     if (!userToLogin) {
         setError("The selected user could not be found.");
         return;
@@ -52,7 +79,6 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
           description: `Welcome back, ${userToLogin.name}!`,
         });
         
-        // The server action has set the cookie. Now navigate client-side.
         router.push('/home');
       } catch (err) {
         setError("Failed to log in. Please try again.");
@@ -71,10 +97,9 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
         if (result.success) {
             toast({
                 title: "Database Seeded!",
-                description: "Mock data has been created. The page will now reload.",
+                description: "Mock data has been created. Users will appear shortly.",
             });
-            // Use window.location.reload() to ensure the server-fetched user list is updated.
-            window.location.reload();
+            // The onSnapshot listener will automatically update the user list.
         } else {
             throw new Error(result.message);
         }
@@ -109,14 +134,18 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                     </Alert>
                 )}
                 
-                {initialUsers && initialUsers.length > 0 ? (
+                {isLoadingUsers ? (
+                    <div className="flex items-center justify-center p-8">
+                        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                    </div>
+                ) : users.length > 0 ? (
                     <>
                         <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select a user..." />
                             </SelectTrigger>
                             <SelectContent>
-                                {initialUsers.map((user) => (
+                                {users.map((user) => (
                                     <SelectItem key={user.uid} value={user.uid}>
                                         {user.name} ({user.email})
                                     </SelectItem>
