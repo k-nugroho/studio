@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { workshops } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Trash2, GripVertical, User, Upload } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, GripVertical, User, Upload, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ import ImageCropper from '@/components/image-cropper';
 import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 const mechanicSchema = z.object({
     id: z.string(),
@@ -35,7 +36,7 @@ const formSchema = z.object({
   name: z.string().min(3, 'Workshop name must be at least 3 characters.'),
   category: z.enum(['general', 'custom', 'official_dealer', 'paint']),
   address: z.string().min(10, 'Address must be at least 10 characters.'),
-  photoURL: z.string().url('Must be a valid URL'),
+  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   whatsapp: z.string().optional(),
   notes: z.string().optional(),
   mechanics: z.array(mechanicSchema).optional(),
@@ -127,6 +128,15 @@ function EditWorkshopClient({ workshop }: { workshop: Workshop }) {
                         <CardTitle>Workshop Details</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                        {!storage && (
+                        <Alert variant="destructive">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertTitle>Image Upload Disabled</AlertTitle>
+                            <AlertDescription>
+                                To upload workshop images, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
+                            </AlertDescription>
+                        </Alert>
+                        )}
                         <div className="flex flex-col items-center gap-4">
                             <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
                                 {newImage ? (

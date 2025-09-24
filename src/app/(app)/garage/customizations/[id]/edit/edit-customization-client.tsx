@@ -24,7 +24,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft, Upload, Loader2 } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { vehicles, customizations } from '@/lib/data';
@@ -39,6 +39,7 @@ import ImageCropper from '@/components/image-cropper';
 import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
@@ -142,6 +143,15 @@ export default function EditCustomizationClient({ customization }: { customizati
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    {!storage && (
+                      <Alert variant="destructive">
+                          <AlertCircle className="h-4 w-4" />
+                          <AlertTitle>Image Upload Disabled</AlertTitle>
+                          <AlertDescription>
+                              To upload images, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
+                          </AlertDescription>
+                      </Alert>
+                    )}
                     <div className="flex flex-col items-center gap-4">
                         <div className="relative w-48 h-36 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                             {newImage ? (
