@@ -16,9 +16,10 @@ import LoginPromptDialog from '../auth/login-prompt-dialog';
 interface CommentCardProps {
     comment: Comment;
     onReply: (author: User) => void;
+    isLast?: boolean;
 }
 
-export default function CommentCard({ comment, onReply }: CommentCardProps) {
+export default function CommentCard({ comment, onReply, isLast = false }: CommentCardProps) {
     const { user } = useAuth();
     const { toast } = useToast();
     const [isLiking, setIsLiking] = useState(false);
@@ -67,11 +68,15 @@ export default function CommentCard({ comment, onReply }: CommentCardProps) {
     );
 
     return (
-        <div className="flex items-start gap-3">
-            <Avatar className="w-10 h-10 border">
-                <AvatarImage src={comment.author.photoURL} alt={comment.author.name} />
-                <AvatarFallback>{comment.author.name?.charAt(0) || 'U'}</AvatarFallback>
-            </Avatar>
+        <div className="flex items-start gap-3 p-4 border-b">
+            <div className="flex flex-col items-center flex-shrink-0">
+                <Avatar className="w-10 h-10 border">
+                    <AvatarImage src={comment.author.photoURL} alt={comment.author.name} />
+                    <AvatarFallback>{comment.author.name?.charAt(0) || 'U'}</AvatarFallback>
+                </Avatar>
+                {!isLast && <div className="w-0.5 grow bg-border mt-2"></div>}
+            </div>
+
             <div className="flex-grow">
                 <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm">{comment.author.name}</span>

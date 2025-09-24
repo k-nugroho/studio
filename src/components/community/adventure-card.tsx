@@ -139,7 +139,7 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
     </div>
   )
   
-  const cardContent = (
+  const postContent = (
     <>
       <CardHeader className="flex flex-row items-start gap-3 p-4">
           <Avatar>
@@ -151,20 +151,14 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
                   <div>
                       <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
                       {post.author.username && <span className="text-sm text-muted-foreground ml-1">@{post.author.username}</span>}
-                      {post.createdAt && typeof post.createdAt !== 'object' && (
-                          <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt as string} /></span>
-                      )}
-                       {post.createdAt && typeof post.createdAt === 'object' && (
-                           <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} /></span>
-                      )}
                   </div>
                    {user ? (
-                       <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" onClick={handleFeatureNotImplemented}>
+                       <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1" onClick={handleFeatureNotImplemented}>
                           <MoreHorizontal className="w-4 h-4" />
                        </Button>
                   ) : (
                   <LoginPromptDialog>
-                       <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
+                       <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1">
                           <MoreHorizontal className="w-4 h-4" />
                        </Button>
                   </LoginPromptDialog>
@@ -174,7 +168,7 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
           </div>
       </CardHeader>
       {post.mediaURL && (
-          <CardContent className="p-0 pl-16 pr-4">
+          <CardContent className="p-0 pl-4 pr-4">
               <div className="relative rounded-lg border overflow-hidden">
               <Image
                   src={post.mediaURL}
@@ -187,8 +181,20 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
               </div>
           </CardContent>
       )}
+      <CardContent className='p-4'>
+        {post.createdAt && typeof post.createdAt !== 'object' && (
+          <span className="text-xs text-muted-foreground">
+            <FormattedDate dateString={post.createdAt as string} format="h:mm a · MMM d, yyyy" />
+          </span>
+        )}
+        {post.createdAt && typeof post.createdAt === 'object' && (
+            <span className="text-xs text-muted-foreground">
+              <FormattedDate dateString={{ toDate: () => (post.createdAt as any).toDate() }} format="h:mm a · MMM d, yyyy" />
+            </span>
+        )}
+      </CardContent>
       {post.routeStats && (
-          <CardContent className="pl-16 pr-4 pt-4">
+          <CardContent className="p-4 pt-0">
                <div className="flex items-center justify-between text-xs text-muted-foreground bg-secondary p-3 rounded-md">
                   <div className="flex items-center gap-1">
                       <MapPin className="w-4 h-4 text-primary" />
@@ -201,13 +207,19 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
               </div>
           </CardContent>
       )}
-      <CardContent className="flex flex-col items-start gap-4 p-4 pl-16">
+      <CardContent className="flex flex-col items-start gap-4 p-4 border-t">
           <div className="flex items-center justify-between w-full">
               {user ? actionButtons : guestActionButtons}
           </div>
-           {showCommentInput && (
-              <div className="w-full flex items-start gap-3">
-                  <Avatar className="w-8 h-8">
+      </CardContent>
+    </>
+  );
+
+  const commentsSection = (
+    <CardContent className="p-0">
+          {showCommentInput && (
+              <div className="p-4 border-t flex items-start gap-3">
+                  <Avatar className="w-10 h-10">
                       <AvatarImage src={user?.photoURL} />
                       <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
                   </Avatar>
@@ -234,28 +246,37 @@ export default function AdventureCard({ post, isDetailPage = false }: AdventureC
                   </div>
               </div>
           )}
-           {isDetailPage && comments.length > 0 && (
-              <div className="w-full space-y-3 pt-2">
-                  {comments.map(comment => <CommentCard key={comment.id} comment={comment} onReply={handleReply} />)}
+           {comments.length > 0 && (
+              <div className="w-full space-y-0 border-t">
+                  {comments.map((comment, index) => 
+                      <CommentCard 
+                          key={comment.id} 
+                          comment={comment} 
+                          onReply={handleReply} 
+                          isLast={index === comments.length - 1}
+                      />
+                  )}
               </div>
           )}
-          {isDetailPage && isLoadingComments && (
-               <div className="w-full flex justify-center py-2">
+          {isLoadingComments && (
+               <div className="w-full flex justify-center py-4 border-t">
                   <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                </div>
           )}
-      </CardContent>
-    </>
-  )
+    </CardContent>
+  );
 
   return (
-    <div className="border-b">
+    <div className={cn(!isDetailPage && 'border-b')}>
         <Card className="rounded-none shadow-none border-0">
           {isDetailPage ? (
-            cardContent
+            <>
+              {postContent}
+              {commentsSection}
+            </>
           ) : (
             <Link href={`/social/${post.id}`} className="block">
-              {cardContent}
+              {postContent}
             </Link>
           )}
         </Card>
