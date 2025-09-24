@@ -10,22 +10,16 @@ export default function FriendsPage() {
 
     return (
         <div className="space-y-8">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold">Friends</h1>
-                    <p className="text-muted-foreground">
-                        Connect with other riders.
-                    </p>
-                </div>
-                <Button>
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Find Friends
-                </Button>
-            </div>
             <Card>
-                <CardHeader>
-                    <CardTitle>Your Friends</CardTitle>
-                    <CardDescription>You are connected with {friendList.length} riders.</CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle>Your Friends</CardTitle>
+                        <CardDescription>You are connected with {friendList.length} riders.</CardDescription>
+                    </div>
+                    <Button>
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Find Friends
+                    </Button>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {friendList.map(friend => {
