@@ -57,24 +57,57 @@ export async function toggleLike(postId: string, userId: string, isLiked: boolea
     }
 }
 
-export async function addComment(postId: string, author: User, text: string) {
+export async function toggleCommentLike(commentId: string, userId: string, isLiked: boolean) {
+    if (!db) throw new Error("Firestore not initialized");
+    const commentRef = doc(db, "comments", commentId);
+
+    try {
+        if (isLiked) {
+            await updateDoc(commentRef, {
+                likes: arrayRemove(userId),
+                likeCount: increment(-1),
+            });
+            return { success: true, message: "Comment unliked" };
+        } else {
+            await updateDoc(commentRef, {
+                likes: arrayUnion(userId),
+                likeCount: increment(1),
+            });
+            return { success: true, message: "Comment liked" };
+        }
+    } catch (error) {
+        console.error("Error toggling comment like:", error);
+        return { success: false, message: "Failed to update comment like status." };
+    }
+}
+
+
+export async function addComment(postId: string, author: User, text: string, replyingTo?: string) {
     if (!db) throw new Error("Firestore not initialized");
     
     const postRef = doc(db, "adventurePosts", postId);
     const commentsColRef = collection(db, "comments");
 
+    const newComment: any = {
+        postId: postId,
+        author: {
+            uid: author.uid,
+            name: author.name,
+            username: author.username,
+            photoURL: author.photoURL,
+        },
+        text: text,
+        createdAt: serverTimestamp(),
+        likeCount: 0,
+        likes: [],
+    };
+
+    if (replyingTo) {
+        newComment.replyingTo = replyingTo;
+    }
+
     try {
-        await addDoc(commentsColRef, {
-            postId: postId,
-            author: {
-                uid: author.uid,
-                name: author.name,
-                username: author.username,
-                photoURL: author.photoURL,
-            },
-            text: text,
-            createdAt: serverTimestamp(),
-        });
+        await addDoc(commentsColRef, newComment);
 
         await updateDoc(postRef, {
             commentCount: increment(1),

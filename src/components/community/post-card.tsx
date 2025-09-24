@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { AdventurePost, User, Comment } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -32,8 +32,10 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
   const [isCommenting, setIsCommenting] = useState(false);
   const [showCommentInput, setShowCommentInput] = useState(isDetailPage);
   const [commentText, setCommentText] = useState('');
+  const [replyingTo, setReplyingTo] = useState<User | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [isLoadingComments, setIsLoadingComments] = useState(false);
+  const commentInputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!post.id) return;
@@ -41,7 +43,6 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
     const q = query(collection(db, "comments"), where("postId", "==", post.id));
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const fetchedComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Comment));
-        // Sort comments by createdAt timestamp on the client side
         fetchedComments.sort((a, b) => {
             const dateA = a.createdAt ? (a.createdAt as any).toDate() : new Date(0);
             const dateB = b.createdAt ? (b.createdAt as any).toDate() : new Date(0);
@@ -74,8 +75,9 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
       if (!user || !commentText) return;
       setIsCommenting(true);
       try {
-          await addComment(post.id, user, commentText);
+          await addComment(post.id, user, commentText, replyingTo?.username);
           setCommentText('');
+          setReplyingTo(null);
           if (!isDetailPage) {
             setShowCommentInput(false);
           }
@@ -85,6 +87,15 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
       } finally {
           setIsCommenting(false);
       }
+  };
+  
+  const handleReply = (commentAuthor: User) => {
+    setReplyingTo(commentAuthor);
+    if (commentAuthor.username) {
+        setCommentText(`@${commentAuthor.username} `);
+    }
+    setShowCommentInput(true);
+    commentInputRef.current?.focus();
   };
   
   const handleFeatureNotImplemented = () => {
@@ -169,8 +180,14 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
                         <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="flex-grow space-y-2">
+                        {replyingTo && (
+                          <p className="text-xs text-muted-foreground">
+                              Replying to <span className="text-primary">@{replyingTo.username}</span>
+                          </p>
+                        )}
                         <Textarea 
-                            placeholder="Write a comment..." 
+                            ref={commentInputRef}
+                            placeholder="Post your reply" 
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             rows={1}
@@ -179,7 +196,7 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
                         <div className="flex justify-end">
                             <Button size="sm" onClick={handleCommentSubmit} disabled={isCommenting || !commentText}>
                                 {isCommenting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-                                Post
+                                Reply
                             </Button>
                         </div>
                     </div>
@@ -187,7 +204,7 @@ export default function PostCard({ post, isDetailPage = false }: PostCardProps) 
             )}
              {comments.length > 0 && (
                 <div className="w-full space-y-3 pt-2">
-                    {comments.map(comment => <CommentCard key={comment.id} comment={comment} />)}
+                    {comments.map(comment => <CommentCard key={comment.id} comment={comment} onReply={handleReply} />)}
                 </div>
             )}
             {isLoadingComments && (

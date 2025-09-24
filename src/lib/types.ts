@@ -15,7 +15,7 @@ export type User = {
 };
 
 export type Vehicle = {
-  id: string;
+  id:string;
   ownerId: string;
   name: string;
   type: 'motorcycle' | 'car';
@@ -107,6 +107,9 @@ export type Comment = {
     };
     text: string;
     createdAt: Timestamp | FieldValue;
+    likeCount?: number;
+    likes?: string[];
+    replyingTo?: string; // The username of the user being replied to
 }
 
 export type AdventurePost = {
