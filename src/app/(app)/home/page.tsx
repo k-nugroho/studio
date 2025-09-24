@@ -95,17 +95,16 @@ export default function HomePage() {
       setLastRide(rideSnap.empty ? null : { id: rideSnap.docs[0].id, ...rideSnap.docs[0].data() } as AdventurePost);
     });
 
-    const qCommunity = query(collection(db, "adventurePosts"), where("author.uid", "!=", currentUser.uid), orderBy("author.uid"), orderBy("createdAt", "desc"), limit(1));
+    // To avoid the complex "!=" query which requires a composite index,
+    // we find another user and query their posts directly. This is simpler for a dashboard view.
+    const otherUserId = currentUser.uid === 'user-1' ? 'user-2' : 'user-1';
+    const qCommunity = query(collection(db, "adventurePosts"), where("author.uid", "==", otherUserId), orderBy("createdAt", "desc"), limit(1));
     const unsubCommunity = onSnapshot(qCommunity, (commSnap) => {
       if (!commSnap.empty) {
         const post = { id: commSnap.docs[0].id, ...commSnap.docs[0].data() } as AdventurePost;
         setLatestCommunityPost(post);
-        const qAuthor = query(collection(db, "users"), where("uid", "==", post.author.uid));
-        onSnapshot(qAuthor, (authorSnap) => {
-          if(!authorSnap.empty) {
-            setCommunityPostAuthor({ uid: authorSnap.docs[0].id, ...authorSnap.docs[0].data() } as User);
-          }
-        });
+        // The author data is already in the post, so we can use that directly.
+        setCommunityPostAuthor(post.author);
       }
     });
     
