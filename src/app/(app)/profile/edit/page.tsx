@@ -49,6 +49,7 @@ export default function EditProfilePage() {
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
 
@@ -116,7 +117,7 @@ export default function EditProfilePage() {
         return;
     }
     
-    setIsUploading(true);
+    setIsSaving(true);
     try {
         const userDocRef = doc(db, 'users', user.uid);
         await updateDoc(userDocRef, {
@@ -152,7 +153,7 @@ export default function EditProfilePage() {
             description: "Could not save your profile. Please check permissions and try again.",
         });
     } finally {
-        setIsUploading(false);
+        setIsSaving(false);
     }
   }
   
@@ -255,8 +256,8 @@ export default function EditProfilePage() {
 
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit" disabled={isUploading}>
-                            {isUploading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                        <Button type="submit" disabled={isSaving}>
+                            {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Save Changes
                         </Button>
                     </div>
