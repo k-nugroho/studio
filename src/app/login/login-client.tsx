@@ -41,9 +41,8 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
           title: "Login Successful",
           description: `Welcome back, ${userToLogin.name}!`,
         });
-        router.push("/home");
         // We do a hard refresh to ensure all data listeners are reset correctly.
-        router.refresh();
+        window.location.href = "/home";
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
@@ -74,22 +73,30 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
     setIsLoggingIn(true);
     setError(null);
 
-    const firstUser = mockUsers[0];
-    if (!firstUser) {
-        setError("No mock users found to create.");
-        setIsLoggingIn(false);
-        return;
-    }
-
     try {
-        // 1. Seed the entire database, assigning ownership to the first user
-        await seedAllData(firstUser);
+        // 1. Seed just the users first.
+        await seedAllData(true); // Pass true to only seed users
         
-        // 2. Log in as that first user
-        await handleLogin(firstUser);
+        // 2. Log in as the first user. This will set the auth context.
+        const firstUser = mockUsers[0];
+        if (!firstUser) {
+            throw new Error("No mock users available to log in.");
+        }
+        await setUser(firstUser); // This logs the user in
+        
+        // 3. Now that the user is logged in, seed the rest of the data.
+        await seedAllData(false); // Pass false to seed everything else
 
-    } catch (err) {
-        setError("Failed to create users and seed data. Please check console for details.");
+        toast({
+            title: "Database Seeded!",
+            description: "Mock data created. Welcome!",
+        });
+        
+        // 4. Redirect to home page with a full page reload
+        window.location.href = "/home";
+
+    } catch (err: any) {
+        setError(err.message || "Failed to create users and seed data.");
         console.error("Error creating mock users and seeding data:", err);
         setIsLoggingIn(false);
     }
@@ -114,7 +121,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                     {error && (
                         <Alert variant="destructive">
                             <AlertCircle className="h-4 w-4" />
-                            <AlertTitle>Login Failed</AlertTitle>
+                            <AlertTitle>Action Failed</AlertTitle>
                             <AlertDescription>{error}</AlertDescription>
                         </Alert>
                     )}
@@ -140,7 +147,7 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                         </>
                     ) : (
                         <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                            <p>No users found in the database. Click the button below to create all mock data and log in.</p>
+                            <p>No users found in the database. Click the button below to create mock data and log in.</p>
                              <Button type="button" className="w-full" onClick={handleCreateAndLogin} disabled={isLoggingIn}>
                                 {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                                 Create Mock Data & Login

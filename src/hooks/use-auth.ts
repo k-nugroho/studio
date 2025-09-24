@@ -4,12 +4,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { User, Vehicle, Maintenance, Customization, Todo, SavedRoute, Workshop, AdventurePost, FavoriteSpot } from '@/lib/types';
 import { db } from '@/lib/firebase';
-import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch, query, where } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, getDocs, collection, writeBatch, query, where, getDoc } from 'firebase/firestore';
 import { users as mockUsers, vehicles as mockVehicles, maintenanceItems as mockMaintenance, customizations as mockCustomizations, todos as mockTodos, savedRoutes as mockSavedRoutes, workshops as mockWorkshops, adventurePosts as mockAdventurePosts, favoriteSpots as mockFavoriteSpots } from '@/lib/data';
 
 // Firestore cannot store 'undefined'. This function recursively removes any fields with 'undefined' as their value.
-const removeUndefined = (obj: any) => {
-    if (typeof obj !== 'object' || obj === null) {
+const removeUndefined = (obj: any): any => {
+    if (obj === null || typeof obj !== 'object') {
         return obj;
     }
 
@@ -43,9 +43,14 @@ async function seedCollection(batch: any, collectionName: string, data: any[], o
         const docRef = doc(db, collectionName, docId);
         
         let itemData = { ...item };
-        if (ownerId && item.ownerId) { // Assign to the logged-in user if applicable
+        // Assign to the logged-in user if the collection is user-specific
+        if (ownerId && 'ownerId' in item) { 
             itemData.ownerId = ownerId;
         }
+        if (ownerId && collectionName === 'adventurePosts') {
+             itemData.author.uid = ownerId;
+        }
+
 
         // Clean the data before setting it in the batch
         const cleanedData = removeUndefined(itemData);
@@ -58,49 +63,60 @@ export function useAuth() {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const seedAllData = useCallback(async (userToSeedFor: User) => {
+  const seedAllData = useCallback(async (seedUsersOnly: boolean = false) => {
     if (!db) {
         console.error("Firestore not available. Cannot seed data.");
-        return;
+        throw new Error("Firestore not available.");
     }
-    console.log("Starting database seeding process for user:", userToSeedFor.uid);
+
+    const firstUser = mockUsers[0];
+     if (!firstUser) {
+        throw new Error("No mock user found to act as owner.");
+    }
+    
+    console.log("Starting database seeding process...");
     const batch = writeBatch(db);
 
-    // Seed all users
-    await seedCollection(batch, 'users', mockUsers);
+    if (seedUsersOnly) {
+        console.log("Seeding users collection only...");
+        await seedCollection(batch, 'users', mockUsers);
+    } else {
+        console.log("Seeding all other collections...");
+        const userVehicles = mockVehicles.filter(v => v.ownerId === 'user-1');
+        const userVehicleIds = userVehicles.map(v => v.id);
 
-    // Seed data, ensuring ownership is correctly assigned to the first user.
-    const userVehicles = mockVehicles.filter(v => v.ownerId === userToSeedFor.uid);
-    const userVehicleIds = userVehicles.map(v => v.id);
+        await seedCollection(batch, 'vehicles', userVehicles, firstUser.uid);
 
-    await seedCollection(batch, 'vehicles', userVehicles, userToSeedFor.uid);
+        const userMaintenance = mockMaintenance.filter(m => userVehicleIds.includes(m.vehicleId));
+        await seedCollection(batch, 'maintenanceItems', userMaintenance);
 
-    const userMaintenance = mockMaintenance.filter(m => userVehicleIds.includes(m.vehicleId));
-    await seedCollection(batch, 'maintenanceItems', userMaintenance);
+        const userTodos = mockTodos.filter(t => userVehicleIds.includes(t.vehicleId));
+        await seedCollection(batch, 'todos', userTodos);
+        
+        const userCustomizations = mockCustomizations.map(c => ({...c, ownerId: firstUser.uid }));
+        await seedCollection(batch, 'customizations', userCustomizations);
+        
+        const userFavoriteSpots = mockFavoriteSpots.filter(s => s.ownerId === 'user-1');
+        await seedCollection(batch, 'favoriteSpots', userFavoriteSpots, firstUser.uid);
 
-    const userTodos = mockTodos.filter(t => userVehicleIds.includes(t.vehicleId));
-    await seedCollection(batch, 'todos', userTodos);
-    
-    // Assign all customizations to the current user for demo purposes
-    const userCustomizations = mockCustomizations.map(c => ({...c, ownerId: userToSeedFor.uid }));
-    await seedCollection(batch, 'customizations', userCustomizations);
-    
-    const userFavoriteSpots = mockFavoriteSpots.filter(s => s.ownerId === userToSeedFor.uid);
-    await seedCollection(batch, 'favoriteSpots', userFavoriteSpots, userToSeedFor.uid);
+        const userSavedRoutes = mockSavedRoutes.map(r => {
+            return {...r, ownerId: firstUser.uid, vehicleId: userVehicles[0]?.id || undefined };
+        });
+        await seedCollection(batch, 'savedRoutes', userSavedRoutes);
 
-    const userSavedRoutes = mockSavedRoutes.map(r => {
-        return {...r, ownerId: userToSeedFor.uid, vehicleId: userVehicles[0]?.id || undefined };
-    });
-    await seedCollection(batch, 'savedRoutes', userSavedRoutes);
+        const userAdventurePosts = mockAdventurePosts.map(p => ({
+            ...p,
+            author: p.author.uid === 'user-1' ? firstUser : p.author,
+        }));
+        await seedCollection(batch, 'adventurePosts', userAdventurePosts);
 
-    const userAdventurePosts = mockAdventurePosts.filter(p => p.author.uid === userToSeedFor.uid);
-    await seedCollection(batch, 'adventurePosts', userAdventurePosts);
+        // Workshops are not user-specific in this context
+        await seedCollection(batch, 'workshops', mockWorkshops);
+    }
 
-    // Workshops are not user-specific in this context
-    await seedCollection(batch, 'workshops', mockWorkshops);
 
     await batch.commit();
-    console.log("Database seeding process complete.");
+    console.log("Database seeding batch committed successfully.");
   }, []);
 
   useEffect(() => {
@@ -153,7 +169,8 @@ export function useAuth() {
         return;
     }
     try {
-        await setDoc(doc(db, "users", newUser.uid), newUser, { merge: true });
+        const cleanedUser = removeUndefined(newUser);
+        await setDoc(doc(db, "users", newUser.uid), cleanedUser, { merge: true });
         setUserState(newUser);
          if (typeof window !== 'undefined') {
             // Keep UID in a separate item for easier access on app startup
