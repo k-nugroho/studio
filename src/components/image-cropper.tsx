@@ -1,14 +1,17 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Progress } from './ui/progress';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { AlertCircle } from 'lucide-react';
+import ReactCrop, {
+  centerCrop,
+  makeAspectCrop,
+  type Crop,
+  type PixelCrop,
+} from 'react-image-crop';
 
 interface ImageUploaderProps {
   onCrop: (imageDataUrl: string) => Promise<void>;
@@ -17,12 +20,54 @@ interface ImageUploaderProps {
   isUploading: boolean;
 }
 
+function getCroppedImg(
+  image: HTMLImageElement,
+  crop: PixelCrop,
+): Promise<string> {
+    const canvas = document.createElement('canvas');
+    const scaleX = image.naturalWidth / image.width;
+    const scaleY = image.naturalHeight / image.height;
+    canvas.width = crop.width;
+    canvas.height = crop.height;
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+        return Promise.reject(new Error('Canvas context not available'));
+    }
+
+    ctx.drawImage(
+        image,
+        crop.x * scaleX,
+        crop.y * scaleY,
+        crop.width * scaleX,
+        crop.height * scaleY,
+        0,
+        0,
+        crop.width,
+        crop.height
+    );
+
+    return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                return;
+            }
+            resolve(URL.createObjectURL(blob));
+        }, 'image/jpeg');
+    });
+}
+
+
 export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, isUploading }: ImageUploaderProps) {
   const [imgSrc, setImgSrc] = useState('');
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [crop, setCrop] = useState<Crop>();
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
   const { toast } = useToast();
 
   const onSelectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
+      setCrop(undefined) // Makes crop preview update between images.
       const reader = new FileReader();
       reader.addEventListener('load', () => {
         setImgSrc(reader.result?.toString() || '');
@@ -32,44 +77,97 @@ export default function ImageCropper({ onCrop, onUploadStart, onUploadComplete, 
   };
 
   const handleUpload = async () => {
-    if (!imgSrc) {
-      toast({
-        variant: "destructive",
-        title: "No file selected",
-        description: "Please select an image file to upload.",
-      });
-      return;
+    if (!imgRef.current || !completedCrop) {
+        toast({
+            variant: "destructive",
+            title: "Crop not completed",
+            description: "Please select and crop an image before uploading.",
+        });
+        return;
     }
+
+    const canvas = document.createElement("canvas");
+    const image = imgRef.current;
+    const scaleX = image.naturalWidth / image.width;
+    const scaleY = image.naturalHeight / image.height;
+    canvas.width = completedCrop.width;
+    canvas.height = completedCrop.height;
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) {
+        toast({ variant: "destructive", title: "Error", description: "Failed to process image." });
+        return;
+    }
+
+    ctx.drawImage(
+        image,
+        completedCrop.x * scaleX,
+        completedCrop.y * scaleY,
+        completedCrop.width * scaleX,
+        completedCrop.height * scaleY,
+        0,
+        0,
+        completedCrop.width,
+        completedCrop.height
+    );
+    
+    const base64Image = canvas.toDataURL("image/jpeg");
 
     onUploadStart();
     try {
-      // The onCrop function now contains the full upload logic including progress.
-      await onCrop(imgSrc);
+      await onCrop(base64Image);
     } catch (error) {
-      // Error is now handled inside parent component's onCrop implementation
+       // Parent handles toast
     } finally {
-      // onUploadComplete is called from within the onCrop implementation now
+       onUploadComplete();
     }
   };
   
+  function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+    const { width, height } = e.currentTarget;
+    const newCrop = centerCrop(
+      makeAspectCrop(
+        {
+          unit: '%',
+          width: 90,
+        },
+        16 / 9,
+        width,
+        height,
+      ),
+      width,
+      height,
+    )
+    setCrop(newCrop)
+  }
+
   return (
     <div className="space-y-4">
       <Input type="file" accept="image/*" onChange={onSelectFile} />
       
       {imgSrc && (
-        <div className="flex justify-center border p-2 rounded-md">
-            <img
-                alt="Preview"
+        <div className="flex justify-center p-2 rounded-md">
+            <ReactCrop
+              crop={crop}
+              onChange={c => setCrop(c)}
+              onComplete={(c) => setCompletedCrop(c)}
+              aspect={16 / 9}
+            >
+              <img
+                ref={imgRef}
+                alt="Crop me"
                 src={imgSrc}
-                className="max-h-[50vh] max-w-full"
-            />
+                onLoad={onImageLoad}
+                className="max-h-[50vh]"
+              />
+            </ReactCrop>
         </div>
       )}
 
       {imgSrc && (
-        <Button onClick={handleUpload} disabled={isUploading} className="w-full">
+        <Button onClick={handleUpload} disabled={isUploading || !completedCrop} className="w-full">
             {isUploading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Upload Image
+            Upload Cropped Image
         </Button>
       )}
     </div>
