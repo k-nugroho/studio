@@ -9,7 +9,7 @@ import { collection, query, where, onSnapshot, orderBy, limit } from "firebase/f
 import { db } from "@/lib/firebase"
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { useState, useEffect } from "react";
-import type { Vehicle, Maintenance, Todo, Customization } from "@/lib/types";
+import type { Vehicle, Maintenance, Todo, Customization, Workshop } from "@/lib/types";
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import FormattedDate from "@/components/FormattedDate"
@@ -287,6 +287,8 @@ export default function GarageDashboardClient() {
     </div>
   )
 }
+
+    
 
     
 
