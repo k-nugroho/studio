@@ -35,7 +35,6 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import type { Vehicle } from '@/lib/types';
 
 
 const formSchema = z.object({

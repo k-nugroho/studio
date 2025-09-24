@@ -80,9 +80,6 @@ export default function EditProfileClient() {
     
     setIsSaving(true);
     
-    // Simulate a network delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
     try {
       const updatedUser = { 
         ...user, 
@@ -92,7 +89,7 @@ export default function EditProfileClient() {
       };
 
       // This now updates the mock DB in data.ts as well
-      setUser(updatedUser);
+      await setUser(updatedUser);
 
       toast({ title: "Profile Updated", description: "Your profile details have been saved." });
       router.push(`/profile`);
