@@ -1,7 +1,6 @@
 
-import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop } from './types';
+import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop, Comment } from './types';
 import { placeholderImages } from './placeholder-images';
-import { serverTimestamp } from 'firebase/firestore';
 
 const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.imageUrl || '';
 
@@ -15,7 +14,7 @@ export const users: User[] = [
     ridingStyle: 'Touring',
     followers: ['user-2', 'user-3'],
     following: ['user-2', 'user-3'],
-    createdAt: new Date().toISOString(),
+    createdAt: '2024-07-26T10:00:00Z',
   },
   {
     uid: 'user-2',
@@ -26,7 +25,7 @@ export const users: User[] = [
     ridingStyle: 'Commuter',
     followers: ['user-1'],
     following: ['user-1'],
-    createdAt: new Date().toISOString(),
+    createdAt: '2024-07-26T10:00:00Z',
   },
   {
     uid: 'user-3',
@@ -37,33 +36,35 @@ export const users: User[] = [
     ridingStyle: 'Off-road',
     followers: ['user-1'],
     following: ['user-1'],
-    createdAt: new Date().toISOString(),
+    createdAt: '2024-07-26T10:00:00Z',
   },
 ];
 
 export const adventurePosts: AdventurePost[] = [
    {
     id: 'post-4',
-    author: users[0], // Weekend Rider
+    author: users[0],
     type: 'text',
     caption: 'Thinking about upgrading my exhaust system. Any recommendations for a Yamaha NMAX? Looking for something with a nice deep tone, but not too loud.',
     createdAt: '2024-07-21T09:00:00Z',
+    lastActivityAt: '2024-07-21T10:30:00Z',
     likeCount: 25,
     likes: ['user-2', 'user-3'],
-    commentCount: 18,
+    commentCount: 2,
   },
   {
     id: 'post-1',
     adventureLogId: 'adv-1',
-    author: users[0], // Weekend Rider
+    author: users[0],
     vehicleId: 'vehicle-1',
     mediaURL: getImage('adventure-post-4-media'),
     type: 'photo',
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
     createdAt: '2024-07-20T08:00:00Z',
+    lastActivityAt: '2024-07-20T09:00:00Z',
     likeCount: 152,
     likes: ['user-2', 'user-3'],
-    commentCount: 12,
+    commentCount: 1,
     routeStats: {
       distanceKm: 120,
       durationMin: 180,
@@ -73,15 +74,16 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-2',
     adventureLogId: 'adv-2',
-    author: users[1], // Citra Lestari
+    author: users[1],
     vehicleId: 'vehicle-2',
     mediaURL: getImage('adventure-post-2-media'),
     type: 'photo',
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
     createdAt: '2024-07-19T18:30:00Z',
+    lastActivityAt: '2024-07-19T19:30:00Z',
     likeCount: 230,
     likes: ['user-1', 'user-3'],
-    commentCount: 25,
+    commentCount: 0,
     routeStats: {
       distanceKm: 85,
       durationMin: 150,
@@ -91,15 +93,16 @@ export const adventurePosts: AdventurePost[] = [
   {
     id: 'post-3',
     adventureLogId: 'adv-3',
-    author: users[2], // Agus Wijaya
+    author: users[2],
     vehicleId: 'vehicle-3',
     mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',
     caption: 'Main lumpur di trek Hambalang. Seru abis! 🤘 #Offroad #Hambalang',
     createdAt: '2024-07-18T22:15:00Z',
+    lastActivityAt: '2024-07-18T23:00:00Z',
     likeCount: 98,
     likes: ['user-1'],
-    commentCount: 8,
+    commentCount: 0,
     routeStats: {
       distanceKm: 45,
       durationMin: 90,
@@ -108,16 +111,41 @@ export const adventurePosts: AdventurePost[] = [
   },
 ];
 
+export const comments: Comment[] = [
+    {
+        id: 'comment-1',
+        postId: 'post-1',
+        author: users[1],
+        text: 'Wah, keren banget pemandangannya!',
+        createdAt: '2024-07-20T08:30:00Z',
+    },
+    {
+        id: 'comment-2',
+        postId: 'post-4',
+        author: users[2],
+        text: 'Coba cek brand X, bro. Suaranya adem tapi tetep ngebass.',
+        createdAt: '2024-07-21T09:15:00Z',
+    },
+    {
+        id: 'comment-3',
+        postId: 'post-4',
+        author: users[1],
+        text: '@agus_wijaya Boleh juga tuh, nanti aku cek. Thanks infonya!',
+        replyingTo: 'agus_wijaya',
+        createdAt: '2024-07-21T10:30:00Z',
+    },
+];
 
 export const vehicles: Vehicle[] = [
     {
         id: 'vehicle-1',
         ownerId: 'user-1',
-        name: 'Yamaha NMAX',
+        name: 'Si Putih',
         type: 'motorcycle',
         brand: 'Yamaha',
         model: 'NMAX',
         year: 2022,
+        color: 'White',
         plate: 'B 1234 XYZ',
         vin: 'MH3SG3110KJ123456',
         engineNumber: 'E3R1E-123456',
@@ -137,16 +165,17 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2022-01-15',
         purchasedDate: '2022-03-20',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'vehicle-2',
         ownerId: 'user-2',
-        name: 'Honda Vario 150',
+        name: 'Vario Kesayangan',
         type: 'motorcycle',
         brand: 'Honda',
         model: 'Vario 150',
         year: 2021,
+        color: 'Red',
         plate: 'D 5678 ABC',
         vin: 'MH1KF111XKJ987654',
         engineNumber: 'KF11E-987654',
@@ -160,16 +189,17 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2021-05-10',
         purchasedDate: '2021-06-15',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'vehicle-3',
         ownerId: 'user-3',
-        name: 'Kawasaki KLX 150',
+        name: 'Trail Blazer',
         type: 'motorcycle',
         brand: 'Kawasaki',
         model: 'KLX 150',
         year: 2023,
+        color: 'Green',
         plate: 'F 9876 KLM',
         vin: 'MH4LX150KKJ555555',
         engineNumber: 'LX150E-555555',
@@ -183,7 +213,7 @@ export const vehicles: Vehicle[] = [
         },
         manufacturedDate: '2023-02-01',
         purchasedDate: '2023-03-01',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     }
 ];
 
@@ -191,6 +221,7 @@ export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-1',
         vehicleId: 'vehicle-1',
+        ownerId: 'user-1',
         type: 'Regular Oil changes',
         status: 'Done',
         plannedDate: '2024-07-15T00:00:00.000Z',
@@ -202,6 +233,7 @@ export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-2',
         vehicleId: 'vehicle-1',
+        ownerId: 'user-1',
         type: 'Checking',
         status: 'Not Yet',
         plannedDate: '2025-09-22T00:00:00.000Z',
@@ -210,6 +242,7 @@ export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-3',
         vehicleId: 'vehicle-1',
+        ownerId: 'user-1',
         type: 'Fixing',
         status: 'Ongoing',
         plannedDate: '2025-08-10T00:00:00.000Z',
@@ -219,6 +252,7 @@ export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-4',
         vehicleId: 'vehicle-2',
+        ownerId: 'user-2',
         type: 'Regular Oil changes',
         status: 'Done',
         plannedDate: '2024-06-20T00:00:00.000Z',
@@ -229,6 +263,7 @@ export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-5',
         vehicleId: 'vehicle-3',
+        ownerId: 'user-3',
         type: 'Fixing',
         status: 'Done',
         plannedDate: '2024-05-10T00:00:00.000Z',
@@ -239,6 +274,7 @@ export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-6',
         vehicleId: 'vehicle-3',
+        ownerId: 'user-3',
         type: 'Customization',
         status: 'Ongoing',
         plannedDate: '2024-08-15T00:00:00.000Z',
@@ -251,7 +287,7 @@ export let todos: Todo[] = [
         id: 'todo-1',
         ownerId: 'user-1',
         vehicleId: 'vehicle-1',
-        title: 'Brake pads squeaking',
+        title: 'Check brake pads squeaking',
         isUrgent: true,
         isDone: false,
         notes: 'Happens on hard braking, check front pads.'
@@ -260,10 +296,17 @@ export let todos: Todo[] = [
         id: 'todo-2',
         ownerId: 'user-1',
         vehicleId: 'vehicle-1',
-        title: 'Left mirror loose',
+        title: 'Tighten left mirror',
         isUrgent: false,
         isDone: true,
         notes: 'Tighten the nut at the base.'
+    },
+    {
+        id: 'todo-3',
+        ownerId: 'user-1',
+        title: 'Buy new riding gloves',
+        isUrgent: false,
+        isDone: false,
     },
     {
         id: 'todo-4',
@@ -278,9 +321,35 @@ export let todos: Todo[] = [
 
 export let customizations: Customization[] = [
     {
+        id: 'cust-1',
+        ownerId: 'user-1',
+        vehicleId: 'vehicle-1',
+        name: 'Akrapovič Exhaust',
+        type: 'performance',
+        status: 'Installed',
+        purchasedAt: '2023-01-15',
+        photoURL: getImage('customization-1-photo'),
+        price: 7500000,
+        storeName: 'Toko Racing Cemerlang',
+        notes: 'Suara gahar, tarikan lebih enteng.',
+        createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
+        id: 'cust-2',
+        ownerId: 'user-1',
+        vehicleId: 'vehicle-1',
+        name: 'Custom Windshield',
+        type: 'cosmetic',
+        status: 'Installed',
+        purchasedAt: '2022-11-20',
+        photoURL: getImage('customization-2-photo'),
+        price: 800000,
+        storeName: 'Variasi Motor Jaya',
+        createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
         id: 'cust-3',
         ownerId: 'user-1',
-        vehicleId: undefined, // Available for any user
         name: 'Quad Lock Phone Mount',
         type: 'accessory',
         status: 'Available',
@@ -289,12 +358,38 @@ export let customizations: Customization[] = [
         price: 1200000,
         storeName: 'Official Quad Lock Store',
         buyURL: 'https://www.quadlockcase.asia/',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
+        id: 'cust-4',
+        ownerId: 'user-2',
+        vehicleId: 'vehicle-2',
+        name: 'Box Givi',
+        type: 'accessory',
+        status: 'Installed',
+        purchasedAt: '2022-08-10',
+        photoURL: 'https://picsum.photos/seed/box/400/300',
+        price: 1500000,
+        storeName: 'Givi Center Jakarta',
+        notes: 'Untuk bawa barang-barang.',
+        createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
+        id: 'cust-5',
+        ownerId: 'user-3',
+        vehicleId: 'vehicle-3',
+        name: 'Handguard',
+        type: 'performance',
+        status: 'Installed',
+        purchasedAt: '2023-04-01',
+        photoURL: 'https://picsum.photos/seed/handguard/400/300',
+        price: 600000,
+        notes: 'Melindungi tangan saat trabas.',
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'cust-6',
         ownerId: 'user-1',
-        vehicleId: undefined, // Available for any user
         name: 'Sarung Tangan Kulit',
         type: 'gear',
         status: 'Available',
@@ -302,7 +397,7 @@ export let customizations: Customization[] = [
         notes: 'Sarung tangan touring.',
         photoURL: 'https://picsum.photos/seed/gloves/400/300',
         price: 450000,
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     }
 ];
 
@@ -317,7 +412,7 @@ export const favoriteSpots: FavoriteSpot[] = [
             photoURL: getImage('spot-1-photo'),
             notes: 'Great view and traditional coffee.'
         },
-        createdAt: new Date().toISOString()
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'spot-2',
@@ -329,7 +424,7 @@ export const favoriteSpots: FavoriteSpot[] = [
             photoURL: getImage('spot-2-photo'),
             notes: 'Historic site, good for photos.'
         },
-        createdAt: new Date().toISOString()
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'spot-3',
@@ -340,13 +435,14 @@ export const favoriteSpots: FavoriteSpot[] = [
             geo: { lat: -6.125, lng: 106.786 },
             photoURL: getImage('spot-3-photo'),
         },
-        createdAt: new Date().toISOString()
+        createdAt: '2024-07-26T10:00:00Z',
     }
 ];
 
 export const savedRoutes: SavedRoute[] = [
     {
         id: 'route-1',
+        ownerId: 'user-1',
         vehicleId: 'vehicle-1',
         name: 'Puncak Weekend Loop',
         description: 'A classic scenic ride to Puncak Pass, great for a weekend morning.',
@@ -354,10 +450,12 @@ export const savedRoutes: SavedRoute[] = [
         estimatedTimeMin: 180,
         mapPoints: 'Bogor, Cisarua, Puncak Pass, Cianjur, Bogor',
         createdBy: 'user',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
+        plannedDate: '2025-08-17T00:00:00.000Z',
     },
     {
         id: 'route-2',
+        ownerId: 'user-2',
         vehicleId: 'vehicle-2',
         name: 'Coastal Cruise to Anyer',
         description: 'A relaxing ride along the coast to Anyer beach.',
@@ -365,10 +463,11 @@ export const savedRoutes: SavedRoute[] = [
         estimatedTimeMin: 150,
         mapPoints: 'Jakarta, Serang, Anyer',
         createdBy: 'ai',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'route-3',
+        ownerId: 'user-3',
         vehicleId: 'vehicle-3',
         name: 'Hambalang Off-road Challenge',
         description: 'A challenging off-road track near Sentul.',
@@ -376,13 +475,14 @@ export const savedRoutes: SavedRoute[] = [
         estimatedTimeMin: 90,
         mapPoints: 'Sentul, Hambalang, Citeureup',
         createdBy: 'user',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     }
 ];
 
 export let workshops: Workshop[] = [
     {
         id: 'ws-1',
+        ownerId: 'user-1',
         name: 'Bengkel Maju Jaya',
         category: 'general',
         address: 'Jl. Raya Bogor No. 123, Jakarta Timur',
@@ -394,10 +494,11 @@ export let workshops: Workshop[] = [
             { id: 'mech-1', name: 'Budi', rating: 'good', whatsapp: '6281200000001' },
             { id: 'mech-2', name: 'Joko', rating: 'bad', whatsapp: '6281200000002' },
         ],
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'ws-2',
+        ownerId: 'user-3',
         name: 'Cat Custom Paint',
         category: 'paint',
         address: 'Jl. Panjang Arteri, Jakarta Barat',
@@ -408,16 +509,17 @@ export let workshops: Workshop[] = [
          mechanics: [
             { id: 'mech-3', name: 'Asep', rating: 'good', whatsapp: '6281200000003' },
         ],
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'ws-3',
+        ownerId: 'user-2',
         name: 'Dealer Resmi Honda',
         category: 'official_dealer',
         address: 'Jl. Dewi Sartika No. 255, Cawang',
         geo: { lat: -6.24, lng: 106.86 },
         photoURL: getImage('workshop-3-photo'),
         notes: 'Official Honda dealer and service center.',
-        createdAt: serverTimestamp(),
+        createdAt: '2024-07-26T10:00:00Z',
     },
 ];

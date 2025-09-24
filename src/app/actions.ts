@@ -16,7 +16,8 @@ import {
     savedRoutes as mockSavedRoutes, 
     workshops as mockWorkshops, 
     adventurePosts as mockAdventurePosts, 
-    favoriteSpots as mockFavoriteSpots 
+    favoriteSpots as mockFavoriteSpots,
+    comments as mockComments
 } from '@/lib/data';
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import type { User } from '@/lib/types';
@@ -165,7 +166,15 @@ async function seedCollection(batch: any, collectionName: string, data: any[]) {
             return;
         }
         const docRef = doc(db, collectionName, docId);
-        batch.set(docRef, cleanData(item));
+        const cleanedItem = { ...item };
+        // The serverTimestamp is an object, so we don't want to clean it
+        if (cleanedItem.createdAt && typeof cleanedItem.createdAt !== 'object') {
+            cleanedItem.createdAt = new Date(cleanedItem.createdAt);
+        }
+        if (cleanedItem.lastActivityAt && typeof cleanedItem.lastActivityAt !== 'object') {
+            cleanedItem.lastActivityAt = new Date(cleanedItem.lastActivityAt);
+        }
+        batch.set(docRef, cleanData(cleanedItem));
     });
 }
 
@@ -187,6 +196,7 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         await seedCollection(batch, 'savedRoutes', mockSavedRoutes);
         await seedCollection(batch, 'adventurePosts', mockAdventurePosts);
         await seedCollection(batch, 'workshops', mockWorkshops);
+        await seedCollection(batch, 'comments', mockComments);
         
         await batch.commit();
         console.log("Database seeding completed successfully.");

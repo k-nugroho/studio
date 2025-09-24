@@ -1,5 +1,6 @@
 
 
+
 import type { Timestamp, FieldValue } from 'firebase/firestore';
 
 export type User = {
@@ -37,12 +38,13 @@ export type Vehicle = {
   };
   manufacturedDate?: string;
   purchasedDate?: string;
-  createdAt?: FieldValue;
+  createdAt?: FieldValue | string;
 };
 
 export type Maintenance = {
   id: string;
   vehicleId: string;
+  ownerId: string;
   type: 'Checking' | 'Regular Oil changes' | 'Fixing' | 'Customization' | 'Other';
   status: 'Not Yet' | 'Ongoing' | 'Done';
   
@@ -80,7 +82,7 @@ export type Customization = {
   price?: number;
   storeName?: string;
   buyURL?: string;
-  createdAt?: FieldValue;
+  createdAt?: FieldValue | string;
 };
 
 export type AdventureLog = {
@@ -107,7 +109,7 @@ export type Comment = {
         photoURL: string;
     };
     text: string;
-    createdAt: Timestamp | FieldValue;
+    createdAt: Timestamp | FieldValue | string;
     likeCount?: number;
     likes?: string[];
     replyingTo?: string; // The username of the user being replied to
@@ -153,6 +155,7 @@ export type FavoriteSpot = {
 
 export type SavedRoute = {
   id: string;
+  ownerId: string;
   vehicleId?: string;
   name: string;
   description: string;
@@ -160,7 +163,7 @@ export type SavedRoute = {
   estimatedTimeMin: number;
   mapPoints: string;
   createdBy: 'user' | 'ai';
-  createdAt: FieldValue;
+  createdAt: FieldValue | string;
   plannedDate?: string;
   hasReminder?: boolean;
 }
@@ -174,6 +177,7 @@ export type Mechanic = {
 
 export type Workshop = {
   id: string;
+  ownerId: string;
   name:string;
   address: string;
   category: 'general' | 'custom' | 'official_dealer' | 'paint';
@@ -182,5 +186,5 @@ export type Workshop = {
   whatsapp?: string;
   notes?: string;
   mechanics?: Mechanic[];
-  createdAt?: FieldValue;
+  createdAt?: FieldValue | string;
 };
