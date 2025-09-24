@@ -175,9 +175,9 @@ export default function EditPartClient({ part }: { part: Customization }) {
                       </Alert>
                     )}
                     <div className="flex flex-col items-center gap-4">
-                        <div className="relative w-48 h-36 rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                        <div className="relative w-48 h-48 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                             {newImage ? (
-                                <Image src={newImage} alt="Part preview" fill className="object-cover rounded-md" />
+                                <Image src={newImage} alt={part.name} fill className="object-cover rounded-md" />
                             ) : (
                                 <span className="text-xs text-muted-foreground">Item Image</span>
                             )}
@@ -198,7 +198,7 @@ export default function EditPartClient({ part }: { part: Customization }) {
                                     isUploading={isUploading}
                                     onUploadStart={() => setIsUploading(true)}
                                     onUploadComplete={() => setIsUploading(false)}
-                                    aspect={4/3}
+                                    aspect={1}
                                 />
                             </DialogContent>
                         </Dialog>
