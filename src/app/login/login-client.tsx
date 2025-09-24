@@ -77,10 +77,10 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
         await seedAllData();
         toast({
             title: "Database Seeded!",
-            description: "Mock data has been created. Please select a user to log in.",
+            description: "Mock data has been created. The page will now reload.",
         });
-        // Reload the page to fetch the new list of users
-        router.refresh();
+        // Hard reload to fetch the new list of users and clear state
+        window.location.reload();
     } catch (err: any) {
         setError(err.message || "Failed to seed data. Please check Firestore rules and console logs.");
         console.error("Error seeding data:", err);
