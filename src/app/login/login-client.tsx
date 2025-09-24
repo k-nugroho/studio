@@ -20,8 +20,6 @@ import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth"
 import { users as mockUsers } from "@/lib/data"
-import { db } from "@/lib/firebase"
-import { collection, writeBatch, doc } from "firebase/firestore"
 
 
 // This is a Client Component. It handles user interaction.
@@ -44,6 +42,8 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
           description: `Welcome back, ${userToLogin.name}!`,
         });
         router.push("/home");
+        // We do a hard refresh to ensure all data listeners are reset correctly.
+        router.refresh();
       } catch (err) {
         setError("Failed to log in. Please try again.");
         console.error(err);
@@ -74,34 +74,22 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
     setIsLoggingIn(true);
     setError(null);
 
-    if (!db) {
-        setError("Database is not connected. Cannot create users.");
+    const firstUser = mockUsers[0];
+    if (!firstUser) {
+        setError("No mock users found to create.");
         setIsLoggingIn(false);
         return;
     }
 
     try {
-        // 1. Create all mock users in a batch
-        const batch = writeBatch(db);
-        mockUsers.forEach((user) => {
-            const userRef = doc(db, "users", user.uid);
-            batch.set(userRef, user);
-        });
-        await batch.commit();
-
-        // 2. Seed the rest of the database
-        await seedAllData();
+        // 1. Seed the entire database, assigning ownership to the first user
+        await seedAllData(firstUser);
         
-        // 3. Log in as the first user
-        const firstUser = mockUsers[0];
+        // 2. Log in as that first user
         await handleLogin(firstUser);
-        
-        // Refresh the page to ensure the user list is populated for future logins
-        // A full refresh is better here to re-trigger the server component data fetch
-        router.refresh();
 
     } catch (err) {
-        setError("Failed to create users. Please check console for details.");
+        setError("Failed to create users and seed data. Please check console for details.");
         console.error("Error creating mock users and seeding data:", err);
         setIsLoggingIn(false);
     }
@@ -152,10 +140,10 @@ export default function LoginClient({ initialUsers, initialError }: { initialUse
                         </>
                     ) : (
                         <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                            <p>No users found in the database. Select a default user below to create them and seed the database.</p>
+                            <p>No users found in the database. Click the button below to create all mock data and log in.</p>
                              <Button type="button" className="w-full" onClick={handleCreateAndLogin} disabled={isLoggingIn}>
                                 {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                                Create Mock Users & Login
+                                Create Mock Data & Login
                             </Button>
                         </div>
                     )}
