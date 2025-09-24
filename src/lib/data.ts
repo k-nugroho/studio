@@ -38,6 +38,16 @@ export const users: User[] = [
 ];
 
 export const adventurePosts: AdventurePost[] = [
+   {
+    id: 'post-4',
+    adventureLogId: 'adv-4',
+    author: users[0], // Weekend Rider
+    type: 'text',
+    caption: 'Thinking about upgrading my exhaust system. Any recommendations for a Yamaha NMAX? Looking for something with a nice deep tone, but not too loud.',
+    createdAt: '2024-07-21T09:00:00Z',
+    likeCount: 25,
+    commentCount: 18,
+  },
   {
     id: 'post-1',
     adventureLogId: 'adv-1',

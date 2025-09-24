@@ -98,13 +98,13 @@ export type AdventurePost = {
   adventureLogId: string;
   author: User;
   vehicleId?: string;
-  mediaURL: string;
-  type: 'photo' | 'video';
+  mediaURL?: string;
+  type: 'photo' | 'video' | 'text';
   caption: string;
   createdAt: string;
   likeCount: number;
   commentCount: number;
-  routeStats: {
+  routeStats?: {
     distanceKm: number;
     durationMin: number;
     avgKph: number;

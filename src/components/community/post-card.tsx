@@ -1,0 +1,69 @@
+
+'use client';
+
+import type { AdventurePost } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardFooter } from '@/components/ui/card';
+import { Heart, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
+import LoginPromptDialog from '../auth/login-prompt-dialog';
+import FormattedDate from '../FormattedDate';
+import { placeholderImages } from '@/lib/placeholder-images';
+
+interface PostCardProps {
+  post: AdventurePost;
+}
+
+export default function PostCard({ post }: PostCardProps) {
+  const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
+  
+  return (
+    <div className="border-b">
+        <Card className="rounded-none shadow-none border-0">
+            <CardHeader className="flex flex-row items-start gap-3 p-4">
+                <Avatar>
+                <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint} />
+                <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col flex-grow">
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <span className="font-semibold hover:underline cursor-pointer">{post.author.name}</span>
+                            <span className="text-xs text-muted-foreground"> · <FormattedDate dateString={post.createdAt} format="MMM d" /></span>
+                        </div>
+                        <LoginPromptDialog>
+                             <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground">
+                                <MoreHorizontal className="w-4 h-4" />
+                             </Button>
+                        </LoginPromptDialog>
+                    </div>
+                     <p className="text-sm">{post.caption}</p>
+                </div>
+            </CardHeader>
+            <CardFooter className="flex flex-col items-start gap-4 p-4 pl-16">
+                <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-4">
+                        <LoginPromptDialog>
+                            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+                                <Heart className="w-5 h-5" />
+                                <span className="text-sm">{post.likeCount}</span>
+                            </Button>
+                        </LoginPromptDialog>
+                        <LoginPromptDialog>
+                            <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground">
+                                <MessageCircle className="w-5 h-5" />
+                                <span className="text-sm">{post.commentCount}</span>
+                            </Button>
+                        </LoginPromptDialog>
+                        <LoginPromptDialog>
+                            <Button variant="ghost" size="sm" className="text-muted-foreground">
+                                <Share2 className="w-5 h-5" />
+                            </Button>
+                        </LoginPromptDialog>
+                    </div>
+                </div>
+            </CardFooter>
+        </Card>
+    </div>
+  );
+}

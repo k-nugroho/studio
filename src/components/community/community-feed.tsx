@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { AdventurePost } from '@/lib/types';
+import PostCard from './post-card';
 
 
 export default function CommunityFeed() {
@@ -15,8 +16,7 @@ export default function CommunityFeed() {
 
   useEffect(() => {
     setIsLoading(true);
-    // Removed orderBy to prevent index error on fresh projects.
-    const q = query(collection(db, "adventurePosts"));
+    const q = query(collection(db, "adventurePosts"), orderBy("createdAt", "desc"));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
@@ -39,16 +39,17 @@ export default function CommunityFeed() {
   }
 
   return (
-    <div className="container max-w-2xl mx-auto">
-      <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-0">
         {posts.length > 0 ? (
-          posts.map((post) => (
-            <AdventureCard key={post.id} post={post} />
-          ))
+        posts.map((post) => {
+            if (post.type === 'photo' || post.type === 'video') {
+                return <AdventureCard key={post.id} post={post} />;
+            }
+            return <PostCard key={post.id} post={post} />;
+        })
         ) : (
-          <p className="text-center text-muted-foreground py-16">No adventure posts yet. Be the first!</p>
+        <p className="text-center text-muted-foreground py-16">No adventure posts yet. Be the first!</p>
         )}
-      </div>
     </div>
   );
 }
