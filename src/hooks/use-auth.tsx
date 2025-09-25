@@ -74,9 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setIsLoading(true); // Start loading
       if (firebaseUser) {
-        Cookies.remove('currentUserUid'); // Clear any demo cookie
+        Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
         const docSnap = await getDoc(userRef);
         if (docSnap.exists()) {
@@ -96,39 +95,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await setDoc(userRef, newUser);
           setUserState(newUser);
         }
-        setIsLoading(false); // Stop loading
+        setIsLoading(false);
       } else {
-        // No Firebase user, check for demo user cookie
         const demoUid = Cookies.get('currentUserUid');
         if (demoUid) {
           const demoUserRef = doc(db, 'users', demoUid);
-          try {
-            const docSnap = await getDoc(demoUserRef);
-            if (docSnap.exists()) {
-              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-              // Cookie is invalid, remove it
-              Cookies.remove('currentUserUid');
-              setUserState(null);
-            }
-          } catch (error) {
-            console.error("Error fetching demo user:", error);
+          const docSnap = await getDoc(demoUserRef);
+          if (docSnap.exists()) {
+            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+          } else {
             Cookies.remove('currentUserUid');
             setUserState(null);
-          } finally {
-            setIsLoading(false); // Stop loading
           }
         } else {
-          // No Firebase user and no demo cookie
           setUserState(null);
-          setIsLoading(false); // Stop loading
         }
+        setIsLoading(false);
       }
     });
 
     return () => unsubscribe();
   }, []);
-
 
   return (
     <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>

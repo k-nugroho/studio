@@ -78,6 +78,7 @@ function MobileBottomNav() {
 
 function MobileHeader() {
     const { user } = useAuth();
+    const pathname = usePathname();
 
     if (!user) {
         return (
@@ -117,14 +118,39 @@ function MobileHeader() {
                             </SheetHeader>
                              <div className="p-4">
                                 <nav className="flex flex-col gap-1">
-                                  {menuItems.map((item) => (
-                                    <Button key={item.label} variant="ghost" className="justify-start text-lg" asChild>
-                                      <Link href={item.href}>
-                                        <item.icon className="w-5 h-5 mr-4"/>
-                                        {item.label}
-                                      </Link>
-                                    </Button>
-                                  ))}
+                                  {menuItems.map((item) => {
+                                    const isActive = pathname?.startsWith(item.href);
+                                    if (item.subItems) {
+                                      return (
+                                        <div key={item.label}>
+                                          <Button variant={isActive ? 'secondary' : 'ghost'} className="justify-start text-lg w-full" asChild>
+                                            <Link href={item.href}>
+                                              <item.icon className="w-5 h-5 mr-4"/>
+                                              {item.label}
+                                            </Link>
+                                          </Button>
+                                          <div className="pl-8 py-1">
+                                            {item.subItems.map(sub => (
+                                              <Button key={sub.label} variant='ghost' className="justify-start text-base w-full" asChild>
+                                                <Link href={sub.href}>
+                                                   <sub.icon className="w-4 h-4 mr-3" />
+                                                   {sub.label}
+                                                </Link>
+                                              </Button>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      )
+                                    }
+                                    return (
+                                      <Button key={item.label} variant="ghost" className="justify-start text-lg" asChild>
+                                        <Link href={item.href}>
+                                          <item.icon className="w-5 h-5 mr-4"/>
+                                          {item.label}
+                                        </Link>
+                                      </Button>
+                                    )
+                                  })}
                                   <Separator className="my-2" />
                                    <LogoutConfirmationDialog>
                                       <Button variant="ghost" className="justify-start text-lg">
@@ -175,13 +201,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
-    // This will be shown briefly before the redirect happens.
-    // Or if the redirect fails for some reason.
-    return (
-        <div className="flex items-center justify-center h-screen">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-    );
+    return null;
   }
 
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
@@ -219,7 +239,6 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
                  {item.subItems && (
                   <SidebarMenuSub>
                     {item.subItems.map(subItem => {
-                      // Exact match for the parent link
                       const isSubActive = subItem.href === item.href ? pathname === subItem.href : pathname?.startsWith(subItem.href);
                       return (
                        <SidebarMenuItem key={subItem.href}>

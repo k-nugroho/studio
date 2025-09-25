@@ -52,6 +52,7 @@ export default function LoginClient() {
     try {
       await switchUser(selectedUserId);
       router.push('/home');
+      router.refresh(); // This forces a re-fetch of the server components with the new cookie
     } catch (error) {
       console.error("Error switching user:", error);
       setError("Failed to switch user. Please try again.");
@@ -123,7 +124,7 @@ export default function LoginClient() {
       }
   }
 
-  if (isAuthLoading && !user) {
+  if (isAuthLoading || user) {
       return (
           <div className="flex items-center justify-center h-screen">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />

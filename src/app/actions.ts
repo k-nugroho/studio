@@ -22,7 +22,6 @@ import {
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import type { User } from '@/lib/types';
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation';
 
 // This is a server-only file.
 
