@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2, Notebook } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2, Notebook, MapPin } from 'lucide-react';
 import { Button } from '../ui/button';
 import { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -26,7 +26,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
 import React, { useEffect } from 'react';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import PullToRefreshWrapper from '../ui/pull-to-refresh';
 
 const menuItems = [
@@ -46,6 +46,7 @@ const menuItems = [
     { href: '/plan/list', label: 'Plan List', icon: List },
     { href: '/plan/logbook', label: 'Adventure Log', icon: Notebook },
   ] },
+  { href: '/spots', label: 'Spots', icon: MapPin },
 ];
 
 const mobileMenuItems = [
@@ -53,6 +54,7 @@ const mobileMenuItems = [
   { href: '/garage/rides', label: 'Garage', icon: Wrench },
   { href: '/social', label: 'Social', icon: Users },
   { href: '/plan', label: 'Plan', icon: Map },
+  { href: '/spots', label: 'Spots', icon: MapPin },
 ];
 
 function MobileBottomNav() {
