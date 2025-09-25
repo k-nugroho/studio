@@ -5,12 +5,13 @@ import { getAuth } from 'firebase/auth';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.appspot.com",
-  messagingSenderId: "your-sender-id",
-  appId: "your-app-id"
+  "projectId": "studio-6969855102-d1148",
+  "appId": "1:688852921492:web:82b5ae9a619dabf2aa5881",
+  "apiKey": "AIzaSyCDSOyIPTeW8KOYWVqtT6kNLMVlCagPBwE",
+  "authDomain": "studio-6969855102-d1148.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "688852921492",
+  "storageBucket": "studio-6969855102-d1148.appspot.com"
 };
 
 
@@ -21,4 +22,3 @@ const auth = getAuth(app);
 const storage: FirebaseStorage = getStorage(app);
 
 export { app, db, auth, storage };
-
