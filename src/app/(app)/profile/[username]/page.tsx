@@ -94,6 +94,7 @@ export default function UserProfilePage() {
 
         const fetchUserAndData = async () => {
             let userDoc;
+            // Check if it's a UID first
             if (usernameOrId.length >= 20 && /^[a-zA-Z0-9]+$/.test(usernameOrId)) {
                  const docRef = doc(db, "users", usernameOrId);
                  const docSnap = await getDoc(docRef);
@@ -102,6 +103,7 @@ export default function UserProfilePage() {
                  }
             }
             
+            // If not found by UID, try by username
             if (!userDoc) {
                 const userQuery = query(collection(db, "users"), where("username", "==", usernameOrId));
                 const querySnapshot = await getDocs(userQuery);
@@ -148,12 +150,14 @@ export default function UserProfilePage() {
 
         try {
             if (isFollowing) {
+                // Unfollow
                 await updateDoc(currentUserRef, { following: arrayRemove(profileUser.uid) });
                 await updateDoc(profileUserRef, { followers: arrayRemove(currentUser.uid) });
                 if (currentUser.following) {
                     setCurrentUser({ ...currentUser, following: currentUser.following.filter(id => id !== profileUser.uid) });
                 }
             } else {
+                // Follow
                 await updateDoc(currentUserRef, { following: arrayUnion(profileUser.uid) });
                 await updateDoc(profileUserRef, { followers: arrayUnion(currentUser.uid) });
                  setCurrentUser({ ...currentUser, following: [...(currentUser.following || []), profileUser.uid] });

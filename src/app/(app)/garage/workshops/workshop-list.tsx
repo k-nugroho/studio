@@ -13,9 +13,9 @@ import { placeholderImages } from "@/lib/placeholder-images";
 import { onSnapshot, collection, query, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-export default function WorkshopList({ initialWorkshops }: { initialWorkshops: Workshop[] }) {
-    const [workshopList, setWorkshopList] = useState<Workshop[]>(initialWorkshops);
-    const [isLoading, setIsLoading] = useState(initialWorkshops.length === 0);
+export default function WorkshopList() {
+    const [workshopList, setWorkshopList] = useState<Workshop[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const q = query(collection(db, "workshops"), orderBy("name"));

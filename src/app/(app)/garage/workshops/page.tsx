@@ -1,22 +1,13 @@
 
-import { collection, onSnapshot, query, orderBy, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import type { Workshop } from "@/lib/types";
+'use client';
+
 import Link from "next/link";
-import Image from "next/image";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, HardHat, Plus } from "lucide-react";
-import { placeholderImages } from "@/lib/placeholder-images";
+import { Plus } from "lucide-react";
 import WorkshopList from "./workshop-list";
 
 
-export default async function WorkshopsPage() {
-    const q = query(collection(db, "workshops"), orderBy("name"));
-    const querySnapshot = await getDocs(q);
-    const workshopList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Workshop));
-
+export default function WorkshopsPage() {
     return (
         <div className="space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -32,7 +23,7 @@ export default async function WorkshopsPage() {
                 </Button>
             </div>
             
-            <WorkshopList initialWorkshops={workshopList} />
+            <WorkshopList />
 
         </div>
     )
