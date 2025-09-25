@@ -1,3 +1,6 @@
+
+'use client';
+
 import type {Metadata, Viewport} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
@@ -7,23 +10,13 @@ import { cn } from '@/lib/utils';
 import PWAPrompt from '@/components/pwa-prompt';
 import { AuthProvider } from '@/hooks/use-auth.tsx';
 
-export const metadata: Metadata = {
-  title: 'RouteRider',
-  description: 'Your daily companion for every ride.',
-  manifest: '/manifest.json'
-};
-
-export const viewport: Viewport = {
-  themeColor: '#FF7043',
-}
-
 const fontSans = FontSans({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "700"],
 })
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
