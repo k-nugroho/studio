@@ -184,42 +184,45 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
 
   const handleDelete = async () => {
     setIsSaving(true);
+    // Immediately navigate away to prevent the current page from trying to re-render with deleted data
     router.push(`/garage/rides`);
     
-    try {
-        const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations', 'adventurePosts'];
-        const batch = writeBatch(db);
+    // Use a short timeout to allow the navigation to complete before starting deletion
+    setTimeout(async () => {
+      try {
+          const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations', 'adventurePosts'];
+          const batch = writeBatch(db);
 
-        // Delete documents in associated collections
-        for (const collectionName of collectionsToDelete) {
-            const q = query(collection(db, collectionName), where("rideId", "==", ride.id));
-            const snapshot = await getDocs(q);
-            snapshot.forEach(doc => {
-                batch.delete(doc.ref);
-            });
-        }
-        
-        const rideRef = doc(db, 'rides', ride.id);
-        batch.delete(rideRef);
-        
-        await batch.commit();
+          // Delete documents in associated collections
+          for (const collectionName of collectionsToDelete) {
+              const q = query(collection(db, collectionName), where("rideId", "==", ride.id));
+              const snapshot = await getDocs(q);
+              snapshot.forEach(doc => {
+                  batch.delete(doc.ref);
+              });
+          }
+          
+          const rideRef = doc(db, 'rides', ride.id);
+          batch.delete(rideRef);
+          
+          await batch.commit();
 
-        toast({
-            title: "Ride Deleted",
-            description: "The ride and all its associated data have been removed.",
-        });
-    } catch (error) {
-        console.error("Error deleting ride:", error);
-        toast({
-            variant: "destructive",
-            title: "Deletion Failed",
-            description: "Could not delete the ride. Please try again.",
-        });
-        // If deletion fails, navigate back to the edit page or the specific ride page
-        router.replace(`/garage/rides/${ride.id}/edit`);
-    } finally {
-        setIsSaving(false);
-    }
+          toast({
+              title: "Ride Deleted",
+              description: "The ride and all its associated data have been removed.",
+          });
+      } catch (error) {
+          console.error("Error deleting ride:", error);
+          toast({
+              variant: "destructive",
+              title: "Deletion Failed",
+              description: "Could not delete the ride. Please try again.",
+          });
+          // If deletion fails, the user is already on the garage page, which is safer
+      } finally {
+          setIsSaving(false);
+      }
+    }, 100);
   }
 
 
