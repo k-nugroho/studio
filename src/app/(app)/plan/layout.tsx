@@ -47,14 +47,13 @@ function PlanSubNav() {
 
 export default function PlanLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Don't show subnav on the detail/edit pages
-  const hideSubNav = pathname.includes('/plan/') && !subNavItems.some(item => pathname.endsWith(item.href.split('/').pop()!));
-
+  // Don't show subnav on the detail/edit pages which are one level deeper
+  const isDeeperPage = pathname.split('/').length > 3;
   const showSubNav = pathname.startsWith('/plan') && pathname !== '/plan';
 
   return (
     <>
-      {showSubNav && !hideSubNav && <PlanSubNav />}
+      {showSubNav && !isDeeperPage && <PlanSubNav />}
       {children}
     </>
   );
