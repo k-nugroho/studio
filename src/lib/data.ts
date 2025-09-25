@@ -564,6 +564,7 @@ export const comments: Comment[] = [
 
 
 const storyPosts: AdventurePost[] = [
+    // RIDE 1 STORIES (User 1)
     {
         id: 'story-post-1',
         rideId: 'ride-1',
@@ -660,6 +661,7 @@ const storyPosts: AdventurePost[] = [
             notes: 'Great view and traditional coffee.'
         },
     },
+    // RIDE 2 STORIES (User 2)
     {
         id: 'story-post-6',
         rideId: 'ride-2',
@@ -676,6 +678,25 @@ const storyPosts: AdventurePost[] = [
     },
     {
         id: 'story-post-7',
+        rideId: 'ride-2',
+        author: users[1],
+        type: 'mod',
+        title: 'Givi Box Installed',
+        caption: 'Finally installed the Givi box. Ready for touring!',
+        createdAt: '2022-08-10T12:00:00Z',
+        lastActivityAt: '2022-08-10T12:00:00Z',
+        likeCount: 0,
+        commentCount: 0,
+        privacy: 'private',
+        mediaURL: 'https://picsum.photos/seed/box/400/300',
+        modDetails: {
+            category: 'accessory',
+            vendorId: 'Givi Center Jakarta',
+            price: 1500000,
+        }
+    },
+    {
+        id: 'story-post-8',
         rideId: 'ride-2',
         author: users[1],
         type: 'trip',
@@ -697,11 +718,91 @@ const storyPosts: AdventurePost[] = [
             avgKph: 34,
         },
     },
+    // RIDE 3 STORIES (User 3)
     {
-        id: 'story-post-8',
+        id: 'story-post-9',
+        rideId: 'ride-3',
+        author: users[2],
+        type: 'milestone',
+        title: 'Welcome Trail Blazer!',
+        caption: 'New adventure buddy has arrived. Time to get muddy!',
+        createdAt: rides[2].purchasedDate!,
+        lastActivityAt: rides[2].purchasedDate!,
+        mediaURL: rides[2].photoURL,
+        privacy: 'private',
+        likeCount: 0,
+        commentCount: 0,
+    },
+    {
+        id: 'story-post-10',
+        rideId: 'ride-3',
+        author: users[2],
+        type: 'mod',
+        title: 'Handguards On!',
+        caption: 'Installed handguards for extra protection during off-road sessions.',
+        createdAt: '2023-04-01T12:00:00Z',
+        lastActivityAt: '2023-04-01T12:00:00Z',
+        likeCount: 0,
+        commentCount: 0,
+        privacy: 'private',
+        mediaURL: 'https://picsum.photos/seed/handguard/400/300',
+        modDetails: {
+            category: 'performance',
+            vendorId: 'ws-2',
+            price: 600000,
+        }
+    },
+    {
+        id: 'story-post-11',
+        rideId: 'ride-3',
+        author: users[2],
+        type: 'note',
+        caption: 'After a muddy off-road session, Trail Blazer is getting a well-deserved wash. Clean bike, happy life!',
+        createdAt: '2024-07-29T15:00:00Z',
+        lastActivityAt: '2024-07-29T15:00:00Z',
+        likeCount: 42,
+        commentCount: 0,
+        privacy: 'public'
+    },
+    // RIDE 4 STORIES (User 4)
+    {
+        id: 'story-post-12',
         rideId: 'ride-4',
         author: users[3],
-        type: 'photo',
+        type: 'milestone',
+        title: 'The Classic has arrived',
+        caption: 'Starting a new chapter with this beauty.',
+        createdAt: rides[3].purchasedDate!,
+        lastActivityAt: rides[3].purchasedDate!,
+        mediaURL: rides[3].photoURL,
+        privacy: 'private',
+        likeCount: 0,
+        commentCount: 0,
+    },
+    {
+        id: 'story-post-13',
+        rideId: 'ride-4',
+        author: users[3],
+        type: 'mod',
+        title: 'Saddlebags for the long haul',
+        caption: 'Got these beautiful leather saddlebags installed. Ready for some serious touring.',
+        createdAt: '2023-08-15T12:00:00Z',
+        lastActivityAt: '2023-08-15T12:00:00Z',
+        likeCount: 0,
+        commentCount: 0,
+        privacy: 'private',
+        mediaURL: getImage('cust-7-photo'),
+        modDetails: {
+            category: 'accessory',
+            vendorId: 'Classic Leather Goods',
+            price: 2500000,
+        }
+    },
+    {
+        id: 'story-post-14',
+        rideId: 'ride-4',
+        author: users[3],
+        type: 'trip',
         caption: 'Cruising through the city lights. Nothing beats a night ride. #NightRide #CityScape',
         createdAt: '2024-07-27T21:00:00Z',
         lastActivityAt: '2024-07-27T21:30:00Z',
@@ -716,18 +817,6 @@ const storyPosts: AdventurePost[] = [
             avgKph: 25,
         },
     },
-    {
-        id: 'story-post-9',
-        rideId: 'ride-3',
-        author: users[2],
-        type: 'note',
-        caption: 'After a muddy off-road session, Trail Blazer is getting a well-deserved wash. Clean bike, happy life!',
-        createdAt: '2024-07-29T15:00:00Z',
-        lastActivityAt: '2024-07-29T15:00:00Z',
-        likeCount: 42,
-        commentCount: 0,
-        privacy: 'public'
-    }
 ];
 
 export const adventurePosts: AdventurePost[] = [
@@ -766,4 +855,5 @@ export const adventurePosts: AdventurePost[] = [
 ].filter((v,i,a)=>a.findIndex(t=>(t.id === v.id))===i); // Remove duplicates
     
     
+
 
