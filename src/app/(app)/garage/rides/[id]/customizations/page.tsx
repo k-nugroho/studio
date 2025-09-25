@@ -1,11 +1,10 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Vehicle, Customization } from '@/lib/types';
+import type { Ride, Customization } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +27,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, updateDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth.tsx';
 
-function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
+function CustomizationsClient({ ride }: { ride: Ride }) {
   const { toast } = useToast();
   const { user } = useAuth();
   const router = useRouter();
@@ -44,12 +43,12 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
     const q = query(collection(db, "customizations"), where("ownerId", "==", user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const allParts = snapshot.docs.map(d => ({id: d.id, ...d.data()}) as Customization);
-        setInstalledCustomizations(allParts.filter(p => p.vehicleId === vehicle.id));
+        setInstalledCustomizations(allParts.filter(p => p.rideId === ride.id));
         setAvailableCustomizations(allParts.filter(p => p.status === 'Available'));
         setIsLoading(false);
     });
     return () => unsubscribe();
-  }, [user, vehicle.id]);
+  }, [user, ride.id]);
 
 
   const handleAssignCustomization = async (customizationId: string) => {
@@ -59,14 +58,14 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
     const partRef = doc(db, 'customizations', customizationId);
     try {
         await updateDoc(partRef, {
-            vehicleId: vehicle.id,
+            rideId: ride.id,
             status: 'Installed',
             installedAt: serverTimestamp(),
         });
         setOpen(false);
         toast({
           title: "Part Assigned",
-          description: "The part has been installed on your vehicle.",
+          description: "The part has been installed on your ride.",
         });
     } catch (error) {
         console.error("Error assigning part: ", error);
@@ -78,7 +77,7 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
     const partRef = doc(db, 'customizations', customizationId);
     try {
         await updateDoc(partRef, {
-            vehicleId: null,
+            rideId: null,
             status: 'Available'
         });
         toast({
@@ -106,13 +105,13 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicle.id}`}>
+                <Link href={`/garage/rides/${ride.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Manage Installed Parts</h1>
-                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
+                <p className="text-muted-foreground">For {ride.brand} {ride.model}</p>
             </div>
         </div>
          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -132,7 +131,7 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Assign Part from Inventory</DialogTitle>
-                    <DialogDescription>Select an available part to install on this vehicle.</DialogDescription>
+                    <DialogDescription>Select an available part to install on this ride.</DialogDescription>
                 </DialogHeader>
                 <Select onValueChange={handleAssignCustomization}>
                     <SelectTrigger>
@@ -162,7 +161,7 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
       <Card>
         <CardHeader>
           <CardTitle>Installed Customizations</CardTitle>
-          <CardDescription>You have {installedCustomizations.length} customizations installed on this vehicle.</CardDescription>
+          <CardDescription>You have {installedCustomizations.length} customizations installed on this ride.</CardHeader>
         </CardHeader>
         <CardContent>
           {installedCustomizations.length > 0 ? (
@@ -223,7 +222,7 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
             </div>
           ) : (
             <div className="text-center py-12 border-2 border-dashed rounded-lg">
-              <p className="text-muted-foreground mb-4">No customizations installed on this vehicle yet.</p>
+              <p className="text-muted-foreground mb-4">No customizations installed on this ride yet.</p>
                <Button onClick={() => setOpen(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Assign a Part
@@ -238,32 +237,33 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
 
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [ride, setRide] = useState<Ride | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const resolvedParams = React.use(params);
-  const vehicleId = resolvedParams.id;
+  const rideId = resolvedParams.id;
   
   useEffect(() => {
-    if (!vehicleId) {
+    if (!rideId) {
         setIsLoading(false);
         return;
     }
-    const docRef = doc(db, 'vehicles', vehicleId);
+    const docRef = doc(db, 'rides', rideId);
     getDoc(docRef).then(docSnap => {
         if (docSnap.exists()) {
-            setVehicle({ id: docSnap.id, ...docSnap.data() } as Vehicle);
+            setRide({ id: docSnap.id, ...docSnap.data() } as Ride);
         }
         setIsLoading(false);
     })
-  }, [vehicleId]);
+  }, [rideId]);
   
   if (isLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
   
-  if (!vehicle) {
+  if (!ride) {
     notFound();
   }
 
-  return <CustomizationsClient vehicle={vehicle} />;
+  return <CustomizationsClient ride={ride} />;
 }
+    
