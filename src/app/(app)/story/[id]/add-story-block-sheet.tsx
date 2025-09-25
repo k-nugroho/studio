@@ -31,6 +31,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetClose,
+  SheetTrigger,
 } from '@/components/ui/sheet';
 import { Loader2, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings, Upload } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth.tsx';
