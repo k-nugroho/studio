@@ -5,7 +5,7 @@
 import { useState, useEffect } from 'react';
 import AdventureCard from './adventure-card';
 import { Loader2 } from 'lucide-react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { AdventurePost } from '@/lib/types';
 import PostCard from './post-card';
@@ -17,7 +17,7 @@ export default function CommunityFeed() {
 
   useEffect(() => {
     setIsLoading(true);
-    const q = query(collection(db, "adventurePosts"), orderBy("lastActivityAt", "desc"));
+    const q = query(collection(db, "adventurePosts"), orderBy("lastActivityAt", "desc"), limit(5));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
