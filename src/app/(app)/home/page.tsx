@@ -75,12 +75,14 @@ export default function HomePage() {
         const qMaint = query(
             collection(db, "maintenanceItems"), 
             where("rideId", "==", ride.id),
-            where("status", "!=", "Done"),
-            where("plannedDate", ">=", now.toISOString()),
-            orderBy("plannedDate", "asc")
+            where("status", "!=", "Done")
         );
         const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
-            setUpcomingMaintenance(maintSnap.docs.map(doc => doc.data() as Maintenance));
+            const allActiveMaint = maintSnap.docs.map(doc => doc.data() as Maintenance);
+            const upcoming = allActiveMaint
+                .filter(item => new Date(item.plannedDate) >= now)
+                .sort((a,b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
+            setUpcomingMaintenance(upcoming);
         });
 
         return () => unsubMaint();
@@ -94,12 +96,14 @@ export default function HomePage() {
     const qTasks = query(
         collection(db, "tasks"),
         where("ownerId", "==", currentUser.uid),
-        where("isDone", "==", false),
-        where("date", ">=", now.toISOString()),
-        orderBy("date", "asc")
+        where("isDone", "==", false)
     );
     const unsubTasks = onSnapshot(qTasks, (taskSnap) => {
-        setUpcomingTasks(taskSnap.docs.map(doc => doc.data() as Task));
+        const allIncompleteTasks = taskSnap.docs.map(doc => doc.data() as Task);
+        const upcoming = allIncompleteTasks
+            .filter(task => task.date && new Date(task.date) >= now)
+            .sort((a, b) => new Date(a.date!).getTime() - new Date(b.date!).getTime());
+        setUpcomingTasks(upcoming);
     });
     
     const timer = setTimeout(() => setIsLoading(false), 300);
