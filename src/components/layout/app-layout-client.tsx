@@ -27,10 +27,11 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../u
 import { Separator } from '../ui/separator';
 import React, { useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth.tsx';
+import PullToRefreshWrapper from '../ui/pull-to-refresh';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/garage/rides', label: 'Garage', icon: Wrench, subItems: [
+  { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage/rides', label: 'My Rides', icon: Bike },
     { href: '/garage/corner', label: 'Corner', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
@@ -313,7 +314,13 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         {isMobile && <MobileHeader />}
-        {children}
+        {isMobile ? (
+          <PullToRefreshWrapper>
+            {children}
+          </PullToRefreshWrapper>
+        ) : (
+          children
+        )}
         {isMobile && <MobileBottomNav />}
       </SidebarInset>
     </SidebarProvider>
