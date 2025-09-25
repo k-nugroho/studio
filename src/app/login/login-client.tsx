@@ -24,7 +24,6 @@ import { db } from '@/lib/firebase';
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { Separator } from "@/components/ui/separator";
 
-// This is a Client Component. It handles user interaction and data fetching.
 export default function LoginClient() {
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -56,7 +55,6 @@ export default function LoginClient() {
         return;
     }
 
-    // The switchUser action just sets a cookie. The useAuth hook will detect it and handle the state.
     await switchUser(userToLogin.uid);
   }
   
@@ -64,7 +62,6 @@ export default function LoginClient() {
     setError(null);
     try {
         await signInWithGoogle();
-        // The redirect will be handled by the effect hook in useAuth
     } catch (error) {
         console.error("Google Sign-In failed:", error);
         setError("Google Sign-In failed. Please try again.");
@@ -82,7 +79,6 @@ export default function LoginClient() {
                 title: "Database Seeded!",
                 description: "Mock data has been created. You can now log in as a demo user.",
             });
-            // After seeding, fetch the users to populate the dropdown
             await fetchUsers();
         } else {
             throw new Error(result.message);
