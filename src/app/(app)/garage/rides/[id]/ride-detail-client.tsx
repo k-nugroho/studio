@@ -189,7 +189,7 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
           <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Recent Milestones</CardTitle>
               <Button asChild variant="secondary">
-                  <Link href={`/garage/rides/${ride.id}/story`}>
+                  <Link href={`/story/${ride.id}`}>
                     <BookOpen className="w-4 h-4 mr-2" />
                     Open Full Ride Story
                   </Link>
@@ -338,3 +338,5 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
     </div>
   )
 }
+
+    

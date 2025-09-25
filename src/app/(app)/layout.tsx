@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   // Conditionally wrap with layout
-  if (pathname.includes('/story')) {
+  if (pathname.startsWith('/story/')) {
     return <>{children}</>;
   }
   
@@ -23,3 +23,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    
