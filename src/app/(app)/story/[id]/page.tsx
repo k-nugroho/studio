@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { doc, onSnapshot, collection, query, where, updateDoc } from 'firebase/firestore';
 import { db, storage } from '@/lib/firebase';
 import type { Ride, Maintenance, Customization, AdventurePost } from '@/lib/types';
-import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, Edit, Map, Camera, FileText, Minus, Bike, MapPin } from 'lucide-react';
+import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, Edit, Map, Camera, FileText, Minus, Bike, MapPin, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -105,7 +105,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
             switch(item.type){
                 case 'milestone': Icon = Bike; break;
                 case 'trip': Icon = Map; break;
-                case 'mod': Icon = Wrench; break;
+                case 'mod': Icon = Settings; break;
                 case 'note': Icon = FileText; break;
                 case 'divider': Icon = Minus; break;
                 case 'spot': Icon = MapPin; break;
@@ -307,5 +307,3 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
-
-    
