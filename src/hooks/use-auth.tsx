@@ -74,11 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let firestoreUnsubscribe: (() => void) | undefined;
 
     const authUnsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firestoreUnsubscribe) {
-        firestoreUnsubscribe();
-      }
-
+      // If a real Firebase user is found, they take precedence.
       if (firebaseUser) {
+        if (firestoreUnsubscribe) firestoreUnsubscribe();
         Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
         
@@ -87,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             setIsLoading(false);
           } else {
+            // This is a new Google sign-in, create a user document
             const newUser: User = {
                 uid: firebaseUser.uid,
                 name: firebaseUser.displayName || 'New Rider',
@@ -105,25 +104,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         });
       } else {
-          // No real Firebase user, check for demo user cookie
-          const demoUid = Cookies.get('currentUserUid');
-          if (demoUid) {
-              const demoUserRef = doc(db, 'users', demoUid);
-              firestoreUnsubscribe = onSnapshot(demoUserRef, (docSnap) => {
-                  if (docSnap.exists()) {
-                      setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-                  } else {
-                      // The user ID in the cookie is invalid
-                      setUserState(null);
-                      Cookies.remove('currentUserUid');
-                  }
-                  setIsLoading(false);
-              });
-          } else {
-              // No Firebase user and no demo user
+        // No real user, now we can check for the demo user cookie.
+        const demoUid = Cookies.get('currentUserUid');
+        if (demoUid) {
+          if (firestoreUnsubscribe) firestoreUnsubscribe();
+          const demoUserRef = doc(db, 'users', demoUid);
+          firestoreUnsubscribe = onSnapshot(demoUserRef, (docSnap) => {
+            if (docSnap.exists()) {
+              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+              // The user ID in the cookie is invalid
               setUserState(null);
-              setIsLoading(false);
-          }
+              Cookies.remove('currentUserUid');
+            }
+            setIsLoading(false);
+          });
+        } else {
+          // No real user and no demo user.
+          setUserState(null);
+          setIsLoading(false);
+        }
       }
     });
 
