@@ -36,8 +36,7 @@ export async function getAiRouteSuggestion(
 }
 
 export async function switchUser(uid: string) {
-    const cookieStore = cookies();
-    cookieStore.set('currentUserUid', uid, { path: '/', httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
+    cookies().set('currentUserUid', uid, { path: '/', httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
 }
 
 export async function toggleLike(postId: string, userId: string, isLiked: boolean) {
