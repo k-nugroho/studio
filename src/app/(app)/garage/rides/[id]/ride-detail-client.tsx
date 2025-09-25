@@ -189,11 +189,11 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
       {/* Story Snippet */}
       <Card>
           <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Vehicle Story</CardTitle>
+              <CardTitle>Ride Story</CardTitle>
               <Button asChild variant="secondary">
                   <Link href={`/story/${ride.id}`}>
                     <BookOpen className="w-4 h-4 mr-2" />
-                    Open Full Vehicle Story
+                    Open Full Ride Story
                   </Link>
               </Button>
           </CardHeader>
