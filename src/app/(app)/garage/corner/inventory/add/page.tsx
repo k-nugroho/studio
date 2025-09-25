@@ -38,7 +38,7 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import type { Ride } from '@/lib/types';
+import type { Vehicle } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -60,7 +60,7 @@ const formSchema = z.object({
   buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   notes: z.string().optional(),
   photoURL: z.string().optional().or(z.literal('')),
-  rideId: z.string().optional(),
+  vehicleId: z.string().optional(),
   autoPostToFeed: z.boolean(),
   postCaption: z.string().optional(),
 });
@@ -74,11 +74,11 @@ function AddPartForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
-  const [rides, setRides] = useState<Ride[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [openCropDialog, setOpenCropDialog] = useState(false);
 
 
-  const defaultRideId = searchParams.get('rideId') || 'none';
+  const defaultVehicleId = searchParams.get('vehicleId') || 'none';
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -90,7 +90,7 @@ function AddPartForm() {
       storeName: '',
       buyURL: '',
       photoURL: '',
-      rideId: defaultRideId,
+      vehicleId: defaultVehicleId,
       autoPostToFeed: false,
       postCaption: '',
     },
@@ -101,9 +101,9 @@ function AddPartForm() {
 
   useEffect(() => {
     if (!user) return;
-    const q = query(collection(db, "rides"), where("ownerId", "==", user.uid));
+    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      setRides(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ride)));
+      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
     });
     return () => unsubscribe();
   }, [user]);
@@ -140,9 +140,9 @@ function AddPartForm() {
             storeName: values.storeName,
             buyURL: values.buyURL,
             notes: values.notes,
-            status: values.rideId !== 'none' ? 'Installed' : 'Available',
+            status: values.vehicleId !== 'none' ? 'Installed' : 'Available',
             photoURL: imageUrl,
-            rideId: values.rideId === 'none' ? undefined : values.rideId,
+            vehicleId: values.vehicleId === 'none' ? undefined : values.vehicleId,
             createdAt: serverTimestamp(),
             ownerId: user.uid,
         });
@@ -379,10 +379,10 @@ function AddPartForm() {
                     
                      <FormField
                         control={form.control}
-                        name="rideId"
+                        name="vehicleId"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Install on Ride (Optional)</FormLabel>
+                            <FormLabel>Install on Vehicle (Optional)</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
@@ -391,7 +391,7 @@ function AddPartForm() {
                                 </FormControl>
                                 <SelectContent>
                                     <SelectItem value="none">None (Keep in inventory)</SelectItem>
-                                    {rides.map(v => (
+                                    {vehicles.map(v => (
                                         <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
                                     ))}
                                 </SelectContent>
@@ -483,3 +483,5 @@ export default function AddPartPage() {
         </Suspense>
     )
 }
+
+    

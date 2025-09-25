@@ -23,7 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
 import { useState, useEffect } from 'react';
-import type { Customization, Ride } from '@/lib/types';
+import type { Customization, Vehicle } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
@@ -35,7 +35,7 @@ export default function InventoryPage() {
   const { user, isLoading: isAuthLoading } = useAuth();
 
   const [inventory, setInventory] = useState<Customization[]>([]);
-  const [rides, setRides] = useState<Ride[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -50,14 +50,14 @@ export default function InventoryPage() {
         setIsLoading(false);
     });
 
-    const qRides = query(collection(db, "rides"), where("ownerId", "==", user.uid));
-    const unsubRides = onSnapshot(qRides, (snapshot) => {
-        setRides(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Ride)));
+    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
+        setVehicles(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Vehicle)));
     });
 
     return () => {
         unsubCustomizations();
-        unsubRides();
+        unsubVehicles();
     };
   }, [user, isAuthLoading]);
 
@@ -79,10 +79,10 @@ export default function InventoryPage() {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(price);
   }
   
-  const getRideName = (rideId?: string) => {
-    if (!rideId) return null;
-    const ride = rides.find(v => v.id === rideId);
-    return ride ? `${ride.brand} ${ride.model}` : 'Unknown Ride';
+  const getVehicleName = (vehicleId?: string) => {
+    if (!vehicleId) return null;
+    const vehicle = vehicles.find(v => v.id === vehicleId);
+    return vehicle ? `${vehicle.brand} ${vehicle.model}` : 'Unknown Vehicle';
   }
   
   if (isLoading || isAuthLoading) {
@@ -121,7 +121,7 @@ export default function InventoryPage() {
             <div className="space-y-6">
               {inventory.map(part => {
                 const imageHint = placeholderImages.find(p => p.imageUrl === part.photoURL)?.imageHint || 'motorcycle part';
-                const rideName = getRideName(part.rideId);
+                const vehicleName = getVehicleName(part.vehicleId);
                 return (
                 <div key={part.id} className="flex flex-col sm:flex-row gap-6 p-4 border rounded-lg">
                     {part.photoURL && (
@@ -171,11 +171,11 @@ export default function InventoryPage() {
                             </div>
                         </div>
                         <Separator className="my-3" />
-                         {part.status === 'Installed' && rideName && (
+                         {part.status === 'Installed' && vehicleName && (
                             <div className="text-sm font-semibold flex items-center gap-2 mb-3 text-primary">
                                 <Bike className="w-4 h-4" />
-                                <Link href={`/garage/rides/${part.rideId}`} className="hover:underline">
-                                    Installed on: {rideName}
+                                <Link href={`/garage/vehicles/${part.vehicleId}`} className="hover:underline">
+                                    Installed on: {vehicleName}
                                 </Link>
                             </div>
                         )}
@@ -220,3 +220,5 @@ export default function InventoryPage() {
     </div>
   );
 }
+
+    
