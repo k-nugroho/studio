@@ -28,7 +28,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle, Trash2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import type { Vehicle } from '@/lib/types';
+import type { Ride } from '@/lib/types';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -53,7 +53,7 @@ import {
 } from "@/components/ui/alert-dialog"
 
 const formSchema = z.object({
-  name: z.string().min(1, "Vehicle name is required"),
+  name: z.string().min(1, "Ride name is required"),
   brand: z.string().min(2, 'Brand is required'),
   model: z.string().min(1, 'Model is required'),
   year: z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
@@ -71,7 +71,7 @@ const formSchema = z.object({
   fuelConsumption: z.coerce.number().optional(),
 });
 
-export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
+export default function EditRideClient({ ride }: { ride: Ride }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -79,31 +79,31 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(vehicle?.photoURL || null);
+  const [newImage, setNewImage] = useState<string | null>(ride?.photoURL || null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: vehicle?.name || `${vehicle?.brand} ${vehicle?.model}`,
-      brand: vehicle?.brand,
-      model: vehicle?.model,
-      year: vehicle?.year,
-      color: vehicle?.color || '',
-      odometer: vehicle?.odometer,
-      plate: vehicle?.plate,
-      vin: vehicle?.vin || '',
-      engineNumber: vehicle?.engineNumber || '',
-      fuelBrand: vehicle?.fuelBrand,
-      photoURL: vehicle?.photoURL,
-      manufacturedDate: vehicle?.manufacturedDate ? new Date(vehicle.manufacturedDate) : undefined,
-      purchasedDate: vehicle?.purchasedDate ? new Date(vehicle.purchasedDate) : undefined,
-      engine: vehicle?.specs?.engine || '',
-      avgSpeed: vehicle?.specs?.avgSpeed || 0,
-      fuelConsumption: vehicle?.specs?.fuelConsumption || 0,
+      name: ride?.name || `${ride?.brand} ${ride?.model}`,
+      brand: ride?.brand,
+      model: ride?.model,
+      year: ride?.year,
+      color: ride?.color || '',
+      odometer: ride?.odometer,
+      plate: ride?.plate,
+      vin: ride?.vin || '',
+      engineNumber: ride?.engineNumber || '',
+      fuelBrand: ride?.fuelBrand,
+      photoURL: ride?.photoURL,
+      manufacturedDate: ride?.manufacturedDate ? new Date(ride.manufacturedDate) : undefined,
+      purchasedDate: ride?.purchasedDate ? new Date(ride.purchasedDate) : undefined,
+      engine: ride?.specs?.engine || '',
+      avgSpeed: ride?.specs?.avgSpeed || 0,
+      fuelConsumption: ride?.specs?.fuelConsumption || 0,
     },
   });
 
-  if (!vehicle) {
+  if (!ride) {
     notFound();
   }
 
@@ -118,7 +118,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
     }
     setIsUploading(true);
     try {
-      const storageRef = ref(storage, `user-content/${user.uid}/vehicle-photos/${vehicle.id}/${Date.now()}`);
+      const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${ride.id}/${Date.now()}`);
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
       
@@ -145,12 +145,12 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSaving(true);
-    const vehicleRef = doc(db, 'vehicles', vehicle.id);
+    const rideRef = doc(db, 'rides', ride.id);
 
     try {
-        const updatedVehicleData = {
+        const updatedRideData = {
           ...values,
-          photoURL: newImage || vehicle.photoURL,
+          photoURL: newImage || ride.photoURL,
           manufacturedDate: values.manufacturedDate?.toISOString(),
           purchasedDate: values.purchasedDate?.toISOString(),
           specs: {
@@ -160,22 +160,22 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
           }
         };
 
-        // Remove the fields that are not part of the main vehicle document structure in this form
-        const { engine, avgSpeed, fuelConsumption, ...mainData } = updatedVehicleData;
+        // Remove the fields that are not part of the main ride document structure in this form
+        const { engine, avgSpeed, fuelConsumption, ...mainData } = updatedRideData;
 
-        await updateDoc(vehicleRef, mainData);
+        await updateDoc(rideRef, mainData);
 
         toast({
-          title: "Vehicle Updated",
-          description: "Your vehicle's details have been saved.",
+          title: "Ride Updated",
+          description: "Your ride's details have been saved.",
         });
-        router.push(`/garage/${vehicle.id}`);
+        router.push(`/garage/rides/${ride.id}`);
     } catch (error) {
-        console.error("Error updating vehicle:", error);
+        console.error("Error updating ride:", error);
         toast({
             variant: "destructive",
             title: "Update Failed",
-            description: "There was a problem saving your vehicle's details.",
+            description: "There was a problem saving your ride's details.",
         });
     } finally {
         setIsSaving(false);
@@ -184,20 +184,20 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
 
   const handleDelete = async () => {
     setIsSaving(true);
-    const vehicleRef = doc(db, 'vehicles', vehicle.id);
+    const rideRef = doc(db, 'rides', ride.id);
     try {
-        await deleteDoc(vehicleRef);
+        await deleteDoc(rideRef);
         toast({
-            title: "Vehicle Deleted",
-            description: "The vehicle has been removed from your garage.",
+            title: "Ride Deleted",
+            description: "The ride has been removed from your garage.",
         });
-        router.push(`/garage/vehicles`);
+        router.push(`/garage/rides`);
     } catch (error) {
-        console.error("Error deleting vehicle:", error);
+        console.error("Error deleting ride:", error);
         toast({
             variant: "destructive",
             title: "Deletion Failed",
-            description: "Could not delete the vehicle. Please try again.",
+            description: "Could not delete the ride. Please try again.",
         });
     } finally {
         setIsSaving(false);
@@ -210,17 +210,17 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
         <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
                  <Button variant="outline" size="icon" asChild>
-                    <Link href={`/garage/${vehicle.id}`}>
+                    <Link href={`/garage/rides/${ride.id}`}>
                         <ArrowLeft />
                     </Link>
                 </Button>
-                <h1 className="text-2xl font-bold">Edit {vehicle.name}</h1>
+                <h1 className="text-2xl font-bold">Edit {ride.name}</h1>
             </div>
              <AlertDialog>
                 <AlertDialogTrigger asChild>
                     <Button variant="destructive" size="sm" disabled={isSaving}>
                         <Trash2 className="w-4 h-4 mr-2" />
-                        Delete Vehicle
+                        Delete Ride
                     </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -228,7 +228,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                     <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                     <AlertDialogDescription>
                         This action cannot be undone. This will permanently delete this
-                        vehicle and all its associated data (maintenance logs, todos, etc.).
+                        ride and all its associated data (maintenance logs, todos, etc.).
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -240,9 +240,9 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
         </div>
         <Card>
             <CardHeader>
-            <CardTitle>Edit Vehicle Details</CardTitle>
+            <CardTitle>Edit Ride Details</CardTitle>
             <CardDescription>
-                Update the information for your vehicle below.
+                Update the information for your ride below.
             </CardDescription>
             </CardHeader>
             <CardContent>
@@ -253,16 +253,16 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                           <AlertCircle className="h-4 w-4" />
                           <AlertTitle>Image Upload Disabled</AlertTitle>
                           <AlertDescription>
-                              To upload vehicle images, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
+                              To upload ride images, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
                           </AlertDescription>
                       </Alert>
                     )}
                     <div className="flex flex-col items-center gap-4">
                         <div className="relative w-full aspect-square max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
                             {newImage ? (
-                                <Image src={newImage} alt="Vehicle preview" fill className="object-cover" />
+                                <Image src={newImage} alt="Ride preview" fill className="object-cover" />
                             ) : (
-                                <span className="text-sm text-muted-foreground">Vehicle Image</span>
+                                <span className="text-sm text-muted-foreground">Ride Image</span>
                             )}
                         </div>
                          <Dialog open={open} onOpenChange={setOpen}>
@@ -274,7 +274,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                             </DialogTrigger>
                             <DialogContent>
                                 <DialogHeader>
-                                    <DialogTitle>Upload Vehicle Image</DialogTitle>
+                                    <DialogTitle>Upload Ride Image</DialogTitle>
                                 </DialogHeader>
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
@@ -294,7 +294,7 @@ export default function EditVehicleClient({ vehicle }: { vehicle: Vehicle }) {
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Vehicle Name</FormLabel>
+                                <FormLabel>Ride Name</FormLabel>
                                 <FormControl>
                                     <Input placeholder="My Awesome Bike" {...field} />
                                 </FormControl>
