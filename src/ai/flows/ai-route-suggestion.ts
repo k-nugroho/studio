@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -38,4 +39,47 @@ const GenerateRouteSuggestionOutputSchema = z.object({
     .describe('The estimated total time for the ride in minutes.'),
   estimatedFuelConsumption: z
     .number()
-d
+    .describe('The estimated total fuel consumption for the ride in liters.'),
+  notableSpots: z
+    .string()
+    .describe(
+      'A short, comma-separated list of 2-3 notable spots or waypoints along the route.'
+    ),
+});
+export type GenerateRouteSuggestionOutput = z.infer<typeof GenerateRouteSuggestionOutputSchema>;
+
+export async function generateRouteSuggestion(
+  input: GenerateRouteSuggestionInput
+): Promise<GenerateRouteSuggestionOutput> {
+  return generateRouteSuggestionFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'generateRouteSuggestionPrompt',
+  input: {schema: GenerateRouteSuggestionInputSchema},
+  output: {schema: GenerateRouteSuggestionOutputSchema},
+  prompt: `You are an expert motorcycle route planner in Indonesia. A user wants a route suggestion based on the following query.
+
+  User Request:
+  "{{prompt}}"
+
+  Rider's Profile:
+  {{riderProfile}}
+
+  Bike Details:
+  {{bikeDetails}}
+
+  Based on this information, generate a suitable and exciting motorcycle route. Provide a catchy name, a compelling description, a list of Google Maps waypoints, and estimate the distance, time, and fuel consumption. Be creative and ensure the route matches the rider's profile and bike. The response should be in a structured format. For map points, just provide a comma separated list of locations like "Jakarta, Bogor, Puncak Pass". For notable spots, provide a short comma separated list of 2-3 interesting places like "Warung Kopi Gunung, Curug Cilember".`,
+});
+
+const generateRouteSuggestionFlow = ai.defineFlow(
+  {
+    name: 'generateRouteSuggestionFlow',
+    inputSchema: GenerateRouteSuggestionInputSchema,
+    outputSchema: GenerateRouteSuggestionOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);
