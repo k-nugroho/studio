@@ -74,11 +74,10 @@ export default function HomePage() {
         // Fetch maintenance items for this ride
         const qMaint = query(
             collection(db, "maintenanceItems"), 
-            where("rideId", "==", ride.id),
-            where("status", "!=", "Done")
+            where("rideId", "==", ride.id)
         );
         const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
-            const allActiveMaint = maintSnap.docs.map(doc => doc.data() as Maintenance);
+            const allActiveMaint = maintSnap.docs.map(doc => doc.data() as Maintenance).filter(item => item.status !== 'Done');
             const upcoming = allActiveMaint
                 .filter(item => new Date(item.plannedDate) >= now)
                 .sort((a,b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
