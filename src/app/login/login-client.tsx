@@ -21,6 +21,8 @@ import type { User } from "@/lib/types";
 import { seedDatabase, switchUser } from "@/app/actions"
 import { collection, getDocs, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useAuth } from "@/hooks/use-auth.tsx";
+import { Separator } from "@/components/ui/separator";
 
 // This is a Client Component. It handles user interaction and data fetching.
 export default function LoginClient() {
@@ -32,6 +34,13 @@ export default function LoginClient() {
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
   const router = useRouter()
   const { toast } = useToast()
+  const { user, signInWithGoogle, isLoading } = useAuth();
+  
+  useEffect(() => {
+    if (user) {
+      router.push('/home');
+    }
+  }, [user, router]);
 
   useEffect(() => {
     if (!db) {
@@ -71,12 +80,20 @@ export default function LoginClient() {
     }
 
     setIsLoggingIn(true);
-    // The server action will handle the redirect, so we don't need a try/catch here.
-    // An error during the redirect will be handled by Next.js's error overlay.
     await switchUser(userToLogin.uid);
-    // The line below will likely not be reached because of the redirect,
-    // so we can set the loading state indefinitely on the client.
-    // setIsLoggingIn(false) is not strictly necessary.
+  }
+  
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setIsLoggingIn(true);
+    try {
+        await signInWithGoogle();
+        // The redirect will be handled by the effect hook
+    } catch (error) {
+        console.error("Google Sign-In failed:", error);
+        setError("Google Sign-In failed. Please try again.");
+        setIsLoggingIn(false);
+    }
   }
 
   const handleSeedDatabase = async () => {
@@ -90,7 +107,6 @@ export default function LoginClient() {
                 title: "Database Seeded!",
                 description: "Mock data has been created. Users will appear shortly.",
             });
-            // The onSnapshot listener will automatically update the user list.
         } else {
             throw new Error(result.message);
         }
@@ -100,6 +116,14 @@ export default function LoginClient() {
     } finally {
         setIsSeeding(false);
     }
+  }
+  
+  if (isLoading) {
+      return (
+          <div className="flex items-center justify-center h-screen">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+      )
   }
 
   return (
@@ -113,8 +137,8 @@ export default function LoginClient() {
             </div>
             <Card>
                 <CardHeader className="text-center">
-                <CardTitle>Switch User</CardTitle>
-                <CardDescription>Select a user to log in as, or seed the database if empty.</CardDescription>
+                <CardTitle>Sign In</CardTitle>
+                <CardDescription>Sign in with Google to continue to RouteRider.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                 {error && (
@@ -125,15 +149,28 @@ export default function LoginClient() {
                     </Alert>
                 )}
                 
+                <Button onClick={handleGoogleSignIn} className="w-full" disabled={isLoggingIn}>
+                    {isLoggingIn ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                        <Icons.logo className="mr-2 h-4 w-4" />
+                    )}
+                    Sign in with Google
+                </Button>
+
+                <Separator />
+                
+                <p className="text-center text-sm text-muted-foreground">Or, for demo purposes:</p>
+
                 {isLoadingUsers ? (
-                    <div className="flex items-center justify-center p-8">
+                    <div className="flex items-center justify-center p-4">
                         <Loader2 className="w-6 h-6 animate-spin text-primary" />
                     </div>
                 ) : users.length > 0 ? (
                     <>
                         <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
                             <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select a user..." />
+                                <SelectValue placeholder="Select a demo user..." />
                             </SelectTrigger>
                             <SelectContent>
                                 {users.map((user) => (
@@ -143,14 +180,14 @@ export default function LoginClient() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <Button type="button" onClick={handleLogin} className="w-full" disabled={!selectedUserId || isLoggingIn}>
+                        <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isLoggingIn}>
                             {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Login as Selected User
+                            Login as Demo User
                         </Button>
                     </>
                 ) : (
                     <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                        <p>No users found in the database. Click the button below to create mock data.</p>
+                        <p>No demo users found. Click below to create mock data.</p>
                          <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
                             {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Seed Database
@@ -158,9 +195,6 @@ export default function LoginClient() {
                     </div>
                 )}
                 
-                </CardContent>
-                <CardContent className="mt-4 text-center text-sm">
-                    This is a simplified login for demonstration purposes.
                 </CardContent>
             </Card>
         </div>

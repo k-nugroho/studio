@@ -2,72 +2,71 @@
 'use client';
 
 import { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import type { User as UserType } from '@/lib/types';
-import { db } from '@/lib/firebase';
-import { doc, setDoc, onSnapshot, getDoc } from 'firebase/firestore';
-import { getAuth, onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import Cookies from 'js-cookie';
+import { db, auth } from '@/lib/firebase';
+import { doc, setDoc, onSnapshot, getDoc, serverTimestamp } from 'firebase/firestore';
+import { 
+    onAuthStateChanged, 
+    type User as FirebaseUser,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut as firebaseSignOut,
+} from 'firebase/auth';
 
 export type User = UserType;
 
 const generateUsernameFromName = (name: string) => {
-    return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+    return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') + `_${Date.now().toString().slice(-4)}`;
 }
 
 interface AuthContextType {
     user: User | null;
     isLoading: boolean;
     setUser: (user: User) => Promise<void>;
+    signInWithGoogle: () => Promise<void>;
+    signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children, initialUser }: { children: ReactNode, initialUser?: User | null }) {
-  const [user, setUserState] = useState<User | null>(initialUser || null);
-  const [isLoading, setIsLoading] = useState(!initialUser);
+export function AuthProvider({ children }: { children: ReactNode, initialUser?: User | null }) {
+  const [user, setUserState] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
-    // If we have an initial user, we don't need to fetch from cookies again.
-    if (initialUser) {
-        setUserState(initialUser);
-        setIsLoading(false);
-        return;
-    }
-
-    const uid = Cookies.get('currentUserUid');
-    if (uid) {
-        const docRef = doc(db, "users", uid);
-        const unsubscribe = onSnapshot(docRef, (docSnap) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        onSnapshot(userRef, async (docSnap) => {
             if (docSnap.exists()) {
                 setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             } else {
-                // User ID from cookie doesn't exist in DB, so clear it.
-                setUserState(null);
-                Cookies.remove('currentUserUid');
-            }
-            setIsLoading(false);
-        }, (error) => {
-            console.error("Auth listener error:", error);
-            setIsLoading(false);
-        });
-        return () => unsubscribe();
-    } else {
-        setIsLoading(false);
-    }
-  }, [initialUser]);
-
-
-  useEffect(() => {
-    if (user) {
-        const docRef = doc(db, "users", user.uid);
-        const unsubscribe = onSnapshot(docRef, (docSnap) => {
-            if (docSnap.exists()) {
-                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                // Create new user in Firestore
+                const newUser: User = {
+                    uid: firebaseUser.uid,
+                    name: firebaseUser.displayName || 'New Rider',
+                    username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+                    email: firebaseUser.email || '',
+                    photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+                    ridingStyle: 'Touring',
+                    followers: [],
+                    following: [],
+                    createdAt: serverTimestamp() as unknown as string,
+                };
+                await setDoc(userRef, newUser);
+                setUserState(newUser);
             }
         });
-        return () => unsubscribe();
-    }
-  }, [user?.uid]);
+      } else {
+        setUserState(null);
+      }
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
@@ -79,11 +78,31 @@ export function AuthProvider({ children, initialUser }: { children: ReactNode, i
       }
       
       await setDoc(userRef, finalUserData, { merge: true });
-      // The onSnapshot listener will automatically update the state
   }
 
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      // onAuthStateChanged will handle the user state update and redirect
+    } catch (error) {
+      console.error("Error during Google sign-in:", error);
+      throw error;
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      await firebaseSignOut(auth);
+      router.push('/login');
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
+  };
+
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );

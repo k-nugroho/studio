@@ -6,7 +6,6 @@ import { PT_Sans as FontSans } from "next/font/google"
 import { cn } from '@/lib/utils';
 import PWAPrompt from '@/components/pwa-prompt';
 import { AuthProvider } from '@/hooks/use-auth.tsx';
-import { getAuthenticatedUser } from '@/lib/auth';
 
 export const metadata: Metadata = {
   title: 'RouteRider',
@@ -29,9 +28,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // The user does not need to be fetched in the root layout for the public pages.
-  // The (app) layout will handle authentication for protected routes.
-  // const user = await getAuthenticatedUser();
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={cn(

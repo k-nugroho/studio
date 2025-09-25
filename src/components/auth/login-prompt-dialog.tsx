@@ -14,13 +14,14 @@ import {
 } from "@/components/ui/alert-dialog"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Cookies from "js-cookie";
+import { useAuth } from "@/hooks/use-auth.tsx";
 
 export function LogoutConfirmationDialog({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const { signOut } = useAuth();
 
-  const handleLogout = () => {
-    Cookies.remove('currentUserUid');
+  const handleLogout = async () => {
+    await signOut();
     router.push('/login');
   };
 
