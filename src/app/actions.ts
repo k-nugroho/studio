@@ -6,7 +6,7 @@ import {
   type GenerateRouteSuggestionInput,
   type GenerateRouteSuggestionOutput,
 } from '@/ai/flows/ai-route-suggestion';
-import { db } from '@/lib/firebase';
+import { db } from '@/lib/firebase-admin'; // Use admin SDK for server-side actions
 import { 
     users as mockUsers, 
     rides as mockRides, 
@@ -41,7 +41,6 @@ export async function switchUser(uid: string) {
 }
 
 export async function toggleLike(post: AdventurePost, userId: string, isLiked: boolean) {
-    if (!db) throw new Error("Firestore not initialized");
     const postRef = doc(db, "adventurePosts", post.id);
     const time = serverTimestamp();
 
@@ -67,7 +66,6 @@ export async function toggleLike(post: AdventurePost, userId: string, isLiked: b
 }
 
 export async function toggleCommentLike(commentId: string, userId: string, isLiked: boolean) {
-    if (!db) throw new Error("Firestore not initialized");
     const commentRef = doc(db, "comments", commentId);
 
     try {
@@ -92,8 +90,6 @@ export async function toggleCommentLike(commentId: string, userId: string, isLik
 
 
 export async function addComment(postId: string, author: User, text: string, replyingTo?: string) {
-    if (!db) throw new Error("Firestore not initialized");
-    
     const postRef = doc(db, "adventurePosts", postId);
     const userRef = doc(db, "users", author.uid);
     const commentsColRef = collection(db, "comments");
@@ -133,7 +129,6 @@ export async function addComment(postId: string, author: User, text: string, rep
 }
 
 export async function deletePost(postId: string) {
-    if (!db) throw new Error("Firestore not initialized");
     const postRef = doc(db, "adventurePosts", postId);
     
     try {
@@ -169,7 +164,6 @@ const cleanData = (obj: any): any => {
 
 
 async function seedCollection(batch: any, collectionName: string, data: any[]) {
-    if (!db) return;
     const postCounts: Record<string, number> = {};
 
     if (collectionName === 'adventurePosts') {
@@ -203,10 +197,6 @@ async function seedCollection(batch: any, collectionName: string, data: any[]) {
 }
 
 export async function seedDatabase(): Promise<{ success: boolean, message: string }> {
-    if (!db) {
-        return { success: false, message: "Firestore is not available." };
-    }
-
     try {
         console.log("Starting database seeding process...");
         const batch = writeBatch(db);

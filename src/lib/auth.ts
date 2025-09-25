@@ -1,17 +1,16 @@
 
 import { cookies } from 'next/headers';
-import { db } from '@/lib/firebase';
+import { db } from '@/lib/firebase-admin';
 import { doc, getDoc } from 'firebase/firestore';
 import type { User } from '@/lib/types';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirebaseAdminApp } from './firebase-admin';
+import { adminApp } from './firebase-admin';
 
 export async function getAuthenticatedUser(): Promise<User | null> {
     try {
         const sessionCookie = cookies().get('session')?.value;
         if (!sessionCookie) return null;
 
-        const adminApp = getFirebaseAdminApp();
         const auth = getAuth(adminApp);
         const decodedClaims = await auth.verifySessionCookie(sessionCookie, true);
         
