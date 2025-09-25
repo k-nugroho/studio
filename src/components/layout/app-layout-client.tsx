@@ -154,7 +154,7 @@ function MobileHeader() {
     )
 }
 
-function LayoutContainer({ children }: { children: React.ReactNode }) {
+export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
@@ -163,7 +163,6 @@ function LayoutContainer({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            <p className="ml-2">Loading user...</p>
         </div>
     );
   }
@@ -282,11 +281,5 @@ function LayoutContainer({ children }: { children: React.ReactNode }) {
         {isMobile && <MobileBottomNav />}
       </SidebarInset>
     </SidebarProvider>
-  );
-}
-
-export function AppLayoutClient({ children }: { children: React.ReactNode }) {
-  return (
-      <LayoutContainer>{children}</LayoutContainer>
   );
 }

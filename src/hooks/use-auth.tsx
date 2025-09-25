@@ -71,67 +71,71 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   useEffect(() => {
-    let unsubscribe: (() => void) | null = null;
-    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
-      if (unsubscribe) {
-        unsubscribe(); // Cleanup previous listener
-      }
+    let unsubscribe: (() => void) | undefined;
 
-      if (firebaseUser) {
-        // Real user is logged in
-        Cookies.remove('currentUserUid');
-        const userRef = doc(db, 'users', firebaseUser.uid);
-        unsubscribe = onSnapshot(userRef, (docSnap) => {
-          if (docSnap.exists()) {
-            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            setIsLoading(false);
-          } else {
-            const newUser: User = {
-              uid: firebaseUser.uid,
-              name: firebaseUser.displayName || 'New Rider',
-              username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
-              email: firebaseUser.email || '',
-              photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
-              ridingStyle: 'Touring',
-              followers: [],
-              following: [],
-              createdAt: serverTimestamp() as FieldValue,
-            };
-            setDoc(userRef, newUser).then(() => {
-              setUserState(newUser);
-              setIsLoading(false);
-            });
-          }
-        });
-      } else {
-        // No real user, check for demo user
-        const demoUid = Cookies.get('currentUserUid');
-        if (demoUid) {
-          const demoUserRef = doc(db, 'users', demoUid);
-          unsubscribe = onSnapshot(demoUserRef, (docSnap) => {
-            if (docSnap.exists()) {
-              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-              setUserState(null);
-              Cookies.remove('currentUserUid');
-            }
-            setIsLoading(false);
-          });
-        } else {
-          // No user at all
-          setUserState(null);
-          setIsLoading(false);
+    const authUnsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        if (unsubscribe) {
+            unsubscribe(); // Clean up previous Firestore listener
         }
-      }
+
+        if (firebaseUser) {
+            // Real Firebase user is logged in.
+            Cookies.remove('currentUserUid');
+            const userRef = doc(db, 'users', firebaseUser.uid);
+            
+            unsubscribe = onSnapshot(userRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                    setIsLoading(false);
+                } else {
+                    // Create a new user profile in Firestore if it doesn't exist
+                    const newUser: User = {
+                        uid: firebaseUser.uid,
+                        name: firebaseUser.displayName || 'New Rider',
+                        username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+                        email: firebaseUser.email || '',
+                        photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+                        ridingStyle: 'Touring',
+                        followers: [],
+                        following: [],
+                        createdAt: serverTimestamp() as FieldValue,
+                    };
+                    setDoc(userRef, newUser).then(() => {
+                        setUserState(newUser);
+                        setIsLoading(false);
+                    });
+                }
+            });
+        } else {
+            // No real Firebase user. Check for a demo user cookie.
+            const demoUid = Cookies.get('currentUserUid');
+            if (demoUid) {
+                const demoUserRef = doc(db, 'users', demoUid);
+                unsubscribe = onSnapshot(demoUserRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                    } else {
+                        // Cookie points to a non-existent user, so clear it.
+                        setUserState(null);
+                        Cookies.remove('currentUserUid');
+                    }
+                    setIsLoading(false);
+                });
+            } else {
+                // No real user and no demo user.
+                setUserState(null);
+                setIsLoading(false);
+            }
+        }
     });
 
     return () => {
-      unsubscribeAuth();
-      if (unsubscribe) {
-        unsubscribe();
-      }
+        authUnsubscribe();
+        if (unsubscribe) {
+            unsubscribe();
+        }
     };
-  }, []);
+}, []);
 
 
   return (

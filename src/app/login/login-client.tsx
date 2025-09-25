@@ -49,19 +49,15 @@ export default function LoginClient() {
         return;
     }
     
-    const userToLogin = users.find(user => user.uid === selectedUserId);
-    if (!userToLogin) {
-        setError("The selected user could not be found.");
-        return;
-    }
-
-    await switchUser(userToLogin.uid);
+    // The server action will set the cookie and redirect.
+    await switchUser(selectedUserId);
   }
   
   const handleGoogleSignIn = async () => {
     setError(null);
     try {
         await signInWithGoogle();
+        // The onAuthStateChanged listener in useAuth will handle the redirect.
     } catch (error) {
         console.error("Google Sign-In failed:", error);
         setError("Google Sign-In failed. Please try again.");
