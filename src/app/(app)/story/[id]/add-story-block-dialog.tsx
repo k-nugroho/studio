@@ -94,14 +94,15 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
     try {
         const post: Partial<any> = {
             author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
+            ownerId: user.uid,
             rideId: values.rideId,
             title: values.title,
-            createdAt: values.date,
+            createdAt: values.date.toISOString(),
             type: selectedType,
             privacy: values.privacy,
-            tags: values.tags?.split(',').map(t => t.trim()),
+            tags: values.tags?.split(',').map(t => t.trim()).filter(Boolean),
             location: values.location,
-            contributors: values.contributors?.split(',').map(c => c.trim()),
+            contributors: values.contributors?.split(',').map(c => c.trim()).filter(Boolean),
             caption: '', // default
             likeCount: 0,
             commentCount: 0,
@@ -112,7 +113,14 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
         switch (selectedType) {
             case 'maintenance':
                 post.caption = `Completed a ${values.serviceType} service.`;
-                post.maintenanceDetails = { serviceType: values.serviceType, mileage: values.mileage, cost: values.cost, vendorId: values.vendor, parts: values.parts?.split(','), nextDueDate: values.nextDueDate };
+                post.maintenanceDetails = { 
+                    serviceType: values.serviceType, 
+                    mileage: values.mileage, 
+                    cost: values.cost, 
+                    vendorId: values.vendor, 
+                    parts: values.parts?.split(',').map(p => p.trim()).filter(Boolean), 
+                    nextDueDate: values.nextDueDate?.toISOString() 
+                };
                 break;
             case 'mod':
                 post.caption = `Installed a new ${values.modCategory} mod: ${values.title}.`;
@@ -280,3 +288,5 @@ export default function AddStoryBlockDialog({ rideId, children }: AddStoryBlockD
     </Dialog>
   );
 }
+
+    
