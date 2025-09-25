@@ -10,7 +10,7 @@ import { UserPlus, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth.tsx";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import Link from "next/link";
 
@@ -25,31 +25,28 @@ export default function FriendsPage() {
             return;
         }
 
-        const fetchFriends = async () => {
-            setIsLoading(true);
-            if (!currentUser.following || currentUser.following.length === 0) {
-                setFriendList([]);
-                setIsLoading(false);
-                return;
-            }
+        setIsLoading(true);
+        if (!currentUser.following || currentUser.following.length === 0) {
+            setFriendList([]);
+            setIsLoading(false);
+            return;
+        }
 
-            try {
-                const usersRef = collection(db, "users");
-                // Firestore 'in' queries are limited to 10 items per query.
-                // For a real app, you'd need to fetch in chunks if a user has more than 10 friends.
-                const friendIds = currentUser.following.slice(0, 10);
-                const q = query(usersRef, where('uid', 'in', friendIds));
-                const querySnapshot = await getDocs(q);
-                const friends = querySnapshot.docs.map(doc => ({ ...doc.data(), uid: doc.id } as User));
-                setFriendList(friends);
-            } catch (error) {
-                console.error("Error fetching friends:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
+        const usersRef = collection(db, "users");
+        // Firestore 'in' queries are limited to 10 items.
+        // For a real app with many friends, you'd need to fetch in chunks or redesign.
+        const q = query(usersRef, where('uid', 'in', currentUser.following.slice(0, 10)));
+        
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const friends = querySnapshot.docs.map(doc => ({...doc.data(), uid: doc.id } as User));
+            setFriendList(friends);
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching friends:", error);
+            setIsLoading(false);
+        });
 
-        fetchFriends();
+        return () => unsubscribe();
     }, [currentUser, isAuthLoading]);
 
     if (isLoading || isAuthLoading) {
@@ -65,7 +62,7 @@ export default function FriendsPage() {
     }
 
     return (
-        <div className="space-y-8 max-w-2xl mx-auto">
+        <div className="space-y-8">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>

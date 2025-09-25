@@ -55,7 +55,7 @@ export default function LoginClient() {
     try {
       await switchUser(selectedUserId);
       await setDemoUser(selectedUserId);
-      // The useEffect will now catch the user change and redirect.
+      router.push('/home');
     } catch (error) {
       console.error("Error switching user:", error);
       setError("Failed to switch user. Please try again.");

@@ -50,7 +50,7 @@ function RideHealthCard({ ride, tasks, maintenance }: { ride: Ride, tasks: Task[
     )
 }
 
-function UpcomingTask({ item }: { item: Task | Maintenance }) {
+function UpcomingTask({ item, ride }: { item: Task | Maintenance, ride?: Ride }) {
     const isTask = 'title' in item;
     const link = isTask ? `/garage/corner/tasks/${item.id}/edit` : `/garage/rides/${item.rideId}/maintenance/${item.id}/edit`;
     const title = isTask ? (item as Task).title : (item as Maintenance).type;
@@ -64,6 +64,7 @@ function UpcomingTask({ item }: { item: Task | Maintenance }) {
                  </div>
                  <div>
                     <p className="font-semibold text-sm leading-tight">{title}</p>
+                    {ride && <p className="text-xs text-muted-foreground">{ride.name}</p>}
                     {date && <p className="text-xs text-muted-foreground"><FormattedDate dateString={date} format="MMM d, yyyy" /></p>}
                  </div>
             </div>
@@ -71,7 +72,7 @@ function UpcomingTask({ item }: { item: Task | Maintenance }) {
     )
 }
 
-function RecentLog({ item }: { item: Customization | Maintenance }) {
+function RecentLog({ item, ride }: { item: Customization | Maintenance, ride?: Ride }) {
     const isCustomization = 'purchasedAt' in item;
     const title = isCustomization ? `Added ${(item as Customization).name}` : `Completed ${(item as Maintenance).type}`;
     const date = isCustomization ? (item as Customization).purchasedAt : (item as Maintenance).completionDate;
@@ -85,6 +86,7 @@ function RecentLog({ item }: { item: Customization | Maintenance }) {
                 </div>
                 <div>
                     <p className="font-semibold text-sm leading-tight">{title}</p>
+                    {ride && <p className="text-xs text-muted-foreground">{ride.name}</p>}
                     {date && <p className="text-xs text-muted-foreground"><FormattedDate dateString={date} format="MMM d, yyyy" /></p>}
                  </div>
             </div>
@@ -123,10 +125,10 @@ export default function GarageDashboardClient() {
             onSnapshot(query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid)), snap => {
                 setCustomizations(snap.docs.map(d => ({id: d.id, ...d.data()}) as Customization));
             }),
-            onSnapshot(query(collection(db, "workshops"), where("ownerId", "==", currentUser.uid)), snap => {
+            onSnapshot(query(collection(db, "workshops"), where("addedBy", "==", currentUser.uid)), snap => {
                 setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()}) as Workshop));
             }),
-            onSnapshot(query(collection(db, "favoriteSpots"), where("ownerId", "==", currentUser.uid)), snap => {
+            onSnapshot(query(collection(db, "favoriteSpots"), where("addedBy", "==", currentUser.uid)), snap => {
                 setSpots(snap.docs.map(d => ({id: d.id, ...d.data()}) as FavoriteSpot));
             }),
         ];
@@ -155,7 +157,9 @@ export default function GarageDashboardClient() {
 
     const upcomingTasks = tasks.filter(t => t.date && new Date(t.date) > new Date() && !t.isDone);
     const upcomingMaintenance = maintenance.filter(m => m.status !== 'Done' && new Date(m.plannedDate) >= new Date()).sort((a,b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
-    const combinedUpcoming = [...upcomingTasks, ...upcomingMaintenance].slice(0, 5);
+    const combinedUpcoming = [...upcomingTasks.map(t => ({...t, itemDate: t.date})), ...upcomingMaintenance.map(m => ({...m, itemDate: m.plannedDate}))]
+        .sort((a, b) => new Date(a.itemDate!).getTime() - new Date(b.itemDate!).getTime())
+        .slice(0, 5);
 
     const completedMaintenance = maintenance.filter(m => m.status === 'Done' && m.completionDate).sort((a, b) => new Date(b.completionDate!).getTime() - new Date(a.completionDate!).getTime());
     const recentParts = customizations.sort((a,b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime());
@@ -164,6 +168,8 @@ export default function GarageDashboardClient() {
         const dateB = 'completionDate' in b ? new Date(b.completionDate!) : new Date(b.purchasedAt);
         return dateB.getTime() - dateA.getTime();
     }).slice(0, 5);
+    
+    const getRideForLog = (log: Customization | Maintenance) => rides.find(r => r.id === log.rideId);
 
   return (
     <div className="space-y-8">
@@ -204,7 +210,7 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>Corner</CardTitle>
                     <CardDescription>
-                        Manage your {customizations.length} owned parts and tasks.
+                        Manage your {customizations.length} owned parts and {tasks.length} tasks.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
@@ -283,7 +289,7 @@ export default function GarageDashboardClient() {
                     <CardContent>
                         {combinedUpcoming.length > 0 ? (
                             <div className="divide-y divide-border -mx-6">
-                                {combinedUpcoming.map(item => <UpcomingTask key={item.data.id} item={item} />)}
+                                {combinedUpcoming.map(item => <UpcomingTask key={item.id} item={item as Task | Maintenance} ride={getRideForLog(item as Maintenance)} />)}
                             </div>
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-4">No upcoming tasks. You're all clear!</p>
@@ -298,7 +304,7 @@ export default function GarageDashboardClient() {
                     <CardContent>
                         {recentLogs.length > 0 ? (
                             <div className="divide-y divide-border -mx-6">
-                                {recentLogs.map(item => <RecentLog key={item.id} item={item} />)}
+                                {recentLogs.map(item => <RecentLog key={item.id} item={item} ride={getRideForLog(item)} />)}
                             </div>
                         ) : (
                              <p className="text-sm text-muted-foreground text-center py-4">No recent activity to show.</p>

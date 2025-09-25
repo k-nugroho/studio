@@ -69,6 +69,7 @@ export type Task = {
   id: string;
   ownerId: string;
   rideId?: string;
+  routeId?: string;
   title: string;
   type: 'event' | 'maintenance' | 'personal' | 'other';
   date?: string; // Optional date for reminder
@@ -85,15 +86,13 @@ export type Customization = {
   type: 'performance' | 'cosmetic' | 'accessory' | 'gear' | 'other' | 'customization';
   status: 'Available' | 'Installed';
   purchasedAt: string;
-  installNotes?: string;
+  installedAt?: string;
   notes?: string;
   photoURL?: string;
-  beforePhotoURL?: string;
-  afterPhotoURL?: string;
   price?: number;
   workshopId?: string;
-  buyURL?: string; // Kept for legacy data, but form will use workshopId
-  storeName?: string; // Kept for legacy data
+  buyURL?: string;
+  storeName?: string;
   createdAt?: FieldValue | string;
 };
 
@@ -200,17 +199,16 @@ export type AdventurePost = {
 
 export type FavoriteSpot = {
     id: string;
-    // ownerId is removed to make it a global resource
     name: string;
     category: 'gas' | 'cafe' | 'mosque' | 'workshop' | 'scenic' | 'other';
     geo?: { lat: number; lng: number };
     address?: string;
     photoURL: string;
     notes?: string;
-    rating?: 'favorite' | 'avoid'; // This can be user-specific in a subcollection
-    addedBy: string; // UID of user who first added it
+    rating?: 'favorite' | 'avoid';
+    addedBy: string;
     createdAt: FieldValue | string;
-    bookmarkedBy: string[]; // List of UIDs who bookmarked this
+    bookmarkedBy: string[];
 }
 
 export type SavedRoute = {
@@ -249,6 +247,6 @@ export type Workshop = {
   notes?: string;
   mechanics?: Mechanic[];
   bookmarkedBy: string[];
-  addedBy: string; // UID of user who first added it
+  addedBy: string;
   createdAt?: FieldValue | string;
 };
