@@ -31,7 +31,7 @@ function RideHealthCard({ ride, tasks, maintenance }: { ride: Ride, tasks: Task[
 
     return (
         <Card className="overflow-hidden">
-            <Link href={`/garage/${ride.id}`}>
+            <Link href={`/garage/rides/${ride.id}`}>
                 <div className="relative aspect-video">
                     <Image src={ride.photoURL} alt={ride.name} fill className="object-cover" />
                 </div>
@@ -52,7 +52,7 @@ function RideHealthCard({ ride, tasks, maintenance }: { ride: Ride, tasks: Task[
 
 function UpcomingTask({ item }: { item: Task | Maintenance }) {
     const isTask = 'title' in item;
-    const link = isTask ? `/garage/corner/tasks/${item.id}/edit` : `/garage/${item.rideId}/maintenance/${item.id}/edit`;
+    const link = isTask ? `/garage/corner/tasks/${item.id}/edit` : `/garage/rides/${item.rideId}/maintenance/${item.id}/edit`;
     const title = isTask ? (item as Task).title : (item as Maintenance).type;
     const date = isTask ? (item as Task).date : (item as Maintenance).plannedDate;
 
@@ -75,7 +75,7 @@ function RecentLog({ item }: { item: Customization | Maintenance }) {
     const isCustomization = 'purchasedAt' in item;
     const title = isCustomization ? `Added ${(item as Customization).name}` : `Completed ${(item as Maintenance).type}`;
     const date = isCustomization ? (item as Customization).purchasedAt : (item as Maintenance).completionDate;
-    const link = isCustomization ? `/garage/corner/inventory/${item.id}/edit` : `/garage/${item.rideId}/maintenance/${item.id}/edit`;
+    const link = isCustomization ? `/garage/corner/inventory/${item.id}/edit` : `/garage/rides/${item.rideId}/maintenance/${item.id}/edit`;
 
     return (
          <Link href={link} className="block p-3 rounded-md hover:bg-muted/50">
