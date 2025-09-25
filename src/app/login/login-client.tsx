@@ -50,8 +50,6 @@ export default function LoginClient() {
     }
     
     await switchUser(selectedUserId);
-    // Instead of forcing a reload, we just push to the new route.
-    // The AuthProvider's useEffect will detect the cookie and update the state.
     router.push('/home');
   }
   
