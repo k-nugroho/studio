@@ -16,8 +16,6 @@ import heic2any from 'heic2any';
 
 interface ImageUploaderProps {
   onCrop: (imageDataUrl: string) => Promise<void>;
-  onUploadStart: () => void;
-  onUploadComplete: () => void;
   isUploading: boolean;
   aspect?: number;
   circularCrop?: boolean;
@@ -63,8 +61,6 @@ function getCroppedImg(
 
 export default function ImageCropper({ 
     onCrop, 
-    onUploadStart, 
-    onUploadComplete, 
     isUploading, 
     aspect = 16 / 9, 
     circularCrop = false 
@@ -140,14 +136,11 @@ export default function ImageCropper({
     );
     
     const base64Image = canvas.toDataURL("image/jpeg");
-
-    onUploadStart();
+    
     try {
       await onCrop(base64Image);
     } catch (error) {
        // Parent handles toast
-    } finally {
-       onUploadComplete();
     }
   };
   

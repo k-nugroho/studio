@@ -143,11 +143,16 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     }
     
     setIsSubmitting(true);
+    
+    let caption = '';
+    if (composerType === 'Note') {
+      caption = values.story || '';
+    } else if (composerType === 'Media') {
+      caption = values.title || '';
+    }
 
-    const caption = composerType === 'Note' ? values.story || '' : values.title || '';
-
-    if (!caption && composerType !== 'Media') {
-        toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or note.' });
+    if (!caption && !imagePreview) {
+        toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or upload an image.' });
         setIsSubmitting(false);
         return;
     }
@@ -210,8 +215,6 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                      <ImageCropper 
                         onCrop={handleImageUpload}
                         isUploading={isUploading}
-                        onUploadStart={() => setIsUploading(true)}
-                        onUploadComplete={() => setIsUploading(false)}
                         aspect={16/9}
                       />
                   </FormControl>
