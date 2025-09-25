@@ -189,6 +189,7 @@ export default function AddRideClient() {
             caption: `Ownership started for ${values.name}.`,
             type: 'milestone' as const,
             privacy: 'private',
+            mediaURL: imageUrl,
             createdAt: values.purchasedDate || serverTimestamp(),
             lastActivityAt: values.purchasedDate || serverTimestamp(),
             likeCount: 0,
@@ -646,5 +647,7 @@ export default function AddRideClient() {
     </div>
   )
 }
+
+    
 
     
