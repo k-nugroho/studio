@@ -13,6 +13,7 @@ import {
     signInWithPopup,
     signOut as firebaseSignOut,
 } from 'firebase/auth';
+import Cookies from 'js-cookie';
 
 export type User = UserType;
 
@@ -58,11 +59,24 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
                 await setDoc(userRef, newUser);
                 setUserState(newUser);
             }
+            setIsLoading(false);
         });
       } else {
-        setUserState(null);
+        // Handle mock user login (from cookie)
+        const mockUid = Cookies.get('currentUserUid');
+        if (mockUid) {
+            const userRef = doc(db, 'users', mockUid);
+            const docSnap = await getDoc(userRef);
+             if (docSnap.exists()) {
+                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+                 setUserState(null);
+            }
+        } else {
+            setUserState(null);
+        }
+        setIsLoading(false);
       }
-      setIsLoading(false);
     });
 
     return () => unsubscribe();
@@ -94,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
   const signOut = async () => {
     try {
       await firebaseSignOut(auth);
+      Cookies.remove('currentUserUid');
       router.push('/login');
     } catch (error) {
       console.error("Error signing out:", error);

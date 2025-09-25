@@ -38,7 +38,6 @@ export default async function RootLayout({
           <AuthProvider>
             {children}
             <Toaster />
-            <PWAPrompt />
           </AuthProvider>
         </ThemeProvider>
       </body>
