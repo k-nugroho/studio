@@ -86,6 +86,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
   
   useEffect(() => {
+    if (!auth) {
+        setIsLoading(false);
+        return;
+    };
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setIsLoading(true);
       if (firebaseUser) {

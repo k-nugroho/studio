@@ -73,7 +73,6 @@ export default function LoginClient() {
     } catch (error) {
         console.error("Google Sign-In failed:", error);
         setError("Google Sign-In failed. Please try again.");
-    } finally {
         setIsSubmitting(false);
     }
   }
@@ -206,7 +205,7 @@ export default function LoginClient() {
                                         </SelectContent>
                                     </Select>
                                     <Button type="button" onClick={handleLogin} className="w-full" variant="default" disabled={!selectedUserId || isSubmitting}>
-                                        {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                        {isSubmitting && showDemoLogin ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                                         Login as Demo User
                                     </Button>
                                 </>

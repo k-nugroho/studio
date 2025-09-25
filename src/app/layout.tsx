@@ -1,6 +1,4 @@
 
-'use client';
-
 import type {Metadata, Viewport} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
@@ -15,6 +13,17 @@ const fontSans = FontSans({
   variable: "--font-sans",
   weight: ["400", "700"],
 })
+
+export const metadata: Metadata = {
+  title: 'RouteRider',
+  description: 'Your daily companion for every ride.',
+  manifest: '/manifest.json',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#FF7043',
+}
+
 
 export default function RootLayout({
   children,
