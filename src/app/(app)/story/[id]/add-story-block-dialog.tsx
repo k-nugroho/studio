@@ -41,10 +41,11 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import type { Ride, Maintenance, Customization } from '@/lib/types';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
-import ImageCropper from '@/components/image-cropper';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
 import FormattedDate from '@/components/FormattedDate';
+
+const ImageCropper = React.lazy(() => import('@/components/image-cropper'));
 
 const formSchema = z.object({
   title: z.string().optional(),
@@ -198,8 +199,8 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
     if (composerType === 'Mod') title = "Showcase a Part";
     if (composerType === 'Maintenance') title = "Log a Service";
 
-     return (
-      <Form {...form}>
+    return (
+     <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <DialogHeader>
               <div className="flex items-center gap-4">
@@ -221,7 +222,9 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
                     <FormControl>
                       {!imagePreview ? (
                           <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg">
-                              <ImageCropper onUploadComplete={handleImageUpload} aspect={16/9} />
+                              <React.Suspense fallback={<Loader2 className="w-8 h-8 animate-spin text-primary" />}>
+                                <ImageCropper onUploadComplete={handleImageUpload} aspect={16/9} />
+                              </React.Suspense>
                           </div>
                       ) : (
                           <div className="relative">
@@ -375,3 +378,5 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
     </Dialog>
   );
 }
+
+    
