@@ -184,11 +184,12 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
 
   const handleDelete = async () => {
     setIsSaving(true);
+    router.push(`/garage/rides`);
     
-    const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations'];
-    const batch = writeBatch(db);
-
     try {
+        const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations', 'adventurePosts'];
+        const batch = writeBatch(db);
+
         // Delete documents in associated collections
         for (const collectionName of collectionsToDelete) {
             const q = query(collection(db, collectionName), where("rideId", "==", ride.id));
@@ -198,7 +199,6 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
             });
         }
         
-        // Delete the main ride document
         const rideRef = doc(db, 'rides', ride.id);
         batch.delete(rideRef);
         
@@ -208,7 +208,6 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
             title: "Ride Deleted",
             description: "The ride and all its associated data have been removed.",
         });
-        router.push(`/garage/rides`);
     } catch (error) {
         console.error("Error deleting ride:", error);
         toast({
@@ -216,6 +215,8 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
             title: "Deletion Failed",
             description: "Could not delete the ride. Please try again.",
         });
+        // If deletion fails, navigate back to the edit page or the specific ride page
+        router.replace(`/garage/rides/${ride.id}/edit`);
     } finally {
         setIsSaving(false);
     }
@@ -245,7 +246,7 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                     <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                     <AlertDialogDescription>
                         This action cannot be undone. This will permanently delete this
-                        ride and all its associated data (maintenance logs, todos, etc.).
+                        ride and all its associated data (maintenance logs, tasks, parts, story posts, etc.).
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
