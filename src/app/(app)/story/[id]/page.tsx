@@ -15,7 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth.tsx';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import ImageCropper from '@/components/image-cropper';
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
@@ -148,6 +148,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     const [isLoading, setIsLoading] = useState(true);
     const [isUploading, setIsUploading] = useState(false);
     const [openCropDialog, setOpenCropDialog] = useState(false);
+    const [openAddStoryDialog, setOpenAddStoryDialog] = useState(false);
     const router = useRouter();
     const { user } = useAuth();
     const { toast } = useToast();
@@ -275,7 +276,32 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                 <CardHeader>
                     <div className="flex justify-between items-center">
                         <CardTitle>Ride Story</CardTitle>
-                        <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
+                        <Dialog open={openAddStoryDialog} onOpenChange={setOpenAddStoryDialog}>
+                            <DialogTrigger asChild>
+                                <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Add a Story Entry</DialogTitle>
+                                    <DialogDescription>What would you like to add to your ride's story?</DialogDescription>
+                                </DialogHeader>
+                                <div className="grid grid-cols-2 gap-4 py-4">
+                                    <Button variant="outline" asChild>
+                                        <Link href={`/garage/rides/${ride.id}/maintenance/add`}>
+                                            <Wrench className="w-4 h-4 mr-2"/>
+                                            Maintenance
+                                        </Link>
+                                    </Button>
+                                     <Button variant="outline" asChild>
+                                        <Link href={`/garage/corner/inventory/add?vehicleId=${ride.id}`}>
+                                            <Package className="w-4 h-4 mr-2"/>
+                                            Part/Gear
+                                        </Link>
+                                    </Button>
+                                    {/* Future options can be added here */}
+                                </div>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                 </CardHeader>
                 <CardContent className="p-6 grid grid-cols-3 divide-x text-center">
