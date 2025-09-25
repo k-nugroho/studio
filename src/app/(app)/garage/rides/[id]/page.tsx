@@ -23,8 +23,8 @@ export default function RideDetailPage({ params }: { params: { id: string } }) {
       return; // Wait until auth state is determined
     }
     if (!user) {
-        setError("You must be logged in to view this page.");
-        setIsLoading(false);
+        // This is handled in the layout, but as a safeguard.
+        // router.push('/login'); 
         return;
     };
     if (!rideId) {

@@ -13,7 +13,7 @@ interface ImageCropperProps {
   aspect?: number;
 }
 
-export default function ImageCropper({ onCrop, isUploading, aspect = 1 }: ImageCropperProps) {
+export default function ImageCropper({ onCrop, isUploading, aspect }: ImageCropperProps) {
   const [imgSrc, setImgSrc] = useState('');
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<Crop>();
@@ -37,7 +37,7 @@ export default function ImageCropper({ onCrop, isUploading, aspect = 1 }: ImageC
           unit: '%',
           width: 90,
         },
-        aspect,
+        aspect ? aspect : width / height, // Use dynamic aspect if not provided
         width,
         height
       ),
@@ -146,5 +146,3 @@ export default function ImageCropper({ onCrop, isUploading, aspect = 1 }: ImageC
     </div>
   );
 }
-
-    

@@ -25,7 +25,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle, Trash2 } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle, Trash2, GripVertical, Star, CheckCircle } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import type { Ride } from '@/lib/types';
@@ -33,8 +33,8 @@ import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
+import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch, arrayUnion } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth.tsx';
@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
+import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 
 const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
   ssr: false,
@@ -69,12 +70,13 @@ const formSchema = z.object({
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
   fuelBrand: z.enum(['Pertamina', 'Shell', 'BP', 'Vivo', 'Other']),
-  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  photoURL: z.string().url('A primary photo is required.').min(1, 'A primary photo is required.'),
   manufacturedDate: z.date().optional(),
   purchasedDate: z.date().optional(),
   engine: z.string().optional(),
   avgSpeed: z.coerce.number().optional(),
   fuelConsumption: z.coerce.number().optional(),
+  gallery: z.array(z.string()).optional(),
 });
 
 export default function EditRideClient({ ride }: { ride: Ride }) {
@@ -83,10 +85,8 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
   const { user } = useAuth();
 
   const [isSaving, setIsSaving] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(ride?.photoURL || null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const [openCropDialog, setOpenCropDialog] = useState(false);
-
+  const [galleryImages, setGalleryImages] = useState<string[]>(ride.gallery || []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -107,6 +107,7 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
       engine: ride?.specs?.engine || '',
       avgSpeed: ride?.specs?.avgSpeed || 0,
       fuelConsumption: ride?.specs?.fuelConsumption || 0,
+      gallery: ride?.gallery || [],
     },
   });
 
@@ -114,11 +115,64 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     notFound();
   }
 
-  const handleCrop = (imageDataUrl: string) => {
-    setCroppedImage(imageDataUrl);
-    setImagePreview(imageDataUrl);
-    setOpenCropDialog(false);
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${ride.id}/${Date.now()}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      const newGallery = [...galleryImages, downloadURL];
+      setGalleryImages(newGallery);
+      form.setValue('gallery', newGallery);
+      if (!form.getValues('photoURL')) {
+        form.setValue('photoURL', downloadURL);
+      }
+
+      setOpenCropDialog(false);
+      toast({ title: 'Image uploaded successfully' });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast({ variant: 'destructive', title: 'Upload failed' });
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  const setAsPrimary = (url: string) => {
+    form.setValue('photoURL', url);
+  }
+  
+  const handleDeleteImage = async (urlToDelete: string) => {
+    if (form.getValues('photoURL') === urlToDelete) {
+        toast({ variant: 'destructive', title: 'Cannot delete primary image', description: 'Set another image as primary first.' });
+        return;
+    }
+    const newGallery = galleryImages.filter(url => url !== urlToDelete);
+    setGalleryImages(newGallery);
+    form.setValue('gallery', newGallery);
+    try {
+        const imageRef = ref(storage, urlToDelete);
+        await deleteObject(imageRef);
+        toast({ title: 'Image deleted' });
+    } catch(error) {
+        console.error("Error deleting image from storage:", error);
+        // Re-add image to gallery if delete fails
+        setGalleryImages(galleryImages);
+        form.setValue('gallery', galleryImages);
+        toast({ variant: 'destructive', title: 'Deletion failed from storage' });
+    }
+  }
+  
+  const onDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    const items = Array.from(galleryImages);
+    const [reorderedItem] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reorderedItem);
+    setGalleryImages(items);
+    form.setValue('gallery', items);
+  }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -127,19 +181,10 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     }
     setIsSaving(true);
     
-    let imageUrl = ride.photoURL;
-
     try {
-        if (croppedImage) {
-            const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${ride.id}`);
-            await uploadString(storageRef, croppedImage, 'data_url');
-            imageUrl = await getDownloadURL(storageRef);
-        }
-
         const rideRef = doc(db, 'rides', ride.id);
         const updatedRideData = {
           ...values,
-          photoURL: imageUrl,
           manufacturedDate: values.manufacturedDate?.toISOString(),
           purchasedDate: values.purchasedDate?.toISOString(),
           specs: {
@@ -149,9 +194,7 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
           }
         };
 
-        const { engine, avgSpeed, fuelConsumption, ...mainData } = updatedRideData;
-
-        await updateDoc(rideRef, mainData);
+        await updateDoc(rideRef, updatedRideData);
 
         toast({
           title: "Ride Updated",
@@ -253,38 +296,57 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                     {!storage && (
-                      <Alert variant="destructive">
-                          <AlertCircle className="h-4 w-4" />
-                          <AlertTitle>Image Upload Disabled</AlertTitle>
-                          <AlertDescription>
-                              To upload ride images, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
-                          </AlertDescription>
-                      </Alert>
-                    )}
-                    <div className="flex flex-col items-center gap-4">
-                        <div className="relative w-full aspect-square max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                            {imagePreview ? (
-                                <Image src={imagePreview} alt="Ride preview" fill className="object-cover" />
-                            ) : (
-                                <span className="text-sm text-muted-foreground">Ride Image</span>
-                            )}
-                        </div>
-                        <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
-                            <DialogTrigger asChild>
-                                <Button type="button" variant="outline" disabled={!storage}>
-                                    <Upload className="w-4 h-4 mr-2" />
-                                    Upload New Image
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Crop Your Ride Image</DialogTitle>
-                                </DialogHeader>
-                                <ImageCropper onCrop={handleCrop} />
-                            </DialogContent>
-                        </Dialog>
-                    </div>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Image Gallery</CardTitle>
+                            <CardDescription>Add, remove, and reorder images for your ride. Select one as the primary photo.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <DragDropContext onDragEnd={onDragEnd}>
+                                <Droppable droppableId="gallery" direction="horizontal">
+                                    {(provided) => (
+                                        <div ref={provided.innerRef} {...provided.droppableProps} className="contents">
+                                            {galleryImages.map((url, index) => (
+                                                <Draggable key={url} draggableId={url} index={index}>
+                                                   {(provided) => (
+                                                        <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps} className="relative aspect-square group">
+                                                           <Image src={url} alt={`Ride image ${index + 1}`} fill className="object-cover rounded-md" />
+                                                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
+                                                                <Button size="sm" variant="destructive" onClick={() => handleDeleteImage(url)}><Trash2 className="w-4 h-4"/></Button>
+                                                                <Button size="sm" onClick={() => setAsPrimary(url)}><Star className="w-4 h-4"/></Button>
+                                                            </div>
+                                                            {form.getValues('photoURL') === url && (
+                                                                <div className="absolute top-1 right-1 bg-primary text-primary-foreground rounded-full p-1">
+                                                                    <CheckCircle className="w-4 h-4"/>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                   )}
+                                                </Draggable>
+                                            ))}
+                                            {provided.placeholder}
+                                        </div>
+                                    )}
+                                </Droppable>
+                            </DragDropContext>
+                             <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                                <DialogTrigger asChild>
+                                    <button type="button" className="aspect-square bg-muted rounded-md flex flex-col items-center justify-center text-muted-foreground hover:bg-muted/90 transition-colors">
+                                        <Upload className="w-8 h-8" />
+                                        <span className="text-xs mt-1">Add Image</span>
+                                    </button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Upload & Crop Image</DialogTitle>
+                                    </DialogHeader>
+                                    <ImageCropper onCrop={handleImageUpload} isUploading={isSaving} />
+                                </DialogContent>
+                            </Dialog>
+                           </div>
+                        </CardContent>
+                    </Card>
 
                     <div className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-4">
