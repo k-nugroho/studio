@@ -22,9 +22,40 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children, initialUser }: { children: ReactNode, initialUser: User | null }) {
-  const [user, setUserState] = useState<User | null>(initialUser);
+export function AuthProvider({ children, initialUser }: { children: ReactNode, initialUser?: User | null }) {
+  const [user, setUserState] = useState<User | null>(initialUser || null);
   const [isLoading, setIsLoading] = useState(!initialUser);
+
+  useEffect(() => {
+    // If we have an initial user, we don't need to fetch from cookies again.
+    if (initialUser) {
+        setUserState(initialUser);
+        setIsLoading(false);
+        return;
+    }
+
+    const uid = Cookies.get('currentUserUid');
+    if (uid) {
+        const docRef = doc(db, "users", uid);
+        const unsubscribe = onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+                // User ID from cookie doesn't exist in DB, so clear it.
+                setUserState(null);
+                Cookies.remove('currentUserUid');
+            }
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Auth listener error:", error);
+            setIsLoading(false);
+        });
+        return () => unsubscribe();
+    } else {
+        setIsLoading(false);
+    }
+  }, [initialUser]);
+
 
   useEffect(() => {
     if (user) {
