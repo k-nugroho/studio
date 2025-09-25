@@ -26,11 +26,24 @@ export default function LogbookPage() {
         return;
     }
     const q = query(collection(db, "adventurePosts"), where("author.uid", "==", user.uid));
+    
+    const safeGetDate = (dateValue: any): Date => {
+      if (!dateValue) return new Date(0);
+      if (typeof dateValue.toDate === 'function') {
+        return dateValue.toDate();
+      }
+      if (typeof dateValue === 'string' || typeof dateValue === 'number') {
+        const d = new Date(dateValue);
+        if (!isNaN(d.getTime())) return d;
+      }
+      return new Date(0);
+    }
+
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const userPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost))
             .sort((a, b) => {
-                const dateA = a.createdAt ? (a.createdAt as any).toDate() : new Date(0);
-                const dateB = b.createdAt ? (b.createdAt as any).toDate() : new Date(0);
+                const dateA = safeGetDate(a.createdAt);
+                const dateB = safeGetDate(b.createdAt);
                 return dateB.getTime() - dateA.getTime();
             });
         setPosts(userPosts);
