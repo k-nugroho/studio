@@ -38,7 +38,7 @@ export default function EditAdventureLogPage() {
       title: 'Adventure Log Updated (Placeholder)',
       description: 'This is a placeholder. Data was not saved.',
     });
-    router.push(`/logbook/${params.id}`);
+    router.push(`/plan/logbook/${params.id}`);
   };
 
   return (
@@ -46,7 +46,7 @@ export default function EditAdventureLogPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
-            <Link href={`/logbook/${params.id}`}>
+            <Link href={`/plan/logbook/${params.id}`}>
                 <ArrowLeft />
             </Link>
             </Button>
