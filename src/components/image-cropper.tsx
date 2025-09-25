@@ -155,7 +155,7 @@ export default function ImageCropper({
       <Input type="file" accept="image/*" onChange={onSelectFile} />
       
       {imgSrc && (
-        <div className="flex justify-center p-2 rounded-md">
+        <div className="flex justify-center p-2 rounded-md bg-muted overflow-auto max-h-[60vh]">
             <ReactCrop
               crop={crop}
               onChange={c => setCrop(c)}
@@ -168,7 +168,7 @@ export default function ImageCropper({
                 alt="Crop me"
                 src={imgSrc}
                 onLoad={onImageLoad}
-                className="max-h-[50vh]"
+                className="max-h-[55vh]"
               />
             </ReactCrop>
         </div>
