@@ -205,11 +205,30 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
         const { autoPostToFeed, postCaption, ...finalData } = updatedRideData;
 
         await updateDoc(rideRef, finalData);
+        
+        const time = serverTimestamp();
+
+        // Check if primary photo changed and create a private milestone
+        if (values.photoURL !== ride.photoURL) {
+            await addDoc(collection(db, 'adventurePosts'), {
+                author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
+                rideId: ride.id,
+                title: "Refreshed Look",
+                caption: `Gave ${values.name} a refreshed look with a new profile picture.`,
+                type: 'milestone',
+                privacy: 'private',
+                mediaURL: values.photoURL,
+                createdAt: time,
+                lastActivityAt: time,
+                likeCount: 0,
+                commentCount: 0,
+            });
+        }
+        
 
         if (autoPostToFeed && values.photoURL !== ride.photoURL) {
             const autoPostText = `Gave my ${values.name} a refreshed look! What do you think?`;
             const finalCaptionText = [autoPostText, postCaption].filter(Boolean).join('\n\n');
-            const time = serverTimestamp();
 
             await addDoc(collection(db, 'adventurePosts'), {
                 author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
@@ -371,7 +390,7 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                                     <DialogHeader>
                                         <DialogTitle>Upload & Crop Image</DialogTitle>
                                     </DialogHeader>
-                                    <ImageCropper onCrop={handleImageUpload} isUploading={isSaving} />
+                                    <ImageCropper onCrop={handleImageUpload} isUploading={isSaving} aspect={1} />
                                 </DialogContent>
                             </Dialog>
                            </div>
@@ -712,5 +731,3 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     </div>
   )
 }
-
-    

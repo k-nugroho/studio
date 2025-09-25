@@ -58,6 +58,7 @@ export type Maintenance = {
   cost?: number;
   mileage?: number;
   parts?: string[];
+  photoURL?: string;
   
   workshopId?: string;
 };
@@ -71,6 +72,7 @@ export type Task = {
   date?: string; // Optional date for reminder
   notes?: string;
   isDone: boolean;
+  photoURL?: string;
 };
 
 export type Customization = {
