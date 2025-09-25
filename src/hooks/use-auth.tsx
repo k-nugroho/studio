@@ -100,17 +100,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const demoUid = Cookies.get('currentUserUid');
         if (demoUid) {
           const demoUserRef = doc(db, 'users', demoUid);
-          const docSnap = await getDoc(demoUserRef);
-          if (docSnap.exists()) {
-            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-          } else {
-            Cookies.remove('currentUserUid');
+          getDoc(demoUserRef).then(docSnap => {
+            if (docSnap.exists()) {
+              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+              Cookies.remove('currentUserUid');
+              setUserState(null);
+            }
+            setIsLoading(false);
+          }).catch(() => {
             setUserState(null);
-          }
+            setIsLoading(false);
+          });
         } else {
           setUserState(null);
+          setIsLoading(false);
         }
-        setIsLoading(false);
       }
     });
 

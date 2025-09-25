@@ -77,10 +77,10 @@ function MobileBottomNav() {
 
 
 function MobileHeader() {
-    const { user } = useAuth();
+    const { user, isLoading } = useAuth();
     const pathname = usePathname();
 
-    if (!user) {
+    if (isLoading || !user) {
         return (
             <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b h-16 md:hidden flex items-center justify-center">
                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -192,13 +192,24 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, router]);
 
-  if (isLoading || !user) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
+  
+  if (!user) {
+    // This case should be handled by the useEffect redirect,
+    // but as a fallback, show a loader to prevent flashing content.
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
 
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 

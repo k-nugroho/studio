@@ -31,6 +31,7 @@ export default function LoginClient() {
   const [isSeeding, setIsSeeding] = useState(false);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [showDemoLogin, setShowDemoLogin] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
   const { user, signInWithGoogle, isLoading: isAuthLoading } = useAuth();
@@ -43,30 +44,37 @@ export default function LoginClient() {
 
   const handleLogin = async () => {
     setError(null);
+    setIsSubmitting(true);
 
     if (!selectedUserId) {
         setError("Please select a user to log in as.");
+        setIsSubmitting(false);
         return;
     }
     
     try {
       await switchUser(selectedUserId);
+      // Let the useAuth hook handle the redirect after state is updated
       router.push('/home');
-      router.refresh(); // This forces a re-fetch of the server components with the new cookie
     } catch (error) {
       console.error("Error switching user:", error);
       setError("Failed to switch user. Please try again.");
+    } finally {
+        setIsSubmitting(false);
     }
   }
   
   const handleGoogleSignIn = async () => {
     setError(null);
+    setIsSubmitting(true);
     try {
         await signInWithGoogle();
         // The onAuthStateChanged listener in useAuth will handle the redirect.
     } catch (error) {
         console.error("Google Sign-In failed:", error);
         setError("Google Sign-In failed. Please try again.");
+    } finally {
+        setIsSubmitting(false);
     }
   }
 
@@ -155,8 +163,8 @@ export default function LoginClient() {
                     </Alert>
                 )}
                 
-                <Button onClick={handleGoogleSignIn} className="w-full" disabled={isAuthLoading}>
-                    {isAuthLoading ? (
+                <Button onClick={handleGoogleSignIn} className="w-full" disabled={isSubmitting}>
+                    {isSubmitting ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
                         <Icons.logo className="mr-2 h-4 w-4" />
@@ -191,9 +199,9 @@ export default function LoginClient() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isAuthLoading}>
-                                    {isAuthLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                                    Login
+                                <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isSubmitting}>
+                                    {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                    Login as Demo User
                                 </Button>
                             </>
                         ) : (
