@@ -161,7 +161,7 @@ function CustomizationsClient({ ride }: { ride: Ride }) {
       <Card>
         <CardHeader>
           <CardTitle>Installed Customizations</CardTitle>
-          <CardDescription>You have {installedCustomizations.length} customizations installed on this ride.</CardHeader>
+          <CardDescription>You have {installedCustomizations.length} customizations installed on this ride.</CardDescription>
         </CardHeader>
         <CardContent>
           {installedCustomizations.length > 0 ? (
@@ -235,12 +235,10 @@ function CustomizationsClient({ ride }: { ride: Ride }) {
   );
 }
 
-
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
   const [ride, setRide] = useState<Ride | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const resolvedParams = React.use(params);
-  const rideId = resolvedParams.id;
+  const rideId = params.id;
   
   useEffect(() => {
     if (!rideId) {
