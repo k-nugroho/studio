@@ -91,8 +91,9 @@ export type Customization = {
   beforePhotoURL?: string;
   afterPhotoURL?: string;
   price?: number;
-  storeName?: string;
-  buyURL?: string;
+  workshopId?: string;
+  buyURL?: string; // Kept for legacy data, but form will use workshopId
+  storeName?: string; // Kept for legacy data
   createdAt?: FieldValue | string;
 };
 
@@ -244,6 +245,7 @@ export type Workshop = {
   geo?: { lat: number; lng: number };
   photoURL: string;
   whatsapp?: string;
+  url?: string;
   notes?: string;
   mechanics?: Mechanic[];
   bookmarkedBy: string[];

@@ -41,6 +41,7 @@ import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { Input } from '@/components/ui/input';
 
 const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
   ssr: false,
@@ -52,6 +53,7 @@ const formSchema = z.object({
   plannedDate: z.date({ required_error: "A planned date is required." }),
   planNotes: z.string().optional(),
   workshopId: z.string().optional(),
+  cost: z.coerce.number().min(0).optional(),
   status: z.enum(['Not Yet', 'Ongoing', 'Done']),
   autoPostToFeed: z.boolean(),
   postCaption: z.string().optional(),
@@ -80,6 +82,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
       autoPostToFeed: false,
       postCaption: '',
       photoURL: '',
+      cost: 0,
     },
   });
 
@@ -137,6 +140,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
           plannedDate: values.plannedDate.toISOString(),
           planNotes: values.planNotes,
           workshopId: values.workshopId,
+          cost: values.cost,
           photoURL: imageUrl,
           ownerId: user.uid,
           createdAt: serverTimestamp(),
@@ -303,28 +307,43 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
                             )}
                         />
                     </div>
-                     <FormField
-                        control={form.control}
-                        name="workshopId"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Workshop (Optional)</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                     <div className="grid md:grid-cols-2 gap-8">
+                        <FormField
+                            control={form.control}
+                            name="workshopId"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Workshop (Optional)</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Assign a workshop" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {workshops.map(ws => (
+                                        <SelectItem key={ws.id} value={ws.id}>{ws.name}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="cost"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Cost (Rp)</FormLabel>
                                 <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Assign a workshop" />
-                                </SelectTrigger>
+                                    <Input type="number" placeholder="e.g., 250000" {...field} />
                                 </FormControl>
-                                <SelectContent>
-                                {workshops.map(ws => (
-                                    <SelectItem key={ws.id} value={ws.id}>{ws.name}</SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
                     
                      <FormField
                         control={form.control}

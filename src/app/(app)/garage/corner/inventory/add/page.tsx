@@ -38,7 +38,7 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import type { Ride } from '@/lib/types';
+import type { Ride, Workshop } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -56,8 +56,7 @@ const formSchema = z.object({
     required_error: "A purchase date is required.",
   }),
   price: z.coerce.number().min(0).optional(),
-  storeName: z.string().optional(),
-  buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  workshopId: z.string().optional(),
   notes: z.string().optional(),
   photoURL: z.string().optional().or(z.literal('')),
   rideId: z.string().optional(),
@@ -75,6 +74,7 @@ function AddPartForm() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const [rides, setRides] = useState<Ride[]>([]);
+  const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [openCropDialog, setOpenCropDialog] = useState(false);
 
 
@@ -87,8 +87,6 @@ function AddPartForm() {
       type: 'accessory',
       notes: '',
       price: 0,
-      storeName: '',
-      buyURL: '',
       photoURL: '',
       rideId: defaultRideId,
       autoPostToFeed: false,
@@ -101,11 +99,20 @@ function AddPartForm() {
 
   useEffect(() => {
     if (!user) return;
-    const q = query(collection(db, "rides"), where("ownerId", "==", user.uid));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
+    const qRides = query(collection(db, "rides"), where("ownerId", "==", user.uid));
+    const unsubRides = onSnapshot(qRides, (snapshot) => {
       setRides(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ride)));
     });
-    return () => unsubscribe();
+    
+    const qWorkshops = query(collection(db, "workshops"));
+     const unsubWorkshops = onSnapshot(qWorkshops, (snapshot) => {
+      setWorkshops(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Workshop)));
+    });
+
+    return () => {
+      unsubRides();
+      unsubWorkshops();
+    };
   }, [user]);
   
   const handleCrop = (imageDataUrl: string) => {
@@ -137,8 +144,7 @@ function AddPartForm() {
             type: values.type,
             purchasedAt: values.purchasedAt.toISOString(),
             price: values.price,
-            storeName: values.storeName,
-            buyURL: values.buyURL,
+            workshopId: values.workshopId,
             notes: values.notes,
             status: values.rideId !== 'none' ? 'Installed' : 'Available',
             photoURL: imageUrl,
@@ -351,32 +357,28 @@ function AddPartForm() {
                         />
                          <FormField
                             control={form.control}
-                            name="storeName"
+                            name="workshopId"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Store Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., Toko Racing Cemerlang" {...field} />
-                                </FormControl>
+                                <FormLabel>Purchased From (Optional)</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a workshop" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="none">Other / Online</SelectItem>
+                                        {workshops.map(ws => (
+                                            <SelectItem key={ws.id} value={ws.id}>{ws.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                                 </FormItem>
                             )}
                         />
                     </div>
-
-                     <FormField
-                        control={form.control}
-                        name="buyURL"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Product URL (Optional)</FormLabel>
-                            <FormControl>
-                                <Input placeholder="https://www.tokopedia.com/example-product" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
                     
                      <FormField
                         control={form.control}

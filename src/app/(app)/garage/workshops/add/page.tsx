@@ -21,6 +21,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { useAuth } from '@/hooks/use-auth.tsx';
 
 const mechanicSchema = z.object({
     id: z.string(),
@@ -34,6 +35,7 @@ const formSchema = z.object({
   category: z.enum(['general', 'custom', 'official_dealer', 'paint']),
   address: z.string().min(10, 'Address must be at least 10 characters.'),
   photoURL: z.string().url('A photo URL is required.').optional().or(z.literal('')),
+  url: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
   whatsapp: z.string().optional(),
   notes: z.string().optional(),
   mechanics: z.array(mechanicSchema).optional(),
@@ -42,6 +44,7 @@ const formSchema = z.object({
 export default function AddWorkshopPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [newImageFile, setNewImageFile] = useState<File | null>(null);
@@ -54,6 +57,7 @@ export default function AddWorkshopPage() {
         category: 'general',
         address: '',
         photoURL: '',
+        url: '',
         whatsapp: '',
         notes: '',
         mechanics: [],
@@ -74,6 +78,10 @@ export default function AddWorkshopPage() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be logged in to add a workshop.' });
+        return;
+    }
     setIsSubmitting(true);
     if (!db) {
         toast({ variant: "destructive", title: "Database Error", description: "Firestore is not connected." });
@@ -93,14 +101,15 @@ export default function AddWorkshopPage() {
         await addDoc(collection(db, "workshops"), {
             ...values,
             photoURL: photo,
+            addedBy: user.uid,
+            bookmarkedBy: [user.uid],
             createdAt: serverTimestamp(),
         });
         toast({
             title: "Workshop Added",
-            description: "The new workshop has been saved.",
+            description: "The new workshop has been saved and bookmarked.",
         });
         router.push(`/garage/workshops`);
-        router.refresh();
     } catch(error) {
         console.error("Error adding workshop: ", error);
         toast({
@@ -123,7 +132,7 @@ export default function AddWorkshopPage() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold">Add Workshop</h1>
-          <p className="text-muted-foreground">Add a new favorite workshop to your list.</p>
+          <p className="text-muted-foreground">Add a new workshop to the community directory.</p>
         </div>
       </div>
       <Form {...form}>
@@ -214,6 +223,17 @@ export default function AddWorkshopPage() {
                                     <FormItem>
                                         <FormLabel>WhatsApp Number (Optional)</FormLabel>
                                         <FormControl><Input placeholder="e.g., 628123456789" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="url"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Website URL (Optional)</FormLabel>
+                                        <FormControl><Input placeholder="https://example.com" {...field} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -333,5 +353,3 @@ export default function AddWorkshopPage() {
     </div>
   );
 }
-
-    
