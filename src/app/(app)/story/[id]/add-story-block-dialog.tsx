@@ -66,6 +66,9 @@ const formSchema = z.object({
   tripTime: z.coerce.number().optional(),
   spotName: z.string().optional(),
   spotType: z.string().optional(),
+  spotAddress: z.string().optional(),
+  spotRating: z.coerce.number().optional(),
+  spotNotes: z.string().optional(),
   mediaCaption: z.string().optional(),
   noteText: z.string().optional(),
   dividerIcon: z.string().optional(),
@@ -133,7 +136,13 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
                 break;
             case 'spot':
                 post.caption = `Visited a new spot: ${values.spotName}.`;
-                post.spotDetails = { spotId: values.spotName };
+                post.spotDetails = {
+                    spotName: values.spotName,
+                    spotType: values.spotType,
+                    address: values.spotAddress,
+                    rating: values.spotRating,
+                    notes: values.spotNotes,
+                };
                 break;
             case 'media':
                 post.caption = values.mediaCaption || '';
@@ -209,6 +218,36 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
                 </div>
             </div>
         );
+        case 'spot': return (
+            <div className="space-y-4">
+                <FormField control={form.control} name="spotName" render={({ field }) => ( <FormItem><FormLabel>Spot Name</FormLabel><FormControl><Input placeholder="e.g., Kopi Klotok" {...field} /></FormControl></FormItem> )}/>
+                 <FormField
+                    control={form.control}
+                    name="spotType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Spot Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="scenic">Scenic</SelectItem>
+                            <SelectItem value="food">Food</SelectItem>
+                            <SelectItem value="fuel">Fuel</SelectItem>
+                            <SelectItem value="workshop">Workshop</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                <FormField control={form.control} name="spotAddress" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="Full address" {...field} /></FormControl></FormItem> )}/>
+                <FormField control={form.control} name="spotNotes" render={({ field }) => ( <FormItem><FormLabel>Notes</FormLabel><FormControl><Textarea placeholder="Your thoughts on the spot..." {...field} /></FormControl></FormItem> )}/>
+            </div>
+        );
         case 'media': return (
             <FormField control={form.control} name="mediaCaption" render={({ field }) => ( <FormItem><FormLabel>Caption</FormLabel><FormControl><Textarea placeholder="Add a caption to your media..." {...field} /></FormControl></FormItem> )}/>
         );
@@ -221,7 +260,7 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
 
   if (!selectedType) {
     return (
-        <div>
+        <>
             <DialogHeader>
                 <DialogTitle>Add to Story</DialogTitle>
                 <DialogDescription>What kind of entry do you want to add?</DialogDescription>
@@ -235,7 +274,7 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
                 </button>
             ))}
             </div>
-        </div>
+        </>
     );
   }
 
@@ -289,4 +328,3 @@ export default function AddStoryBlockDialog({ rideId, children }: AddStoryBlockD
   );
 }
 
-    

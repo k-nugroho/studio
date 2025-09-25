@@ -170,7 +170,11 @@ export type AdventurePost = {
     routeId: string;
   };
   spotDetails?: {
-    spotId: string;
+    spotName?: string;
+    spotType?: string;
+    address?: string;
+    rating?: number;
+    notes?: string;
   };
   noteDetails?: {
     richText: string;
