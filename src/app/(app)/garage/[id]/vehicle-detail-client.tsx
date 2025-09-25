@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -7,7 +6,7 @@ import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown, Package } from "lucide-react"
-import type { Vehicle, Todo, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
+import type { Vehicle, Task, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -30,7 +29,7 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
   const router = useRouter();
 
   const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>([]);
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [customizations, setCustomizations] = useState<Customization[]>([]);
   const [relatedAdventures, setRelatedAdventures] = useState<AdventurePost[]>([]);
   const [relatedRoutes, setRelatedRoutes] = useState<SavedRoute[]>([]);
@@ -44,8 +43,8 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
       onSnapshot(query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicle.id)), snap => 
         setMaintenanceItems(snap.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance)))
       ),
-      onSnapshot(query(collection(db, "todos"), where("vehicleId", "==", vehicle.id)), snap => 
-        setTodos(snap.docs.map(d => ({ id: d.id, ...d.data() } as Todo)))
+      onSnapshot(query(collection(db, "tasks"), where("vehicleId", "==", vehicle.id)), snap => 
+        setTasks(snap.docs.map(d => ({ id: d.id, ...d.data() } as Task)))
       ),
       onSnapshot(query(collection(db, "customizations"), where("vehicleId", "==", vehicle.id)), snap => 
         setCustomizations(snap.docs.map(d => ({ id: d.id, ...d.data() } as Customization)))
@@ -68,23 +67,23 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
 
   }, [vehicle.id]);
   
-  const urgentTodosCount = todos.filter(t => t.isUrgent && !t.isDone).length;
+  const upcomingTasksCount = tasks.filter(t => t.date && new Date(t.date) > new Date() && !t.isDone).length;
 
   const customizationsToShow = customizations.slice(0, 3);
   const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
   const historyMaintenanceCount = maintenanceItems.filter(item => item.status === 'Done').length;
 
-  const handleTodoToggle = async (todoId: string, currentStatus: boolean) => {
-    const todoRef = doc(db, 'todos', todoId);
+  const handleTaskToggle = async (taskId: string, currentStatus: boolean) => {
+    const taskRef = doc(db, 'tasks', taskId);
     try {
-        await updateDoc(todoRef, { isDone: !currentStatus });
+        await updateDoc(taskRef, { isDone: !currentStatus });
         toast({
-            title: "Todo Updated",
-            description: `Todo status has been changed.`,
+            title: "Task Updated",
+            description: `Task status has been changed.`,
         });
     } catch (error) {
-        console.error("Error toggling todo:", error);
-        toast({ variant: "destructive", title: "Error", description: "Failed to update todo."});
+        console.error("Error toggling task:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to update task."});
     }
   }
 
@@ -322,46 +321,46 @@ export default function VehicleDetailClient({ vehicle }: { vehicle: Vehicle;}) {
             <Card>
                 <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle>Todos</CardTitle>
-                        <CardDescription>You have {todos.length} tasks, {urgentTodosCount} are urgent.</CardDescription>
+                        <CardTitle>Tasks</CardTitle>
+                        <CardDescription>You have {tasks.length} tasks, {upcomingTasksCount} are upcoming.</CardDescription>
                     </div>
                      <Button asChild className="w-full sm:w-auto">
-                        <Link href={`/garage/corner/todos?vehicleId=${vehicle.id}`}>
+                        <Link href={`/garage/corner/tasks?vehicleId=${vehicle.id}`}>
                             <Hammer className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">Manage Todos</span>
+                            <span className="hidden sm:inline">Manage Tasks</span>
                         </Link>
                     </Button>
                 </CardHeader>
                 <CardContent>
-                    {todos.length > 0 ? (
+                    {tasks.length > 0 ? (
                     <div className="space-y-4">
-                        {todos.slice(0, 3).map(todo => (
-                            <div key={todo.id} className="flex items-center gap-4">
-                                <Checkbox id={`todo-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} />
+                        {tasks.slice(0, 3).map(task => (
+                            <div key={task.id} className="flex items-center gap-4">
+                                <Checkbox id={`task-${task.id}`} checked={task.isDone} onClick={() => handleTaskToggle(task.id, task.isDone)} />
                                 <div className="flex-1">
-                                    <label htmlFor={`todo-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                                        {todo.title}
+                                    <label htmlFor={`task-${task.id}`} className={`font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                        {task.title}
                                     </label>
                                 </div>
-                                {todo.isUrgent && !todo.isDone && <Badge variant="destructive">Urgent</Badge>}
+                                {task.date && !task.isDone && <Badge variant="destructive">Reminder</Badge>}
                             </div>
                         ))}
-                         {todos.length > 3 && (
+                         {tasks.length > 3 && (
                             <div className="pt-2">
-                                <Link href={`/garage/corner/todos?vehicleId=${vehicle.id}`} className="text-sm font-semibold text-primary hover:underline flex items-center">
+                                <Link href={`/garage/corner/tasks?vehicleId=${vehicle.id}`} className="text-sm font-semibold text-primary hover:underline flex items-center">
                                     <MoreHorizontal className="w-4 h-4 mr-1" />
-                                    View all {todos.length} todos
+                                    View all {tasks.length} tasks
                                 </Link>
                             </div>
                         )}
                     </div>
                     ) : (
                         <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground mb-2">No todos for this vehicle yet.</p>
+                            <p className="text-muted-foreground mb-2">No tasks for this vehicle yet.</p>
                             <Button asChild className="w-full sm:w-auto">
-                                <Link href={`/garage/corner/todos/add?vehicleId=${vehicle.id}`}>
+                                <Link href={`/garage/corner/tasks/add?vehicleId=${vehicle.id}`}>
                                     <Plus className="w-4 h-4 mr-2" />
-                                    Add First Todo
+                                    Add First Task
                                 </Link>
                             </Button>
                         </div>

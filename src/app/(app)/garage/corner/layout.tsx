@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { Hammer, Package } from 'lucide-react';
 
 const subNavItems = [
   { href: '/garage/corner/inventory', label: 'Inventory', icon: Package },
-  { href: '/garage/corner/todos', label: 'Todos', icon: Hammer },
+  { href: '/garage/corner/tasks', label: 'Tasks', icon: Hammer },
 ];
 
 function CornerSubNav() {
@@ -51,7 +52,7 @@ export default function CornerLayout({ children }: { children: React.ReactNode }
       <div className="hidden md:block space-y-2 mb-8">
         <h1 className="text-3xl font-bold">Rider's Corner</h1>
         <p className="text-muted-foreground">
-            Manage your parts inventory, todos, and more.
+            Manage your parts inventory, tasks, and more.
         </p>
       </div>
       {showSubNav && <CornerSubNav />}

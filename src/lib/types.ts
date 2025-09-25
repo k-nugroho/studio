@@ -57,12 +57,14 @@ export type Maintenance = {
   workshopId?: string;
 };
 
-export type Todo = {
+export type Task = {
   id: string;
   ownerId: string;
   vehicleId?: string;
+  rideId?: string;
   title: string;
-  isUrgent: boolean;
+  type: 'event' | 'maintenance' | 'personal' | 'other';
+  date?: string; // Optional date for reminder
   notes?: string;
   isDone: boolean;
 };

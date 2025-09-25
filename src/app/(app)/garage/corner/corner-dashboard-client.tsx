@@ -13,7 +13,7 @@ import { useState, useEffect } from "react";
 export default function CornerDashboardClient() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
     const [inventoryCount, setInventoryCount] = useState(0);
-    const [todosCount, setTodosCount] = useState(0);
+    const [tasksCount, setTasksCount] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -27,16 +27,16 @@ export default function CornerDashboardClient() {
             setInventoryCount(snapshot.size);
         });
 
-        const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid));
-        const unsubTodos = onSnapshot(qTodos, (snapshot) => {
-            setTodosCount(snapshot.size);
+        const qTasks = query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid));
+        const unsubTasks = onSnapshot(qTasks, (snapshot) => {
+            setTasksCount(snapshot.size);
         });
 
         setIsLoading(false);
 
         return () => {
             unsubCustomizations();
-            unsubTodos();
+            unsubTasks();
         };
 
     }, [currentUser, isAuthLoading]);
@@ -87,15 +87,15 @@ export default function CornerDashboardClient() {
                             <Hammer className="w-8 h-8" />
                         </div>
                     </div>
-                    <CardTitle>My Todos</CardTitle>
+                    <CardTitle>My Tasks</CardTitle>
                     <CardDescription>
-                        Manage your {todosCount} general and vehicle-specific tasks.
+                        Manage your {tasksCount} general and vehicle-specific tasks.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
                     <Button asChild className="w-full">
-                        <Link href="/garage/corner/todos">
-                            Manage Todos <ArrowRight className="w-4 h-4 ml-2" />
+                        <Link href="/garage/corner/tasks">
+                            Manage Tasks <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>
                 </CardFooter>

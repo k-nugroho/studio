@@ -9,15 +9,15 @@ import { collection, query, where, onSnapshot, orderBy, limit } from "firebase/f
 import { db } from "@/lib/firebase"
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { useState, useEffect } from "react";
-import type { Vehicle, Maintenance, Todo, Customization, Workshop } from "@/lib/types";
+import type { Vehicle, Maintenance, Task, Customization, Workshop } from "@/lib/types";
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import FormattedDate from "@/components/FormattedDate"
 
-function VehicleHealthCard({ vehicle, todos, maintenance }: { vehicle: Vehicle, todos: Todo[], maintenance: Maintenance[] }) {
-    const urgentTodos = todos.filter(t => t.vehicleId === vehicle.id && t.isUrgent && !t.isDone).length;
+function VehicleHealthCard({ vehicle, tasks, maintenance }: { vehicle: Vehicle, tasks: Task[], maintenance: Maintenance[] }) {
+    const upcomingTasks = tasks.filter(t => t.vehicleId === vehicle.id && t.date && new Date(t.date) > new Date() && !t.isDone).length;
     const upcomingMaint = maintenance.filter(m => m.vehicleId === vehicle.id && m.status !== 'Done').length;
-    const attentionItems = urgentTodos + upcomingMaint;
+    const attentionItems = upcomingTasks + upcomingMaint;
 
     let healthStatus: "Excellent" | "Good" | "Needs Attention" = "Excellent";
     let healthColor = "text-green-600";
@@ -50,17 +50,17 @@ function VehicleHealthCard({ vehicle, todos, maintenance }: { vehicle: Vehicle, 
     )
 }
 
-function UpcomingTask({ item }: { item: Todo | Maintenance }) {
-    const isTodo = 'title' in item;
-    const link = isTodo ? `/garage/corner/todos/${item.id}/edit` : `/garage/${item.vehicleId}/maintenance/${item.id}/edit`;
-    const title = isTodo ? (item as Todo).title : (item as Maintenance).type;
-    const date = isTodo ? undefined : (item as Maintenance).plannedDate;
+function UpcomingTask({ item }: { item: Task | Maintenance }) {
+    const isTask = 'title' in item;
+    const link = isTask ? `/garage/corner/tasks/${item.id}/edit` : `/garage/${item.vehicleId}/maintenance/${item.id}/edit`;
+    const title = isTask ? (item as Task).title : (item as Maintenance).type;
+    const date = isTask ? (item as Task).date : (item as Maintenance).plannedDate;
 
     return (
         <Link href={link} className="block p-3 rounded-md hover:bg-muted/50">
             <div className="flex items-start gap-3">
                  <div className="flex-shrink-0 pt-1">
-                    {isTodo ? <CircleAlert className="w-4 h-4 text-destructive" /> : <Wrench className="w-4 h-4 text-primary" />}
+                    {isTask ? <CircleAlert className="w-4 h-4 text-destructive" /> : <Wrench className="w-4 h-4 text-primary" />}
                  </div>
                  <div>
                     <p className="font-semibold text-sm leading-tight">{title}</p>
@@ -97,7 +97,7 @@ export default function GarageDashboardClient() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [maintenance, setMaintenance] = useState<Maintenance[]>([]);
-    const [todos, setTodos] = useState<Todo[]>([]);
+    const [tasks, setTasks] = useState<Task[]>([]);
     const [customizations, setCustomizations] = useState<Customization[]>([]);
     const [workshops, setWorkshops] = useState<Workshop[]>([]);
 
@@ -116,9 +116,8 @@ export default function GarageDashboardClient() {
             onSnapshot(query(collection(db, "maintenanceItems"), where("ownerId", "==", currentUser.uid)), snap => {
                 setMaintenance(snap.docs.map(d => ({id: d.id, ...d.data()}) as Maintenance));
             }),
-            onSnapshot(query(collection(db, "todos"), where("ownerId", "==", currentUser.uid)), snap => {
-                setTodos(snap.docs.map(d => ({id: d.id, ...d
-.data()}) as Todo));
+            onSnapshot(query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid)), snap => {
+                setTasks(snap.docs.map(d => ({id: d.id, ...d.data()}) as Task));
             }),
             onSnapshot(query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid)), snap => {
                 setCustomizations(snap.docs.map(d => ({id: d.id, ...d.data()}) as Customization));
@@ -150,9 +149,9 @@ export default function GarageDashboardClient() {
         );
     }
 
-    const urgentTodos = todos.filter(t => t.isUrgent && !t.isDone);
+    const upcomingTasks = tasks.filter(t => t.date && new Date(t.date) > new Date() && !t.isDone);
     const upcomingMaintenance = maintenance.filter(m => m.status !== 'Done' && new Date(m.plannedDate) >= new Date()).sort((a,b) => new Date(a.plannedDate).getTime() - new Date(b.plannedDate).getTime());
-    const upcomingTasks = [...urgentTodos, ...upcomingMaintenance].slice(0, 5);
+    const combinedUpcoming = [...upcomingTasks, ...upcomingMaintenance].slice(0, 5);
 
     const completedMaintenance = maintenance.filter(m => m.status === 'Done' && m.completionDate).sort((a, b) => new Date(b.completionDate!).getTime() - new Date(a.completionDate!).getTime());
     const recentParts = customizations.sort((a,b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime());
@@ -243,7 +242,7 @@ export default function GarageDashboardClient() {
                 <CardContent>
                     {vehicles.length > 0 ? (
                         <div className="grid sm:grid-cols-2 gap-4">
-                            {vehicles.map(v => <VehicleHealthCard key={v.id} vehicle={v} todos={todos} maintenance={maintenance} />)}
+                            {vehicles.map(v => <VehicleHealthCard key={v.id} vehicle={v} tasks={tasks} maintenance={maintenance} />)}
                         </div>
                     ) : (
                         <p className="text-sm text-muted-foreground text-center py-8">No vehicles in your garage yet.</p>
@@ -255,12 +254,12 @@ export default function GarageDashboardClient() {
                  <Card>
                     <CardHeader>
                         <CardTitle>What's Next?</CardTitle>
-                        <CardDescription>Upcoming maintenance and urgent todos.</CardDescription>
+                        <CardDescription>Upcoming maintenance and reminders.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {upcomingTasks.length > 0 ? (
+                        {combinedUpcoming.length > 0 ? (
                             <div className="divide-y divide-border -mx-6">
-                                {upcomingTasks.map(item => <UpcomingTask key={item.id} item={item} />)}
+                                {combinedUpcoming.map(item => <UpcomingTask key={item.id} item={item} />)}
                             </div>
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-4">No upcoming tasks. You're all clear!</p>
@@ -287,9 +286,3 @@ export default function GarageDashboardClient() {
     </div>
   )
 }
-
-    
-
-    
-
-    

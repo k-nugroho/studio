@@ -3,11 +3,11 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { Vehicle, Todo } from '@/lib/types';
+import type { Vehicle, Task } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Bike } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Bike, Calendar } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,14 +33,15 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from '@/components/ui/separator';
+import FormattedDate from '@/components/FormattedDate';
 
-export default function ManageTodosClient() {
+export default function ManageTasksClient() {
   const router = useRouter();
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
   const searchParams = useSearchParams();
 
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
@@ -53,18 +54,18 @@ export default function ManageTodosClient() {
     }
     
     setIsLoading(true);
-    let todosQuery;
+    let tasksQuery;
     
     if (filter === 'all') {
-        todosQuery = query(collection(db, "todos"), where("ownerId", "==", user.uid));
+        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid));
     } else if (filter === 'unassigned') {
-        todosQuery = query(collection(db, "todos"), where("ownerId", "==", user.uid), where("vehicleId", "==", null));
+        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid), where("vehicleId", "==", null));
     } else {
-        todosQuery = query(collection(db, "todos"), where("ownerId", "==", user.uid), where("vehicleId", "==", filter));
+        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid), where("vehicleId", "==", filter));
     }
 
-    const unsubTodos = onSnapshot(todosQuery, (snapshot) => {
-        setTodos(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Todo)));
+    const unsubTasks = onSnapshot(tasksQuery, (snapshot) => {
+        setTasks(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Task)));
         setIsLoading(false);
     });
 
@@ -74,35 +75,35 @@ export default function ManageTodosClient() {
     });
 
     return () => {
-        unsubTodos();
+        unsubTasks();
         unsubVehicles();
     };
   }, [user, isAuthLoading, filter]);
 
-  const handleDelete = async (todoId: string) => {
+  const handleDelete = async (taskId: string) => {
     try {
-        await deleteDoc(doc(db, "todos", todoId));
+        await deleteDoc(doc(db, "tasks", taskId));
         toast({
-          title: "Todo Deleted",
-          description: "The todo item has been removed.",
+          title: "Task Deleted",
+          description: "The task item has been removed.",
         });
     } catch (error) {
-        console.error("Error deleting todo:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not delete todo." });
+        console.error("Error deleting task:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not delete task." });
     }
   };
 
-  const handleTodoToggle = async (todoId: string, currentStatus: boolean) => {
-    const todoRef = doc(db, 'todos', todoId);
+  const handleTaskToggle = async (taskId: string, currentStatus: boolean) => {
+    const taskRef = doc(db, 'tasks', taskId);
     try {
-        await updateDoc(todoRef, { isDone: !currentStatus });
+        await updateDoc(taskRef, { isDone: !currentStatus });
         toast({
-            title: "Todo Updated",
-            description: `Todo status has been changed.`,
+            title: "Task Updated",
+            description: `Task status has been changed.`,
         });
     } catch(error) {
-        console.error("Error updating todo:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not update todo." });
+        console.error("Error updating task:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not update task." });
     }
   }
 
@@ -126,14 +127,14 @@ export default function ManageTodosClient() {
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Manage Todos</h1>
+                <h1 className="text-2xl font-bold">Manage Tasks</h1>
                 <p className="text-muted-foreground">All your general and vehicle-specific tasks.</p>
             </div>
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href={`/garage/corner/todos/add`}>
+          <Link href={`/garage/corner/tasks/add`}>
             <Plus className="w-4 h-4 mr-2" />
-            Add Todo
+            Add Task
           </Link>
         </Button>
       </div>
@@ -142,8 +143,8 @@ export default function ManageTodosClient() {
         <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <CardTitle>Todo List</CardTitle>
-                    <CardDescription>You have {todos.length} todo items in this view.</CardDescription>
+                    <CardTitle>Task List</CardTitle>
+                    <CardDescription>You have {tasks.length} tasks in this view.</CardDescription>
                 </div>
                 <div className="w-full sm:w-64">
                     <Select value={filter} onValueChange={setFilter}>
@@ -165,29 +166,32 @@ export default function ManageTodosClient() {
         <CardContent>
             {isLoading ? (
                 <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-            ) : todos.length > 0 ? (
+            ) : tasks.length > 0 ? (
                 <div className="space-y-4">
-                {todos.map(todo => (
-                    <div key={todo.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
+                {tasks.map(task => (
+                    <div key={task.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border p-4 rounded-lg">
                         <div className="flex items-start sm:items-center gap-4 flex-1">
-                            <Checkbox id={`todo-manage-${todo.id}`} checked={todo.isDone} onClick={() => handleTodoToggle(todo.id, todo.isDone)} className="mt-1 sm:mt-0"/>
+                            <Checkbox id={`task-manage-${task.id}`} checked={task.isDone} onClick={() => handleTaskToggle(task.id, task.isDone)} className="mt-1 sm:mt-0"/>
                             <div className="flex-1">
-                                <label htmlFor={`todo-manage-${todo.id}`} className={`font-semibold ${todo.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                                    {todo.title}
+                                <label htmlFor={`task-manage-${task.id}`} className={`font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>
+                                    {task.title}
                                 </label>
-                                {todo.notes && <p className="text-sm text-muted-foreground">{todo.notes}</p>}
-                                <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                                    <Bike className="w-3 h-3" />
-                                    {getVehicleName(todo.vehicleId)}
+                                {task.notes && <p className="text-sm text-muted-foreground">{task.notes}</p>}
+                                <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
+                                    <Badge variant="outline" className="capitalize">{task.type}</Badge>
+                                    <div className="flex items-center gap-1">
+                                        <Bike className="w-3 h-3" />
+                                        {getVehicleName(task.vehicleId)}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div className="flex items-center gap-4 self-end sm:self-center">
-                            {todo.isUrgent && !todo.isDone && <Badge variant="destructive" className="w-full justify-center sm:w-auto">Urgent</Badge>}
+                            {task.date && !task.isDone && <Badge variant="destructive" className="w-full justify-center sm:w-auto"><Calendar className="w-3 h-3 mr-1" /> <FormattedDate dateString={task.date} /></Badge>}
 
                             <div className="flex gap-2 ml-auto">
                                 <Button variant="outline" size="icon" asChild>
-                                    <Link href={`/garage/corner/todos/${todo.id}/edit`}>
+                                    <Link href={`/garage/corner/tasks/${task.id}/edit`}>
                                         <Pencil className="w-4 h-4" />
                                     </Link>
                                 </Button>
@@ -201,12 +205,12 @@ export default function ManageTodosClient() {
                                         <AlertDialogHeader>
                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                         <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete this todo item.
+                                            This action cannot be undone. This will permanently delete this task item.
                                         </AlertDialogDescription>
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDelete(todo.id)}>
+                                        <AlertDialogAction onClick={() => handleDelete(task.id)}>
                                             Delete
                                         </AlertDialogAction>
                                         </AlertDialogFooter>
@@ -219,11 +223,11 @@ export default function ManageTodosClient() {
                 </div>
             ) : (
                 <div className="text-center py-12 border-2 border-dashed rounded-lg">
-                <p className="text-muted-foreground mb-4">No todos found for this filter.</p>
+                <p className="text-muted-foreground mb-4">No tasks found for this filter.</p>
                 <Button asChild>
-                    <Link href={`/garage/corner/todos/add`}>
+                    <Link href={`/garage/corner/tasks/add`}>
                         <Plus className="w-4 h-4 mr-2" />
-                        Add a Todo
+                        Add a Task
                     </Link>
                 </Button>
                 </div>
