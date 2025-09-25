@@ -46,7 +46,7 @@ function GarageSubNav() {
 export default function GarageLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Only show subnav on deeper garage pages
-  const showSubNav = pathname !== '/garage';
+  const showSubNav = pathname.startsWith('/garage/rides') || pathname.startsWith('/garage/corner') || pathname.startsWith('/garage/workshops');
 
   return (
     <>

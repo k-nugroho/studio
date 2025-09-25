@@ -224,10 +224,10 @@ function AddTaskClient() {
                             name="routeId"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Link to Ride (Optional)</FormLabel>
+                                <FormLabel>Link to Route (Optional)</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl>
-                                    <SelectTrigger><SelectValue placeholder="Select a ride" /></SelectTrigger>
+                                    <SelectTrigger><SelectValue placeholder="Select a route" /></SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
                                         <SelectItem value="none">None</SelectItem>
