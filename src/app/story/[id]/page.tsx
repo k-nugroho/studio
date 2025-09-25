@@ -1,46 +1,29 @@
 
-
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { doc, onSnapshot, collection, query, where, updateDoc } from 'firebase/firestore';
-import { db, storage } from '@/lib/firebase';
-import type { Ride, Maintenance, Customization, AdventurePost } from '@/lib/types';
-import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, Edit, Map, Camera, FileText, Minus, Bike, MapPin, Settings } from 'lucide-react';
+import { doc, onSnapshot, collection, query, where, orderBy } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Ride, AdventurePost } from '@/lib/types';
+import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, MapPin, Settings, Camera, FileText, Minus, Bike } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { placeholderImages } from '@/lib/placeholder-images';
 import FormattedDate from '@/components/FormattedDate';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth.tsx';
-import AddStoryBlockDialog from '@/app/(app)/story/[id]/add-story-block-dialog';
+import AddStoryBlockDialog from '@/app/story/[id]/add-story-block-dialog';
 import Header from '@/components/layout/header';
 
-type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' | 'trip' | 'mod' | 'spot' | 'note' | 'divider' | 'photo' | 'video' | 'text' };
+type TimelineItem = AdventurePost;
 
 function groupAndSortTimeline(items: TimelineItem[]) {
     const grouped = items.reduce((acc, item) => {
-        let date : string | undefined | { toDate: () => Date } = undefined;
-        
-        switch (item.eventType) {
-            case 'maintenance':
-                date = (item as Maintenance).completionDate;
-                break;
-            case 'customization':
-                date = (item as Customization).purchasedAt;
-                break;
-            default:
-                date = (item as AdventurePost).createdAt;
-                break;
-        }
-
+        const date = item.createdAt;
         if (!date) return acc;
 
-        const d = typeof date === 'object' && 'toDate' in date ? date.toDate() : new Date(date);
-        
+        const d = typeof date === 'object' && 'toDate' in date ? date.toDate() : new Date(date as string);
         if (isNaN(d.getTime())) return acc;
 
         const month = d.toLocaleString('default', { month: 'long', year: 'numeric' });
@@ -51,85 +34,42 @@ function groupAndSortTimeline(items: TimelineItem[]) {
         return acc;
     }, {} as Record<string, TimelineItem[]>);
 
-    // Sort items within each month
     for (const month in grouped) {
         grouped[month].sort((a, b) => {
-            let dateA, dateB;
-            
-            switch (a.eventType) {
-                case 'maintenance': dateA = (a as Maintenance).completionDate; break;
-                case 'customization': dateA = (a as Customization).purchasedAt; break;
-                default: dateA = (a as AdventurePost).createdAt; break;
-            }
-             switch (b.eventType) {
-                case 'maintenance': dateB = (b as Maintenance).completionDate; break;
-                case 'customization': dateB = (b as Customization).purchasedAt; break;
-                default: dateB = (b as AdventurePost).createdAt; break;
-            }
-
-            const dA = dateA ? (typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA)) : new Date(0);
-            const dB = dateB ? (typeof dateB === 'object' && 'toDate' in dateB ? dateB.toDate() : new Date(dateB)) : new Date(0);
-            
+            const dateA = a.createdAt;
+            const dateB = b.createdAt;
+            const dA = dateA ? (typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA as string)) : new Date(0);
+            const dB = dateB ? (typeof dateB === 'object' && 'toDate' in dateB ? dateB.toDate() : new Date(dateB as string)) : new Date(0);
             if (isNaN(dA.getTime())) return 1;
             if (isNaN(dB.getTime())) return -1;
-
             return dB.getTime() - dA.getTime();
         });
     }
 
-    // Sort the months chronologically
     const sortedMonths = Object.keys(grouped).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-
     const sortedGroupedTimeline: Record<string, TimelineItem[]> = {};
     for (const month of sortedMonths) {
         sortedGroupedTimeline[month] = grouped[month];
     }
-
     return sortedGroupedTimeline;
 }
 
-const iconMap: Record<TimelineItem['eventType'], React.ElementType> = {
+const iconMap: Record<TimelineItem['type'], React.ElementType> = {
     maintenance: Wrench,
     customization: Package,
-    post: FileText,
-    milestone: Bike,
     trip: Map,
-    mod: Settings,
     spot: MapPin,
-    note: FileText,
-    divider: Minus,
     photo: Camera,
     video: Camera,
-    text: FileText
+    text: FileText,
+    milestone: Bike,
+    mod: Settings,
+    note: FileText,
+    divider: Minus
 };
 
 function TimelineCard({ item }: { item: TimelineItem }) {
-    let title, notes, date, photoURL;
-    
-    const Icon = iconMap[item.eventType] || Camera; // Fallback icon
-
-    switch(item.eventType) {
-        case 'maintenance':
-            title = (item as Maintenance).type;
-            notes = (item as Maintenance).experienceNotes;
-            date = (item as Maintenance).completionDate;
-            photoURL = (item as Maintenance).photoURL;
-            break;
-        case 'customization':
-            title = (item as Customization).name;
-            notes = (item as Customization).notes;
-            date = (item as Customization).purchasedAt;
-            photoURL = (item as Customization).photoURL;
-            break;
-        default: // Covers all AdventurePost types
-            const post = item as AdventurePost;
-            title = post.title || post.caption;
-            notes = post.story || (post.type !== 'milestone' ? post.caption : undefined);
-            date = post.createdAt;
-            photoURL = post.mediaURL;
-            break;
-    }
-
+    const Icon = iconMap[item.type] || Camera;
     return (
         <div className="flex items-start gap-4">
              <div className="relative flex flex-col items-center">
@@ -143,33 +83,30 @@ function TimelineCard({ item }: { item: TimelineItem }) {
                     <CardHeader>
                         <div className="flex justify-between items-start">
                             <div>
-                                 <Badge variant="secondary" className="capitalize mb-1">{item.eventType}</Badge>
-                                <CardTitle className="text-xl">{title}</CardTitle>
+                                 <Badge variant="secondary" className="capitalize mb-1">{item.type}</Badge>
+                                <CardTitle className="text-xl">{item.title || item.caption}</CardTitle>
                             </div>
-                             <p className="text-xs text-muted-foreground whitespace-nowrap"><FormattedDate dateString={date} format="MMM d, yyyy" /></p>
+                             <p className="text-xs text-muted-foreground whitespace-nowrap"><FormattedDate dateString={item.createdAt as string} format="MMM d, yyyy" /></p>
                         </div>
                     </CardHeader>
-                     {photoURL && (
+                     {item.mediaURL && (
                         <CardContent>
                              <div className="relative aspect-video rounded-lg overflow-hidden">
-                                <Image src={photoURL} alt={title || 'Timeline image'} fill className="object-cover" />
+                                <Image src={item.mediaURL} alt={item.title || 'Timeline image'} fill className="object-cover" />
                             </div>
                         </CardContent>
                     )}
-                    {notes && <CardContent><p className="text-muted-foreground text-sm">{notes}</p></CardContent>}
+                    {item.story && <CardContent><p className="text-muted-foreground text-sm">{item.story}</p></CardContent>}
                  </Card>
             </div>
         </div>
     )
 }
 
-
 function RideStoryPage({ params }: { params: { id: string } }) {
     const rideId = params.id;
     const [ride, setRide] = useState<Ride | null>(null);
-    const [maintenance, setMaintenance] = useState<Maintenance[]>([]);
-    const [customizations, setCustomizations] = useState<Customization[]>([]);
-    const [posts, setPosts] = useState<AdventurePost[]>([]);
+    const [timelineItems, setTimelineItems] = useState<TimelineItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     
     const router = useRouter();
@@ -182,30 +119,15 @@ function RideStoryPage({ params }: { params: { id: string } }) {
             setRide(doc.exists() ? { id: doc.id, ...doc.data() } as Ride : null);
         });
 
-        const qMaint = query(collection(db, "maintenanceItems"), where("rideId", "==", rideId), where("status", "==", "Done"));
-        const unsubMaint = onSnapshot(qMaint, snap => {
-            setMaintenance(snap.docs.map(d => ({...d.data(), id: d.id}) as Maintenance));
-        });
-
-        const qCust = query(collection(db, "customizations"), where("rideId", "==", rideId));
-        const unsubCust = onSnapshot(qCust, snap => {
-            setCustomizations(snap.docs.map(d => ({...d.data(), id: d.id}) as Customization));
-        });
-        
-        const qPosts = query(collection(db, "adventurePosts"), where("rideId", "==", rideId));
+        const qPosts = query(collection(db, "adventurePosts"), where("rideId", "==", rideId), orderBy("createdAt", "desc"));
         const unsubPosts = onSnapshot(qPosts, snap => {
-            setPosts(snap.docs.map(d => ({...d.data(), id: d.id}) as AdventurePost));
+            setTimelineItems(snap.docs.map(d => ({...d.data(), id: d.id, eventType: d.data().type }) as TimelineItem));
+            setIsLoading(false);
         });
-
-        // Use a timeout to prevent flickering on fast loads
-        const timer = setTimeout(() => setIsLoading(false), 300);
 
         return () => {
             unsubRide();
-            unsubMaint();
-            unsubCust();
             unsubPosts();
-            clearTimeout(timer);
         };
     }, [rideId]);
 
@@ -217,24 +139,17 @@ function RideStoryPage({ params }: { params: { id: string } }) {
         notFound();
     }
     
-    const imageHint = placeholderImages.find(p => p.imageUrl === ride.photoURL)?.imageHint || 'motorcycle custom';
     const coverImage = ride.coverPhotoURL || ride.photoURL;
     const isOwner = user?.uid === ride.ownerId;
 
-    const timelineItems: TimelineItem[] = [
-        ...maintenance.map(m => ({ ...m, eventType: 'maintenance' as const })),
-        ...customizations.map(c => ({ ...c, eventType: 'customization' as const })),
-        ...posts.map(p => ({ ...p, eventType: p.type as any })),
-    ];
-
     const groupedTimeline = groupAndSortTimeline(timelineItems);
+    const totalEvents = timelineItems.length;
 
     return (
        <div className="bg-background min-h-screen">
          {!user && <Header />}
-         {/* Hero Section */}
          <div className="relative h-96 w-full group">
-            <Image src={coverImage} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} priority />
+            <Image src={coverImage} alt={ride.name} fill className="object-cover" priority />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/20" />
             
             {user && (
@@ -252,8 +167,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
          </div>
          
          <main className="max-w-3xl mx-auto px-4 py-8 md:py-12 space-y-12">
-            
-            {/* Summary Section */}
              <Card className="shadow-lg">
                 <CardHeader>
                     <div className="flex justify-between items-center">
@@ -278,35 +191,37 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                     </div>
                      <div>
                         <p className="text-sm text-muted-foreground">History</p>
-                        <p className="font-bold text-lg">{timelineItems.length} events</p>
+                        <p className="font-bold text-lg">{totalEvents} events</p>
                     </div>
                 </CardContent>
             </Card>
 
-            {/* Timeline Section */}
             <div>
                  {Object.entries(groupedTimeline).map(([month, items]) => (
                     <div key={month} className="relative">
                         <h2 className="text-lg font-bold text-muted-foreground mb-4 pl-14">{month}</h2>
                         <div className="relative">
-                            {items.map(item => <TimelineCard key={`${item.eventType}-${item.id}`} item={item} />)}
+                            {items.map(item => <TimelineCard key={item.id} item={item} />)}
                         </div>
                     </div>
                 ))}
                 
-                {timelineItems.length === 0 && (
+                {totalEvents === 0 && (
                     <div className="text-center py-16 border-2 border-dashed rounded-lg">
                         <Calendar className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
                         <h3 className="text-xl font-semibold">The Story Begins</h3>
-                        <p className="text-muted-foreground">No history recorded yet. Add maintenance logs or parts to build your ride's story.</p>
-                         <Button asChild className="mt-4">
-                            <Link href={`/garage/rides/${ride.id}`}>Go to Ride Details</Link>
-                        </Button>
+                        <p className="text-muted-foreground">No history recorded yet. Click "Add Entry" to build your ride's story.</p>
+                         {isOwner && (
+                            <AddStoryBlockDialog rideId={rideId}>
+                                <Button className="mt-4">
+                                    <Plus className="w-4 h-4 mr-2" />Add First Entry
+                                </Button>
+                            </AddStoryBlockDialog>
+                        )}
                     </div>
                 )}
             </div>
 
-            {/* Share Section */}
             <Card>
                 <CardHeader>
                     <CardTitle>Share Your Story</CardTitle>
