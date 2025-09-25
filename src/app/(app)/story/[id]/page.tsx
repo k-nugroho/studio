@@ -202,7 +202,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
             <Image src={ride.photoURL} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} priority />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/20" />
             <div className="absolute top-4 left-4 z-10">
-                 <Button variant="outline" size="icon" onClick={() => router.back()}>
+                 <Button variant="outline" size="icon" onClick={() => router.push(`/garage/rides/${ride.id}`)}>
                     <ArrowLeft />
                  </Button>
             </div>
