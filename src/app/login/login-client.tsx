@@ -21,7 +21,7 @@ import type { User } from "@/lib/types";
 import { seedDatabase, switchUser } from "@/app/actions"
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { useAuth } from "@/hooks/use-auth.tsx";
+import { useAuth } from "@/hooks/use-auth";
 import { Separator } from "@/components/ui/separator";
 
 export default function LoginClient() {
