@@ -71,83 +71,67 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [router]);
   
-  const checkDemoUser = useCallback(async () => {
-    const demoUid = Cookies.get('currentUserUid');
-    if (demoUid) {
-      const demoUserRef = doc(db, 'users', demoUid);
-      try {
-        const docSnap = await getDoc(demoUserRef);
-        if (docSnap.exists()) {
-          setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-        } else {
-          // Cookie is invalid, clear it
+  const recheckAuthState = useCallback(() => {
+    setIsLoading(true);
+    // This function will trigger the useEffect to run again by changing its dependency.
+    // However, the core logic is now self-contained in the useEffect.
+    const firebaseUser = auth.currentUser;
+    handleAuthState(firebaseUser);
+  }, []);
+
+  const handleAuthState = useCallback(async (firebaseUser: FirebaseUser | null) => {
+    if (firebaseUser) {
+      Cookies.remove('currentUserUid');
+      const userRef = doc(db, 'users', firebaseUser.uid);
+      const docSnap = await getDoc(userRef);
+      
+      if (docSnap.exists()) {
+        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+      } else {
+        const newUser: User = {
+            uid: firebaseUser.uid,
+            name: firebaseUser.displayName || 'New Rider',
+            username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+            email: firebaseUser.email || '',
+            photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+            ridingStyle: 'Touring',
+            followers: [],
+            following: [],
+            createdAt: serverTimestamp() as FieldValue,
+        };
+        await setDoc(userRef, newUser);
+        setUserState(newUser);
+      }
+      setIsLoading(false);
+    } else {
+      const demoUid = Cookies.get('currentUserUid');
+      if (demoUid) {
+        const demoUserRef = doc(db, 'users', demoUid);
+        try {
+          const docSnap = await getDoc(demoUserRef);
+          if (docSnap.exists()) {
+            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+          } else {
+            Cookies.remove('currentUserUid');
+            setUserState(null);
+          }
+        } catch (error) {
+          console.error("Error fetching demo user:", error);
           Cookies.remove('currentUserUid');
           setUserState(null);
         }
-      } catch (error) {
-        console.error("Error fetching demo user:", error);
-        Cookies.remove('currentUserUid');
+      } else {
         setUserState(null);
       }
-    } else {
-      setUserState(null);
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
-  const recheckAuthState = useCallback(() => {
-    setIsLoading(true);
-    const firebaseUser = auth.currentUser;
-    if (!firebaseUser) {
-        checkDemoUser();
-    }
-    // If firebaseUser exists, onAuthStateChanged will handle it.
-  }, [checkDemoUser]);
-
   useEffect(() => {
-    let isMounted = true;
-    const authUnsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (!isMounted) return;
+    const unsubscribe = onAuthStateChanged(auth, handleAuthState);
+    return () => unsubscribe();
+  }, [handleAuthState]);
 
-      if (firebaseUser) {
-        Cookies.remove('currentUserUid');
-        const userRef = doc(db, 'users', firebaseUser.uid);
-        
-        onSnapshot(userRef, (docSnap) => {
-          if (!isMounted) return;
-          if (docSnap.exists()) {
-            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            setIsLoading(false);
-          } else {
-            const newUser: User = {
-                uid: firebaseUser.uid,
-                name: firebaseUser.displayName || 'New Rider',
-                username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
-                email: firebaseUser.email || '',
-                photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
-                ridingStyle: 'Touring',
-                followers: [],
-                following: [],
-                createdAt: serverTimestamp() as FieldValue,
-            };
-            setDoc(userRef, newUser).then(() => {
-                if(isMounted) {
-                    setUserState(newUser);
-                    setIsLoading(false);
-                }
-            });
-          }
-        });
-      } else {
-        checkDemoUser();
-      }
-    });
-
-    return () => {
-        isMounted = false;
-        authUnsubscribe();
-    };
-  }, [checkDemoUser]);
 
   return (
     <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState }}>
