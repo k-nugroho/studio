@@ -24,8 +24,8 @@ export const users: User[] = [
     photoURL: getImage('user-2'),
     email: 'citra@rouerider.com',
     ridingStyle: 'Commuter',
-    followers: ['user-1'],
-    following: ['user-1'],
+    followers: ['user-1', 'user-4'],
+    following: ['user-1', 'user-3'],
     createdAt: '2024-07-26T10:00:00Z',
   },
   {
@@ -35,7 +35,7 @@ export const users: User[] = [
     photoURL: getImage('user-3'),
     email: 'agus@rouerider.com',
     ridingStyle: 'Off-road',
-    followers: ['user-1'],
+    followers: ['user-1', 'user-2'],
     following: ['user-1'],
     createdAt: '2024-07-26T10:00:00Z',
   },
@@ -47,7 +47,7 @@ export const users: User[] = [
     email: 'odang@routerider.com',
     ridingStyle: 'Cruiser',
     followers: ['user-1'],
-    following: ['user-1'],
+    following: ['user-1', 'user-2'],
     createdAt: '2024-07-28T11:00:00Z',
   }
 ];
@@ -87,7 +87,7 @@ export const rides: Ride[] = [
     {
         id: 'ride-2',
         ownerId: 'user-2',
-        name: 'Vario Kesayangan',
+        name: 'Vario Lincah',
         type: 'motorcycle',
         brand: 'Honda',
         model: 'Vario 150',
@@ -177,7 +177,7 @@ export let maintenanceItems: Maintenance[] = [
         ownerId: 'user-1',
         type: 'Checking',
         status: 'Not Yet',
-        plannedDate: '2025-09-22T00:00:00.000Z',
+        plannedDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
         planNotes: 'Annual check for brakes, tires, and lights before long distance touring.',
     },
     {
@@ -186,7 +186,7 @@ export let maintenanceItems: Maintenance[] = [
         ownerId: 'user-1',
         type: 'Fixing',
         status: 'Ongoing',
-        plannedDate: '2025-08-10T00:00:00.000Z',
+        plannedDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
         planNotes: 'Rear brake feels a bit spongy. Need to get it checked.',
         workshopId: 'ws-1',
     },
@@ -217,10 +217,30 @@ export let maintenanceItems: Maintenance[] = [
         rideId: 'ride-3',
         ownerId: 'user-3',
         type: 'Customization',
-        status: 'Ongoing',
-        plannedDate: '2024-08-15T00:00:00.000Z',
-        planNotes: 'Pasang knalpot racing baru.',
+        status: 'Not Yet',
+        plannedDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString(),
+        planNotes: 'Pasang knalpot racing baru, cari yang suaranya ngebass.',
     },
+    {
+        id: 'maint-7',
+        rideId: 'ride-4',
+        ownerId: 'user-4',
+        type: 'Checking',
+        status: 'Done',
+        completionDate: '2024-07-20T00:00:00.000Z',
+        plannedDate: '2024-07-20T00:00:00.000Z',
+        experienceNotes: 'First service checkup. All good.',
+        workshopId: 'ws-3',
+    },
+    {
+        id: 'maint-8',
+        rideId: 'ride-2',
+        ownerId: 'user-2',
+        type: 'Checking',
+        status: 'Not Yet',
+        plannedDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        planNotes: 'Check CVT, sepertinya ada suara aneh.',
+    }
 ];
 
 export let tasks: Task[] = [
@@ -230,7 +250,7 @@ export let tasks: Task[] = [
         rideId: 'ride-1',
         title: 'Check brake pads squeaking',
         type: 'maintenance',
-        date: '2024-08-01T00:00:00.000Z',
+        date: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
         isDone: false,
         notes: 'Happens on hard braking, check front pads.'
     },
@@ -256,9 +276,25 @@ export let tasks: Task[] = [
         rideId: 'ride-3',
         title: 'Cuci motor setelah main lumpur',
         type: 'maintenance',
-        date: '2024-07-28T00:00:00.000Z',
+        date: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString(),
         isDone: false,
         notes: 'Pastikan bagian mesin dan rantai bersih.'
+    },
+    {
+        id: 'task-5',
+        ownerId: 'user-2',
+        title: 'Perpanjang STNK',
+        type: 'event',
+        date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        isDone: false,
+    },
+    {
+        id: 'task-6',
+        ownerId: 'user-4',
+        title: 'Polish chrome parts',
+        type: 'maintenance',
+        rideId: 'ride-4',
+        isDone: false,
     },
 ];
 
@@ -433,6 +469,18 @@ export const savedRoutes: SavedRoute[] = [
         mapPoints: 'Sentul, Hambalang, Citeureup',
         createdBy: 'user',
         createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
+        id: 'route-4',
+        ownerId: 'user-4',
+        rideId: 'ride-4',
+        name: 'Old Town Jakarta Heritage Ride',
+        description: 'A slow cruise exploring the historic Kota Tua area.',
+        distanceKm: 30,
+        estimatedTimeMin: 75,
+        mapPoints: 'Monas, Kota Tua, Pelabuhan Sunda Kelapa',
+        createdBy: 'ai',
+        createdAt: '2024-08-01T10:00:00Z',
     }
 ];
 
@@ -618,7 +666,7 @@ const storyPosts: AdventurePost[] = [
         author: users[1],
         type: 'milestone',
         title: 'Vario is Home!',
-        caption: 'Ownership started for Vario Kesayangan.',
+        caption: 'Ownership started for Vario Lincah.',
         createdAt: rides[1].purchasedDate!,
         lastActivityAt: rides[1].purchasedDate!,
         mediaURL: rides[1].photoURL,
@@ -667,6 +715,18 @@ const storyPosts: AdventurePost[] = [
             durationMin: 60,
             avgKph: 25,
         },
+    },
+    {
+        id: 'story-post-9',
+        rideId: 'ride-3',
+        author: users[2],
+        type: 'note',
+        caption: 'After a muddy off-road session, Trail Blazer is getting a well-deserved wash. Clean bike, happy life!',
+        createdAt: '2024-07-29T15:00:00Z',
+        lastActivityAt: '2024-07-29T15:00:00Z',
+        likeCount: 42,
+        commentCount: 0,
+        privacy: 'public'
     }
 ];
 
@@ -706,3 +766,4 @@ export const adventurePosts: AdventurePost[] = [
 ].filter((v,i,a)=>a.findIndex(t=>(t.id === v.id))===i); // Remove duplicates
     
     
+
