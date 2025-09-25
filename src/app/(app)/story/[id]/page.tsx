@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -15,7 +16,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth.tsx';
-import AddStoryBlockDialog from './add-story-block-dialog';
+import AddStoryBlockDialog from '@/app/(app)/story/[id]/add-story-block-dialog';
+import Header from '@/components/layout/header';
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' | 'trip' | 'mod' | 'spot' | 'note' | 'divider' | 'photo' | 'video' | 'text' };
 
@@ -111,6 +113,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
             title = (item as Maintenance).type;
             notes = (item as Maintenance).experienceNotes;
             date = (item as Maintenance).completionDate;
+            photoURL = (item as Maintenance).photoURL;
             break;
         case 'customization':
             title = (item as Customization).name;
@@ -228,15 +231,20 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 
     return (
        <div className="bg-background min-h-screen">
+         {!user && <Header />}
          {/* Hero Section */}
          <div className="relative h-96 w-full group">
             <Image src={coverImage} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} priority />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/20" />
-            <div className="absolute top-4 left-4 z-10">
-                 <Button variant="outline" size="icon" onClick={() => router.push(`/garage/rides/${ride.id}`)}>
-                    <ArrowLeft />
-                 </Button>
-            </div>
+            
+            {user && (
+                <div className="absolute top-4 left-4 z-10">
+                     <Button variant="outline" size="icon" onClick={() => router.push(`/garage/rides/${ride.id}`)}>
+                        <ArrowLeft />
+                     </Button>
+                </div>
+            )}
+            
             <div className="absolute bottom-6 left-6 right-6 z-10 text-white">
                 <h1 className="text-5xl font-bold tracking-tight">{ride.name}</h1>
                 <p className="text-xl text-white/90">{ride.brand} {ride.model} ({ride.year})</p>

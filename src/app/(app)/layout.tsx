@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  // Conditionally wrap with layout
+  // Story pages have their own layout
   if (pathname.startsWith('/story/')) {
     return <>{children}</>;
   }
