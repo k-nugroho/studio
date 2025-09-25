@@ -54,10 +54,10 @@ function groupAndSortTimeline(items: TimelineItem[]) {
     return sortedGroupedTimeline;
 }
 
-const iconMap: Record<TimelineItem['type'], React.ElementType> = {
+const iconMap: Record<string, React.ElementType> = {
     maintenance: Wrench,
     customization: Package,
-    trip: Map,
+    trip: MapPin,
     spot: MapPin,
     photo: Camera,
     video: Camera,

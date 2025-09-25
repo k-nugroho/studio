@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, CalendarIcon, Copy, Loader2 } from "lucide-react"
+import { ArrowLeft, CalendarIcon, Copy, Loader2, Upload } from "lucide-react"
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -35,8 +35,17 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import type { Maintenance, Ride, Workshop } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { onSnapshot, doc, updateDoc, collection, serverTimestamp, addDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { Switch } from '@/components/ui/switch';
+import Image from 'next/image';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
 
 
 const formSchema = z.object({
@@ -47,6 +56,7 @@ const formSchema = z.object({
   workshopId: z.string().optional(),
   completionDate: z.date().optional(),
   experienceNotes: z.string().optional(),
+  photoURL: z.string().optional(),
   autoPostToFeed: z.boolean(),
   postCaption: z.string().optional(),
 });
@@ -61,6 +71,9 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -81,9 +94,13 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
             ...data,
             plannedDate: new Date(data.plannedDate),
             completionDate: data.completionDate ? new Date(data.completionDate) : undefined,
+            photoURL: data.photoURL || '',
             autoPostToFeed: false, // Reset on load
             postCaption: '',
         });
+        if (data.photoURL) {
+            setImagePreview(data.photoURL);
+        }
         setIsLoading(false);
     });
 
@@ -102,6 +119,12 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
     };
   }, [maintId, rideId, form]);
 
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    setOpenCropDialog(false);
+  };
+
   if (isLoading || !ride || !log) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
@@ -110,10 +133,19 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
     if (!user || !ride || !log) return;
     setIsSubmitting(true);
     
+    let imageUrl = imagePreview;
+
     try {
+        if (croppedImage) {
+             const storageRef = ref(storage, `user-content/${user.uid}/maintenance-photos/${log.id}`);
+            await uploadString(storageRef, croppedImage, 'data_url');
+            imageUrl = await getDownloadURL(storageRef);
+        }
+
         const logRef = doc(db, 'maintenanceItems', log.id);
         await updateDoc(logRef, {
             ...values,
+            photoURL: imageUrl,
             plannedDate: values.plannedDate.toISOString(),
             completionDate: values.completionDate?.toISOString(),
         });
@@ -145,6 +177,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
             await addDoc(collection(db, 'adventurePosts'), {
                 author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
                 caption: finalCaption,
+                mediaURL: imageUrl || undefined,
                 type: 'text',
                 rideId: rideId,
                 createdAt: time,
@@ -384,6 +417,28 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                             </FormItem>
                         )}
                     />
+
+                    <FormItem>
+                        <FormLabel>Photo (Optional)</FormLabel>
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="relative w-full aspect-video max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                                {imagePreview ? (
+                                    <Image src={imagePreview} alt="Maintenance preview" fill className="object-cover" />
+                                ) : (
+                                    <span className="text-sm text-muted-foreground">Service Photo</span>
+                                )}
+                            </div>
+                            <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                                <DialogTrigger asChild>
+                                    <Button type="button" variant="outline"><Upload className="w-4 h-4 mr-2" /> Upload Image</Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader><DialogTitle>Crop Image</DialogTitle></DialogHeader>
+                                    <ImageCropper onCrop={handleCrop} aspect={16/9} />
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                    </FormItem>
                     
                     <div className="space-y-4 rounded-lg border p-4">
                         <FormField

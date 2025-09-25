@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, CalendarIcon, Loader2 } from "lucide-react"
+import { ArrowLeft, CalendarIcon, Loader2, Upload } from "lucide-react"
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -33,10 +33,19 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { addDoc, collection, serverTimestamp, doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { Switch } from '@/components/ui/switch';
 import { useState, useEffect } from 'react';
 import type { Ride, Workshop } from '@/lib/types';
+import Image from 'next/image';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
 
 const formSchema = z.object({
   type: z.enum(['Checking', 'Regular Oil changes', 'Fixing', 'Customization', 'Other']),
@@ -46,6 +55,7 @@ const formSchema = z.object({
   status: z.enum(['Not Yet', 'Ongoing', 'Done']),
   autoPostToFeed: z.boolean(),
   postCaption: z.string().optional(),
+  photoURL: z.string().optional(),
 });
 
 
@@ -57,6 +67,9 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,6 +79,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
       status: 'Not Yet',
       autoPostToFeed: false,
       postCaption: '',
+      photoURL: '',
     },
   });
 
@@ -89,6 +103,13 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
     };
   }, [rideId]);
 
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    form.setValue('photoURL', imageDataUrl);
+    setOpenCropDialog(false);
+  };
+
   if (isLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
@@ -100,8 +121,15 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || !ride) return;
     setIsSubmitting(true);
+    let imageUrl = '';
     
     try {
+        if (croppedImage) {
+            const storageRef = ref(storage, `user-content/${user.uid}/maintenance-photos/${Date.now()}`);
+            await uploadString(storageRef, croppedImage, 'data_url');
+            imageUrl = await getDownloadURL(storageRef);
+        }
+
         const newLog = {
           rideId: rideId,
           type: values.type,
@@ -109,6 +137,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
           plannedDate: values.plannedDate.toISOString(),
           planNotes: values.planNotes,
           workshopId: values.workshopId,
+          photoURL: imageUrl,
           ownerId: user.uid,
           createdAt: serverTimestamp(),
         };
@@ -141,6 +170,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
                     photoURL: user.photoURL,
                 },
                 caption: finalCaption,
+                mediaURL: imageUrl || undefined,
                 type: 'text',
                 createdAt: time,
                 lastActivityAt: time,
@@ -313,6 +343,29 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
                             </FormItem>
                         )}
                     />
+
+                    <FormItem>
+                        <FormLabel>Photo (Optional)</FormLabel>
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="relative w-full aspect-video max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                                {imagePreview ? (
+                                    <Image src={imagePreview} alt="Maintenance preview" fill className="object-cover" />
+                                ) : (
+                                    <span className="text-sm text-muted-foreground">Service Photo</span>
+                                )}
+                            </div>
+                            <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                                <DialogTrigger asChild>
+                                    <Button type="button" variant="outline"><Upload className="w-4 h-4 mr-2" /> Upload Image</Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader><DialogTitle>Crop Image</DialogTitle></DialogHeader>
+                                    <ImageCropper onCrop={handleCrop} aspect={16/9} />
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                    </FormItem>
+
 
                     <div className="space-y-4 rounded-lg border p-4">
                         <FormField
