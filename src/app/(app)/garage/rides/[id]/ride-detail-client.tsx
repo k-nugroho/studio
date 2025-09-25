@@ -338,5 +338,3 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
     </div>
   )
 }
-
-    
