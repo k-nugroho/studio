@@ -54,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
+      // onAuthStateChanged will handle the rest
     } catch (error) {
       console.error("Error during Google sign-in:", error);
       throw error;
@@ -63,16 +64,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     try {
       await firebaseSignOut(auth);
-      Cookies.remove('currentUserUid');
-      setUserState(null);
-      router.push('/login');
     } catch (error) {
       console.error("Error signing out:", error);
+    } finally {
+        Cookies.remove('currentUserUid');
+        setUserState(null);
+        router.push('/login');
     }
   }, [router]);
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+        setIsLoading(true);
         if (firebaseUser) {
             Cookies.remove('currentUserUid'); // Clear any demo cookie
             const userRef = doc(db, 'users', firebaseUser.uid);
@@ -94,7 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 await setDoc(userRef, newUser);
                 setUserState(newUser);
             }
-            setIsLoading(false);
         } else {
             const demoUid = Cookies.get('currentUserUid');
             if (demoUid) {
@@ -111,14 +113,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     console.error("Error fetching demo user:", error);
                     Cookies.remove('currentUserUid');
                     setUserState(null);
-                } finally {
-                    setIsLoading(false);
                 }
             } else {
                 setUserState(null);
-                setIsLoading(false);
             }
         }
+        setIsLoading(false);
     });
 
     return () => unsubscribe();
