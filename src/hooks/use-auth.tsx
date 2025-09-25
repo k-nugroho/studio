@@ -74,9 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let firestoreUnsubscribe: (() => void) | undefined;
 
     const authUnsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      // If a real Firebase user is found, they take precedence.
+      if (firestoreUnsubscribe) firestoreUnsubscribe();
+
       if (firebaseUser) {
-        if (firestoreUnsubscribe) firestoreUnsubscribe();
         Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
         
@@ -85,7 +85,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             setIsLoading(false);
           } else {
-            // This is a new Google sign-in, create a user document
             const newUser: User = {
                 uid: firebaseUser.uid,
                 name: firebaseUser.displayName || 'New Rider',
@@ -104,34 +103,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         });
       } else {
-        // No real user, now we can check for the demo user cookie.
+        // No real Firebase user, check for demo user cookie.
         const demoUid = Cookies.get('currentUserUid');
         if (demoUid) {
-          if (firestoreUnsubscribe) firestoreUnsubscribe();
           const demoUserRef = doc(db, 'users', demoUid);
           firestoreUnsubscribe = onSnapshot(demoUserRef, (docSnap) => {
             if (docSnap.exists()) {
               setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             } else {
-              // The user ID in the cookie is invalid
+              // Cookie is invalid
               setUserState(null);
               Cookies.remove('currentUserUid');
             }
             setIsLoading(false);
           });
         } else {
-          // No real user and no demo user.
+          // No real user and no demo user
           setUserState(null);
           setIsLoading(false);
         }
       }
     });
 
+    // This handles the case where the cookie is changed by another tab.
+    const handleCookieChange = () => {
+        if (!auth.currentUser) {
+            const demoUid = Cookies.get('currentUserUid');
+            if (demoUid && user?.uid !== demoUid) {
+                const demoUserRef = doc(db, 'users', demoUid);
+                getDoc(demoUserRef).then(docSnap => {
+                    if (docSnap.exists()) {
+                        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                    }
+                });
+            } else if (!demoUid && user) {
+                setUserState(null);
+            }
+        }
+    };
+    
+    window.addEventListener('storage', handleCookieChange);
+
+
     return () => {
       authUnsubscribe();
       if (firestoreUnsubscribe) {
         firestoreUnsubscribe();
       }
+      window.removeEventListener('storage', handleCookieChange);
     };
   }, []);
 

@@ -161,28 +161,17 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   
   useEffect(() => {
-    // This effect now correctly handles redirecting the user if, after loading,
-    // they are determined to not be authenticated.
     if (!isLoading && !user) {
       router.push('/login');
     }
   }, [isLoading, user, router]);
 
-  // This is the "gate". While the auth state is loading, we show a spinner.
-  // This prevents any protected content from rendering prematurely.
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
     );
-  }
-  
-  // If loading is complete but there is still no user, we render nothing,
-  // allowing the useEffect above to handle the redirect. This prevents flashes
-  // of protected content or layouts.
-  if (!user) {
-      return null;
   }
   
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
