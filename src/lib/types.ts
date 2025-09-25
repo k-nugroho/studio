@@ -25,6 +25,7 @@ export type Ride = {
   fuelBrand: 'Pertamina' | 'Shell' | 'BP' | 'Vivo' | 'Other';
   odometer: number;
   photoURL: string;
+  coverPhotoURL?: string;
   plate: string;
   vin?: string;
   engineNumber?: string;

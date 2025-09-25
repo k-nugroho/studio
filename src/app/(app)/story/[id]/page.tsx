@@ -3,10 +3,10 @@
 
 import { notFound, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { doc, onSnapshot, collection, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { doc, onSnapshot, collection, query, where, updateDoc } from 'firebase/firestore';
+import { db, storage } from '@/lib/firebase';
 import type { Ride, Maintenance, Customization, AdventurePost } from '@/lib/types';
-import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus } from 'lucide-react';
+import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -14,6 +14,11 @@ import FormattedDate from '@/components/FormattedDate';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth.tsx';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ImageCropper from '@/components/image-cropper';
+import { useToast } from '@/hooks/use-toast';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
 
@@ -141,7 +146,11 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     const [customizations, setCustomizations] = useState<Customization[]>([]);
     const [posts, setPosts] = useState<AdventurePost[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [isUploading, setIsUploading] = useState(false);
+    const [openCropDialog, setOpenCropDialog] = useState(false);
     const router = useRouter();
+    const { user } = useAuth();
+    const { toast } = useToast();
 
     useEffect(() => {
         if (!params.id) return;
@@ -177,6 +186,30 @@ function RideStoryPage({ params }: { params: { id: string } }) {
         };
     }, [params.id]);
 
+    const handleCoverImageUpload = async (imageDataUrl: string) => {
+        if (!user || !ride) {
+            toast({ variant: "destructive", title: "Error", description: "User or ride not found." });
+            return;
+        }
+        setIsUploading(true);
+        try {
+            const storageRef = ref(storage, `user-content/${user.uid}/ride-covers/${ride.id}`);
+            await uploadString(storageRef, imageDataUrl, 'data_url');
+            const downloadURL = await getDownloadURL(storageRef);
+            
+            const rideRef = doc(db, 'rides', ride.id);
+            await updateDoc(rideRef, { coverPhotoURL: downloadURL });
+            
+            setOpenCropDialog(false);
+            toast({ title: "Cover Image Updated!" });
+        } catch (error) {
+            console.error("Error uploading cover image:", error);
+            toast({ variant: "destructive", title: "Upload Failed" });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
     if (isLoading) {
         return <div className="flex h-screen items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
     }
@@ -186,6 +219,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     }
     
     const imageHint = placeholderImages.find(p => p.imageUrl === ride.photoURL)?.imageHint || 'motorcycle custom';
+    const coverImage = ride.coverPhotoURL || ride.photoURL;
 
     const timelineItems: TimelineItem[] = [
         ...maintenance.map(m => ({ ...m, eventType: 'maintenance' as const })),
@@ -198,13 +232,35 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     return (
        <div className="bg-background min-h-screen">
          {/* Hero Section */}
-         <div className="relative h-96 w-full">
-            <Image src={ride.photoURL} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} priority />
+         <div className="relative h-96 w-full group">
+            <Image src={coverImage} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} priority />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/20" />
             <div className="absolute top-4 left-4 z-10">
                  <Button variant="outline" size="icon" onClick={() => router.push(`/garage/rides/${ride.id}`)}>
                     <ArrowLeft />
                  </Button>
+            </div>
+            <div className="absolute top-4 right-4 z-10">
+                <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                    <DialogTrigger asChild>
+                        <Button variant="secondary" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Edit className="w-4 h-4 mr-2"/>
+                            Edit Cover
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Upload New Cover Image</DialogTitle>
+                        </DialogHeader>
+                        <ImageCropper
+                            onCrop={handleCoverImageUpload}
+                            isUploading={isUploading}
+                            onUploadStart={() => setIsUploading(true)}
+                            onUploadComplete={() => setIsUploading(false)}
+                            aspect={16 / 9}
+                        />
+                    </DialogContent>
+                </Dialog>
             </div>
             <div className="absolute bottom-6 left-6 right-6 z-10 text-white">
                 <h1 className="text-5xl font-bold tracking-tight">{ride.name}</h1>
