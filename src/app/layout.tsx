@@ -37,8 +37,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             {children}
-            <Toaster />
           </AuthProvider>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

@@ -76,19 +76,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let unsubDemoUser: (() => void) | null = null;
   
     const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
-      // If a real Firebase user logs in, they take precedence.
-      if (firebaseUser) {
-        if (unsubDemoUser) unsubDemoUser(); // Stop listening for demo user changes
-        Cookies.remove('currentUserUid');
+      if (unsubDemoUser) {
+        unsubDemoUser();
+        unsubDemoUser = null;
+      }
   
+      if (firebaseUser) {
+        Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
-        // Use a real-time listener for the signed-in user
         const unsubRealUser = onSnapshot(userRef, (docSnap) => {
           if (docSnap.exists()) {
             setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             setIsLoading(false);
           } else {
-            // Create a new user profile if it doesn't exist
             const newUser: User = {
               uid: firebaseUser.uid,
               name: firebaseUser.displayName || 'New Rider',
@@ -106,27 +106,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           }
         });
-        return unsubRealUser; // Return the unsubscribe function for the real user
-      } 
-      
-      // No real Firebase user, so check for a demo user cookie.
-      const mockUid = Cookies.get('currentUserUid');
-      if (mockUid) {
-        const userRef = doc(db, 'users', mockUid);
-        unsubDemoUser = onSnapshot(userRef, (docSnap) => {
-          if (docSnap.exists()) {
-            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-          } else {
-            // Cookie exists but user doesn't, so clear cookie and state
-            Cookies.remove('currentUserUid');
-            setUserState(null);
-          }
-          setIsLoading(false);
-        });
+        return unsubRealUser;
       } else {
-        // No real user and no demo user.
-        setUserState(null);
-        setIsLoading(false);
+        const mockUid = Cookies.get('currentUserUid');
+        if (mockUid) {
+          const userRef = doc(db, 'users', mockUid);
+          unsubDemoUser = onSnapshot(userRef, (docSnap) => {
+            if (docSnap.exists()) {
+              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+              Cookies.remove('currentUserUid');
+              setUserState(null);
+            }
+            setIsLoading(false);
+          });
+        } else {
+          setUserState(null);
+          setIsLoading(false);
+        }
       }
     });
   
