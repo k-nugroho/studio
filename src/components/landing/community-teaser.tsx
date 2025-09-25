@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DragDropContext, Droppable, Draggable, type DropResult } from 'react-beautiful-dnd';
 import { Card, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -30,6 +30,11 @@ const initialCards = [
 
 export default function CommunityTeaser() {
   const [cards, setCards] = useState(initialCards);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const onDragEnd = (result: DropResult) => {
     if (!result.destination) {
@@ -41,6 +46,43 @@ export default function CommunityTeaser() {
 
     setCards(items);
   };
+  
+  if (!isClient) {
+    // Render a static version on the server to avoid hydration mismatch
+    return (
+      <div className="relative max-w-sm mx-auto h-48 flex items-center justify-center">
+          {cards.map((card, index) => {
+            const zIndex = cards.length - index;
+            const rotation = (index - 1) * 8; 
+            const translation = (index - 1) * 30;
+
+            return (
+              <div key={card.id} className="absolute w-full h-full">
+                <Card
+                  className="absolute w-64 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform transition-all duration-300 ease-in-out"
+                  style={{
+                      transform: `translate(-50%, -50%) translateX(${translation}px) scale(${1 - index * 0.05}) rotate(${rotation}deg)`,
+                      zIndex: zIndex,
+                  }}
+                >
+                  <CardHeader className="flex flex-row items-center gap-3 p-3">
+                    <Avatar className="w-8 h-8">
+                      <AvatarImage src={card.avatar} />
+                      <AvatarFallback>{card.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold text-sm">{card.name}</p>
+                      <p className="text-xs text-left text-muted-foreground">{card.caption}</p>
+                    </div>
+                  </CardHeader>
+                </Card>
+              </div>
+            );
+        })}
+      </div>
+    );
+  }
+
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
