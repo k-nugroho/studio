@@ -40,7 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
         const userRef = doc(db, 'users', firebaseUser.uid);
-        // Using onSnapshot to listen for real-time updates to the user document
+        // Clear any mock user cookie to avoid conflicts
+        Cookies.remove('currentUserUid');
+        
         onSnapshot(userRef, async (docSnap) => {
             if (docSnap.exists()) {
                 setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
@@ -67,19 +69,25 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
         const mockUid = Cookies.get('currentUserUid');
         if (mockUid) {
             const userRef = doc(db, 'users', mockUid);
-            getDoc(userRef).then(docSnap => {
+            const unsub = onSnapshot(userRef, (docSnap) => {
                 if (docSnap.exists()) {
                     setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
                 } else {
+                    // Cookie exists but user doesn't, so clear cookie and state
+                    Cookies.remove('currentUserUid');
                     setUserState(null);
                 }
                 setIsLoading(false);
-            }).catch(error => {
+            }, (error) => {
                 console.error("Error fetching demo user:", error);
+                Cookies.remove('currentUserUid');
                 setUserState(null);
                 setIsLoading(false);
             });
+            // Return this specific snapshot listener's cleanup function
+            return () => unsub();
         } else {
+            // No real user, no mock cookie
             setUserState(null);
             setIsLoading(false);
         }
