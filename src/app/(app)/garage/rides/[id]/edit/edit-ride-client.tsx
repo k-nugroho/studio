@@ -183,12 +183,12 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
   }
 
   const handleDelete = async () => {
-    setIsSaving(true);
     // Immediately navigate away to prevent the current page from trying to re-render with deleted data
     router.push(`/garage/rides`);
     
     // Use a short timeout to allow the navigation to complete before starting deletion
     setTimeout(async () => {
+      setIsSaving(true);
       try {
           const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations', 'adventurePosts'];
           const batch = writeBatch(db);
@@ -218,7 +218,6 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
               title: "Deletion Failed",
               description: "Could not delete the ride. Please try again.",
           });
-          // If deletion fails, the user is already on the garage page, which is safer
       } finally {
           setIsSaving(false);
       }
