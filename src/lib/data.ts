@@ -68,6 +68,7 @@ export const rides: Ride[] = [
         fuelBrand: 'Pertamina',
         odometer: 15000,
         photoURL: getImage('vehicle-1-photo'),
+        coverPhotoURL: getImage('adventure-log-1-cover'),
         gallery: [
             getImage('vehicle-1-gallery-1'),
             getImage('vehicle-1-gallery-2'),
