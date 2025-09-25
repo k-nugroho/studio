@@ -198,7 +198,7 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
     if (composerType === 'Mod') title = "Showcase a Part";
     if (composerType === 'Maintenance') title = "Log a Service";
 
-     return (
+    return (
      <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <DialogHeader>
@@ -339,7 +339,8 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
             </DialogFooter>
           </form>
      </Form>
-  )};
+    );
+  };
   
   const BlockPickerView = () => (
     <>
