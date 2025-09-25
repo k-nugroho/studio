@@ -193,7 +193,7 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
   
   const ComposerView = () => {
     let title = `Add a ${composerType}`;
-    let description = `Share a new entry for your ${ride.name}.`
+    let description = `Share a new entry for your ${ride.name}.`;
 
     if (composerType === 'Mod') title = "Showcase a Part";
     if (composerType === 'Maintenance') title = "Log a Service";
