@@ -100,7 +100,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
             title = (item as AdventurePost).caption;
             notes = (item as AdventurePost).story;
             date = (item as AdventurePost).createdAt;
-            Icon = (item as AdventurePost).type === 'milestone' ? Bike : FileText;
+            Icon = (item as AdventurePost).type === 'milestone' ? Bike : (item.mediaURL ? Camera : FileText);
             photoURL = (item as AdventurePost).mediaURL;
             break;
     }
@@ -237,7 +237,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                     <div className="flex justify-between items-center">
                         <CardTitle>Ride Story</CardTitle>
                         {isOwner && (
-                            <AddStoryBlockDialog ride={ride}>
+                            <AddStoryBlockDialog ride={ride} maintenanceLogs={maintenance} customizations={customizations}>
                                 <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
                             </AddStoryBlockDialog>
                         )}
@@ -302,5 +302,3 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
-
-    
