@@ -6,7 +6,7 @@ import {
   type GenerateRouteSuggestionInput,
   type GenerateRouteSuggestionOutput,
 } from '@/ai/flows/ai-route-suggestion';
-import { db } from '@/lib/firebase-admin'; // Use admin SDK for server-side actions
+import { db } from '@/lib/firebase';
 import { 
     users as mockUsers, 
     rides as mockRides, 
@@ -143,84 +143,7 @@ export async function deletePost(postId: string) {
 }
 
 
-const cleanData = (obj: any): any => {
-    if (obj === null || typeof obj !== 'object') {
-        return obj;
-    }
-    if (Array.isArray(obj)) {
-        return obj.map(item => cleanData(item)).filter(item => item !== undefined);
-    }
-    const newObj: { [key: string]: any } = {};
-    for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key)) {
-            const value = obj[key];
-            if (value !== undefined) {
-                newObj[key] = cleanData(value);
-            }
-        }
-    }
-    return newObj;
-};
-
-
-async function seedCollection(batch: any, collectionName: string, data: any[]) {
-    const postCounts: Record<string, number> = {};
-
-    if (collectionName === 'adventurePosts') {
-        data.forEach(post => {
-            postCounts[post.author.uid] = (postCounts[post.author.uid] || 0) + 1;
-        });
-    }
-
-    data.forEach((item) => {
-        const docId = item.uid || item.id;
-       
-        if (!docId) {
-            console.warn(`Skipping item in ${collectionName} due to missing id:`, item);
-            return;
-        }
-        const docRef = doc(db, collectionName, docId);
-        
-        let cleanedItem = { ...item };
-        if (collectionName === 'users') {
-            cleanedItem.postCount = postCounts[docId] || 0;
-        }
-
-        if (cleanedItem.createdAt && typeof cleanedItem.createdAt !== 'object') {
-            cleanedItem.createdAt = new Date(cleanedItem.createdAt);
-        }
-        if (cleanedItem.lastActivityAt && typeof cleanedItem.lastActivityAt !== 'object') {
-            cleanedItem.lastActivityAt = new Date(cleanedItem.lastActivityAt);
-        }
-        batch.set(docRef, cleanData(cleanedItem));
-    });
-}
-
 export async function seedDatabase(): Promise<{ success: boolean, message: string }> {
-    try {
-        console.log("Starting database seeding process...");
-        const batch = writeBatch(db);
-        
-        // Seed posts first to calculate counts
-        await seedCollection(batch, 'adventurePosts', mockAdventurePosts);
-        // Then seed users with post counts
-        await seedCollection(batch, 'users', mockUsers);
-
-        await seedCollection(batch, 'rides', mockRides);
-        await seedCollection(batch, 'maintenanceItems', mockMaintenance);
-        await seedCollection(batch, 'tasks', mockTasks);
-        await seedCollection(batch, 'customizations', mockCustomizations);
-        await seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
-        await seedCollection(batch, 'savedRoutes', mockSavedRoutes);
-        await seedCollection(batch, 'workshops', mockWorkshops);
-        await seedCollection(batch, 'comments', mockComments);
-        await seedCollection(batch, 'moodboardItems', mockMoodboardItems);
-        
-        await batch.commit();
-        console.log("Database seeding completed successfully.");
-        return { success: true, message: "Database seeded successfully!" };
-    } catch (error: any) {
-        console.error("Error seeding database:", error);
-        return { success: false, message: `Seeding failed: ${error.message}` };
-    }
+    console.warn("Database seeding has been disabled in this environment.");
+    return { success: false, message: "Database seeding is not available." };
 }
