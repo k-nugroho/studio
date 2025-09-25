@@ -199,8 +199,8 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
     if (composerType === 'Mod') title = "Showcase a Part";
     if (composerType === 'Maintenance') title = "Log a Service";
 
-    return (
-     <Form {...form}>
+     return (
+      <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <DialogHeader>
               <div className="flex items-center gap-4">
@@ -378,5 +378,3 @@ export function AddStoryBlockDialog({ ride, maintenanceLogs, customizations, chi
     </Dialog>
   );
 }
-
-  
