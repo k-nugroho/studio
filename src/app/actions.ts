@@ -38,9 +38,6 @@ export async function getAiRouteSuggestion(
 
 export async function switchUser(uid: string) {
     cookies().set('currentUserUid', uid, { path: '/' });
-    // After setting the cookie, redirect from the server.
-    // This is more robust than a client-side redirect.
-    redirect('/home');
 }
 
 export async function toggleLike(postId: string, userId: string, isLiked: boolean) {

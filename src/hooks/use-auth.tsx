@@ -64,11 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await firebaseSignOut(auth);
       Cookies.remove('currentUserUid');
       setUserState(null);
-      // The redirect is now handled by the AppLayoutClient's effect when user becomes null
+      router.push('/login');
     } catch (error) {
       console.error("Error signing out:", error);
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     let firestoreUnsubscribe: (() => void) | undefined;
@@ -127,35 +127,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    // This handles the case where the cookie is changed by another tab
-    const handleCookieChange = () => {
-        if (!auth.currentUser) { // Only re-check if there's no real user
-            const demoUid = Cookies.get('currentUserUid');
-            if (!demoUid && user) { // If cookie was removed, log out
-                setUserState(null);
-            } else if (demoUid && user?.uid !== demoUid) {
-                // If cookie changed to a different user, reload their data
-                const demoUserRef = doc(db, 'users', demoUid);
-                getDoc(demoUserRef).then(docSnap => {
-                     if (docSnap.exists()) {
-                        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-                    }
-                })
-            }
-        }
-    };
-    
-    // Check for cookie changes periodically as there's no native event for it
-    const interval = setInterval(handleCookieChange, 1000);
-
     return () => {
       authUnsubscribe();
       if (firestoreUnsubscribe) {
         firestoreUnsubscribe();
       }
-      clearInterval(interval);
     };
-  }, [user]); // Re-run effect if the user state changes to handle logout correctly
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
