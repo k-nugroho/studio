@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -33,21 +33,15 @@ import {
   SheetClose,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Loader2, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings } from 'lucide-react';
+import { Loader2, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings, X } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
 import { db, storage } from '@/lib/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { ref, getDownloadURL, uploadString } from 'firebase/storage';
+import { ref, getDownloadURL, uploadBytes } from 'firebase/storage';
 import type { Ride } from '@/lib/types';
 import { Card, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
 
 const formSchema = z.object({
   title: z.string().optional(),
@@ -76,7 +70,9 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   const { user } = useAuth();
   const { toast } = useToast();
   
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -87,10 +83,26 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     },
   });
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setImagePreview(null);
+    if(fileInputRef.current) {
+        fileInputRef.current.value = "";
+    }
+  }
+
   const resetComposer = () => {
     setComposerType(null);
     form.reset();
-    setCroppedImage(null);
+    removeImage();
   }
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -121,15 +133,15 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
 
     try {
         if (composerType === 'Media') {
-            if (!croppedImage) {
+            if (!imageFile) {
                 toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload an image for your media post.'});
                 setIsSubmitting(false);
                 return;
             }
             // Upload image first
-            const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}`);
-            await uploadString(storageRef, croppedImage, 'data_url');
-            mediaURL = await getDownloadURL(storageRef);
+            const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}-${imageFile.name}`);
+            const uploadTask = await uploadBytes(storageRef, imageFile);
+            mediaURL = await getDownloadURL(uploadTask.ref);
             caption = values.title || '';
         } else { // Note type
             caption = values.story || '';
@@ -196,10 +208,35 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                 <FormItem>
                   <FormLabel>Media</FormLabel>
                   <FormControl>
-                     <ImageCropper 
-                        onCrop={(imageData) => setCroppedImage(imageData)}
-                        aspect={16/9}
-                      />
+                    {!imagePreview ? (
+                        <div
+                            className="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted"
+                            onClick={() => fileInputRef.current?.click()}
+                        >
+                            <ImageIcon className="w-10 h-10 text-muted-foreground mb-2" />
+                            <p className="text-sm text-muted-foreground">Click to upload an image</p>
+                            <Input 
+                                type="file" 
+                                ref={fileInputRef} 
+                                className="hidden" 
+                                accept="image/jpeg, image/png, image/gif"
+                                onChange={handleFileChange}
+                            />
+                        </div>
+                    ) : (
+                        <div className="relative">
+                            <Image src={imagePreview} alt="Image preview" width={500} height={300} className="rounded-lg object-cover w-full h-auto" />
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                className="absolute top-2 right-2 h-7 w-7"
+                                onClick={removeImage}
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    )}
                   </FormControl>
                 </FormItem>
               )}
@@ -311,3 +348,5 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     </Sheet>
   );
 }
+
+    
