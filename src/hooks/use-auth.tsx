@@ -79,8 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (firebaseUser) {
-        // Real Firebase user is logged in.
-        Cookies.remove('currentUserUid'); // Clear any demo cookie.
+        Cookies.remove('currentUserUid'); 
         const userRef = doc(db, 'users', firebaseUser.uid);
         
         firestoreUnsubscribe = onSnapshot(userRef, (docSnap) => {
@@ -88,7 +87,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             setIsLoading(false);
           } else {
-            // This is a new Firebase user, create their profile.
             const newUser: User = {
                 uid: firebaseUser.uid,
                 name: firebaseUser.displayName || 'New Rider',
@@ -107,7 +105,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         });
       } else {
-        // No real Firebase user. Check for a demo user cookie.
         const demoUid = Cookies.get('currentUserUid');
         if (demoUid) {
           const demoUserRef = doc(db, 'users', demoUid);
@@ -115,14 +112,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (docSnap.exists()) {
               setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             } else {
-              // Cookie points to a non-existent user, clear it.
               setUserState(null);
               Cookies.remove('currentUserUid');
             }
             setIsLoading(false);
           });
         } else {
-          // No real user and no demo user.
           setUserState(null);
           setIsLoading(false);
         }
