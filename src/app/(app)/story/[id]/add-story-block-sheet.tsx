@@ -196,7 +196,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                     >
                       {imagePreview ? (
                         <div className="relative w-full h-full">
-                           <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="contain" className="rounded-md"/>
+                           <Image src={imagePreview} alt="Image preview" fill objectFit="contain" className="rounded-md"/>
                         </div>
                       ) : (
                         <>
