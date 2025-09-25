@@ -30,7 +30,8 @@ export default function LoginClient() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSeeding, setIsSeeding] = useState(false);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+  const [showDemoLogin, setShowDemoLogin] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
   const { user, signInWithGoogle, isLoading: isAuthLoading } = useAuth();
@@ -40,29 +41,6 @@ export default function LoginClient() {
       router.push('/home');
     }
   }, [user, isAuthLoading, router]);
-
-  useEffect(() => {
-    if (!db) {
-        setError("Could not connect to the database.");
-        setIsLoadingUsers(false);
-        return;
-    }
-
-    const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
-        if (!snapshot.empty) {
-            setUsers(snapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User)));
-        } else {
-            setUsers([]);
-        }
-        setIsLoadingUsers(false);
-    }, (err) => {
-        console.error("Failed to fetch users client-side:", err);
-        setError("Could not fetch user list. Please ensure Firestore is set up correctly.");
-        setIsLoadingUsers(false);
-    });
-    
-    return () => unsubscribe();
-  }, []);
 
   const handleLogin = async () => {
     setError(null);
@@ -102,8 +80,10 @@ export default function LoginClient() {
         if (result.success) {
             toast({
                 title: "Database Seeded!",
-                description: "Mock data has been created. Users will appear shortly.",
+                description: "Mock data has been created. You can now log in as a demo user.",
             });
+            // After seeding, fetch the users to populate the dropdown
+            await fetchUsers();
         } else {
             throw new Error(result.message);
         }
@@ -115,6 +95,37 @@ export default function LoginClient() {
     }
   }
   
+  const fetchUsers = async () => {
+      setIsLoadingUsers(true);
+      setError(null);
+      if (!db) {
+          setError("Could not connect to the database.");
+          setIsLoadingUsers(false);
+          return;
+      }
+      try {
+          const querySnapshot = await getDocs(collection(db, 'users'));
+          if (!querySnapshot.empty) {
+              setUsers(querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User)));
+          } else {
+              setUsers([]);
+          }
+      } catch (err) {
+          console.error("Failed to fetch users client-side:", err);
+          setError("Could not fetch user list. You might need to seed the database first.");
+          setUsers([]);
+      } finally {
+          setIsLoadingUsers(false);
+      }
+  };
+
+  const handleShowDemoLogin = async () => {
+      setShowDemoLogin(true);
+      if (users.length === 0) {
+          await fetchUsers();
+      }
+  }
+
   if (isAuthLoading || user) {
       return (
           <div className="flex items-center justify-center h-screen">
@@ -157,39 +168,46 @@ export default function LoginClient() {
 
                 <Separator />
                 
-                <p className="text-center text-sm text-muted-foreground">Or, for demo purposes:</p>
-
-                {isLoadingUsers ? (
-                    <div className="flex items-center justify-center p-4">
-                        <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                    </div>
-                ) : users.length > 0 ? (
-                    <>
-                        <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
-                            <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select a demo user..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {users.map((user) => (
-                                    <SelectItem key={user.uid} value={user.uid}>
-                                        {user.name} ({user.email})
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isAuthLoading}>
-                            {isAuthLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Login as Demo User
-                        </Button>
-                    </>
+                {!showDemoLogin ? (
+                    <Button onClick={handleShowDemoLogin} className="w-full" variant="secondary">
+                        Login as Demo User
+                    </Button>
                 ) : (
-                    <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                        <p>No demo users found. Click below to create mock data.</p>
-                         <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
-                            {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Seed Database
-                        </Button>
-                    </div>
+                    <>
+                        <p className="text-center text-sm text-muted-foreground">Or, for demo purposes:</p>
+                        {isLoadingUsers ? (
+                            <div className="flex items-center justify-center p-4">
+                                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                            </div>
+                        ) : users.length > 0 ? (
+                            <>
+                                <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Select a demo user..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {users.map((user) => (
+                                            <SelectItem key={user.uid} value={user.uid}>
+                                                {user.name} ({user.email})
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isAuthLoading}>
+                                    {isAuthLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                    Login
+                                </Button>
+                            </>
+                        ) : (
+                            <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
+                                <p>No demo users found. Click below to create mock data.</p>
+                                 <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
+                                    {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                    Seed Database
+                                </Button>
+                            </div>
+                        )}
+                    </>
                 )}
                 
                 </CardContent>
