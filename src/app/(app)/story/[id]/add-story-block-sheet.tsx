@@ -30,10 +30,9 @@ import {
   SheetTitle,
   SheetDescription,
   SheetFooter,
-  SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { Loader2, Plus, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings, Upload } from 'lucide-react';
+import { Loader2, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings, Upload } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
 import { db, storage } from '@/lib/firebase';
@@ -144,6 +143,19 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     
     setIsSubmitting(true);
 
+    let caption = '';
+    if (composerType === 'Note') {
+        caption = values.story || '';
+    } else {
+        caption = values.title;
+    }
+
+    if (!caption) {
+        toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or note.' });
+        setIsSubmitting(false);
+        return;
+    }
+
     try {
       const postData = {
         author: {
@@ -153,8 +165,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
           photoURL: user.photoURL,
         },
         rideId: ride.id,
-        caption: values.title,
-        story: values.story,
+        caption: caption,
         type: composerType === 'Media' ? 'photo' as const : 'text' as const,
         mediaURL: imagePreview || undefined,
         privacy: values.privacy,
@@ -213,19 +224,22 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                 </FormItem>
               )}
               
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{composerType === 'Media' ? 'Caption' : 'Title'}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={composerType === 'Media' ? "e.g., 'The view from the top!'" : "e.g., 'First Impressions'"} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {composerType === 'Media' && (
+                <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Caption</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g., 'The view from the top!'" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              )}
+
               {composerType === 'Note' && (
                 <FormField
                     control={form.control}
