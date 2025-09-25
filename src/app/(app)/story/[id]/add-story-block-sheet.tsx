@@ -53,6 +53,7 @@ const formSchema = z.object({
   title: z.string().optional(),
   story: z.string().optional(),
   privacy: z.enum(['private', 'followers', 'public']),
+  mediaUrl: z.string().optional(),
 });
 
 const blockTypes = [
@@ -85,6 +86,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       title: '',
       story: '',
       privacy: 'private',
+      mediaUrl: '',
     },
   });
 
@@ -121,6 +123,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       await uploadString(storageRef, imageDataUrl, 'data_url');
       const downloadURL = await getDownloadURL(storageRef);
       setImagePreview(downloadURL);
+      form.setValue('mediaUrl', downloadURL); // Set value in form state
       toast({ title: "Image ready", description: "The image has been prepared for your post." });
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -137,7 +140,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       return;
     }
     
-    if (composerType === 'Media' && !imagePreview) {
+    if (composerType === 'Media' && !values.mediaUrl) {
         toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload an image for your media post.'});
         return;
     }
@@ -151,7 +154,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       caption = values.title || '';
     }
 
-    if (!caption && !imagePreview) {
+    if (!caption && !values.mediaUrl) {
         toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or upload an image.' });
         setIsSubmitting(false);
         return;
@@ -175,8 +178,8 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
         commentCount: 0,
       };
 
-      if (composerType === 'Media') {
-          postData.mediaURL = imagePreview;
+      if (composerType === 'Media' && values.mediaUrl) {
+          postData.mediaURL = values.mediaUrl;
       }
 
       await addDoc(collection(db, 'adventurePosts'), postData);
