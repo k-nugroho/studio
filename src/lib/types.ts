@@ -1,6 +1,4 @@
 
-
-
 import type { Timestamp, FieldValue } from 'firebase/firestore';
 
 export type User = {

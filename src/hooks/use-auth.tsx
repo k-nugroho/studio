@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { User as UserType } from '@/lib/types';
+import type { User } from '@/lib/types';
 import { db, auth } from '@/lib/firebase';
 import { doc, setDoc, onSnapshot, getDoc, serverTimestamp } from 'firebase/firestore';
 import { 
@@ -14,8 +14,6 @@ import {
     signOut as firebaseSignOut,
 } from 'firebase/auth';
 import Cookies from 'js-cookie';
-
-export type User = UserType;
 
 const generateUsernameFromName = (name: string) => {
     return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') + `_${Date.now().toString().slice(-4)}`;
