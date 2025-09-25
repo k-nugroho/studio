@@ -152,7 +152,7 @@ export default function LoginClient() {
             <Card>
                 <CardHeader className="text-center">
                 <CardTitle>Sign In</CardTitle>
-                <CardDescription>Sign in with Google to continue to RouteRider.</CardDescription>
+                <CardDescription>Sign in with Google or use a demo account to explore.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                 {error && (
@@ -164,7 +164,7 @@ export default function LoginClient() {
                 )}
                 
                 <Button onClick={handleGoogleSignIn} className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? (
+                    {isSubmitting && !showDemoLogin ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
                         <Icons.logo className="mr-2 h-4 w-4" />
@@ -172,48 +172,59 @@ export default function LoginClient() {
                     Sign in with Google
                 </Button>
 
-                <Separator />
+                <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-background px-2 text-muted-foreground">
+                        Or continue with
+                        </span>
+                    </div>
+                </div>
                 
-                {!showDemoLogin ? (
+                {showDemoLogin ? (
+                     <Card className="p-4 bg-secondary">
+                        <div className="space-y-4">
+                             {isLoadingUsers ? (
+                                <div className="flex items-center justify-center p-4">
+                                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                                </div>
+                            ) : users.length > 0 ? (
+                                <>
+                                    <h4 className="font-semibold text-center">Demo Login</h4>
+                                    <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue placeholder="Select a demo user..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {users.map((user) => (
+                                                <SelectItem key={user.uid} value={user.uid}>
+                                                    {user.name} ({user.email})
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Button type="button" onClick={handleLogin} className="w-full" variant="default" disabled={!selectedUserId || isSubmitting}>
+                                        {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                        Login as Demo User
+                                    </Button>
+                                </>
+                            ) : (
+                                <div className="text-center text-sm text-muted-foreground p-4 border border-dashed rounded-md space-y-4">
+                                    <p>No demo users found.</p>
+                                     <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
+                                        {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                        Seed Database
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    </Card>
+                ) : (
                     <Button onClick={handleShowDemoLogin} className="w-full" variant="secondary">
                         Login as Demo User
                     </Button>
-                ) : (
-                    <>
-                        <p className="text-center text-sm text-muted-foreground">Or, for demo purposes:</p>
-                        {isLoadingUsers ? (
-                            <div className="flex items-center justify-center p-4">
-                                <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                            </div>
-                        ) : users.length > 0 ? (
-                            <>
-                                <Select onValueChange={setSelectedUserId} value={selectedUserId || ""}>
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select a demo user..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {users.map((user) => (
-                                            <SelectItem key={user.uid} value={user.uid}>
-                                                {user.name} ({user.email})
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isSubmitting}>
-                                    {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                                    Login as Demo User
-                                </Button>
-                            </>
-                        ) : (
-                            <div className="text-center text-sm text-muted-foreground p-4 border rounded-md space-y-4">
-                                <p>No demo users found. Click below to create mock data.</p>
-                                 <Button type="button" className="w-full" onClick={handleSeedDatabase} disabled={isSeeding}>
-                                    {isSeeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                                    Seed Database
-                                </Button>
-                            </div>
-                        )}
-                    </>
                 )}
                 
                 </CardContent>
