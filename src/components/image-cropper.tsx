@@ -4,7 +4,6 @@
 import React, { useState, useRef } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import ReactCrop, {
   centerCrop,
@@ -99,6 +98,7 @@ export default function ImageCropper({
     const base64Image = canvas.toDataURL("image/jpeg");
     onCrop(base64Image);
     setImgSrc('');
+    toast({ title: "Image Cropped!", description: "The image is ready to be saved." });
   };
   
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
