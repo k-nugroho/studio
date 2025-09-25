@@ -30,6 +30,44 @@ A dedicated "Ride Mode" turns your device into a live dashboard. Track your spee
 - **Workshop Directory**: Discover and bookmark workshops shared by the community.
 - **Favorite Spots**: Save and manage a collection of must-visit places, from scenic viewpoints to great cafes, and easily add them to your future ride plans.
 
+## How to Use RouteRider
+
+Here’s a quick guide to getting started with the main features of your new app.
+
+### 1. Add Your First Ride
+The first step is to add your motorcycle to your digital garage.
+1.  Navigate to **Garage** from the main menu.
+2.  Click the **"Add Ride"** button.
+3.  Fill in your motorcycle's details like brand, model, year, and odometer reading. Upload a photo to personalize it.
+4.  Save the vehicle. It will now appear in your "My Rides" list.
+
+### 2. Plan a Route with AI
+Let's create your first route using the power of AI.
+1.  Go to the **Plan** section.
+2.  Select the **"AI Generator"** option.
+3.  Choose the ride you just added from the dropdown list.
+4.  In the prompt box, describe the kind of ride you want. For example: *"A scenic 2-hour ride through the countryside with a stop for coffee."*
+5.  Click **"Generate Route"**. The AI will provide a named route with a description, waypoints, and estimated stats.
+6.  If you like the suggestion, click **"Save to My Routes"**.
+
+### 3. Manage Maintenance and Parts
+Keep your ride's history organized.
+- **Log a Service**: Go to your ride's detail page, find the **Maintenance** section, and add a new maintenance plan or log a completed service.
+- **Add a Part**: Go to **Garage > Corner > Inventory** and click **"Add New Part"**. Fill in the details. You can choose to immediately "install" it on one of your rides or keep it in your available inventory.
+
+### 4. Share on the Social Feed
+Share your latest update with the community.
+1.  Go to the **Social** section.
+2.  In the "What's happening?" box, type your message.
+3.  Click the image icon to upload a photo from a recent ride.
+4.  Click **"Post"** to share it with the feed.
+
+### 5. Start a Ride
+Ready to hit the road?
+1.  Navigate to the **Ride** section from the main dashboard or menu.
+2.  You can either select a pre-saved plan from the dropdown or click **"Just Ride"** for a spontaneous trip.
+3.  Your speed, distance, and duration will be tracked in real-time. Click the "End Ride" button when you're finished.
+
 ## Tech Stack
 
 - **Frontend**: [Next.js](https://nextjs.org/) with the App Router, [React](https://react.dev/), and [TypeScript](https://www.typescriptlang.org/).
