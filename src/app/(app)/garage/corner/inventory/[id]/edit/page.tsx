@@ -2,7 +2,7 @@
 
 'use client';
 
-import EditPartClient from './edit-part-client';
+import EditCustomizationClient from './edit-part-client';
 import React, { useState, useEffect } from 'react';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/firebase';
@@ -35,5 +35,5 @@ export default function EditPartPage({ params }: { params: { id: string } }) {
         notFound();
     }
     
-    return <EditPartClient part={part} />;
+    return <EditCustomizationClient part={part} />;
 }

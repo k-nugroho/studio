@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -45,8 +43,8 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Customization name is required'),
-  type: z.enum(['performance', 'cosmetic', 'accessory', 'customization']),
-  installedAt: z.date({
+  type: z.enum(['performance', 'cosmetic', 'accessory', 'gear', 'other', 'customization']),
+  purchasedAt: z.date({
     required_error: "A purchase date is required.",
   }),
   price: z.coerce.number().min(0).optional(),
@@ -82,7 +80,7 @@ export default function EditCustomizationClient({ customization }: { customizati
     defaultValues: {
       name: customization?.name || '',
       type: customization?.type || 'accessory',
-      // installedAt: customization ? new Date(customization.installedAt) : new Date(),
+      purchasedAt: customization?.purchasedAt ? new Date(customization.purchasedAt) : new Date(),
       price: customization?.price || 0,
       storeName: customization?.storeName || '',
       buyURL: customization?.buyURL || '',
@@ -118,14 +116,14 @@ export default function EditCustomizationClient({ customization }: { customizati
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     const custRef = doc(db, 'customizations', customization.id);
-    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
+    const finalVehicleId = values.vehicleId === 'none' ? null : values.vehicleId;
     
     try {
         await updateDoc(custRef, {
             ...values,
             photoURL: newImage || customization.photoURL,
             vehicleId: finalVehicleId,
-            installedAt: values.installedAt.toISOString(),
+            purchasedAt: values.purchasedAt.toISOString(),
             status: finalVehicleId ? 'Installed' : 'Available',
         });
 
@@ -133,7 +131,7 @@ export default function EditCustomizationClient({ customization }: { customizati
             title: "Part Updated",
             description: "The part details have been saved.",
         });
-        router.push(`/garage/customizations`);
+        router.push(`/garage/corner/inventory`);
     } catch (error) {
         console.error("Error updating customization:", error);
         toast({ variant: "destructive", title: "Update failed", description: "Could not save the part."});
@@ -146,7 +144,7 @@ export default function EditCustomizationClient({ customization }: { customizati
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/customizations`}>
+                <Link href={`/garage/corner/inventory`}>
                     <ArrowLeft />
                 </Link>
             </Button>
@@ -238,6 +236,8 @@ export default function EditCustomizationClient({ customization }: { customizati
                                     <SelectItem value="performance">Performance</SelectItem>
                                     <SelectItem value="cosmetic">Cosmetic</SelectItem>
                                     <SelectItem value="accessory">Accessory</SelectItem>
+                                    <SelectItem value="gear">Gear</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -246,7 +246,7 @@ export default function EditCustomizationClient({ customization }: { customizati
                         />
                         <FormField
                             control={form.control}
-                            name="installedAt"
+                            name="purchasedAt"
                             render={({ field }) => (
                                 <FormItem className="flex flex-col">
                                 <FormLabel>Purchase Date</FormLabel>
@@ -385,5 +385,3 @@ export default function EditCustomizationClient({ customization }: { customizati
     </div>
   )
 }
-
-    

@@ -25,7 +25,7 @@ import React from 'react';
 import FormattedDate from '@/components/FormattedDate';
 import { notFound, useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, updateDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth.tsx';
 
 function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
@@ -60,7 +60,8 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
     try {
         await updateDoc(partRef, {
             vehicleId: vehicle.id,
-            status: 'Installed'
+            status: 'Installed',
+            installedAt: serverTimestamp(),
         });
         setOpen(false);
         toast({
@@ -183,7 +184,7 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
                             </div>
                             <div className="flex gap-2">
                                 <Button asChild variant="outline" size="sm">
-                                    <Link href={`/garage/corner/inventory/${customization.id}/edit`}>
+                                    <Link href={`/customizations/${customization.id}/edit`}>
                                         <Pencil className="w-4 h-4 mr-2" />
                                         Edit
                                     </Link>

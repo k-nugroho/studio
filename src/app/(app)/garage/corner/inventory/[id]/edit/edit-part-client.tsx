@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -67,7 +68,7 @@ const formSchema = z.object({
   vehicleId: z.string().optional(),
 });
 
-export default function EditPartClient({ part }: { part: Customization }) {
+export default function EditCustomizationClient({ part }: { part: Customization }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -438,5 +439,3 @@ export default function EditPartClient({ part }: { part: Customization }) {
     </div>
   )
 }
-
-    
