@@ -35,7 +35,6 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Customization, Vehicle } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import ImageCropper from '@/components/image-cropper';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc, collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
@@ -52,7 +51,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
 
 const formSchema = z.object({
   name: z.string().min(2, 'Part name is required'),

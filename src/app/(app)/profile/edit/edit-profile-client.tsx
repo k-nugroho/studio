@@ -32,9 +32,14 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import ImageCropper from '@/components/image-cropper';
 import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),

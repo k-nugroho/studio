@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -42,6 +42,12 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Ride } from '@/lib/types';
 import { Card, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
 
 const formSchema = z.object({
   title: z.string().min(1, 'A title or caption is required.'),
@@ -196,7 +202,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                     >
                       {imagePreview ? (
                         <div className="relative w-full h-full">
-                           <Image src={imagePreview} alt="Image preview" fill objectFit="contain" className="rounded-md"/>
+                           <Image src={imagePreview} alt="Image preview" fill className="object-contain rounded-md"/>
                         </div>
                       ) : (
                         <>
