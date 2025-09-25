@@ -50,7 +50,7 @@ const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
 });
 
 const formSchema = z.object({
-  title: z.string().min(1, 'A title or caption is required.'),
+  title: z.string().optional(),
   story: z.string().optional(),
   privacy: z.enum(['private', 'followers', 'public']),
 });
@@ -148,7 +148,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     if (composerType === 'Note') {
         caption = values.story || '';
     } else {
-        caption = values.title;
+        caption = values.title || '';
     }
 
     if (!caption) {
