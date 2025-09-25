@@ -4,11 +4,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { Notebook } from 'lucide-react';
 
 const subNavItems = [
   { href: '/plan/ai', label: 'AI Generator' },
   { href: '/plan/builder', label: 'Route Builder' },
   { href: '/plan/list', label: 'Plan List' },
+  { href: '/plan/logbook', label: 'Adventure Log' },
 ];
 
 function PlanSubNav() {
@@ -46,10 +48,9 @@ function PlanSubNav() {
 export default function PlanLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Don't show subnav on the detail/edit pages
-  const hideSubNav = pathname.startsWith('/plan/') && (pathname.split('/').length > 2 && !pathname.endsWith('/list') && !pathname.endsWith('/builder') && !pathname.endsWith('/ai'));
-  
-  // Only show subnav on deeper garage pages
-  const showSubNav = pathname !== '/plan';
+  const hideSubNav = pathname.includes('/plan/') && !subNavItems.some(item => pathname.endsWith(item.href.split('/').pop()!));
+
+  const showSubNav = pathname.startsWith('/plan') && pathname !== '/plan';
 
   return (
     <>

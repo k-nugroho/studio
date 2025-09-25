@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2 } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2, Notebook } from 'lucide-react';
 import { Button } from '../ui/button';
 import { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -34,6 +34,7 @@ const menuItems = [
     { href: '/plan/ai', label: 'AI Generator', icon: Bot },
     { href: '/plan/builder', label: 'Route Builder', icon: Construction },
     { href: '/plan/list', label: 'Plan List', icon: List },
+    { href: '/plan/logbook', label: 'Adventure Log', icon: Notebook },
   ] },
   { href: '/ride', label: 'Ride', icon: Bike, isCentral: true },
   { href: '/social', label: 'Social', icon: Users, subItems: [
