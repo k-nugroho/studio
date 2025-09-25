@@ -10,7 +10,7 @@ import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, doc, onSnapshot } from 'firebase/firestore';
 import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
@@ -228,5 +228,3 @@ export default function CreatePost({ rideId }: CreatePostProps) {
         </div>
     );
 }
-
-    
