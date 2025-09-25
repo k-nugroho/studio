@@ -37,14 +37,15 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
         const userRef = doc(db, 'users', firebaseUser.uid);
+        // Using onSnapshot to listen for real-time updates to the user document
         onSnapshot(userRef, async (docSnap) => {
             if (docSnap.exists()) {
                 setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             } else {
-                // Create new user in Firestore
+                // This case happens right after a new Google Sign-In
                 const newUser: User = {
                     uid: firebaseUser.uid,
                     name: firebaseUser.displayName || 'New Rider',
@@ -66,16 +67,22 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
         const mockUid = Cookies.get('currentUserUid');
         if (mockUid) {
             const userRef = doc(db, 'users', mockUid);
-            const docSnap = await getDoc(userRef);
-             if (docSnap.exists()) {
-                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-                 setUserState(null);
-            }
+            getDoc(userRef).then(docSnap => {
+                if (docSnap.exists()) {
+                    setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                } else {
+                    setUserState(null);
+                }
+                setIsLoading(false);
+            }).catch(error => {
+                console.error("Error fetching demo user:", error);
+                setUserState(null);
+                setIsLoading(false);
+            });
         } else {
             setUserState(null);
+            setIsLoading(false);
         }
-        setIsLoading(false);
       }
     });
 
@@ -109,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
     try {
       await firebaseSignOut(auth);
       Cookies.remove('currentUserUid');
+      setUserState(null); // Explicitly clear user state
       router.push('/login');
     } catch (error) {
       console.error("Error signing out:", error);
