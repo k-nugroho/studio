@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { doc, onSnapshot, collection, query, where, updateDoc } from 'firebase/firestore';
 import { db, storage } from '@/lib/firebase';
 import type { Ride, Maintenance, Customization, AdventurePost } from '@/lib/types';
-import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, Edit, Map, Camera, FileText, Minus } from 'lucide-react';
+import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus, Edit, Map, Camera, FileText, Minus, Bike } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -101,7 +101,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
             title = (item as AdventurePost).caption;
             notes = (item as AdventurePost).story;
             date = (item as AdventurePost).createdAt;
-            Icon = (item as AdventurePost).type === 'milestone' ? Calendar : FileText;
+            Icon = (item as AdventurePost).type === 'milestone' ? Bike : FileText;
             photoURL = (item as AdventurePost).mediaURL;
             break;
     }
@@ -211,10 +211,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
             setIsUploading(false);
         }
     };
-    
-    const handleFeatureNotImplemented = () => {
-        toast({ title: "Coming Soon!", description: "This block type is under construction." });
-    }
 
     if (isLoading) {
         return <div className="flex h-screen items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
