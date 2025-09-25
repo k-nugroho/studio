@@ -33,13 +33,15 @@ import {
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { Loader2, Plus, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings } from 'lucide-react';
+import { Loader2, Plus, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings, Upload } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Ride } from '@/lib/types';
 import { Card, CardTitle } from '@/components/ui/card';
+import Image from 'next/image';
 
 const formSchema = z.object({
   title: z.string().min(1, 'A title or caption is required.'),
@@ -67,6 +69,10 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   const [composerType, setComposerType] = useState<string | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
+  
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -77,32 +83,61 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     },
   });
 
+  const resetComposer = () => {
+    setComposerType(null);
+    form.reset();
+    setImageFile(null);
+    setImagePreview(null);
+  }
+
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
     if (!isOpen) {
-      // Reset state when sheet closes
-      setTimeout(() => {
-        setComposerType(null);
-        form.reset();
-      }, 300);
+      setTimeout(resetComposer, 300);
     }
   }
 
   const handleBlockTypeSelect = (type: string) => {
-    if (type === 'Note') {
-        setComposerType('Note');
+    if (type === 'Note' || type === 'Media') {
+        setComposerType(type);
     } else {
         toast({ title: "Coming Soon!", description: `The "${type}" block type is under construction.` });
     }
   }
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+        setImageFile(file);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setImagePreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
       toast({ variant: 'destructive', title: 'Not Authenticated' });
       return;
     }
+    
+    if (composerType === 'Media' && !imageFile) {
+        toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload an image for your media post.'});
+        return;
+    }
+    
     setIsSubmitting(true);
+    let mediaURL = '';
+
     try {
+        if (composerType === 'Media' && imageFile) {
+            const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}-${imageFile.name}`);
+            const snapshot = await uploadBytes(storageRef, imageFile);
+            mediaURL = await getDownloadURL(snapshot.ref);
+        }
+
       const postData = {
         author: {
           uid: user.uid,
@@ -113,7 +148,8 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
         rideId: ride.id,
         caption: values.title,
         story: values.story,
-        type: 'text' as const,
+        type: composerType === 'Media' ? 'photo' as const : 'text' as const,
+        mediaURL: mediaURL || undefined,
         privacy: values.privacy,
         createdAt: serverTimestamp(),
         lastActivityAt: serverTimestamp(),
@@ -122,7 +158,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       };
 
       await addDoc(collection(db, 'adventurePosts'), postData);
-      toast({ title: 'Story Updated!', description: 'Your new note has been added.' });
+      toast({ title: 'Story Updated!', description: 'Your new entry has been added.' });
       handleOpenChange(false);
     } catch (error) {
       console.error('Error adding story block:', error);
@@ -137,49 +173,83 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
         <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col">
             <SheetHeader className="p-6">
               <div className="flex items-center gap-4">
-                  <Button variant="ghost" size="icon" onClick={() => setComposerType(null)} className="flex-shrink-0">
+                  <Button variant="ghost" size="icon" onClick={resetComposer} className="flex-shrink-0">
                       <ArrowLeft className="w-5 h-5"/>
                   </Button>
                   <div>
-                    <SheetTitle>Add a Note</SheetTitle>
+                    <SheetTitle>Add a {composerType}</SheetTitle>
                     <SheetDescription>
-                        Jot down a quick thought or memory for your {ride.name}.
+                        Share a new entry for your {ride.name}.
                     </SheetDescription>
                   </div>
               </div>
             </SheetHeader>
             <div className="space-y-6 px-6 pb-6 flex-grow overflow-y-auto">
+              
+              {composerType === 'Media' && (
+                <FormItem>
+                  <FormLabel>Media</FormLabel>
+                  <FormControl>
+                    <Card 
+                      className="p-4 border-2 border-dashed h-48 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary hover:bg-muted/50"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {imagePreview ? (
+                        <div className="relative w-full h-full">
+                           <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="contain" className="rounded-md"/>
+                        </div>
+                      ) : (
+                        <>
+                           <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                accept="image/*"
+                                className="hidden"
+                            />
+                          <Upload className="w-8 h-8 text-muted-foreground mb-2" />
+                          <p className="text-sm font-semibold">Click to upload an image</p>
+                          <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
+                        </>
+                      )}
+                    </Card>
+                  </FormControl>
+                </FormItem>
+              )}
+              
               <FormField
                 control={form.control}
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title / Caption</FormLabel>
+                    <FormLabel>{composerType === 'Media' ? 'Caption' : 'Title'}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 'First Impressions' or 'A Quick Thought'" {...field} />
+                      <Input placeholder={composerType === 'Media' ? "e.g., 'The view from the top!'" : "e.g., 'First Impressions'"} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="story"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Note</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Write down the details of your note..."
-                        className="resize-none"
-                        rows={5}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {composerType === 'Note' && (
+                <FormField
+                    control={form.control}
+                    name="story"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Note</FormLabel>
+                        <FormControl>
+                        <Textarea
+                            placeholder="Write down the details of your note..."
+                            className="resize-none"
+                            rows={5}
+                            {...field}
+                        />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="privacy"
@@ -211,7 +281,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
               </SheetClose>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Save Note
+                Save {composerType}
               </Button>
             </SheetFooter>
           </form>
@@ -251,4 +321,3 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     </Sheet>
   );
 }
-
