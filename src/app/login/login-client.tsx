@@ -49,8 +49,13 @@ export default function LoginClient() {
         return;
     }
     
-    await switchUser(selectedUserId);
-    router.push('/home');
+    try {
+      await switchUser(selectedUserId);
+      router.push('/home');
+    } catch (error) {
+      console.error("Error switching user:", error);
+      setError("Failed to switch user. Please try again.");
+    }
   }
   
   const handleGoogleSignIn = async () => {

@@ -96,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 await setDoc(userRef, newUser);
                 setUserState(newUser);
             }
+             setIsLoading(false);
         } else {
             const demoUid = Cookies.get('currentUserUid');
             if (demoUid) {
@@ -112,12 +113,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     console.error("Error fetching demo user:", error);
                     Cookies.remove('currentUserUid');
                     setUserState(null);
+                } finally {
+                    setIsLoading(false);
                 }
             } else {
                 setUserState(null);
+                setIsLoading(false);
             }
         }
-        setIsLoading(false);
     });
 
     return () => unsubscribe();
