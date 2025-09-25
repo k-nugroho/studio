@@ -50,7 +50,8 @@ export default function LoginClient() {
     }
     
     await switchUser(selectedUserId);
-    recheckAuthState();
+    // Explicitly tell the auth hook to re-check the cookie
+    await recheckAuthState();
     router.push('/home');
   }
   
@@ -119,7 +120,7 @@ export default function LoginClient() {
       }
   }
 
-  if (isAuthLoading || user) {
+  if (isAuthLoading && !user) {
       return (
           <div className="flex items-center justify-center h-screen">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />

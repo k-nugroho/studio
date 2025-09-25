@@ -161,24 +161,12 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   
   useEffect(() => {
-    // This effect now only runs when isLoading or user status changes.
-    // It will only redirect if loading is complete AND there is no user.
     if (!isLoading && !user) {
       router.push('/login');
     }
   }, [isLoading, user, router]);
 
-  if (isLoading) {
-    return (
-        <div className="flex items-center justify-center h-screen">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-    );
-  }
-
-  // If loading is finished but there's no user, we'll be redirected by the effect above.
-  // We can return null or a loader here to prevent rendering children prematurely.
-  if (!user) {
+  if (isLoading || !user) {
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
