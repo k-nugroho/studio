@@ -143,7 +143,7 @@ function RideGalleryClient({ rideId }: { rideId: string }) {
               {galleryImages.map((url, index) => {
                  const imageHint = placeholderImages.find(p => p.imageUrl === url)?.imageHint || 'motorcycle custom';
                  const isPrimary = ride.photoURL === url;
-                 const shareUrl = `/social/add?image=${encodeURIComponent(url)}&rideId=${ride.id}`;
+                 const shareUrl = `/social?image=${encodeURIComponent(url)}&rideId=${ride.id}`;
                 return (
                 <div key={index} className="relative aspect-square rounded-lg overflow-hidden group border-2 border-transparent">
                   <Image
