@@ -21,6 +21,7 @@ import {
   Bike,
   Plus,
   ArrowRight,
+  Check,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -136,20 +137,28 @@ export default function HomePage() {
       }
       
       return (
-        <Link href={isMaint ? `/garage/${primaryRide?.id}/maintenance` : `/plan/${nextRide?.id}`}>
-            <div className="flex items-center gap-4">
-                <div className="bg-primary/10 text-primary p-3 rounded-full">
-                   {isMaint ? <Wrench className="w-6 h-6" /> : <Route className="w-6 h-6" />}
+        <div className="flex items-center gap-4">
+            <Link href={isMaint ? `/garage/${primaryRide?.id}/maintenance` : `/plan/${nextRide?.id}`} className="flex-grow">
+                <div className="flex items-center gap-4">
+                    <div className="bg-primary/10 text-primary p-3 rounded-full">
+                       {isMaint ? <Wrench className="w-6 h-6" /> : <Route className="w-6 h-6" />}
+                    </div>
+                    <div className="flex-grow">
+                        <p className="font-semibold">{isMaint ? upcomingMaintenance?.type : nextRide?.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                            <FormattedDate dateString={date} format="EEEE, d MMMM" />
+                        </p>
+                    </div>
+                    <Badge variant={isMaint ? "secondary" : "default"}>{isMaint ? "Service" : "Ride"}</Badge>
                 </div>
-                <div className="flex-grow">
-                    <p className="font-semibold">{isMaint ? upcomingMaintenance?.type : nextRide?.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                        <FormattedDate dateString={date} format="EEEE, d MMMM" />
-                    </p>
-                </div>
-                <Badge variant={isMaint ? "secondary" : "default"}>{isMaint ? "Service" : "Ride"}</Badge>
-            </div>
-        </Link>
+            </Link>
+            {isMaint && (
+                <Button variant="outline" size="sm">
+                    <Check className="w-4 h-4 mr-2" />
+                    Mark as Done
+                </Button>
+            )}
+        </div>
       )
   }
 
@@ -192,7 +201,7 @@ export default function HomePage() {
                          <p className="text-sm font-semibold mt-4">{primaryRide.odometer.toLocaleString()} km</p>
                     </div>
                     <Button asChild className="w-full mt-4">
-                        <Link href={`/garage/${primaryRide.id}`}>
+                        <Link href={`/garage/rides/${primaryRide.id}`}>
                             <Bike className="w-4 h-4 mr-2" /> View Details
                         </Link>
                     </Button>

@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { doc, onSnapshot, collection, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Ride, Maintenance, Customization } from '@/lib/types';
-import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar } from 'lucide-react';
+import { Loader2, ArrowLeft, Share2, Package, Wrench, Calendar, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -156,6 +156,12 @@ function RideStoryPage({ params }: { params: { id: string } }) {
             
             {/* Summary Section */}
              <Card className="shadow-lg">
+                <CardHeader>
+                    <div className="flex justify-between items-center">
+                        <CardTitle>Ride Story</CardTitle>
+                        <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
+                    </div>
+                </CardHeader>
                 <CardContent className="p-6 grid grid-cols-3 divide-x text-center">
                     <div>
                         <p className="text-sm text-muted-foreground">Purchased</p>

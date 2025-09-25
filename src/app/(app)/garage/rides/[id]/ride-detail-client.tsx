@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, BookOpen, Bike, CalendarDays, CheckCircle } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, BookOpen, Bike, CalendarDays, CheckCircle, Check, Book } from "lucide-react"
 import type { Ride, Task, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
@@ -223,17 +223,20 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
                 <CardContent className="space-y-4">
                     <Button asChild><Link href={`/garage/rides/${ride.id}/maintenance/add`}><Plus className="w-4 h-4 mr-2"/>Add Log</Link></Button>
                     {maintenanceItems.map(item => (
-                        <Link key={item.id} href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`} className="block border p-4 rounded-lg hover:bg-muted/50">
+                        <div key={item.id} className="block border p-4 rounded-lg hover:bg-muted/50">
                            <div className="flex justify-between items-start">
-                                <div>
+                                <Link href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`} className="flex-grow">
                                     <p className="font-semibold">{item.type}</p>
                                     <p className="text-sm text-muted-foreground">
                                         <FormattedDate dateString={item.plannedDate} format="MMM d, yyyy" />
                                     </p>
+                                </Link>
+                                <div className="flex items-center gap-2">
+                                    <Badge variant={item.status === 'Done' ? 'default' : 'secondary'}>{item.status}</Badge>
+                                    {item.status === 'Done' && <Button variant="outline" size="sm"><Book className="w-3 h-3 mr-1" />Log</Button>}
                                 </div>
-                                <Badge variant={item.status === 'Done' ? 'default' : 'secondary'}>{item.status}</Badge>
                            </div>
-                        </Link>
+                        </div>
                     ))}
                 </CardContent>
             </Card>
@@ -273,11 +276,12 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
                     {tasks.map(task => (
                         <div key={task.id} className="flex items-center gap-4 border p-4 rounded-lg">
                              <Checkbox id={`task-tab-${task.id}`} checked={task.isDone} onClick={() => handleTaskToggle(task.id, task.isDone)} />
-                             <div className="flex-1">
-                                <label htmlFor={`task-tab-${task.id}`} className={`font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>{task.title}</label>
+                             <label htmlFor={`task-tab-${task.id}`} className={`flex-1 font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>{task.title}</label>
+                             <div className="flex items-center gap-2">
+                                {task.date && !task.isDone && <Badge variant="destructive">Reminder</Badge>}
+                                {task.isDone && <Button variant="outline" size="sm"><Book className="w-3 h-3 mr-1"/>Log to Story</Button>}
+                                <Button asChild variant="ghost" size="icon"><Link href={`/garage/corner/tasks/${task.id}/edit`}><Pencil className="w-4 h-4"/></Link></Button>
                              </div>
-                             {task.date && !task.isDone && <Badge variant="destructive">Reminder</Badge>}
-                             <Button asChild variant="ghost" size="icon"><Link href={`/garage/corner/tasks/${task.id}/edit`}><Pencil className="w-4 h-4"/></Link></Button>
                         </div>
                     ))}
                 </CardContent>
