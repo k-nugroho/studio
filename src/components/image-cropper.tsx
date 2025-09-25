@@ -13,55 +13,16 @@ import ReactCrop, {
   type PixelCrop,
 } from 'react-image-crop';
 import heic2any from 'heic2any';
+import Image from 'next/image';
 
 interface ImageUploaderProps {
-  onCrop: (imageDataUrl: string) => Promise<void>;
-  isUploading: boolean;
+  onCrop: (imageDataUrl: string) => void;
   aspect?: number;
   circularCrop?: boolean;
 }
 
-function getCroppedImg(
-  image: HTMLImageElement,
-  crop: PixelCrop,
-): Promise<string> {
-    const canvas = document.createElement('canvas');
-    const scaleX = image.naturalWidth / image.width;
-    const scaleY = image.naturalHeight / image.height;
-    canvas.width = crop.width;
-    canvas.height = crop.height;
-    const ctx = canvas.getContext('2d');
-
-    if (!ctx) {
-        return Promise.reject(new Error('Canvas context not available'));
-    }
-
-    ctx.drawImage(
-        image,
-        crop.x * scaleX,
-        crop.y * scaleY,
-        crop.width * scaleX,
-        crop.height * scaleY,
-        0,
-        0,
-        crop.width,
-        crop.height
-    );
-
-    return new Promise((resolve) => {
-        canvas.toBlob((blob) => {
-            if (!blob) {
-                return;
-            }
-            resolve(URL.createObjectURL(blob));
-        }, 'image/jpeg');
-    });
-}
-
-
 export default function ImageCropper({ 
     onCrop, 
-    isUploading, 
     aspect = 16 / 9, 
     circularCrop = false 
 }: ImageUploaderProps) {
@@ -100,7 +61,7 @@ export default function ImageCropper({
     }
   };
 
-  const handleUpload = async () => {
+  const handleCropClick = async () => {
     if (!imgRef.current || !completedCrop) {
         toast({
             variant: "destructive",
@@ -136,12 +97,8 @@ export default function ImageCropper({
     );
     
     const base64Image = canvas.toDataURL("image/jpeg");
-    
-    try {
-      await onCrop(base64Image);
-    } catch (error) {
-       // Parent handles toast
-    }
+    onCrop(base64Image);
+    setImgSrc('');
   };
   
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
@@ -167,30 +124,28 @@ export default function ImageCropper({
       <Input type="file" accept="image/*,.heic,.heif" onChange={onSelectFile} />
       
       {imgSrc && (
-        <div className="flex justify-center p-2 rounded-md bg-muted overflow-auto max-h-[60vh]">
-            <ReactCrop
-              crop={crop}
-              onChange={c => setCrop(c)}
-              onComplete={(c) => setCompletedCrop(c)}
-              aspect={aspect}
-              circularCrop={circularCrop}
-            >
-              <img
-                ref={imgRef}
-                alt="Crop me"
-                src={imgSrc}
-                onLoad={onImageLoad}
-                className="max-h-[55vh]"
-              />
-            </ReactCrop>
+        <div className="flex flex-col items-center gap-4">
+            <div className="flex justify-center p-2 rounded-md bg-muted overflow-auto max-h-[60vh]">
+                <ReactCrop
+                crop={crop}
+                onChange={c => setCrop(c)}
+                onComplete={(c) => setCompletedCrop(c)}
+                aspect={aspect}
+                circularCrop={circularCrop}
+                >
+                <img
+                    ref={imgRef}
+                    alt="Crop me"
+                    src={imgSrc}
+                    onLoad={onImageLoad}
+                    className="max-h-[55vh]"
+                />
+                </ReactCrop>
+            </div>
+             <Button onClick={handleCropClick} disabled={!completedCrop} className="w-full">
+                Crop Image
+            </Button>
         </div>
-      )}
-
-      {imgSrc && (
-        <Button onClick={handleUpload} disabled={isUploading || !completedCrop} className="w-full">
-            {isUploading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Upload Cropped Image
-        </Button>
       )}
     </div>
   );

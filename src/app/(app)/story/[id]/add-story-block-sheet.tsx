@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -53,7 +53,6 @@ const formSchema = z.object({
   title: z.string().optional(),
   story: z.string().optional(),
   privacy: z.enum(['private', 'followers', 'public']),
-  mediaUrl: z.string().optional(),
 });
 
 const blockTypes = [
@@ -77,8 +76,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   const { user } = useAuth();
   const { toast } = useToast();
   
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -86,15 +84,13 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       title: '',
       story: '',
       privacy: 'private',
-      mediaUrl: '',
     },
   });
 
   const resetComposer = () => {
     setComposerType(null);
     form.reset();
-    setImagePreview(null);
-    setIsUploading(false);
+    setCroppedImage(null);
   }
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -112,84 +108,69 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     }
   }
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!user) {
-      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to upload an image." });
-      return;
-    }
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      setImagePreview(downloadURL);
-      form.setValue('mediaUrl', downloadURL); // Set value in form state
-      toast({ title: "Image ready", description: "The image has been prepared for your post." });
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
       toast({ variant: 'destructive', title: 'Not Authenticated' });
       return;
     }
     
-    if (composerType === 'Media' && !values.mediaUrl) {
-        toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload an image for your media post.'});
-        return;
-    }
-    
     setIsSubmitting(true);
     
     let caption = '';
-    if (composerType === 'Note') {
-      caption = values.story || '';
-    } else if (composerType === 'Media') {
-      caption = values.title || '';
-    }
-
-    if (!caption && !values.mediaUrl) {
-        toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or upload an image.' });
-        setIsSubmitting(false);
-        return;
-    }
+    let mediaURL = '';
 
     try {
-      const postData: any = {
-        author: {
-          uid: user.uid,
-          name: user.name,
-          username: user.username,
-          photoURL: user.photoURL,
-        },
-        rideId: ride.id,
-        caption: caption,
-        type: composerType === 'Media' ? 'photo' : 'text',
-        privacy: values.privacy,
-        createdAt: serverTimestamp(),
-        lastActivityAt: serverTimestamp(),
-        likeCount: 0,
-        commentCount: 0,
-      };
+        if (composerType === 'Media') {
+            if (!croppedImage) {
+                toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload an image for your media post.'});
+                setIsSubmitting(false);
+                return;
+            }
+            // Upload image first
+            const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}`);
+            await uploadString(storageRef, croppedImage, 'data_url');
+            mediaURL = await getDownloadURL(storageRef);
+            caption = values.title || '';
+        } else { // Note type
+            caption = values.story || '';
+        }
 
-      if (composerType === 'Media' && values.mediaUrl) {
-          postData.mediaURL = values.mediaUrl;
-      }
+        if (!caption && !mediaURL) {
+            toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or upload an image.' });
+            setIsSubmitting(false);
+            return;
+        }
 
-      await addDoc(collection(db, 'adventurePosts'), postData);
-      toast({ title: 'Story Updated!', description: 'Your new entry has been added.' });
-      handleOpenChange(false);
+        const postData: any = {
+            author: {
+                uid: user.uid,
+                name: user.name,
+                username: user.username,
+                photoURL: user.photoURL,
+            },
+            rideId: ride.id,
+            caption: caption,
+            type: composerType === 'Media' ? 'photo' : 'text',
+            privacy: values.privacy,
+            createdAt: serverTimestamp(),
+            lastActivityAt: serverTimestamp(),
+            likeCount: 0,
+            commentCount: 0,
+        };
+
+        if (mediaURL) {
+            postData.mediaURL = mediaURL;
+        }
+
+        await addDoc(collection(db, 'adventurePosts'), postData);
+        toast({ title: 'Story Updated!', description: 'Your new entry has been added.' });
+        handleOpenChange(false);
+
     } catch (error) {
-      console.error('Error adding story block:', error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Could not save your story entry.' });
+        console.error('Error adding story block:', error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not save your story entry.' });
     } finally {
-      setIsSubmitting(false);
+        setIsSubmitting(false);
     }
   }
   
@@ -216,16 +197,10 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                   <FormLabel>Media</FormLabel>
                   <FormControl>
                      <ImageCropper 
-                        onCrop={handleImageUpload}
-                        isUploading={isUploading}
+                        onCrop={(imageData) => setCroppedImage(imageData)}
                         aspect={16/9}
                       />
                   </FormControl>
-                  {imagePreview && (
-                    <div className="relative mt-4 aspect-video w-full rounded-md overflow-hidden border">
-                       <Image src={imagePreview} alt="Image preview" fill className="object-cover"/>
-                    </div>
-                  )}
                 </FormItem>
               )}
               
@@ -294,8 +269,8 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                   Cancel
                 </Button>
               </SheetClose>
-              <Button type="submit" disabled={isSubmitting || isUploading}>
-                {(isSubmitting || isUploading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Save {composerType}
               </Button>
             </SheetFooter>
