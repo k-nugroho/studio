@@ -30,30 +30,29 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
+  { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
+    { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
+    { href: '/garage/corner', label: 'Corner', icon: Package },
+    { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
+  ] },
+  { href: '/social', label: 'Social', icon: Users, subItems: [
+    { href: '/social', label: 'Feed', icon: Newspaper },
+    { href: '/social/friends', label: 'Friends', icon: UserPlus },
+  ] },
   { href: '/plan', label: 'Plan', icon: Map, subItems: [
     { href: '/plan/ai', label: 'AI Generator', icon: Bot },
     { href: '/plan/builder', label: 'Route Builder', icon: Construction },
     { href: '/plan/list', label: 'Plan List', icon: List },
     { href: '/plan/logbook', label: 'Adventure Log', icon: Notebook },
   ] },
-  { href: '/ride', label: 'Ride', icon: Bike, isCentral: true },
-  { href: '/social', label: 'Social', icon: Users, subItems: [
-    { href: '/social', label: 'Feed', icon: Newspaper },
-    { href: '/social/friends', label: 'Friends', icon: UserPlus },
-  ] },
-  { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
-    { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
-    { href: '/garage/corner', label: 'Corner', icon: Package },
-    { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
-  ] },
 ];
 
 const mobileMenuItems = [
   { href: '/home', label: 'Home', icon: Home },
+  { href: '/garage', label: 'Garage', icon: Wrench },
+  { href: '/social', label: 'Social', icon: Users },
   { href: '/plan', label: 'Plan', icon: Map },
   { href: '/ride', label: 'Ride', icon: Bike },
-  { href: '/social', label: 'Social', icon: Users },
-  { href: '/garage', label: 'Garage', icon: Wrench },
 ];
 
 function MobileBottomNav() {
@@ -218,7 +217,6 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             {menuItems.map((item) => {
-              if (item.isCentral) return null;
               const isActive = pathname?.startsWith(item.href);
               return (
               <SidebarMenuItem key={item.href}>
