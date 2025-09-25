@@ -33,7 +33,7 @@ import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -49,6 +49,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
+
 
 const formSchema = z.object({
   name: z.string().min(1, "Ride name is required"),
@@ -75,9 +83,10 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
   const { user } = useAuth();
 
   const [isSaving, setIsSaving] = useState(false);
-  const [newImageFile, setNewImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(ride?.photoURL || null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -105,12 +114,10 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     notFound();
   }
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setNewImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    setOpenCropDialog(false);
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -123,10 +130,10 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     let imageUrl = ride.photoURL;
 
     try {
-        if (newImageFile) {
+        if (croppedImage) {
             const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${ride.id}`);
-            const snapshot = await uploadBytes(storageRef, newImageFile);
-            imageUrl = await getDownloadURL(snapshot.ref);
+            await uploadString(storageRef, croppedImage, 'data_url');
+            imageUrl = await getDownloadURL(storageRef);
         }
 
         const rideRef = doc(db, 'rides', ride.id);
@@ -263,17 +270,20 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                                 <span className="text-sm text-muted-foreground">Ride Image</span>
                             )}
                         </div>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="image/jpeg, image/png, image/gif"
-                            className="hidden"
-                        />
-                         <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
-                            <Upload className="w-4 h-4 mr-2" />
-                            Upload New Image
-                        </Button>
+                        <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="outline" disabled={!storage}>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload New Image
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Crop Your Ride Image</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper onCrop={handleCrop} />
+                            </DialogContent>
+                        </Dialog>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-8">

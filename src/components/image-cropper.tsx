@@ -9,11 +9,10 @@ import { Input } from './ui/input';
 
 interface ImageCropperProps {
   onCrop: (croppedImageDataUrl: string) => void;
-  isUploading: boolean;
   aspect?: number;
 }
 
-export default function ImageCropper({ onCrop, isUploading, aspect = 1 }: ImageCropperProps) {
+export default function ImageCropper({ onCrop, aspect = 1 }: ImageCropperProps) {
   const [imgSrc, setImgSrc] = useState('');
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<Crop>();
@@ -128,16 +127,12 @@ export default function ImageCropper({ onCrop, isUploading, aspect = 1 }: ImageC
             </ReactCrop>
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setImgSrc('')}>
+            <Button variant="outline" onClick={() => { setImgSrc(''); fileInputRef.current!.value = ''; }}>
                 Change Image
             </Button>
-            <Button onClick={handleCropClick} disabled={isUploading || !completedCrop}>
-              {isUploading ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <CropIcon className="w-4 h-4 mr-2" />
-              )}
-              Crop Image
+            <Button onClick={handleCropClick} disabled={!completedCrop}>
+              <CropIcon className="w-4 h-4 mr-2" />
+              Crop & Use Image
             </Button>
           </div>
         </>

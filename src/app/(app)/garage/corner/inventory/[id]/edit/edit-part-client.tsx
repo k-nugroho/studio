@@ -79,9 +79,9 @@ export default function EditCustomizationClient({ part }: { part: Customization 
   const { user } = useAuth();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(part?.photoURL || null);
-  const [open, setOpen] = useState(false);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
 
   useEffect(() => {
@@ -108,35 +108,32 @@ export default function EditCustomizationClient({ part }: { part: Customization 
     },
   });
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!user || !storage) return;
-    setIsUploading(true);
-    try {
-        const storageRef = ref(storage, `inventory-photos/${user.uid}/${part.id}`);
-        await uploadString(storageRef, imageDataUrl, 'data_url');
-        const downloadURL = await getDownloadURL(storageRef);
-        setImagePreview(downloadURL);
-        form.setValue('photoURL', downloadURL);
-        setOpen(false);
-        toast({ title: "Image updated!" });
-    } catch (error) {
-        toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-        setIsUploading(false);
-    }
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    setOpenCropDialog(false);
   };
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) return;
     setIsSubmitting(true);
 
+    let finalPhotoURL = imagePreview;
+
     try {
+        if(croppedImage){
+            const storageRef = ref(storage, `inventory-photos/${user.uid}/${part.id}`);
+            await uploadString(storageRef, croppedImage, 'data_url');
+            finalPhotoURL = await getDownloadURL(storageRef);
+        }
+
         const partRef = doc(db, 'customizations', part.id);
         const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
         
         await updateDoc(partRef, {
             ...values,
-            photoURL: imagePreview || part.photoURL,
+            photoURL: finalPhotoURL,
             vehicleId: finalVehicleId,
             purchasedAt: values.purchasedAt.toISOString(),
             status: finalVehicleId ? 'Installed' : 'Available',
@@ -236,7 +233,7 @@ export default function EditCustomizationClient({ part }: { part: Customization 
                                 <span className="text-xs text-muted-foreground">Item Image</span>
                             )}
                         </div>
-                        <Dialog open={open} onOpenChange={setOpen}>
+                        <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
                             <DialogTrigger asChild>
                                 <Button type="button" variant="outline" disabled={!storage}>
                                     <Upload className="w-4 h-4 mr-2" />
@@ -248,8 +245,7 @@ export default function EditCustomizationClient({ part }: { part: Customization 
                                     <DialogTitle>Upload Item Image</DialogTitle>
                                 </DialogHeader>
                                 <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
+                                    onCrop={handleCrop}
                                 />
                             </DialogContent>
                         </Dialog>

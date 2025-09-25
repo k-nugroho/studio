@@ -72,10 +72,10 @@ function AddPartForm() {
   const { user, isLoading: isAuthLoading } = useAuth();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [open, setOpen] = useState(false);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
 
 
   const defaultVehicleId = searchParams.get('vehicleId') || 'none';
@@ -108,31 +108,29 @@ function AddPartForm() {
     return () => unsubscribe();
   }, [user]);
   
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage || !user) return;
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `inventory-photos/${user.uid}/${Date.now()}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      setImagePreview(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-      toast({ title: "Image Selected" });
-    } catch (error) {
-        toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-        setIsUploading(false);
-    }
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    form.setValue('photoURL', imageDataUrl);
+    setOpenCropDialog(false);
   };
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) return;
+
+    if (!croppedImage) {
+        toast({ variant: "destructive", title: "Image Required", description: "Please upload and crop an image for the item."});
+        return;
+    }
+
     setIsSubmitting(true);
+    let imageUrl = '';
     
     try {
-        const imageUrl = imagePreview || `https://picsum.photos/seed/part-${Date.now()}/400/300`;
+        const storageRef = ref(storage, `inventory-photos/${user.uid}/${Date.now()}`);
+        await uploadString(storageRef, croppedImage, 'data_url');
+        imageUrl = await getDownloadURL(storageRef);
       
         await addDoc(collection(db, "customizations"), {
             name: values.name,
@@ -233,7 +231,7 @@ function AddPartForm() {
                                 <span className="text-xs text-muted-foreground">Item Image</span>
                             )}
                         </div>
-                        <Dialog open={open} onOpenChange={setOpen}>
+                        <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
                             <DialogTrigger asChild>
                                 <Button type="button" variant="outline" disabled={!storage}>
                                     <Upload className="w-4 h-4 mr-2" />
@@ -245,8 +243,7 @@ function AddPartForm() {
                                     <DialogTitle>Upload Part Image</DialogTitle>
                                 </DialogHeader>
                                 <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
+                                    onCrop={handleCrop}
                                 />
                             </DialogContent>
                         </Dialog>

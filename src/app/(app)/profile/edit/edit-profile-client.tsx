@@ -54,8 +54,8 @@ export default function EditProfileClient() {
   const { user, isLoading: isAuthLoading, setUser } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -77,21 +77,10 @@ export default function EditProfileClient() {
     }
   }, [user, form]);
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!user || !storage) return;
-
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `user-content/${user.uid}/profile-photos/avatar`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      setImagePreview(downloadURL);
-      setOpen(false);
-    } catch (error) {
-      toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-        setIsUploading(false);
-    }
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    setOpenCropDialog(false);
   };
 
 
@@ -102,14 +91,22 @@ export default function EditProfileClient() {
     }
     
     setIsSaving(true);
-    
+    let finalPhotoURL = user.photoURL;
+
     try {
+
+      if (croppedImage) {
+        const storageRef = ref(storage, `user-content/${user.uid}/profile-photos/avatar`);
+        await uploadString(storageRef, croppedImage, 'data_url');
+        finalPhotoURL = await getDownloadURL(storageRef);
+      }
+
       const updatedUser = { 
         ...user, 
         name: values.name,
         username: values.username,
         ridingStyle: values.ridingStyle,
-        photoURL: imagePreview || user.photoURL,
+        photoURL: finalPhotoURL,
       };
 
       await setUser(updatedUser);
@@ -158,7 +155,7 @@ export default function EditProfileClient() {
                             <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                         </Avatar>
                         
-                         <Dialog open={open} onOpenChange={setOpen}>
+                         <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
                             <DialogTrigger asChild>
                                 <Button type="button" variant="outline">
                                     <Upload className="w-4 h-4 mr-2" />
@@ -170,8 +167,7 @@ export default function EditProfileClient() {
                                     <DialogTitle>Upload New Avatar</DialogTitle>
                                 </DialogHeader>
                                 <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
+                                    onCrop={handleCrop}
                                     aspect={1}
                                 />
                             </DialogContent>

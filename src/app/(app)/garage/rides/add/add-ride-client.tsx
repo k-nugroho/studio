@@ -33,13 +33,20 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
 
 const formSchema = z.object({
   name: z.string().min(1, "Ride name is required"),
@@ -52,7 +59,7 @@ const formSchema = z.object({
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
   fuelBrand: z.enum(['Pertamina', 'Shell', 'BP', 'Vivo', 'Other']),
-  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  photoURL: z.string().url('A photo is required.').optional().or(z.literal('')),
   manufacturedDate: z.date().optional(),
   purchasedDate: z.date().optional(),
   engine: z.string().optional(),
@@ -68,9 +75,9 @@ export default function AddRideClient() {
   const { user, isLoading: isAuthLoading } = useAuth();
 
   const [isSaving, setIsSaving] = useState(false);
-  const [newImageFile, setNewImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [openCropDialog, setOpenCropDialog] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -106,12 +113,11 @@ export default function AddRideClient() {
     }
   }, [brand, model, form]);
   
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-        setNewImageFile(file);
-        setImagePreview(URL.createObjectURL(file));
-    }
+  const handleCrop = (imageDataUrl: string) => {
+    setCroppedImage(imageDataUrl);
+    setImagePreview(imageDataUrl);
+    form.setValue('photoURL', imageDataUrl); // Set a temporary value to pass validation
+    setOpenCropDialog(false);
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -123,15 +129,17 @@ export default function AddRideClient() {
         });
         return;
     }
+    if (!croppedImage) {
+        toast({ variant: 'destructive', title: "Image Required", description: "Please upload and crop an image for your ride."});
+        return;
+    }
     setIsSaving(true);
-    let imageUrl = `https://picsum.photos/seed/ride-${Date.now()}/600/600`;
+    let imageUrl = '';
 
     try {
-        if (newImageFile) {
-            const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${Date.now()}-${newImageFile.name}`);
-            const snapshot = await uploadBytes(storageRef, newImageFile);
-            imageUrl = await getDownloadURL(snapshot.ref);
-        }
+        const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${Date.now()}`);
+        await uploadString(storageRef, croppedImage, 'data_url');
+        imageUrl = await getDownloadURL(storageRef);
 
         const newRideData = {
           ...values,
@@ -265,17 +273,20 @@ export default function AddRideClient() {
                                 <span className="text-sm text-muted-foreground">Ride Image</span>
                             )}
                         </div>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="image/jpeg, image/png, image/gif"
-                            className="hidden"
-                        />
-                         <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
-                            <Upload className="w-4 h-4 mr-2" />
-                            Upload Image
-                        </Button>
+                         <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="outline" disabled={!storage}>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Image
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Crop Your Ride Image</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper onCrop={handleCrop} />
+                            </DialogContent>
+                        </Dialog>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-8">
@@ -612,5 +623,3 @@ export default function AddRideClient() {
     </div>
   )
 }
-
-    
