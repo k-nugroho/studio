@@ -41,6 +41,7 @@ import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { Input } from '@/components/ui/input';
 
 const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
   ssr: false,
@@ -56,6 +57,7 @@ const formSchema = z.object({
   workshopId: z.string().optional(),
   completionDate: z.date().optional(),
   experienceNotes: z.string().optional(),
+  cost: z.coerce.number().min(0).optional(),
   photoURL: z.string().optional(),
   autoPostToFeed: z.boolean(),
   postCaption: z.string().optional(),
@@ -92,6 +94,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
         setLog({ ...data, id: doc.id });
         form.reset({
             ...data,
+            cost: data.cost || 0,
             plannedDate: new Date(data.plannedDate),
             completionDate: data.completionDate ? new Date(data.completionDate) : undefined,
             photoURL: data.photoURL || '',
@@ -352,32 +355,47 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                             <CardDescription>Fill this out once the maintenance is complete.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                            <FormField
-                                control={form.control}
-                                name="completionDate"
-                                render={({ field }) => (
-                                    <FormItem className="flex flex-col">
-                                    <FormLabel>Completion Date</FormLabel>
-                                    <Popover>
-                                        <PopoverTrigger asChild>
+                            <div className="grid md:grid-cols-2 gap-8">
+                                <FormField
+                                    control={form.control}
+                                    name="completionDate"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col">
+                                        <FormLabel>Completion Date</FormLabel>
+                                        <Popover>
+                                            <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button
+                                                variant={"outline"}
+                                                className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
+                                                >
+                                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                                </Button>
+                                            </FormControl>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus />
+                                            </PopoverContent>
+                                        </Popover>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="cost"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Cost (Rp)</FormLabel>
                                         <FormControl>
-                                            <Button
-                                            variant={"outline"}
-                                            className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                                            >
-                                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                            </Button>
+                                            <Input type="number" placeholder="e.g., 250000" {...field} />
                                         </FormControl>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                        <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus />
-                                        </PopoverContent>
-                                    </Popover>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
                              <FormField
                                 control={form.control}
                                 name="experienceNotes"
