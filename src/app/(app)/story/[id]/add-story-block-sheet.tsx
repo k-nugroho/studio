@@ -38,7 +38,7 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
 import { db, storage } from '@/lib/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, getDownloadURL, uploadString } from 'firebase/storage';
 import type { Ride } from '@/lib/types';
 import { Card, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
@@ -77,8 +77,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   const { toast } = useToast();
   
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -92,8 +91,8 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   const resetComposer = () => {
     setComposerType(null);
     form.reset();
-    setImageFile(null);
     setImagePreview(null);
+    setIsUploading(false);
   }
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -111,17 +110,26 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     }
   }
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-        setImageFile(file);
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setImagePreview(reader.result as string);
-        };
-        reader.readAsDataURL(file);
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!user) {
+      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to upload an image." });
+      return;
+    }
+    setIsUploading(true);
+    try {
+      const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      setImagePreview(downloadURL);
+      toast({ title: "Image ready", description: "The image has been prepared for your post." });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
     }
   };
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -129,21 +137,14 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       return;
     }
     
-    if (composerType === 'Media' && !imageFile) {
+    if (composerType === 'Media' && !imagePreview) {
         toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload an image for your media post.'});
         return;
     }
     
     setIsSubmitting(true);
-    let mediaURL = '';
 
     try {
-        if (composerType === 'Media' && imageFile) {
-            const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}-${imageFile.name}`);
-            const snapshot = await uploadBytes(storageRef, imageFile);
-            mediaURL = await getDownloadURL(snapshot.ref);
-        }
-
       const postData = {
         author: {
           uid: user.uid,
@@ -155,7 +156,7 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
         caption: values.title,
         story: values.story,
         type: composerType === 'Media' ? 'photo' as const : 'text' as const,
-        mediaURL: mediaURL || undefined,
+        mediaURL: imagePreview || undefined,
         privacy: values.privacy,
         createdAt: serverTimestamp(),
         lastActivityAt: serverTimestamp(),
@@ -196,30 +197,19 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                 <FormItem>
                   <FormLabel>Media</FormLabel>
                   <FormControl>
-                    <Card 
-                      className="p-4 border-2 border-dashed h-48 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary hover:bg-muted/50"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      {imagePreview ? (
-                        <div className="relative w-full h-full">
-                           <Image src={imagePreview} alt="Image preview" fill className="object-contain rounded-md"/>
-                        </div>
-                      ) : (
-                        <>
-                           <input
-                                type="file"
-                                ref={fileInputRef}
-                                onChange={handleFileChange}
-                                accept="image/*"
-                                className="hidden"
-                            />
-                          <Upload className="w-8 h-8 text-muted-foreground mb-2" />
-                          <p className="text-sm font-semibold">Click to upload an image</p>
-                          <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
-                        </>
-                      )}
-                    </Card>
+                     <ImageCropper 
+                        onCrop={handleImageUpload}
+                        isUploading={isUploading}
+                        onUploadStart={() => setIsUploading(true)}
+                        onUploadComplete={() => setIsUploading(false)}
+                        aspect={16/9}
+                      />
                   </FormControl>
+                  {imagePreview && (
+                    <div className="relative mt-4 aspect-video w-full rounded-md overflow-hidden border">
+                       <Image src={imagePreview} alt="Image preview" fill className="object-cover"/>
+                    </div>
+                  )}
                 </FormItem>
               )}
               
@@ -285,8 +275,8 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                   Cancel
                 </Button>
               </SheetClose>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              <Button type="submit" disabled={isSubmitting || isUploading}>
+                {(isSubmitting || isUploading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Save {composerType}
               </Button>
             </SheetFooter>
