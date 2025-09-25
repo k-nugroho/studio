@@ -64,11 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await firebaseSignOut(auth);
       Cookies.remove('currentUserUid');
       setUserState(null);
-      router.push('/login');
+      // The redirect is now handled by the AppLayoutClient's effect when user becomes null
     } catch (error) {
       console.error("Error signing out:", error);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     let firestoreUnsubscribe: (() => void) | undefined;
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (firebaseUser) {
-        Cookies.remove('currentUserUid'); 
+        Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
         
         firestoreUnsubscribe = onSnapshot(userRef, (docSnap) => {
@@ -105,32 +105,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         });
       } else {
-        const demoUid = Cookies.get('currentUserUid');
-        if (demoUid) {
-          const demoUserRef = doc(db, 'users', demoUid);
-          firestoreUnsubscribe = onSnapshot(demoUserRef, (docSnap) => {
-            if (docSnap.exists()) {
-              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
+          // No real Firebase user, check for demo user cookie
+          const demoUid = Cookies.get('currentUserUid');
+          if (demoUid) {
+              const demoUserRef = doc(db, 'users', demoUid);
+              firestoreUnsubscribe = onSnapshot(demoUserRef, (docSnap) => {
+                  if (docSnap.exists()) {
+                      setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                  } else {
+                      // The user ID in the cookie is invalid
+                      setUserState(null);
+                      Cookies.remove('currentUserUid');
+                  }
+                  setIsLoading(false);
+              });
+          } else {
+              // No Firebase user and no demo user
               setUserState(null);
-              Cookies.remove('currentUserUid');
-            }
-            setIsLoading(false);
-          });
-        } else {
-          setUserState(null);
-          setIsLoading(false);
-        }
+              setIsLoading(false);
+          }
       }
     });
+
+    // This handles the case where the cookie is changed by another tab
+    const handleCookieChange = () => {
+        if (!auth.currentUser) { // Only re-check if there's no real user
+            const demoUid = Cookies.get('currentUserUid');
+            if (!demoUid && user) { // If cookie was removed, log out
+                setUserState(null);
+            } else if (demoUid && user?.uid !== demoUid) {
+                // If cookie changed to a different user, reload their data
+                const demoUserRef = doc(db, 'users', demoUid);
+                getDoc(demoUserRef).then(docSnap => {
+                     if (docSnap.exists()) {
+                        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+                    }
+                })
+            }
+        }
+    };
+    
+    // Check for cookie changes periodically as there's no native event for it
+    const interval = setInterval(handleCookieChange, 1000);
 
     return () => {
       authUnsubscribe();
       if (firestoreUnsubscribe) {
         firestoreUnsubscribe();
       }
+      clearInterval(interval);
     };
-  }, []);
+  }, [user]); // Re-run effect if the user state changes to handle logout correctly
 
   return (
     <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
