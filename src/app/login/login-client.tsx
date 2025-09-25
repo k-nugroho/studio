@@ -19,7 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertCircle, Loader2 } from "lucide-react"
 import type { User } from "@/lib/types";
 import { seedDatabase, switchUser } from "@/app/actions"
-import { collection, getDocs, onSnapshot } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { Separator } from "@/components/ui/separator";
