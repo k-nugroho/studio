@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -350,5 +351,3 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     const resolvedParams = React.use(params);
     return <EditWorkshopClient workshopId={resolvedParams.id} />;
 }
-
-    

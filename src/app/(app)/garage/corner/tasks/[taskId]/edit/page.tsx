@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -307,5 +308,3 @@ export default function EditTaskPage({ params }: { params: { taskId: string } })
   const { taskId } = resolvedParams;
   return <EditTaskClient taskId={taskId} />;
 }
-
-    

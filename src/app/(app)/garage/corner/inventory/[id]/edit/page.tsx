@@ -10,9 +10,10 @@ import type { Customization } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 
 export default function EditPartPage({ params }: { params: { id: string } }) {
+    const resolvedParams = React.use(params);
     const [part, setPart] = useState<Customization | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const partId = params.id;
+    const partId = resolvedParams.id;
 
     useEffect(() => {
         if (!partId) return;

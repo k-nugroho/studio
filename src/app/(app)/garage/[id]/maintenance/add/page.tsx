@@ -38,5 +38,3 @@ export default function AddMaintenancePage({ params }: { params: { id: string } 
 
   return <AddMaintenanceClient vehicleId={vehicleId} />;
 }
-
-    

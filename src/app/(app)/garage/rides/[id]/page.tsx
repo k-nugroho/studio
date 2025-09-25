@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -14,7 +15,8 @@ export default function RideDetailPage({ params }: { params: { id: string } }) {
   const [ride, setRide] = useState<Ride | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const rideId = params.id;
+  const resolvedParams = React.use(params);
+  const rideId = resolvedParams.id;
   const { user, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
 

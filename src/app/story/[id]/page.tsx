@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -104,7 +105,8 @@ function TimelineCard({ item }: { item: TimelineItem }) {
 }
 
 function RideStoryPage({ params }: { params: { id: string } }) {
-    const rideId = params.id;
+    const resolvedParams = React.use(params);
+    const rideId = resolvedParams.id;
     const [ride, setRide] = useState<Ride | null>(null);
     const [timelineItems, setTimelineItems] = useState<TimelineItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
