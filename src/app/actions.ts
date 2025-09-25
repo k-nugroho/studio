@@ -1,3 +1,4 @@
+
 'use server';
 
 import {
@@ -21,6 +22,7 @@ import {
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import type { User } from '@/lib/types';
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation';
 
 // This is a server-only file.
 
@@ -35,7 +37,8 @@ export async function getAiRouteSuggestion(
 }
 
 export async function switchUser(uid: string) {
-    cookies().set('currentUserUid', uid, { path: '/', httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
+    const cookieStore = cookies();
+    cookieStore.set('currentUserUid', uid, { path: '/', httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
 }
 
 export async function toggleLike(postId: string, userId: string, isLiked: boolean) {
