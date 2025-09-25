@@ -266,9 +266,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                             </DialogHeader>
                             <ImageCropper
                                 onCrop={handleCoverImageUpload}
-                                isUploading={isUploading}
-                                onUploadStart={() => setIsUploading(true)}
-                                onUploadComplete={() => setIsUploading(false)}
                                 aspect={16 / 9}
                             />
                         </DialogContent>
