@@ -6,25 +6,19 @@ import ReactCrop, { type Crop, centerCrop, makeAspectCrop } from 'react-image-cr
 import { Button } from './ui/button';
 import { Loader2, Upload, Crop as CropIcon } from 'lucide-react';
 import { Input } from './ui/input';
-import { useAuth } from '@/hooks/use-auth.tsx';
-import { storage } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { useToast } from '@/hooks/use-toast';
 
 interface ImageCropperProps {
-  onUploadComplete: (downloadURL: string) => void;
+  onCrop: (imageDataUrl: string) => void;
+  isUploading?: boolean;
   aspect?: number;
 }
 
-export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCropperProps) {
+export default function ImageCropper({ onCrop, isUploading, aspect = 1 }: ImageCropperProps) {
   const [imgSrc, setImgSrc] = useState('');
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<Crop>();
-  const [isUploading, setIsUploading] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { user } = useAuth();
-  const { toast } = useToast();
 
   function onSelectFile(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files && e.target.files.length > 0) {
@@ -87,31 +81,14 @@ export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCrop
 
     return canvas.toDataURL('image/jpeg');
   }
+
+  const handleApplyCrop = () => {
+    const dataUrl = getCroppedImgDataUrl();
+    if (dataUrl) {
+        onCrop(dataUrl);
+    }
+  }
   
-  const handleCropAndUpload = async () => {
-    if (!user) {
-        toast({ variant: 'destructive', title: 'Not authenticated'});
-        return;
-    }
-    const croppedDataUrl = getCroppedImgDataUrl();
-    if (croppedDataUrl) {
-      setIsUploading(true);
-      try {
-        const storageRef = ref(storage, `user-content/${user.uid}/story-media/${Date.now()}`);
-        await uploadString(storageRef, croppedDataUrl, 'data_url');
-        const downloadURL = await getDownloadURL(storageRef);
-        onUploadComplete(downloadURL);
-        toast({ title: 'Image Uploaded!'});
-      } catch (error) {
-        console.error("Upload failed", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload image.'});
-      } finally {
-        setIsUploading(false);
-      }
-    }
-  };
-
-
   return (
     <div className="space-y-4">
       <Input
@@ -155,13 +132,13 @@ export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCrop
             <Button variant="outline" type="button" onClick={() => { setImgSrc(''); if (fileInputRef.current) fileInputRef.current.value = ''; }}>
                 Change Image
             </Button>
-            <Button onClick={handleCropAndUpload} disabled={!completedCrop || isUploading} type="button">
+            <Button onClick={handleApplyCrop} disabled={!completedCrop || isUploading} type="button">
               {isUploading ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
                 <CropIcon className="w-4 h-4 mr-2" />
               )}
-              Crop & Use Image
+              Apply Crop
             </Button>
           </div>
         </>
@@ -169,3 +146,5 @@ export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCrop
     </div>
   );
 }
+
+    
