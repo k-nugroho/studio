@@ -6,18 +6,25 @@ import ReactCrop, { type Crop, centerCrop, makeAspectCrop } from 'react-image-cr
 import { Button } from './ui/button';
 import { Loader2, Upload, Crop as CropIcon } from 'lucide-react';
 import { Input } from './ui/input';
+import { useAuth } from '@/hooks/use-auth.tsx';
+import { storage } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { useToast } from '@/hooks/use-toast';
 
 interface ImageCropperProps {
-  onCrop: (croppedImageDataUrl: string) => void;
+  onUploadComplete: (downloadURL: string) => void;
   aspect?: number;
 }
 
-export default function ImageCropper({ onCrop, aspect = 1 }: ImageCropperProps) {
+export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCropperProps) {
   const [imgSrc, setImgSrc] = useState('');
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<Crop>();
+  const [isUploading, setIsUploading] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   function onSelectFile(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files && e.target.files.length > 0) {
@@ -46,7 +53,7 @@ export default function ImageCropper({ onCrop, aspect = 1 }: ImageCropperProps) 
     setCrop(crop);
   }
 
-  function getCroppedImg(): string | undefined {
+  function getCroppedImgDataUrl(): string | undefined {
     const image = imgRef.current;
     if (!image || !completedCrop) {
       return;
@@ -80,13 +87,30 @@ export default function ImageCropper({ onCrop, aspect = 1 }: ImageCropperProps) 
 
     return canvas.toDataURL('image/jpeg');
   }
-
-  const handleCropClick = () => {
-    const croppedDataUrl = getCroppedImg();
+  
+  const handleCropAndUpload = async () => {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Not authenticated'});
+        return;
+    }
+    const croppedDataUrl = getCroppedImgDataUrl();
     if (croppedDataUrl) {
-      onCrop(croppedDataUrl);
+      setIsUploading(true);
+      try {
+        const storageRef = ref(storage, `user-content/${user.uid}/story-media/${Date.now()}`);
+        await uploadString(storageRef, croppedDataUrl, 'data_url');
+        const downloadURL = await getDownloadURL(storageRef);
+        onUploadComplete(downloadURL);
+        toast({ title: 'Image Uploaded!'});
+      } catch (error) {
+        console.error("Upload failed", error);
+        toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload image.'});
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
+
 
   return (
     <div className="space-y-4">
@@ -110,19 +134,19 @@ export default function ImageCropper({ onCrop, aspect = 1 }: ImageCropperProps) 
 
       {imgSrc && (
         <>
-          <div className="flex justify-center" style={{ maxHeight: '60vh', overflow: 'hidden' }}>
+          <div className="flex justify-center bg-muted rounded-lg" style={{ maxHeight: '60vh', overflow: 'hidden' }}>
             <ReactCrop
               crop={crop}
               onChange={(_, percentCrop) => setCrop(percentCrop)}
               onComplete={(c) => setCompletedCrop(c)}
               aspect={aspect}
+              className="max-h-[55vh]"
             >
               <img
                 ref={imgRef}
                 alt="Crop me"
                 src={imgSrc}
                 onLoad={onImageLoad}
-                style={{ maxHeight: '60vh' }}
               />
             </ReactCrop>
           </div>
@@ -130,8 +154,12 @@ export default function ImageCropper({ onCrop, aspect = 1 }: ImageCropperProps) 
             <Button variant="outline" onClick={() => { setImgSrc(''); fileInputRef.current!.value = ''; }}>
                 Change Image
             </Button>
-            <Button onClick={handleCropClick} disabled={!completedCrop}>
-              <CropIcon className="w-4 h-4 mr-2" />
+            <Button onClick={handleCropAndUpload} disabled={!completedCrop || isUploading}>
+              {isUploading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <CropIcon className="w-4 h-4 mr-2" />
+              )}
               Crop & Use Image
             </Button>
           </div>

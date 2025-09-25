@@ -38,7 +38,6 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
 import { db, storage } from '@/lib/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { ref, getDownloadURL, uploadString } from 'firebase/storage';
 import type { Ride } from '@/lib/types';
 import { Card, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
@@ -54,6 +53,7 @@ const formSchema = z.object({
   title: z.string().optional(),
   story: z.string().optional(),
   privacy: z.enum(['private', 'followers', 'public']),
+  mediaUrl: z.string().optional(),
 });
 
 const blockTypes = [
@@ -78,7 +78,6 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   const { toast } = useToast();
   
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -86,17 +85,13 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
       title: '',
       story: '',
       privacy: 'private',
+      mediaUrl: '',
     },
   });
-
-  const handleCrop = (imageDataUrl: string) => {
-    setCroppedImage(imageDataUrl);
-    setImagePreview(imageDataUrl);
-  };
   
   const removeImage = () => {
-    setCroppedImage(null);
     setImagePreview(null);
+    form.setValue('mediaUrl', '');
   }
 
   const resetComposer = () => {
@@ -110,6 +105,11 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     if (!isOpen) {
       setTimeout(resetComposer, 300);
     }
+  }
+  
+  const handleImageUpload = (downloadURL: string) => {
+    form.setValue('mediaUrl', downloadURL);
+    setImagePreview(downloadURL);
   }
 
   const handleBlockTypeSelect = (type: string) => {
@@ -129,19 +129,15 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     setIsSubmitting(true);
     
     let caption = '';
-    let mediaURL = '';
+    let mediaURL = values.mediaUrl || '';
 
     try {
         if (composerType === 'Media') {
-            if (!croppedImage) {
+            if (!mediaURL) {
                 toast({ variant: 'destructive', title: 'No Image Selected', description: 'Please upload and crop an image for your media post.'});
                 setIsSubmitting(false);
                 return;
             }
-            // Upload image first
-            const storageRef = ref(storage, `story-media/${user.uid}/${ride.id}/${Date.now()}`);
-            await uploadString(storageRef, croppedImage, 'data_url');
-            mediaURL = await getDownloadURL(storageRef);
             caption = values.title || '';
         } else { // Note type
             caption = values.story || '';
@@ -210,9 +206,9 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                   <FormControl>
                     {!imagePreview ? (
                         <div
-                            className="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted"
+                            className="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg"
                         >
-                            <ImageCropper onCrop={handleCrop} />
+                            <ImageCropper onUploadComplete={handleImageUpload} aspect={16/9} />
                         </div>
                     ) : (
                         <div className="relative">
