@@ -148,7 +148,7 @@ export default function GarageClient() {
 
           return (
             <Card key={currentRide.id} className="h-full flex flex-col">
-              <Link href={`/garage/${currentRide.id}`} className="flex-grow">
+              <Link href={`/garage/rides/${currentRide.id}`} className="flex-grow">
                   <CardHeader>
                     <CardTitle>{currentRide.name}</CardTitle>
                     <CardDescription>
@@ -164,11 +164,11 @@ export default function GarageClient() {
               <CardFooter className="flex-col items-start gap-4">
                   <Separator />
                   <div className="flex justify-around w-full text-xs text-muted-foreground">
-                      <Link href={`/garage/${currentRide.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
+                      <Link href={`/garage/rides/${currentRide.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
                           <Wrench className="w-4 h-4" />
                           <span>{summary.maintenanceCount || 0} Maintenance</span>
                       </Link>
-                      <Link href={`/garage/${currentRide.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
+                      <Link href={`/garage/rides/${currentRide.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
                           <Settings className="w-4 h-4" />
                           <span>{summary.customizationCount || 0} Customizations</span>
                       </Link>
