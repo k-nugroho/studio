@@ -156,6 +156,7 @@ function MobileHeader() {
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
   
