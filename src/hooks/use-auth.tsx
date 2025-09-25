@@ -74,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setIsLoading(true); // Start loading
       if (firebaseUser) {
         Cookies.remove('currentUserUid'); // Clear any demo cookie
         const userRef = doc(db, 'users', firebaseUser.uid);
@@ -95,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await setDoc(userRef, newUser);
           setUserState(newUser);
         }
-        setIsLoading(false);
+        setIsLoading(false); // Stop loading
       } else {
         // No Firebase user, check for demo user cookie
         const demoUid = Cookies.get('currentUserUid');
@@ -115,12 +116,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             Cookies.remove('currentUserUid');
             setUserState(null);
           } finally {
-            setIsLoading(false);
+            setIsLoading(false); // Stop loading
           }
         } else {
           // No Firebase user and no demo cookie
           setUserState(null);
-          setIsLoading(false);
+          setIsLoading(false); // Stop loading
         }
       }
     });

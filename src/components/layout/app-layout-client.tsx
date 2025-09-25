@@ -161,7 +161,6 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   
   useEffect(() => {
-    // Only redirect if loading is finished and there's no user.
     if (!isLoading && !user) {
       router.push('/login');
     }
@@ -169,18 +168,23 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    // This will be shown briefly before the redirect happens.
+    // Or if the redirect fails for some reason.
+    return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
     );
   }
 
-  // This prevents rendering children if the user is null, before the redirect happens.
-  if (!user) {
-      return null;
-  }
-
-  const userImageHint = user ? (placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person') : '';
+  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   return (
     <SidebarProvider>
