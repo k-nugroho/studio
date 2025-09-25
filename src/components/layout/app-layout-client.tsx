@@ -198,6 +198,11 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // Don't render layout for full-screen story page
+  if (pathname.includes('/story')) {
+    return <>{children}</>;
+  }
+
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
 
   return (

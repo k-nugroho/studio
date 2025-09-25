@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown, Package } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown, Package, BookOpen } from "lucide-react"
 import type { Ride, Task, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
@@ -136,18 +136,26 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
 
   return (
     <div className="space-y-8">
-      <div className="hidden md:flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/garage">
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold">Back to Garage</h1>
-          <p className="text-muted-foreground">
-            Viewing details for {ride.name}
-          </p>
+      <div className="hidden md:flex items-center justify-between">
+        <div className='flex items-center gap-4'>
+            <Button variant="outline" size="icon" asChild>
+              <Link href="/garage/rides">
+                <ArrowLeft />
+              </Link>
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold">Back to Garage</h1>
+              <p className="text-muted-foreground">
+                Viewing details for {ride.name}
+              </p>
+            </div>
         </div>
+        <Button asChild>
+            <Link href={`/garage/rides/${ride.id}/story`}>
+                <BookOpen className="w-4 h-4 mr-2" />
+                View Ride Story
+            </Link>
+        </Button>
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -279,7 +287,7 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
                   <div className="space-y-4">
                       {activeMaintenance.slice(0, 3).map(item => {
                           return (
-                          <Link key={item.id} href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`} className="block">
+                          <Link key={item.id} href={`/garage/rides/${item.id}/maintenance/${item.id}/edit`} className="block">
                             <div className="flex items-start gap-4 p-3 border rounded-lg hover:bg-muted/50">
                                 <div className="flex-1 space-y-1">
                                   <div className="flex justify-between items-center">

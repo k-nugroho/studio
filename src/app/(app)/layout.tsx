@@ -1,8 +1,18 @@
 
+'use client';
+
 import { AppLayoutClient } from '@/components/layout/app-layout-client';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { usePathname } from 'next/navigation';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  // Conditionally wrap with layout
+  if (pathname.includes('/story')) {
+    return <>{children}</>;
+  }
+  
   return (
     <SidebarProvider>
       <AppLayoutClient>
