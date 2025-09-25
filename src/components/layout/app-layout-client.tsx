@@ -160,16 +160,13 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
   
-  if (isLoading) {
-    return (
-        <div className="flex items-center justify-center h-screen">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-    );
-  }
+  useEffect(() => {
+    if (!isLoading && !user) {
+        router.push('/login');
+    }
+  }, [isLoading, user, router]);
 
-  if (!user) {
-    router.push('/login');
+  if (isLoading || !user) {
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
