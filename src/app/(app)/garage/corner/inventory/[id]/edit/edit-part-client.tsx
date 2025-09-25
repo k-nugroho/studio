@@ -34,7 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Customization, Vehicle } from '@/lib/types';
 import React, { useState, useEffect } from 'react';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc, collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -50,6 +50,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
+
 
 const formSchema = z.object({
   name: z.string().min(2, 'Part name is required'),
@@ -71,10 +79,10 @@ export default function EditCustomizationClient({ part }: { part: Customization 
   const { user } = useAuth();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(part?.photoURL || null);
-  const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const [open, setOpen] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -100,32 +108,35 @@ export default function EditCustomizationClient({ part }: { part: Customization 
     },
   });
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setNewImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!user || !storage) return;
+    setIsUploading(true);
+    try {
+        const storageRef = ref(storage, `inventory-photos/${user.uid}/${part.id}`);
+        await uploadString(storageRef, imageDataUrl, 'data_url');
+        const downloadURL = await getDownloadURL(storageRef);
+        setImagePreview(downloadURL);
+        form.setValue('photoURL', downloadURL);
+        setOpen(false);
+        toast({ title: "Image updated!" });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+        setIsUploading(false);
     }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) return;
     setIsSubmitting(true);
-    let imageUrl = part.photoURL;
 
     try {
-        if (newImageFile) {
-            const storageRef = ref(storage, `inventory-photos/${user.uid}/${part.id}`);
-            const snapshot = await uploadBytes(storageRef, newImageFile);
-            imageUrl = await getDownloadURL(snapshot.ref);
-        }
-
         const partRef = doc(db, 'customizations', part.id);
         const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
         
         await updateDoc(partRef, {
             ...values,
-            photoURL: imageUrl,
+            photoURL: imagePreview || part.photoURL,
             vehicleId: finalVehicleId,
             purchasedAt: values.purchasedAt.toISOString(),
             status: finalVehicleId ? 'Installed' : 'Available',
@@ -225,17 +236,23 @@ export default function EditCustomizationClient({ part }: { part: Customization 
                                 <span className="text-xs text-muted-foreground">Item Image</span>
                             )}
                         </div>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="image/jpeg, image/png, image/gif"
-                            className="hidden"
-                        />
-                        <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
-                            <Upload className="w-4 h-4 mr-2" />
-                            Upload Image
-                        </Button>
+                        <Dialog open={open} onOpenChange={setOpen}>
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="outline" disabled={!storage}>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Image
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Upload Item Image</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper 
+                                    onCrop={handleImageUpload}
+                                    isUploading={isUploading}
+                                />
+                            </DialogContent>
+                        </Dialog>
                     </div>
 
                     <FormField
@@ -421,5 +438,3 @@ export default function EditCustomizationClient({ part }: { part: Customization 
     </div>
   )
 }
-
-    

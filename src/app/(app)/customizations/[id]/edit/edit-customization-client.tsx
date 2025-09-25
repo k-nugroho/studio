@@ -200,8 +200,6 @@ export default function EditCustomizationClient({ customization }: { customizati
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
                                     isUploading={isUploading}
-                                    onUploadStart={() => setIsUploading(true)}
-                                    onUploadComplete={() => setIsUploading(false)}
                                     aspect={4/3}
                                 />
                             </DialogContent>

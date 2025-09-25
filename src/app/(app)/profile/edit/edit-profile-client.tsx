@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -32,8 +31,16 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
+
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -46,9 +53,9 @@ export default function EditProfileClient() {
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading, setUser } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
-  const [imagePreview, setNewAvatar] = useState<string | null>(null);
-  const [newImageFile, setNewImageFile] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,15 +73,24 @@ export default function EditProfileClient() {
         username: user.username || '',
         ridingStyle: user.ridingStyle as any,
       });
-      setNewAvatar(user.photoURL);
+      setImagePreview(user.photoURL);
     }
   }, [user, form]);
-  
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setNewImageFile(file);
-      setNewAvatar(URL.createObjectURL(file));
+
+  const handleImageUpload = async (imageDataUrl: string) => {
+    if (!user || !storage) return;
+
+    setIsUploading(true);
+    try {
+      const storageRef = ref(storage, `user-content/${user.uid}/profile-photos/avatar`);
+      await uploadString(storageRef, imageDataUrl, 'data_url');
+      const downloadURL = await getDownloadURL(storageRef);
+      setImagePreview(downloadURL);
+      setOpen(false);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+        setIsUploading(false);
     }
   };
 
@@ -86,21 +102,14 @@ export default function EditProfileClient() {
     }
     
     setIsSaving(true);
-    let imageUrl = user.photoURL;
     
     try {
-      if (newImageFile) {
-        const storageRef = ref(storage, `user-content/${user.uid}/profile-photos/avatar`);
-        const snapshot = await uploadBytes(storageRef, newImageFile);
-        imageUrl = await getDownloadURL(snapshot.ref);
-      }
-
       const updatedUser = { 
         ...user, 
         name: values.name,
         username: values.username,
         ridingStyle: values.ridingStyle,
-        photoURL: imageUrl,
+        photoURL: imagePreview || user.photoURL,
       };
 
       await setUser(updatedUser);
@@ -149,17 +158,24 @@ export default function EditProfileClient() {
                             <AvatarFallback>{form.getValues('name')?.charAt(0)}</AvatarFallback>
                         </Avatar>
                         
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="image/jpeg, image/png, image/gif"
-                            className="hidden"
-                        />
-                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                            <Upload className="w-4 h-4 mr-2" />
-                            Change Avatar
-                        </Button>
+                         <Dialog open={open} onOpenChange={setOpen}>
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="outline">
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Change Avatar
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Upload New Avatar</DialogTitle>
+                                </DialogHeader>
+                                <ImageCropper 
+                                    onCrop={handleImageUpload}
+                                    isUploading={isUploading}
+                                    aspect={1}
+                                />
+                            </DialogContent>
+                        </Dialog>
                     </div>
 
                     <FormField
@@ -227,5 +243,3 @@ export default function EditProfileClient() {
     </div>
   )
 }
-
-    

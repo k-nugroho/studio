@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -285,8 +285,6 @@ export default function AddVehicleClient() {
                                 <ImageCropper 
                                     onCrop={handleImageUpload}
                                     isUploading={isUploading}
-                                    onUploadStart={() => setIsUploading(true)}
-                                    onUploadComplete={() => setIsUploading(false)}
                                     aspect={1}
                                 />
                             </DialogContent>
