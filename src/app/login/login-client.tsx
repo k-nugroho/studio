@@ -42,7 +42,7 @@ export default function LoginClient() {
 
     const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
         if (!snapshot.empty) {
-            setUsers(snapshot.docs.map(doc => ({ ...doc.data(), uid: doc.id } as User)));
+            setUsers(snapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User)));
         } else {
             setUsers([]);
         }
