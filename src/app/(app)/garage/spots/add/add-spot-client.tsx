@@ -110,11 +110,14 @@ export default function AddSpotClient() {
         const docRef = await addDoc(collection(db, "favoriteSpots"), newSpot);
 
         // Also add to user's bookmarks
-        const userRef = doc(db, "users", user.uid);
-        await updateDoc(userRef, {
-            bookmarkedSpots: arrayUnion(docRef.id)
-        });
-        setUser({ ...user, bookmarkedSpots: [...(user.bookmarkedSpots || []), docRef.id] });
+        if(user.bookmarkedSpots && setUser) {
+            const userRef = doc(db, "users", user.uid);
+            await updateDoc(userRef, {
+                bookmarkedSpots: arrayUnion(docRef.id)
+            });
+            setUser({ ...user, bookmarkedSpots: [...(user.bookmarkedSpots || []), docRef.id] });
+        }
+
 
         toast({ title: 'Spot Added & Bookmarked', description: 'Your new spot has been added to the community directory.' });
         router.push('/garage/spots');
