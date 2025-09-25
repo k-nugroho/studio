@@ -184,7 +184,7 @@ function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
                             </div>
                             <div className="flex gap-2">
                                 <Button asChild variant="outline" size="sm">
-                                    <Link href={`/customizations/${customization.id}/edit`}>
+                                    <Link href={`/garage/corner/inventory/${customization.id}/edit`}>
                                         <Pencil className="w-4 h-4 mr-2" />
                                         Edit
                                     </Link>

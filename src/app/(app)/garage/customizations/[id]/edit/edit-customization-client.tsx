@@ -1,20 +1,16 @@
-
-
 'use client';
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import type { Vehicle, Customization } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Plus, Wrench, Package, Loader2, Pencil } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { placeholderImages } from '@/lib/placeholder-images';
+import { Separator } from '@/components/ui/separator';
 import {
   Select,
   SelectContent,
@@ -22,372 +18,250 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar } from "@/components/ui/calendar"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle } from "lucide-react"
-import { format } from "date-fns"
-import { cn } from "@/lib/utils"
-import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
-import Link from 'next/link';
-import { Textarea } from '@/components/ui/textarea';
-import type { Customization, Vehicle } from '@/lib/types';
-import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { doc, updateDoc, collection, onSnapshot, query, where } from 'firebase/firestore';
-import Image from 'next/image';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import React from 'react';
+import FormattedDate from '@/components/FormattedDate';
+import { notFound, useRouter } from 'next/navigation';
+import { db } from '@/lib/firebase';
+import { collection, query, where, onSnapshot, doc, updateDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth.tsx';
-import dynamic from 'next/dynamic';
 
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
-
-
-const formSchema = z.object({
-  name: z.string().min(2, 'Customization name is required'),
-  type: z.enum(['performance', 'cosmetic', 'accessory']),
-  installedAt: z.date({
-    required_error: "A purchase date is required.",
-  }),
-  price: z.coerce.number().min(0).optional(),
-  storeName: z.string().optional(),
-  buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  notes: z.string().optional(),
-  photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  vehicleId: z.string().optional(),
-});
-
-export default function EditCustomizationClient({ customization }: { customization: Customization }) {
-  const router = useRouter();
+function CustomizationsClient({ vehicle }: { vehicle: Vehicle }) {
   const { toast } = useToast();
   const { user } = useAuth();
-  
+  const router = useRouter();
+
+  const [installedCustomizations, setInstalledCustomizations] = useState<Customization[]>([]);
+  const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(customization?.photoURL || null);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
 
   useEffect(() => {
     if (!user) return;
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    setIsLoading(true);
+    const q = query(collection(db, "customizations"), where("ownerId", "==", user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+        const allParts = snapshot.docs.map(d => ({id: d.id, ...d.data()}) as Customization);
+        setInstalledCustomizations(allParts.filter(p => p.vehicleId === vehicle.id));
+        setAvailableCustomizations(allParts.filter(p => p.status === 'Available'));
+        setIsLoading(false);
     });
     return () => unsubscribe();
-  }, [user]);
+  }, [user, vehicle.id]);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: customization?.name || '',
-      type: customization?.type || 'accessory',
-      installedAt: customization?.purchasedAt ? new Date(customization.purchasedAt) : new Date(),
-      price: customization?.price || 0,
-      storeName: customization?.storeName || '',
-      buyURL: customization?.buyURL || '',
-      notes: customization?.notes || '',
-      photoURL: customization?.photoURL || '',
-      vehicleId: customization?.vehicleId || 'none',
-    },
-  });
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage) {
-        toast({ variant: "destructive", title: "Storage Not Configured" });
-        return;
-    }
+  const handleAssignCustomization = async (customizationId: string) => {
+    const partToAssign = availableCustomizations.find(p => p.id === customizationId);
+    if (!partToAssign) return;
 
-    setIsUploading(true);
+    const partRef = doc(db, 'customizations', customizationId);
     try {
-      const storageRef = ref(storage, `customization-photos/${customization.id}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      setNewImage(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-      toast({ title: "Image Uploaded" });
+        await updateDoc(partRef, {
+            vehicleId: vehicle.id,
+            status: 'Installed',
+            installedAt: serverTimestamp(),
+        });
+        setOpen(false);
+        toast({
+          title: "Part Assigned",
+          description: "The part has been installed on your vehicle.",
+        });
     } catch (error) {
-      toast({ variant: "destructive", title: "Upload Failed" });
-      throw error;
-    } finally {
-        setIsUploading(false);
+        console.error("Error assigning part: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not assign part.' });
     }
   };
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsSubmitting(true);
-    const custRef = doc(db, 'customizations', customization.id);
-    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
-    
+  const handleUnassign = async (customizationId: string) => {
+    const partRef = doc(db, 'customizations', customizationId);
     try {
-        await updateDoc(custRef, {
-            ...values,
-            photoURL: newImage || customization.photoURL,
-            vehicleId: finalVehicleId,
-            installedAt: values.installedAt.toISOString(),
-            status: finalVehicleId ? 'Installed' : 'Available',
+        await updateDoc(partRef, {
+            vehicleId: null,
+            status: 'Available'
         });
-
         toast({
-            title: "Part Updated",
-            description: "The part details have been saved.",
+          title: "Part Unassigned",
+          description: "The part has been returned to your inventory.",
         });
-        router.push(`/garage/customizations`);
     } catch (error) {
-        console.error("Error updating customization:", error);
-        toast({ variant: "destructive", title: "Update failed", description: "Could not save the part."});
-    } finally {
-        setIsSubmitting(false);
+        console.error("Error unassigning part: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not unassign part.' });
     }
+  }
+
+
+  const formatPrice = (price?: number) => {
+    if (price === undefined) return 'N/A';
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(price);
+  }
+  
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
   return (
     <div className="space-y-8">
-        <div className="flex items-center gap-4">
-             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/customizations`}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className='flex items-center gap-4'>
+            <Button variant="outline" size="icon" asChild>
+                <Link href={`/garage/${vehicle.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Edit Part</h1>
-                <p className="text-muted-foreground">Editing "{customization.name}"</p>
+                <h1 className="text-2xl font-bold">Manage Installed Parts</h1>
+                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
             </div>
         </div>
-        <Card>
-            <CardHeader>
-                <CardTitle>Edit Part Details</CardTitle>
-                <CardDescription>
-                    Update the information for this customization part.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                    {!storage && (
-                      <Alert variant="destructive">
-                          <AlertCircle className="h-4 w-4" />
-                          <AlertTitle>Image Upload Disabled</AlertTitle>
-                          <AlertDescription>
-                              To upload images, please set the <code>NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET</code> environment variable.
-                          </AlertDescription>
-                      </Alert>
-                    )}
-                    <div className="flex flex-col items-center gap-4">
-                        <div className="relative w-48 h-36 rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                            {newImage ? (
-                                <Image src={newImage} alt="Part preview" fill className="object-cover rounded-md" />
-                            ) : (
-                                <span className="text-xs text-muted-foreground">Part Image</span>
-                            )}
+         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+              <Link href={`/garage/corner/inventory`}>
+                  <Package className="w-4 h-4 mr-2" />
+                  View Inventory
+              </Link>
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Assign Part
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Assign Part from Inventory</DialogTitle>
+                    <DialogDescription>Select an available part to install on this vehicle.</DialogDescription>
+                </DialogHeader>
+                <Select onValueChange={handleAssignCustomization}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select an available part..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {availableCustomizations.length > 0 ? availableCustomizations.map(c => (
+                            <SelectItem key={c.id} value={c.id}>
+                                {c.name} ({c.type})
+                            </SelectItem>
+                        )) : <SelectItem value="none" disabled>No available parts in inventory.</SelectItem>}
+                    </SelectContent>
+                </Select>
+                <DialogFooter>
+                    <Button asChild variant="secondary">
+                        <Link href="/garage/corner/inventory/add">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add New Part to Inventory
+                        </Link>
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Installed Customizations</CardTitle>
+          <CardDescription>You have {installedCustomizations.length} customizations installed on this vehicle.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {installedCustomizations.length > 0 ? (
+            <div className="space-y-6">
+              {installedCustomizations.map(customization => {
+                const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
+                return (
+                <div key={customization.id} className="flex flex-col sm:flex-row gap-6 p-4 border rounded-lg">
+                    {customization.photoURL && (
+                        <div className="relative aspect-video sm:aspect-square sm:w-32 sm:h-32 rounded-md overflow-hidden flex-shrink-0">
+                            <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint} />
                         </div>
-                        <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button type="button" variant="outline" disabled={!storage}>
-                                    <Upload className="w-4 h-4 mr-2" />
-                                    Upload Image
+                    )}
+                    <div className="flex-grow">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <h2 className="text-xl font-bold">{customization.name}</h2>
+                                <Badge variant="secondary" className="capitalize mt-1">{customization.type}</Badge>
+                            </div>
+                            <div className="flex gap-2">
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href={`/garage/corner/inventory/${customization.id}/edit`}>
+                                        <Pencil className="w-4 h-4 mr-2" />
+                                        Edit
+                                    </Link>
                                 </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Upload Part Image</DialogTitle>
-                                </DialogHeader>
-                                <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
-                                    onUploadStart={() => setIsUploading(true)}
-                                    onUploadComplete={() => setIsUploading(false)}
-                                    aspect={4/3}
-                                />
-                            </DialogContent>
-                        </Dialog>
+                                <Button variant="destructive" size="sm" onClick={() => handleUnassign(customization.id)}>
+                                    <Wrench className="w-4 h-4 mr-2" />
+                                    Unassign
+                                </Button>
+                            </div>
+                        </div>
+                        <Separator className="my-3" />
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p className="text-muted-foreground">Price</p>
+                                <p className="font-semibold">{formatPrice(customization.price)}</p>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Store</p>
+                                {customization.buyURL ? (
+                                    <a href={customization.buyURL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                                        {customization.storeName || 'Online Store'}
+                                    </a>
+                                ) : (
+                                    <p className="font-semibold">{customization.storeName || 'N/A'}</p>
+                                )}
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground">Purchased</p>
+                                <p className="font-semibold"><FormattedDate dateString={customization.purchasedAt} format="MMM d, yyyy" /></p>
+                            </div>
+                        </div>
+                         {customization.notes && <p className="text-sm text-muted-foreground mt-3">Notes: {customization.notes}</p>}
                     </div>
-
-                    <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Part Name</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g., Akrapovič Exhaust" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <FormField
-                            control={form.control}
-                            name="type"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Type</FormLabel>
-                                <Select
-                                    onValueChange={field.onChange}
-                                    defaultValue={field.value}
-                                >
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select customization type" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    <SelectItem value="performance">Performance</SelectItem>
-                                    <SelectItem value="cosmetic">Cosmetic</SelectItem>
-                                    <SelectItem value="accessory">Accessory</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="installedAt"
-                            render={({ field }) => (
-                                <FormItem className="flex flex-col">
-                                <FormLabel>Purchase Date</FormLabel>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                    <FormControl>
-                                        <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                            "w-full pl-3 text-left font-normal",
-                                            !field.value && "text-muted-foreground"
-                                        )}
-                                        >
-                                        {field.value ? (
-                                            format(field.value, "PPP")
-                                        ) : (
-                                            <span>Pick a date</span>
-                                        )}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                        </Button>
-                                    </FormControl>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        selected={field.value}
-                                        onSelect={field.onChange}
-                                        disabled={(date) =>
-                                        date > new Date() || date < new Date("1900-01-01")
-                                        }
-                                        initialFocus
-                                    />
-                                    </PopoverContent>
-                                </Popover>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-
-                     <div className="grid md:grid-cols-2 gap-8">
-                        <FormField
-                            control={form.control}
-                            name="price"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Price (Rp)</FormLabel>
-                                <FormControl>
-                                    <Input type="number" placeholder="e.g., 1200000" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="storeName"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Store Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., Toko Racing Cemerlang" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-
-                     <FormField
-                        control={form.control}
-                        name="buyURL"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Product URL (Optional)</FormLabel>
-                            <FormControl>
-                                <Input placeholder="https://www.tokopedia.com/example-product" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    
-                     <FormField
-                        control={form.control}
-                        name="vehicleId"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Install on Vehicle (Optional)</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Keep in inventory" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    <SelectItem value="none">None (Keep in inventory)</SelectItem>
-                                    {vehicles.map(v => (
-                                        <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name="notes"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Notes (Optional)</FormLabel>
-                            <FormControl>
-                                <Textarea
-                                placeholder="Any additional notes about the customization..."
-                                className="resize-none"
-                                {...field}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-
-                    <div className="flex justify-end gap-2">
-                        <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button type="submit" disabled={isSubmitting}>
-                            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Save Changes
-                        </Button>
-                    </div>
-                </form>
-                </Form>
-            </CardContent>
-        </Card>
+                </div>
+              )})}
+            </div>
+          ) : (
+            <div className="text-center py-12 border-2 border-dashed rounded-lg">
+              <p className="text-muted-foreground mb-4">No customizations installed on this vehicle yet.</p>
+               <Button onClick={() => setOpen(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Assign a Part
+                </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
-  )
+  );
+}
+
+
+export default function CustomizationsPage({ params }: { params: { id: string } }) {
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const resolvedParams = React.use(params);
+  const vehicleId = resolvedParams.id;
+  
+  useEffect(() => {
+    if (!vehicleId) {
+        setIsLoading(false);
+        return;
+    }
+    const docRef = doc(db, 'vehicles', vehicleId);
+    getDoc(docRef).then(docSnap => {
+        if (docSnap.exists()) {
+            setVehicle({ id: docSnap.id, ...docSnap.data() } as Vehicle);
+        }
+        setIsLoading(false);
+    })
+  }, [vehicleId]);
+  
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+  
+  if (!vehicle) {
+    notFound();
+  }
+
+  return <CustomizationsClient vehicle={vehicle} />;
 }
