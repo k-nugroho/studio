@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import Image from "next/image"
-import type { Vehicle, User } from "@/lib/types";
+import type { Ride, User } from "@/lib/types";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Settings, Wrench, CircleAlert, Plus, Loader2 } from "lucide-react";
@@ -12,11 +12,11 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
-import AddVehicleCard from "@/components/garage/add-vehicle-card";
+import AddRideCard from "@/components/garage/add-ride-card";
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
-interface VehicleSummary {
+interface RideSummary {
   maintenanceCount: number;
   customizationCount: number;
   urgentTodoCount: number;
@@ -24,45 +24,45 @@ interface VehicleSummary {
 
 export default function GarageClient() {
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-  const [userVehicles, setUserVehicles] = useState<Vehicle[]>([]);
-  const [summaries, setSummaries] = useState<Record<string, VehicleSummary>>({});
-  const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
+  const [userRides, setUserRides] = useState<Ride[]>([]);
+  const [summaries, setSummaries] = useState<Record<string, RideSummary>>({});
+  const [isLoadingRides, setIsLoadingRides] = useState(true);
 
   useEffect(() => {
     if (!currentUser) {
       if (!isAuthLoading) {
-        setIsLoadingVehicles(false);
+        setIsLoadingRides(false);
       }
       return;
     }
     
-    setIsLoadingVehicles(true);
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
-    const unsubVehicles = onSnapshot(q, (snapshot) => {
-      setUserVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
-      setIsLoadingVehicles(false);
+    setIsLoadingRides(true);
+    const q = query(collection(db, "rides"), where("ownerId", "==", currentUser.uid));
+    const unsubRides = onSnapshot(q, (snapshot) => {
+      setUserRides(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ride)));
+      setIsLoadingRides(false);
     });
     
-    return () => unsubVehicles();
+    return () => unsubRides();
   }, [currentUser, isAuthLoading]);
   
   useEffect(() => {
-    if (!userVehicles.length || !currentUser?.uid) return;
+    if (!userRides.length || !currentUser?.uid) return;
 
-    const vehicleIds = userVehicles.map(v => v.id);
-    if (vehicleIds.length === 0) return;
+    const rideIds = userRides.map(v => v.id);
+    if (rideIds.length === 0) return;
 
-    const createUnsubscriber = (collectionName: string, field: keyof VehicleSummary) => {
-      const q = query(collection(db, collectionName), where("vehicleId", "in", vehicleIds));
+    const createUnsubscriber = (collectionName: string, field: keyof RideSummary) => {
+      const q = query(collection(db, collectionName), where("rideId", "in", rideIds));
       return onSnapshot(q, (snap) => {
         const counts = snap.docs.reduce((acc, doc) => {
-            const vehicleId = doc.data().vehicleId;
-            acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            const rideId = doc.data().rideId;
+            acc[rideId] = (acc[rideId] || 0) + 1;
             return acc;
         }, {} as Record<string, number>);
         setSummaries(prev => {
             const newSummaries = { ...prev };
-            vehicleIds.forEach(id => {
+            rideIds.forEach(id => {
                 newSummaries[id] = { ...newSummaries[id], [field]: counts[id] || 0 };
             });
             return newSummaries;
@@ -73,18 +73,18 @@ export default function GarageClient() {
     const unsubMaint = createUnsubscriber("maintenanceItems", "maintenanceCount");
     const unsubCust = createUnsubscriber("customizations", "customizationCount");
 
-    const qTodos = query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false), where("vehicleId", "in", vehicleIds));
+    const qTodos = query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false), where("rideId", "in", rideIds));
     const unsubTodos = onSnapshot(qTodos, (snap) => {
        const counts = snap.docs.reduce((acc, doc) => {
-            const vehicleId = doc.data().vehicleId;
-            if (vehicleId) {
-                acc[vehicleId] = (acc[vehicleId] || 0) + 1;
+            const rideId = doc.data().rideId;
+            if (rideId) {
+                acc[rideId] = (acc[rideId] || 0) + 1;
             }
             return acc;
         }, {} as Record<string, number>);
         setSummaries(prev => {
             const newSummaries = { ...prev };
-            vehicleIds.forEach(id => {
+            rideIds.forEach(id => {
                 newSummaries[id] = { ...newSummaries[id], urgentTodoCount: counts[id] || 0 };
             });
             return newSummaries;
@@ -97,9 +97,9 @@ export default function GarageClient() {
       unsubTodos();
     }
 
-  }, [userVehicles, currentUser?.uid]);
+  }, [userRides, currentUser?.uid]);
   
-  if (isAuthLoading || isLoadingVehicles) {
+  if (isAuthLoading || isLoadingRides) {
       return (
           <div className="flex justify-center items-center h-64">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -111,68 +111,68 @@ export default function GarageClient() {
     return (
        <div className="space-y-8">
          <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold">My Vehicles</h1>
+            <h1 className="text-3xl font-bold">My Rides</h1>
          </div>
           <Alert variant="destructive">
             <CircleAlert className="h-4 w-4" />
-            <AlertTitle>Error Loading Vehicles</AlertTitle>
-            <AlertDescription>You must be logged in to view your vehicles.</AlertDescription>
+            <AlertTitle>Error Loading Rides</AlertTitle>
+            <AlertDescription>You must be logged in to view your rides.</AlertDescription>
           </Alert>
        </div>
     )
   }
 
-  const placeholdersNeeded = Math.max(0, 2 - userVehicles.length);
+  const placeholdersNeeded = Math.max(0, 2 - userRides.length);
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div className="hidden md:block">
-            <h1 className="text-3xl font-bold">My Vehicles</h1>
+            <h1 className="text-3xl font-bold">My Rides</h1>
             <p className="text-muted-foreground">
-                Manage your vehicles and keep them in top shape.
+                Manage your rides and keep them in top shape.
             </p>
         </div>
         <Button asChild className="w-full md:w-auto">
-          <Link href="/garage/vehicles/add">
+          <Link href="/garage/rides/add">
             <Plus className="w-4 h-4 mr-2" />
-            Add Vehicle
+            Add Ride
           </Link>
         </Button>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        {userVehicles.map((currentVehicle) => {
-          const summary = summaries[currentVehicle.id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0};
-          const imageHint = placeholderImages.find(p => p.imageUrl === currentVehicle.photoURL)?.imageHint || 'motorcycle custom';
+        {userRides.map((currentRide) => {
+          const summary = summaries[currentRide.id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0};
+          const imageHint = placeholderImages.find(p => p.imageUrl === currentRide.photoURL)?.imageHint || 'motorcycle custom';
 
           return (
-            <Card key={currentVehicle.id} className="h-full flex flex-col">
-              <Link href={`/garage/${currentVehicle.id}`} className="flex-grow">
+            <Card key={currentRide.id} className="h-full flex flex-col">
+              <Link href={`/garage/${currentRide.id}`} className="flex-grow">
                   <CardHeader>
-                    <CardTitle>{currentVehicle.name}</CardTitle>
+                    <CardTitle>{currentRide.name}</CardTitle>
                     <CardDescription>
-                      {currentVehicle.brand} {currentVehicle.model} ({currentVehicle.year}) - Odo: {currentVehicle.odometer.toLocaleString()} km
+                      {currentRide.brand} {currentRide.model} ({currentRide.year}) - Odo: {currentRide.odometer.toLocaleString()} km
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                      <Image src={currentVehicle.photoURL} alt={currentVehicle.name} fill className="object-cover" data-ai-hint={imageHint} />
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                      <Image src={currentRide.photoURL} alt={currentRide.name} fill className="object-cover" data-ai-hint={imageHint} />
                     </div>
                   </CardContent>
               </Link>
               <CardFooter className="flex-col items-start gap-4">
                   <Separator />
                   <div className="flex justify-around w-full text-xs text-muted-foreground">
-                      <Link href={`/garage/${currentVehicle.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
+                      <Link href={`/garage/${currentRide.id}/maintenance`} className="flex items-center gap-2 hover:text-primary">
                           <Wrench className="w-4 h-4" />
                           <span>{summary.maintenanceCount || 0} Maintenance</span>
                       </Link>
-                      <Link href={`/garage/${currentVehicle.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
+                      <Link href={`/garage/${currentRide.id}/customizations`} className="flex items-center gap-2 hover:text-primary">
                           <Settings className="w-4 h-4" />
                           <span>{summary.customizationCount || 0} Customizations</span>
                       </Link>
-                      <Link href={`/garage/corner/tasks?vehicleId=${currentVehicle.id}`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                      <Link href={`/garage/corner/tasks?rideId=${currentRide.id}`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
                           <CircleAlert className="w-4 h-4" />
                           <span>{summary.urgentTodoCount || 0} Urgent Tasks</span>
                       </Link>
@@ -183,11 +183,9 @@ export default function GarageClient() {
         })}
         
         {Array.from({ length: placeholdersNeeded }).map((_, index) => (
-            <AddVehicleCard key={`placeholder-${index}`} ownerId={currentUser.uid} />
+            <AddRideCard key={`placeholder-${index}`} ownerId={currentUser.uid} />
         ))}
       </div>
     </div>
   )
 }
-
-    
