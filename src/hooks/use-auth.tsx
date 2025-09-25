@@ -25,7 +25,6 @@ interface AuthContextType {
     setUser: (user: User) => Promise<void>;
     signInWithGoogle: () => Promise<void>;
     signOut: () => Promise<void>;
-    recheckAuthState: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -48,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       await setDoc(userRef, finalUserData, { merge: true });
+      setUserState(userToUpdate);
   };
 
   const signInWithGoogle = async () => {
@@ -71,11 +71,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [router]);
   
-  const recheckAuthState = useCallback(async () => {
-    setIsLoading(true);
-    
-    // Check for a real Firebase user first
-    onAuthStateChanged(auth, async (firebaseUser) => {
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
         if (firebaseUser) {
             Cookies.remove('currentUserUid'); // Clear any demo cookie
             const userRef = doc(db, 'users', firebaseUser.uid);
@@ -83,7 +80,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (docSnap.exists()) {
                 setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             } else {
-                // Create a new user profile if it doesn't exist
                 const newUser: User = {
                     uid: firebaseUser.uid,
                     name: firebaseUser.displayName || 'New Rider',
@@ -98,8 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 await setDoc(userRef, newUser);
                 setUserState(newUser);
             }
+            setIsLoading(false);
         } else {
-            // If no real user, check for a demo user cookie
             const demoUid = Cookies.get('currentUserUid');
             if (demoUid) {
                 const demoUserRef = doc(db, 'users', demoUid);
@@ -115,23 +111,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     console.error("Error fetching demo user:", error);
                     Cookies.remove('currentUserUid');
                     setUserState(null);
+                } finally {
+                    setIsLoading(false);
                 }
             } else {
-                // No real user and no demo cookie
                 setUserState(null);
+                setIsLoading(false);
             }
         }
-        setIsLoading(false);
     });
+
+    return () => unsubscribe();
   }, []);
-  
-  useEffect(() => {
-    recheckAuthState(); // Initial check on mount
-  }, [recheckAuthState]);
 
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );

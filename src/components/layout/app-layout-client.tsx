@@ -166,8 +166,18 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, router]);
 
-  if (isLoading || !user) {
+  if (isLoading) {
     return (
+        <div className="flex items-center justify-center h-screen">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+    );
+  }
+  
+  if (!user) {
+    // This state will be brief before the useEffect above redirects.
+    // Or we show a loader until the redirect is complete.
+     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>

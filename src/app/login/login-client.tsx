@@ -33,7 +33,7 @@ export default function LoginClient() {
   const [showDemoLogin, setShowDemoLogin] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
-  const { user, signInWithGoogle, isLoading: isAuthLoading, recheckAuthState } = useAuth();
+  const { user, signInWithGoogle, isLoading: isAuthLoading } = useAuth();
   
   useEffect(() => {
     if (user && !isAuthLoading) {
@@ -50,8 +50,8 @@ export default function LoginClient() {
     }
     
     await switchUser(selectedUserId);
-    // Explicitly tell the auth hook to re-check the cookie
-    await recheckAuthState();
+    // Instead of forcing a reload, we just push to the new route.
+    // The AuthProvider's useEffect will detect the cookie and update the state.
     router.push('/home');
   }
   
@@ -120,7 +120,7 @@ export default function LoginClient() {
       }
   }
 
-  if (isAuthLoading && !user) {
+  if (isAuthLoading || user) {
       return (
           <div className="flex items-center justify-center h-screen">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
