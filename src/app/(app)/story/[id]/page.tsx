@@ -230,6 +230,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     
     const imageHint = placeholderImages.find(p => p.imageUrl === ride.photoURL)?.imageHint || 'motorcycle custom';
     const coverImage = ride.coverPhotoURL || ride.photoURL;
+    const isOwner = user?.uid === ride.ownerId;
 
     const timelineItems: TimelineItem[] = [
         ...maintenance.map(m => ({ ...m, eventType: 'maintenance' as const })),
@@ -250,28 +251,30 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                     <ArrowLeft />
                  </Button>
             </div>
-            <div className="absolute top-4 right-4 z-10">
-                <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
-                    <DialogTrigger asChild>
-                        <Button variant="secondary" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Edit className="w-4 h-4 mr-2"/>
-                            Edit Cover
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Upload New Cover Image</DialogTitle>
-                        </DialogHeader>
-                        <ImageCropper
-                            onCrop={handleCoverImageUpload}
-                            isUploading={isUploading}
-                            onUploadStart={() => setIsUploading(true)}
-                            onUploadComplete={() => setIsUploading(false)}
-                            aspect={16 / 9}
-                        />
-                    </DialogContent>
-                </Dialog>
-            </div>
+            {isOwner && (
+                <div className="absolute top-4 right-4 z-10">
+                    <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
+                        <DialogTrigger asChild>
+                            <Button variant="secondary" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Edit className="w-4 h-4 mr-2"/>
+                                Edit Cover
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Upload New Cover Image</DialogTitle>
+                            </DialogHeader>
+                            <ImageCropper
+                                onCrop={handleCoverImageUpload}
+                                isUploading={isUploading}
+                                onUploadStart={() => setIsUploading(true)}
+                                onUploadComplete={() => setIsUploading(false)}
+                                aspect={16 / 9}
+                            />
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            )}
             <div className="absolute bottom-6 left-6 right-6 z-10 text-white">
                 <h1 className="text-5xl font-bold tracking-tight">{ride.name}</h1>
                 <p className="text-xl text-white/90">{ride.brand} {ride.model} ({ride.year})</p>
@@ -285,9 +288,11 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                 <CardHeader>
                     <div className="flex justify-between items-center">
                         <CardTitle>Ride Story</CardTitle>
-                        <AddStoryBlockSheet ride={ride}>
-                            <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
-                        </AddStoryBlockSheet>
+                        {isOwner && (
+                            <AddStoryBlockSheet ride={ride}>
+                                <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
+                            </AddStoryBlockSheet>
+                        )}
                     </div>
                 </CardHeader>
                 <CardContent className="p-6 grid grid-cols-3 divide-x text-center">
@@ -349,5 +354,3 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
-
-    
