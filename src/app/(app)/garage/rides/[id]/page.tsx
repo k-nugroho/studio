@@ -14,8 +14,7 @@ export default function RideDetailPage({ params }: { params: { id: string } }) {
   const [ride, setRide] = useState<Ride | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const resolvedParams = React.use(params);
-  const rideId = resolvedParams.id;
+  const rideId = params.id;
   const { user, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
 

@@ -162,8 +162,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
 
 
 function RideStoryPage({ params }: { params: { id: string } }) {
-    const resolvedParams = React.use(params);
-    const rideId = resolvedParams.id;
+    const rideId = params.id;
     const [ride, setRide] = useState<Ride | null>(null);
     const [maintenance, setMaintenance] = useState<Maintenance[]>([]);
     const [customizations, setCustomizations] = useState<Customization[]>([]);
