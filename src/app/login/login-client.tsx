@@ -29,18 +29,17 @@ export default function LoginClient() {
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isSeeding, setIsSeeding] = useState(false);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
   const router = useRouter()
   const { toast } = useToast()
-  const { user, signInWithGoogle, isLoading } = useAuth();
+  const { user, signInWithGoogle, isLoading: isAuthLoading } = useAuth();
   
   useEffect(() => {
-    if (user) {
+    if (user && !isAuthLoading) {
       router.push('/home');
     }
-  }, [user, router]);
+  }, [user, isAuthLoading, router]);
 
   useEffect(() => {
     if (!db) {
@@ -79,20 +78,18 @@ export default function LoginClient() {
         return;
     }
 
-    setIsLoggingIn(true);
+    // The switchUser action just sets a cookie. The useAuth hook will detect it and handle the state.
     await switchUser(userToLogin.uid);
   }
   
   const handleGoogleSignIn = async () => {
     setError(null);
-    setIsLoggingIn(true);
     try {
         await signInWithGoogle();
-        // The redirect will be handled by the effect hook
+        // The redirect will be handled by the effect hook in useAuth
     } catch (error) {
         console.error("Google Sign-In failed:", error);
         setError("Google Sign-In failed. Please try again.");
-        setIsLoggingIn(false);
     }
   }
 
@@ -118,7 +115,7 @@ export default function LoginClient() {
     }
   }
   
-  if (isLoading) {
+  if (isAuthLoading || user) {
       return (
           <div className="flex items-center justify-center h-screen">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -149,8 +146,8 @@ export default function LoginClient() {
                     </Alert>
                 )}
                 
-                <Button onClick={handleGoogleSignIn} className="w-full" disabled={isLoggingIn}>
-                    {isLoggingIn ? (
+                <Button onClick={handleGoogleSignIn} className="w-full" disabled={isAuthLoading}>
+                    {isAuthLoading ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
                         <Icons.logo className="mr-2 h-4 w-4" />
@@ -180,8 +177,8 @@ export default function LoginClient() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isLoggingIn}>
-                            {isLoggingIn && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                        <Button type="button" onClick={handleLogin} className="w-full" variant="secondary" disabled={!selectedUserId || isAuthLoading}>
+                            {isAuthLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Login as Demo User
                         </Button>
                     </>

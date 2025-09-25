@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
+import { useState, useEffect, useContext, createContext, type ReactNode, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { User } from '@/lib/types';
 import { db, auth } from '@/lib/firebase';
@@ -29,72 +29,10 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode, initialUser?: User | null }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        const userRef = doc(db, 'users', firebaseUser.uid);
-        // Clear any mock user cookie to avoid conflicts
-        Cookies.remove('currentUserUid');
-        
-        const unsubUserDoc = onSnapshot(userRef, async (docSnap) => {
-            if (docSnap.exists()) {
-                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-                // This case happens right after a new Google Sign-In
-                const newUser: User = {
-                    uid: firebaseUser.uid,
-                    name: firebaseUser.displayName || 'New Rider',
-                    username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
-                    email: firebaseUser.email || '',
-                    photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
-                    ridingStyle: 'Touring',
-                    followers: [],
-                    following: [],
-                    createdAt: serverTimestamp() as unknown as string,
-                };
-                await setDoc(userRef, newUser);
-                setUserState(newUser);
-            }
-            setIsLoading(false);
-        });
-        return () => unsubUserDoc();
-      } else {
-        // Handle mock user login (from cookie)
-        const mockUid = Cookies.get('currentUserUid');
-        if (mockUid) {
-            const userRef = doc(db, 'users', mockUid);
-            const unsubMockUser = onSnapshot(userRef, (docSnap) => {
-                if (docSnap.exists()) {
-                    setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-                } else {
-                    // Cookie exists but user doesn't, so clear cookie and state
-                    Cookies.remove('currentUserUid');
-                    setUserState(null);
-                }
-                setIsLoading(false);
-            }, (error) => {
-                console.error("Error fetching demo user:", error);
-                Cookies.remove('currentUserUid');
-                setUserState(null);
-                setIsLoading(false);
-            });
-            // Return this specific snapshot listener's cleanup function
-            return () => unsubMockUser();
-        } else {
-            // No real user, no mock cookie
-            setUserState(null);
-            setIsLoading(false);
-        }
-      }
-    });
-
-    return () => unsubscribe();
-  }, []);
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
@@ -106,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
       }
       
       await setDoc(userRef, finalUserData, { merge: true });
-  }
+  };
 
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
@@ -119,17 +57,83 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
     }
   };
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     try {
       await firebaseSignOut(auth);
       Cookies.remove('currentUserUid');
-      setUserState(null); // Explicitly clear user state
+      setUserState(null);
       router.push('/login');
     } catch (error) {
       console.error("Error signing out:", error);
     }
-  };
+  }, [router]);
 
+  useEffect(() => {
+    let unsubDemoUser: (() => void) | null = null;
+    
+    const unsubAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      // If a real Firebase user is found, they take precedence.
+      if (firebaseUser) {
+        // Stop listening for demo user changes if we have a real user
+        if (unsubDemoUser) unsubDemoUser();
+        Cookies.remove('currentUserUid');
+
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        const docSnap = await getDoc(userRef);
+
+        if (docSnap.exists()) {
+          setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+        } else {
+          const newUser: User = {
+            uid: firebaseUser.uid,
+            name: firebaseUser.displayName || 'New Rider',
+            username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+            email: firebaseUser.email || '',
+            photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+            ridingStyle: 'Touring',
+            followers: [],
+            following: [],
+            createdAt: serverTimestamp() as unknown as string,
+          };
+          await setDoc(userRef, newUser);
+          setUserState(newUser);
+        }
+        setIsLoading(false);
+      } else {
+        // No real Firebase user, so check for a demo user cookie.
+        const mockUid = Cookies.get('currentUserUid');
+        if (mockUid) {
+          const userRef = doc(db, 'users', mockUid);
+          unsubDemoUser = onSnapshot(userRef, (docSnap) => {
+            if (docSnap.exists()) {
+              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+              // Cookie exists but user doesn't, so clear cookie and state
+              Cookies.remove('currentUserUid');
+              setUserState(null);
+            }
+            setIsLoading(false);
+          }, (error) => {
+            console.error("Error fetching demo user:", error);
+            Cookies.remove('currentUserUid');
+            setUserState(null);
+            setIsLoading(false);
+          });
+        } else {
+          // No real user and no demo user.
+          setUserState(null);
+          setIsLoading(false);
+        }
+      }
+    });
+
+    return () => {
+      unsubAuth();
+      if (unsubDemoUser) {
+        unsubDemoUser();
+      }
+    };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
