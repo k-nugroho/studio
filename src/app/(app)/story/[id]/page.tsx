@@ -75,9 +75,9 @@ function groupAndSortTimeline(items: TimelineItem[]) {
             }
 
             const dA = typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA);
-            const dB = typeof dateB === 'object' && 'toDate' in dateB ? dB.toDate() : new Date(dateB);
+            const dB_date = typeof dateB === 'object' && 'toDate' in dateB ? dateB.toDate() : new Date(dateB);
 
-            return dB.getTime() - dA.getTime();
+            return dB_date.getTime() - dA.getTime();
         });
     }
 
@@ -354,3 +354,5 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
+
+    
