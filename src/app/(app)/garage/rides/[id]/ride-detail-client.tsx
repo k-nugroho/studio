@@ -42,9 +42,11 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
     setIsLoading(true);
 
     const unsubscribers = [
-      onSnapshot(query(collection(db, "maintenanceItems"), where("rideId", "==", ride.id), orderBy("plannedDate", "desc")), snap => 
-        setMaintenanceItems(snap.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance)))
-      ),
+      onSnapshot(query(collection(db, "maintenanceItems"), where("rideId", "==", ride.id)), snap => {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance));
+        items.sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
+        setMaintenanceItems(items);
+      }),
       onSnapshot(query(collection(db, "tasks"), where("rideId", "==", ride.id)), snap => 
         setTasks(snap.docs.map(d => ({ id: d.id, ...d.data() } as Task)))
       ),
