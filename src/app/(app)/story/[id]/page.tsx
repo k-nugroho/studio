@@ -142,6 +142,8 @@ function TimelineCard({ item }: { item: TimelineItem }) {
 
 
 function RideStoryPage({ params }: { params: { id: string } }) {
+    const resolvedParams = React.use(params);
+    const rideId = resolvedParams.id;
     const [ride, setRide] = useState<Ride | null>(null);
     const [maintenance, setMaintenance] = useState<Maintenance[]>([]);
     const [customizations, setCustomizations] = useState<Customization[]>([]);
@@ -155,23 +157,23 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     const { toast } = useToast();
 
     useEffect(() => {
-        if (!params.id) return;
+        if (!rideId) return;
         
-        const unsubRide = onSnapshot(doc(db, 'rides', params.id), (doc) => {
+        const unsubRide = onSnapshot(doc(db, 'rides', rideId), (doc) => {
             setRide(doc.exists() ? { id: doc.id, ...doc.data() } as Ride : null);
         });
 
-        const qMaint = query(collection(db, "maintenanceItems"), where("rideId", "==", params.id), where("status", "==", "Done"));
+        const qMaint = query(collection(db, "maintenanceItems"), where("rideId", "==", rideId), where("status", "==", "Done"));
         const unsubMaint = onSnapshot(qMaint, snap => {
             setMaintenance(snap.docs.map(d => ({...d.data(), id: d.id}) as Maintenance));
         });
 
-        const qCust = query(collection(db, "customizations"), where("rideId", "==", params.id));
+        const qCust = query(collection(db, "customizations"), where("rideId", "==", rideId));
         const unsubCust = onSnapshot(qCust, snap => {
             setCustomizations(snap.docs.map(d => ({...d.data(), id: d.id}) as Customization));
         });
         
-        const qPosts = query(collection(db, "adventurePosts"), where("rideId", "==", params.id));
+        const qPosts = query(collection(db, "adventurePosts"), where("rideId", "==", rideId));
         const unsubPosts = onSnapshot(qPosts, snap => {
             setPosts(snap.docs.map(d => ({...d.data(), id: d.id}) as AdventurePost));
         });
@@ -186,7 +188,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
             unsubPosts();
             clearTimeout(timer);
         };
-    }, [params.id]);
+    }, [rideId]);
 
     const handleCoverImageUpload = async (imageDataUrl: string) => {
         if (!user || !ride) {
