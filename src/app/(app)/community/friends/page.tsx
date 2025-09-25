@@ -9,7 +9,7 @@ import { placeholderImages } from "@/lib/placeholder-images";
 import { UserPlus, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
 import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth.tsx";
+import { useAuth } from "@/hooks/use-auth";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import Link from "next/link";
@@ -33,20 +33,29 @@ export default function FriendsPage() {
         }
 
         const usersRef = collection(db, "users");
-        // Firestore 'in' queries are limited to 10 items.
-        // For a real app with many friends, you'd need to fetch in chunks or redesign.
-        const q = query(usersRef, where('uid', 'in', currentUser.following.slice(0, 10)));
         
-        const unsubscribe = onSnapshot(q, (querySnapshot) => {
-            const friends = querySnapshot.docs.map(doc => ({...doc.data(), uid: doc.id } as User));
-            setFriendList(friends);
-            setIsLoading(false);
-        }, (error) => {
-            console.error("Error fetching friends:", error);
-            setIsLoading(false);
+        const followingChunks: string[][] = [];
+        for (let i = 0; i < currentUser.following.length; i += 10) {
+            followingChunks.push(currentUser.following.slice(i, i + 10));
+        }
+
+        const unsubscribers = followingChunks.map(chunk => {
+            const q = query(usersRef, where('uid', 'in', chunk));
+            return onSnapshot(q, (querySnapshot) => {
+                const friends = querySnapshot.docs.map(doc => ({...doc.data(), uid: doc.id } as User));
+                setFriendList(prev => {
+                    const existingIds = new Set(prev.map(f => f.uid));
+                    const newFriends = friends.filter(f => !existingIds.has(f.uid));
+                    return [...prev, ...newFriends];
+                });
+            }, (error) => {
+                console.error("Error fetching friends:", error);
+            });
         });
 
-        return () => unsubscribe();
+        setIsLoading(false);
+
+        return () => unsubscribers.forEach(unsub => unsub());
     }, [currentUser, isAuthLoading]);
 
     if (isLoading || isAuthLoading) {
