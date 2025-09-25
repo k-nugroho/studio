@@ -23,6 +23,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import React from 'react';
 
 interface AddStoryBlockDialogProps {
   rideId: string;
@@ -212,14 +213,20 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
 
   if (!selectedType) {
     return (
-        <div className="grid grid-cols-2 gap-4 py-4">
-          {entryTypes.map(({ type, icon: Icon, title, description }) => (
-            <button key={type} onClick={() => setSelectedType(type)} className="flex flex-col items-center justify-center p-4 text-center border rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors h-32">
-              <Icon className="w-8 h-8 mb-2" />
-              <p className="font-semibold">{title}</p>
-              <p className="text-xs text-muted-foreground">{description}</p>
-            </button>
-          ))}
+        <div>
+            <DialogHeader>
+                <DialogTitle>Add to Story</DialogTitle>
+                <DialogDescription>What kind of entry do you want to add?</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-4 py-4">
+            {entryTypes.map(({ type, icon: Icon, title, description }) => (
+                <button key={type} onClick={() => setSelectedType(type)} className="flex flex-col items-center justify-center p-4 text-center border rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors h-32">
+                <Icon className="w-8 h-8 mb-2" />
+                <p className="font-semibold">{title}</p>
+                <p className="text-xs text-muted-foreground">{description}</p>
+                </button>
+            ))}
+            </div>
         </div>
     );
   }
