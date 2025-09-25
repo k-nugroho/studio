@@ -133,9 +133,14 @@ export default function GarageDashboardClient() {
             }),
         ];
         
-        setIsLoading(false);
+        // This is a simple way to wait for the initial data load.
+        // A more robust solution might use Promise.all with getDocs for initial load.
+        const timer = setTimeout(() => setIsLoading(false), 500);
 
-        return () => unsubscribers.forEach(unsub => unsub());
+        return () => {
+            unsubscribers.forEach(unsub => unsub());
+            clearTimeout(timer);
+        }
 
     }, [currentUser, isAuthLoading]);
 
