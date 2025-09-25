@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import AddStoryBlockDialog from './add-story-block-dialog';
 
-type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' | 'trip' | 'mod' | 'spot' | 'note' | 'divider' };
+type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' | 'trip' | 'mod' | 'spot' | 'note' | 'divider' | 'photo' | 'video' | 'text' };
 
 function groupAndSortTimeline(items: TimelineItem[]) {
     const grouped = items.reduce((acc, item) => {
@@ -39,6 +39,8 @@ function groupAndSortTimeline(items: TimelineItem[]) {
 
         const d = typeof date === 'object' && 'toDate' in date ? date.toDate() : new Date(date);
         
+        if (isNaN(d.getTime())) return acc;
+
         const month = d.toLocaleString('default', { month: 'long', year: 'numeric' });
         if (!acc[month]) {
             acc[month] = [];
@@ -53,67 +55,77 @@ function groupAndSortTimeline(items: TimelineItem[]) {
             let dateA, dateB;
             
             switch (a.eventType) {
-                case 'maintenance': dateA = new Date((a as Maintenance).completionDate!); break;
-                case 'customization': dateA = new Date((a as Customization).purchasedAt); break;
-                default: dateA = (a as AdventurePost).createdAt as any; break;
+                case 'maintenance': dateA = (a as Maintenance).completionDate; break;
+                case 'customization': dateA = (a as Customization).purchasedAt; break;
+                default: dateA = (a as AdventurePost).createdAt; break;
             }
              switch (b.eventType) {
-                case 'maintenance': dateB = new Date((b as Maintenance).completionDate!); break;
-                case 'customization': dateB = new Date((b as Customization).purchasedAt); break;
-                default: dateB = (b as AdventurePost).createdAt as any; break;
+                case 'maintenance': dateB = (b as Maintenance).completionDate; break;
+                case 'customization': dateB = (b as Customization).purchasedAt; break;
+                default: dateB = (b as AdventurePost).createdAt; break;
             }
 
-            const dA = typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA);
-            const dB_date = typeof dateB === 'object' && 'toDate' in dateB ? dateB.toDate() : new Date(dateB);
+            const dA = dateA ? (typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA)) : new Date(0);
+            const dB = dateB ? (typeof dateB === 'object' && 'toDate' in dateB ? dateB.toDate() : new Date(dateB)) : new Date(0);
+            
+            if (isNaN(dA.getTime())) return 1;
+            if (isNaN(dB.getTime())) return -1;
 
-            return dB_date.getTime() - dA.getTime();
+            return dB.getTime() - dA.getTime();
         });
     }
 
-    return grouped;
+    // Sort the months chronologically
+    const sortedMonths = Object.keys(grouped).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+
+    const sortedGroupedTimeline: Record<string, TimelineItem[]> = {};
+    for (const month of sortedMonths) {
+        sortedGroupedTimeline[month] = grouped[month];
+    }
+
+    return sortedGroupedTimeline;
 }
 
+const iconMap: Record<TimelineItem['eventType'], React.ElementType> = {
+    maintenance: Wrench,
+    customization: Package,
+    post: FileText,
+    milestone: Bike,
+    trip: Map,
+    mod: Settings,
+    spot: MapPin,
+    note: FileText,
+    divider: Minus,
+    photo: Camera,
+    video: Camera,
+    text: FileText
+};
 
 function TimelineCard({ item }: { item: TimelineItem }) {
-    let title, notes, date, Icon, photoURL;
+    let title, notes, date, photoURL;
+    
+    const Icon = iconMap[item.eventType] || Camera; // Fallback icon
 
     switch(item.eventType) {
         case 'maintenance':
             title = (item as Maintenance).type;
             notes = (item as Maintenance).experienceNotes;
             date = (item as Maintenance).completionDate;
-            Icon = Wrench;
             break;
         case 'customization':
             title = (item as Customization).name;
             notes = (item as Customization).notes;
             date = (item as Customization).purchasedAt;
-            Icon = Package;
             photoURL = (item as Customization).photoURL;
             break;
-        case 'milestone':
-        case 'post':
-        case 'trip':
-        case 'mod':
-        case 'spot':
-        case 'note':
-        case 'divider':
-            title = (item as AdventurePost).title || (item as AdventurePost).caption;
-            notes = (item as AdventurePost).story || ( (item as AdventurePost).type !== 'milestone' ? (item as AdventurePost).caption : undefined);
-            date = (item as AdventurePost).createdAt;
-            photoURL = (item as AdventurePost).mediaURL;
-            switch(item.type){
-                case 'milestone': Icon = Bike; break;
-                case 'trip': Icon = Map; break;
-                case 'mod': Icon = Settings; break;
-                case 'note': Icon = FileText; break;
-                case 'divider': Icon = Minus; break;
-                case 'spot': Icon = MapPin; break;
-                default: Icon = Camera; break;
-            }
+        default: // Covers all AdventurePost types
+            const post = item as AdventurePost;
+            title = post.title || post.caption;
+            notes = post.story || (post.type !== 'milestone' ? post.caption : undefined);
+            date = post.createdAt;
+            photoURL = post.mediaURL;
             break;
     }
-
 
     return (
         <div className="flex items-start gap-4">
