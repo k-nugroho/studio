@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -36,7 +36,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import ImageCropper from '@/components/image-cropper';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth.tsx';
@@ -184,12 +184,29 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
 
   const handleDelete = async () => {
     setIsSaving(true);
-    const rideRef = doc(db, 'rides', ride.id);
+    
+    const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations'];
+    const batch = writeBatch(db);
+
     try {
-        await deleteDoc(rideRef);
+        // Delete documents in associated collections
+        for (const collectionName of collectionsToDelete) {
+            const q = query(collection(db, collectionName), where("rideId", "==", ride.id));
+            const snapshot = await getDocs(q);
+            snapshot.forEach(doc => {
+                batch.delete(doc.ref);
+            });
+        }
+        
+        // Delete the main ride document
+        const rideRef = doc(db, 'rides', ride.id);
+        batch.delete(rideRef);
+        
+        await batch.commit();
+
         toast({
             title: "Ride Deleted",
-            description: "The ride has been removed from your garage.",
+            description: "The ride and all its associated data have been removed.",
         });
         router.push(`/garage/rides`);
     } catch (error) {
