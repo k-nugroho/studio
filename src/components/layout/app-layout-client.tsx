@@ -158,7 +158,6 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
-  const pathname = usePathname();
   
   useEffect(() => {
     if (!isLoading && !user) {
@@ -166,19 +165,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, router]);
 
-  if (isLoading) {
-    return (
-        <div className="flex items-center justify-center h-screen">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-    );
-  }
-  
-  if (!user) {
-      return null;
-  }
-  
-  const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';
+  const userImageHint = user ? (placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person') : '';
 
   return (
     <SidebarProvider>
@@ -237,58 +224,64 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-            <div className="flex items-center justify-between p-2">
-                <div className="flex items-center gap-2">
-                    <Avatar className="w-8 h-8">
-                        <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                         <Link href={`/profile/${user.username || user.uid}`} className="text-sm font-semibold text-sidebar-foreground hover:underline">
-                            {user.name}
-                        </Link>
-                        {user.username && <Link href={`/profile/${user.username}`} className="text-xs text-muted-foreground hover:underline">
-                            View Public Profile
-                        </Link>}
+            {user && (
+                <div className="flex items-center justify-between p-2">
+                    <div className="flex items-center gap-2">
+                        <Avatar className="w-8 h-8">
+                            <AvatarImage src={user.photoURL} data-ai-hint={userImageHint} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+                             <Link href={`/profile/${user.username || user.uid}`} className="text-sm font-semibold text-sidebar-foreground hover:underline">
+                                {user.name}
+                            </Link>
+                            {user.username && <Link href={`/profile/${user.username}`} className="text-xs text-muted-foreground hover:underline">
+                                View Public Profile
+                            </Link>}
+                        </div>
                     </div>
-                </div>
-                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                       <Button variant="ghost" size="icon" className="text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                            <LogOut className="w-4 h-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-48" align="end">
-                        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuGroup>
-                            <DropdownMenuItem asChild>
-                                <Link href="/profile">
-                                    <User className="mr-2 h-4 w-4" />
-                                    <span>My Profile</span>
-                                </Link>
-                            </DropdownMenuItem>
-                             <DropdownMenuItem asChild>
-                                <Link href="/settings">
-                                    <Settings className="mr-2 h-4 w-4" />
-                                    <span>Settings</span>
-                                </Link>
-                            </DropdownMenuItem>
-                            <LogoutConfirmationDialog>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    <span>Log out</span>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                           <Button variant="ghost" size="icon" className="text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                                <LogOut className="w-4 h-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-48" align="end">
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                <DropdownMenuItem asChild>
+                                    <Link href="/profile">
+                                        <User className="mr-2 h-4 w-4" />
+                                        <span>My Profile</span>
+                                    </Link>
                                 </DropdownMenuItem>
-                            </LogoutConfirmationDialog>
-                        </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
+                                 <DropdownMenuItem asChild>
+                                    <Link href="/settings">
+                                        <Settings className="mr-2 h-4 w-4" />
+                                        <span>Settings</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <LogoutConfirmationDialog>
+                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        <span>Log out</span>
+                                    </DropdownMenuItem>
+                                </LogoutConfirmationDialog>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            )}
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         {isMobile && <MobileHeader />}
-        {children}
+        {isLoading || !user ? (
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+        ) : children}
         {isMobile && <MobileBottomNav />}
       </SidebarInset>
     </SidebarProvider>
