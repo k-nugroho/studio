@@ -4,11 +4,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Hammer, Package } from 'lucide-react';
+import { Hammer, Package, Paintbrush } from 'lucide-react';
 
 const subNavItems = [
   { href: '/garage/corner/inventory', label: 'Inventory', icon: Package },
   { href: '/garage/corner/tasks', label: 'Tasks', icon: Hammer },
+  { href: '/garage/corner/moodboard', label: 'Moodboard', icon: Paintbrush },
 ];
 
 function CornerSubNav() {
@@ -60,5 +61,3 @@ export default function CornerLayout({ children }: { children: React.ReactNode }
     </>
   );
 }
-
-    

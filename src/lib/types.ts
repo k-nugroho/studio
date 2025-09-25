@@ -92,6 +92,14 @@ export type Customization = {
   createdAt?: FieldValue | string;
 };
 
+export type MoodboardItem = {
+    id: string;
+    ownerId: string;
+    description: string;
+    imageUrl: string;
+    createdAt: FieldValue | string;
+}
+
 export type AdventureLog = {
   id: string;
   ownerId: string;

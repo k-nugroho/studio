@@ -1,6 +1,6 @@
 
 
-import type { User, AdventurePost, Ride, Maintenance, FavoriteSpot, Task, Customization, SavedRoute, Workshop, Comment } from './types';
+import type { User, AdventurePost, Ride, Maintenance, FavoriteSpot, Task, Customization, SavedRoute, Workshop, Comment, MoodboardItem } from './types';
 import { placeholderImages } from './placeholder-images';
 
 const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.imageUrl || '';
@@ -853,7 +853,32 @@ export const adventurePosts: AdventurePost[] = [
         },
     },
 ].filter((v,i,a)=>a.findIndex(t=>(t.id === v.id))===i); // Remove duplicates
+
+export const moodboardItems: MoodboardItem[] = [
+    {
+        id: 'mood-1',
+        ownerId: 'user-1',
+        imageUrl: 'https://images.unsplash.com/photo-1599833989397-a4c33748231e?q=80&w=2070&auto=format&fit=crop',
+        description: 'Cafe racer build inspiration. Love the low-profile seat and clip-on handlebars.',
+        createdAt: '2024-07-20T10:00:00Z',
+    },
+    {
+        id: 'mood-2',
+        ownerId: 'user-1',
+        imageUrl: 'https://images.unsplash.com/photo-1627885799793-68e592451375?q=80&w=2070&auto=format&fit=crop',
+        description: 'Matte black paint job with gold accents. Looks incredibly stealthy and premium.',
+        createdAt: '2024-07-21T11:00:00Z',
+    },
+    {
+        id: 'mood-3',
+        ownerId: 'user-1',
+        imageUrl: 'https://images.unsplash.com/photo-1541626160523-88c03b10c6b1?q=80&w=2070&auto=format&fit=crop',
+        description: 'A scrambler concept for a future project. High exhaust and knobby tires are a must.',
+        createdAt: '2024-07-22T12:00:00Z',
+    },
+];
     
     
+
 
 

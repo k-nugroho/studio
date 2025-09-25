@@ -17,7 +17,8 @@ import {
     workshops as mockWorkshops, 
     adventurePosts as mockAdventurePosts, 
     favoriteSpots as mockFavoriteSpots,
-    comments as mockComments
+    comments as mockComments,
+    moodboardItems as mockMoodboardItems
 } from '@/lib/data';
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
 import type { User, AdventurePost } from '@/lib/types';
@@ -223,6 +224,7 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         await seedCollection(batch, 'savedRoutes', mockSavedRoutes);
         await seedCollection(batch, 'workshops', mockWorkshops);
         await seedCollection(batch, 'comments', mockComments);
+        await seedCollection(batch, 'moodboardItems', mockMoodboardItems);
         
         await batch.commit();
         console.log("Database seeding completed successfully.");
