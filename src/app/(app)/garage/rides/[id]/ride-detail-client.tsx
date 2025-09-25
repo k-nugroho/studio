@@ -53,7 +53,7 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
       onSnapshot(query(collection(db, "customizations"), where("rideId", "==", ride.id)), snap => 
         setCustomizations(snap.docs.map(d => ({ id: d.id, ...d.data() } as Customization)))
       ),
-      onSnapshot(query(collection(db, "adventurePosts"), where("rideId", "==", ride.id)), snap => 
+      onSnapshot(query(collection(db, "adventurePosts"), where("rideId", "==", ride.id), orderBy("createdAt", "desc"), limit(5)), snap => 
         setRelatedAdventures(snap.docs.map(d => ({ id: d.id, ...d.data() } as AdventurePost)))
       ),
       onSnapshot(query(collection(db, "savedRoutes"), where("rideId", "==", ride.id)), snap => 

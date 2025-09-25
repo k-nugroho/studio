@@ -13,7 +13,7 @@ import { useState, useEffect } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import AddRideCard from "@/components/garage/add-ride-card";
-import { useAuth } from "@/hooks/use-auth.tsx";
+import { useAuth } from "@/hooks/use-auth";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 interface RideSummary {
@@ -53,27 +53,37 @@ export default function GarageClient() {
     if (rideIds.length === 0) return;
 
     const createUnsubscriber = (collectionName: string, field: keyof RideSummary) => {
-      const q = query(collection(db, collectionName), where("rideId", "in", rideIds));
-      return onSnapshot(q, (snap) => {
-        const counts = snap.docs.reduce((acc, doc) => {
-            const rideId = doc.data().rideId;
-            acc[rideId] = (acc[rideId] || 0) + 1;
-            return acc;
-        }, {} as Record<string, number>);
-        setSummaries(prev => {
-            const newSummaries = { ...prev };
-            rideIds.forEach(id => {
-                newSummaries[id] = { ...newSummaries[id], [field]: counts[id] || 0 };
-            });
-            return newSummaries;
+      // Firestore 'in' query limitation (max 30 values)
+      const chunks = [];
+      for (let i = 0; i < rideIds.length; i += 30) {
+          chunks.push(rideIds.slice(i, i + 30));
+      }
+
+      const unsubscribers = chunks.map(chunk => {
+        const q = query(collection(db, collectionName), where("rideId", "in", chunk));
+        return onSnapshot(q, (snap) => {
+          const counts = snap.docs.reduce((acc, doc) => {
+              const rideId = doc.data().rideId;
+              acc[rideId] = (acc[rideId] || 0) + 1;
+              return acc;
+          }, {} as Record<string, number>);
+
+          setSummaries(prev => {
+              const newSummaries = { ...prev };
+              chunk.forEach(id => {
+                  newSummaries[id] = { ...(newSummaries[id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0 }), [field]: counts[id] || 0 };
+              });
+              return newSummaries;
+          });
         });
       });
+      return () => unsubscribers.forEach(unsub => unsub());
     }
 
     const unsubMaint = createUnsubscriber("maintenanceItems", "maintenanceCount");
     const unsubCust = createUnsubscriber("customizations", "customizationCount");
 
-    const qTodos = query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false), where("rideId", "in", rideIds));
+    const qTodos = query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false));
     const unsubTodos = onSnapshot(qTodos, (snap) => {
        const counts = snap.docs.reduce((acc, doc) => {
             const rideId = doc.data().rideId;
@@ -85,7 +95,7 @@ export default function GarageClient() {
         setSummaries(prev => {
             const newSummaries = { ...prev };
             rideIds.forEach(id => {
-                newSummaries[id] = { ...newSummaries[id], urgentTodoCount: counts[id] || 0 };
+                newSummaries[id] = { ...(newSummaries[id] || { maintenanceCount: 0, customizationCount: 0, urgentTodoCount: 0 }), urgentTodoCount: counts[id] || 0 };
             });
             return newSummaries;
         });
