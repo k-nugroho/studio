@@ -51,9 +51,12 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ElementType, ti
 
 
 export default function FeatureCarousel() {
-  const plugin = React.useRef(
-    Autoplay({ delay: 4000, stopOnInteraction: true })
-  );
+  const [plugins] = React.useState([
+    Autoplay({
+      delay: 4000,
+      stopOnInteraction: true,
+    }),
+  ]);
 
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
@@ -78,10 +81,10 @@ export default function FeatureCarousel() {
     <div>
         <Carousel
         setApi={setApi}
-        plugins={[plugin.current]}
+        plugins={plugins}
         className="w-full"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.play}
+        onMouseEnter={plugins[0].stop}
+        onMouseLeave={plugins[0].play}
         opts={{
             align: "start",
             loop: true,
