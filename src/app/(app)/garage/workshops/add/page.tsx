@@ -35,8 +35,11 @@ const formSchema = z.object({
   category: z.enum(['general', 'custom', 'official_dealer', 'paint']),
   address: z.string().min(10, 'Address must be at least 10 characters.'),
   photoURL: z.string().url('A photo URL is required.').optional().or(z.literal('')),
-  url: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
+  operatingHours: z.string().optional(),
+  phone: z.string().optional(),
   whatsapp: z.string().optional(),
+  gmapsUrl: z.string().url().optional().or(z.literal('')),
+  referenceUrl: z.string().url().optional().or(z.literal('')),
   notes: z.string().optional(),
   rating: z.enum(['favorite', 'avoid']).optional(),
   mechanics: z.array(mechanicSchema).optional(),
@@ -58,7 +61,6 @@ export default function AddWorkshopPage() {
         category: 'general',
         address: '',
         photoURL: '',
-        url: '',
         whatsapp: '',
         notes: '',
         mechanics: [],
@@ -217,6 +219,28 @@ export default function AddWorkshopPage() {
                             )}
                         />
                          <div className="grid md:grid-cols-2 gap-6">
+                            <FormField
+                                control={form.control}
+                                name="operatingHours"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Operating Hours</FormLabel>
+                                        <FormControl><Input placeholder="e.g., 08:00 - 17:00" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="phone"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Phone Number</FormLabel>
+                                        <FormControl><Input placeholder="e.g., 021-123456" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                              <FormField
                                 control={form.control}
                                 name="whatsapp"
@@ -228,18 +252,42 @@ export default function AddWorkshopPage() {
                                     </FormItem>
                                 )}
                             />
+                        </div>
+                         <div className="grid md:grid-cols-2 gap-6">
                              <FormField
                                 control={form.control}
-                                name="url"
+                                name="gmapsUrl"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Website URL (Optional)</FormLabel>
-                                        <FormControl><Input placeholder="https://example.com" {...field} /></FormControl>
+                                        <FormLabel>Google Maps URL (Optional)</FormLabel>
+                                        <FormControl><Input placeholder="https://maps.app.goo.gl/..." {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="referenceUrl"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Reference URL (IG, TikTok, etc.)</FormLabel>
+                                        <FormControl><Input placeholder="https://instagram.com/..." {...field} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
                         </div>
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>About / Notes</FormLabel>
+                                    <FormControl><Textarea placeholder="Any additional notes about this workshop..." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <FormField
                             control={form.control}
                             name="rating"
@@ -258,17 +306,6 @@ export default function AddWorkshopPage() {
                                             </FormItem>
                                         </RadioGroup>
                                     </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="notes"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Notes (Optional)</FormLabel>
-                                    <FormControl><Textarea placeholder="Any additional notes about this workshop..." {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}

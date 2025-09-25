@@ -36,7 +36,12 @@ const formSchema = z.object({
   name: z.string().min(3, 'Spot name must be at least 3 characters.'),
   category: z.enum(['cafe', 'scenic', 'workshop', 'gas', 'mosque', 'other']),
   address: z.string().min(10, 'Address must be at least 10 characters.'),
-  notes: z.string().optional(),
+  notes: z.string().optional(), // About
+  operatingHours: z.string().optional(),
+  phone: z.string().optional(),
+  whatsapp: z.string().optional(),
+  gmapsUrl: z.string().url().optional().or(z.literal('')),
+  referenceUrl: z.string().url().optional().or(z.literal('')),
   rating: z.enum(['favorite', 'avoid']).optional(),
 });
 
@@ -95,11 +100,7 @@ export default function AddSpotClient() {
         const photoURL = await getDownloadURL(storageRef);
 
         const newSpot = {
-            name: values.name,
-            category: values.category,
-            address: values.address,
-            notes: values.notes,
-            rating: values.rating,
+            ...values,
             photoURL: photoURL,
             geo: latLng,
             addedBy: user.uid,
@@ -216,34 +217,93 @@ export default function AddSpotClient() {
                         />
                         <FormField
                             control={form.control}
-                            name="rating"
+                            name="operatingHours"
                             render={({ field }) => (
-                                <FormItem className="space-y-3">
-                                    <FormLabel>Quick Tag</FormLabel>
-                                    <FormControl>
-                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4 pt-2">
-                                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                                <FormControl><RadioGroupItem value="favorite" /></FormControl>
-                                                <FormLabel className="font-normal flex items-center gap-1"><Star className="w-4 h-4 text-amber-400"/>Favorite</FormLabel>
-                                            </FormItem>
-                                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                                <FormControl><RadioGroupItem value="avoid" /></FormControl>
-                                                <FormLabel className="font-normal flex items-center gap-1"><ThumbsDown className="w-4 h-4 text-destructive"/>Avoid</FormLabel>
-                                            </FormItem>
-                                        </RadioGroup>
-                                    </FormControl>
+                                <FormItem>
+                                    <FormLabel>Operating Hours</FormLabel>
+                                    <FormControl><Input placeholder="e.g., 08:00 - 22:00" {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
                     </div>
-                    <FormField
+                     <div className="grid md:grid-cols-2 gap-6">
+                        <FormField
+                            control={form.control}
+                            name="phone"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Phone Number</FormLabel>
+                                    <FormControl><Input placeholder="e.g., 021-123456" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="whatsapp"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>WhatsApp Number</FormLabel>
+                                    <FormControl><Input placeholder="e.g., 628123456789" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                     <div className="grid md:grid-cols-2 gap-6">
+                        <FormField
+                            control={form.control}
+                            name="gmapsUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Google Maps URL</FormLabel>
+                                    <FormControl><Input placeholder="https://maps.app.goo.gl/..." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="referenceUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Reference URL (TikTok, IG, etc.)</FormLabel>
+                                    <FormControl><Input placeholder="https://www.instagram.com/p/..." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                     <FormField
                         control={form.control}
                         name="notes"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Notes (Optional)</FormLabel>
+                                <FormLabel>About / Notes</FormLabel>
                                 <FormControl><Textarea placeholder="Why do you like this spot?" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="rating"
+                        render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                <FormLabel>Quick Tag</FormLabel>
+                                <FormControl>
+                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4 pt-2">
+                                        <FormItem className="flex items-center space-x-2 space-y-0">
+                                            <FormControl><RadioGroupItem value="favorite" /></FormControl>
+                                            <FormLabel className="font-normal flex items-center gap-1"><Star className="w-4 h-4 text-amber-400"/>Favorite</FormLabel>
+                                        </FormItem>
+                                        <FormItem className="flex items-center space-x-2 space-y-0">
+                                            <FormControl><RadioGroupItem value="avoid" /></FormControl>
+                                            <FormLabel className="font-normal flex items-center gap-1"><ThumbsDown className="w-4 h-4 text-destructive"/>Avoid</FormLabel>
+                                        </FormItem>
+                                    </RadioGroup>
+                                </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}

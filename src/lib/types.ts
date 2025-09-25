@@ -204,7 +204,12 @@ export type FavoriteSpot = {
     geo?: { lat: number; lng: number };
     address?: string;
     photoURL: string;
-    notes?: string;
+    notes?: string; // about
+    operatingHours?: string;
+    phone?: string;
+    whatsapp?: string;
+    gmapsUrl?: string;
+    referenceUrl?: string;
     rating?: 'favorite' | 'avoid';
     addedBy: string;
     createdAt: FieldValue | string;
@@ -241,8 +246,11 @@ export type Workshop = {
   geo?: { lat: number; lng: number };
   photoURL: string;
   whatsapp?: string;
-  url?: string;
-  notes?: string;
+  phone?: string;
+  operatingHours?: string;
+  gmapsUrl?: string;
+  referenceUrl?: string;
+  notes?: string; // about
   rating?: 'favorite' | 'avoid';
   mechanics?: Mechanic[];
   bookmarkedBy: string[];
