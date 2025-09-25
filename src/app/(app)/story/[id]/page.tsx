@@ -18,7 +18,6 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { AddStoryBlockDialog } from './add-story-block-dialog';
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
 
@@ -119,7 +118,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
                     <CardHeader>
                         <div className="flex justify-between items-start">
                             <div>
-                                 <Badge variant="secondary" className="capitalize mb-1">{item.type}</Badge>
+                                 <Badge variant="secondary" className="capitalize mb-1">{item.eventType}</Badge>
                                 <CardTitle className="text-xl">{title}</CardTitle>
                             </div>
                              <p className="text-xs text-muted-foreground whitespace-nowrap"><FormattedDate dateString={date} format="MMM d, yyyy" /></p>
@@ -218,11 +217,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                     <ArrowLeft />
                  </Button>
             </div>
-            {isOwner && (
-                <div className="absolute top-4 right-4 z-10">
-                    {/* Placeholder for future edit cover functionality */}
-                </div>
-            )}
             <div className="absolute bottom-6 left-6 right-6 z-10 text-white">
                 <h1 className="text-5xl font-bold tracking-tight">{ride.name}</h1>
                 <p className="text-xl text-white/90">{ride.brand} {ride.model} ({ride.year})</p>
@@ -237,9 +231,11 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                     <div className="flex justify-between items-center">
                         <CardTitle>Ride Story</CardTitle>
                         {isOwner && (
-                            <AddStoryBlockDialog ride={ride} maintenanceLogs={maintenance} customizations={customizations}>
-                                <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
-                            </AddStoryBlockDialog>
+                            <Button asChild>
+                                <Link href={`/social?rideId=${rideId}`}>
+                                    <Plus className="w-4 h-4 mr-2" />Add to Story
+                                </Link>
+                            </Button>
                         )}
                     </div>
                 </CardHeader>
@@ -302,3 +298,5 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
+
+    

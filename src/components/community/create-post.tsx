@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,21 +14,27 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Image as ImageIcon, MapPin, X, AtSign } from 'lucide-react';
+import { Loader2, Image as ImageIcon, MapPin, X, AtSign, Bike } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem } from '../ui/form';
 import { Separator } from '../ui/separator';
 import Image from 'next/image';
+import type { Ride } from '@/lib/types';
 
 const formSchema = z.object({
     text: z.string().max(280, "Post cannot exceed 280 characters."),
 });
 
-export default function CreatePost() {
+interface CreatePostProps {
+    rideId?: string | null;
+}
+
+export default function CreatePost({ rideId }: CreatePostProps) {
     const { user, isLoading: isAuthLoading } = useAuth();
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<File | null>(null);
+    const [taggedRide, setTaggedRide] = useState<Ride | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<z.infer<typeof formSchema>>({
@@ -37,6 +43,18 @@ export default function CreatePost() {
             text: '',
         },
     });
+
+    useEffect(() => {
+        if (rideId && db) {
+            const unsub = onSnapshot(doc(db, "rides", rideId), (doc) => {
+                if (doc.exists()) {
+                    setTaggedRide({ id: doc.id, ...doc.data() } as Ride);
+                }
+            });
+            return () => unsub();
+        }
+    }, [rideId]);
+
 
     const textValue = form.watch('text');
     const characterCount = textValue?.length || 0;
@@ -102,6 +120,9 @@ export default function CreatePost() {
             if (mediaURL) {
                 postData.mediaURL = mediaURL;
             }
+            if (taggedRide) {
+                postData.rideId = taggedRide.id;
+            }
 
             await addDoc(collection(db, 'adventurePosts'), postData);
             
@@ -162,6 +183,12 @@ export default function CreatePost() {
                                     </Button>
                                 </div>
                             )}
+                             {taggedRide && (
+                                <div className="mt-2 text-sm text-muted-foreground flex items-center gap-2">
+                                    <Bike className="w-4 h-4"/>
+                                    <span>Tagging: <strong>{taggedRide.name}</strong></span>
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="flex items-center justify-between pl-16">
@@ -201,3 +228,5 @@ export default function CreatePost() {
         </div>
     );
 }
+
+    

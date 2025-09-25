@@ -3,12 +3,27 @@
 
 import CommunityFeed from "@/components/community/community-feed";
 import CreatePost from "@/components/community/create-post";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export default function SocialPage() {
+function SocialPageContent() {
+    const searchParams = useSearchParams();
+    const rideId = searchParams.get('rideId');
+
     return (
         <div className="border rounded-lg">
-            <CreatePost />
+            <CreatePost rideId={rideId} />
             <CommunityFeed />
         </div>
     )
 }
+
+export default function SocialPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <SocialPageContent />
+        </Suspense>
+    )
+}
+
+    

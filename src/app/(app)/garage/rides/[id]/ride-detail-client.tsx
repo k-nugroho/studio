@@ -189,11 +189,11 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
       {/* Story Snippet */}
       <Card>
           <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Recent Milestones</CardTitle>
+              <CardTitle>Vehicle Story</CardTitle>
               <Button asChild variant="secondary">
                   <Link href={`/story/${ride.id}`}>
                     <BookOpen className="w-4 h-4 mr-2" />
-                    Open Full Ride Story
+                    Open Full Vehicle Story
                   </Link>
               </Button>
           </CardHeader>
@@ -235,7 +235,6 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
                                 </Link>
                                 <div className="flex items-center gap-2">
                                     <Badge variant={item.status === 'Done' ? 'default' : 'secondary'}>{item.status}</Badge>
-                                    {item.status === 'Done' && <Button variant="outline" size="sm"><Book className="w-3 h-3 mr-1" />Log</Button>}
                                 </div>
                            </div>
                         </div>
@@ -281,7 +280,6 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
                              <label htmlFor={`task-tab-${task.id}`} className={`flex-1 font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>{task.title}</label>
                              <div className="flex items-center gap-2">
                                 {task.date && !task.isDone && <Badge variant="destructive">Reminder</Badge>}
-                                {task.isDone && <Button variant="outline" size="sm"><Book className="w-3 h-3 mr-1"/>Log to Story</Button>}
                                 <Button asChild variant="ghost" size="icon"><Link href={`/garage/corner/tasks/${task.id}/edit`}><Pencil className="w-4 h-4"/></Link></Button>
                              </div>
                         </div>
@@ -344,3 +342,5 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
     </div>
   )
 }
+
+    
