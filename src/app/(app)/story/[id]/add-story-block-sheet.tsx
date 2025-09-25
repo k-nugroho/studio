@@ -24,15 +24,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-  SheetClose,
-  SheetTrigger,
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Loader2, ArrowLeft, FileText, Image as ImageIcon, MapPin, Route, Wrench, Settings, X } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
@@ -41,13 +41,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import type { Ride } from '@/lib/types';
 import { Card, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
+import { ImageCropper } from '@/components/image-cropper';
 
 const formSchema = z.object({
   title: z.string().optional(),
@@ -65,12 +59,12 @@ const blockTypes = [
     { type: 'Spot', icon: MapPin, description: "Save a point of interest you discovered." },
 ];
 
-interface AddStoryBlockSheetProps {
+interface AddStoryBlockDialogProps {
   ride: Ride;
   children: React.ReactNode;
 }
 
-export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) {
+export function AddStoryBlockDialog({ ride, children }: AddStoryBlockDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [composerType, setComposerType] = useState<string | null>(null);
@@ -184,21 +178,21 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
   
   const ComposerView = () => (
      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col">
-            <SheetHeader className="p-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <DialogHeader>
               <div className="flex items-center gap-4">
                   <Button variant="ghost" size="icon" onClick={resetComposer} className="flex-shrink-0">
                       <ArrowLeft className="w-5 h-5"/>
                   </Button>
                   <div>
-                    <SheetTitle>Add a {composerType}</SheetTitle>
-                    <SheetDescription>
+                    <DialogTitle>Add a {composerType}</DialogTitle>
+                    <DialogDescription>
                         Share a new entry for your {ride.name}.
-                    </SheetDescription>
+                    </DialogDescription>
                   </div>
               </div>
-            </SheetHeader>
-            <div className="space-y-6 px-6 pb-6 flex-grow overflow-y-auto">
+            </DialogHeader>
+            <div className="space-y-6">
               
               {composerType === 'Media' && (
                 <FormItem>
@@ -287,28 +281,28 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
                 )}
               />
             </div>
-            <SheetFooter className="p-6 bg-muted/50">
-              <SheetClose asChild>
+            <DialogFooter>
+              <DialogClose asChild>
                 <Button type="button" variant="outline">
                   Cancel
                 </Button>
-              </SheetClose>
+              </DialogClose>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Save {composerType}
               </Button>
-            </SheetFooter>
+            </DialogFooter>
           </form>
      </Form>
   );
   
   const BlockPickerView = () => (
     <>
-        <SheetHeader className="p-6">
-            <SheetTitle>Add to Your Story</SheetTitle>
-            <SheetDescription>What kind of entry do you want to add for {ride.name}?</SheetDescription>
-        </SheetHeader>
-        <div className="grid grid-cols-2 gap-4 p-6 pt-0">
+        <DialogHeader>
+            <DialogTitle>Add to Your Story</DialogTitle>
+            <DialogDescription>What kind of entry do you want to add for {ride.name}?</DialogDescription>
+        </DialogHeader>
+        <div className="grid grid-cols-2 gap-4 py-4">
             {blockTypes.map(({type, icon: Icon, description}) => (
                 <Card 
                     key={type} 
@@ -325,13 +319,15 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
 
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger asChild>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
         {children}
-      </SheetTrigger>
-      <SheetContent side="bottom" className="p-0 h-full max-h-[90dvh] flex flex-col">
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
         {composerType ? <ComposerView /> : <BlockPickerView />}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
+
+    

@@ -18,7 +18,7 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { AddStoryBlockSheet } from './add-story-block-sheet';
+import { AddStoryBlockDialog } from './add-story-block-dialog';
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
 
@@ -237,9 +237,9 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                     <div className="flex justify-between items-center">
                         <CardTitle>Ride Story</CardTitle>
                         {isOwner && (
-                            <AddStoryBlockSheet ride={ride}>
+                            <AddStoryBlockDialog ride={ride}>
                                 <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
-                            </AddStoryBlockSheet>
+                            </AddStoryBlockDialog>
                         )}
                     </div>
                 </CardHeader>
@@ -302,3 +302,5 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
+
+    
