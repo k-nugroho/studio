@@ -1,5 +1,5 @@
 
-import ManageTasksClient from './manage-tasks-client';
+import ManageTasksClient from './manage-todos-client';
 import React, { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 
