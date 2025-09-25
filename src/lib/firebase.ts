@@ -6,7 +6,7 @@ import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCDSOyIPTeW8KOYWVqtT6kNLMVlCagPBwE",
-  authDomain: "routerider.app",
+  authDomain: "studio-6969855102-d1148.firebaseapp.com",
   projectId: "studio-6969855102-d1148",
   storageBucket: "studio-6969855102-d1148.firebasestorage.app",
   messagingSenderId: "688852921492",
