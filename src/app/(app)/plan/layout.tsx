@@ -47,7 +47,7 @@ function PlanSubNav() {
 
 export default function PlanLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isDeeperPage = pathname.split('/').length > 3 && pathname.includes('/plan/logbook/');
+  const isDeeperPage = pathname.split('/').length > 4 && pathname.includes('/plan/logbook/');
   const showSubNav = pathname.startsWith('/plan') && !isDeeperPage;
 
   return (
