@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import ImageCropper from '@/components/image-cropper';
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { AddStoryBlockSheet } from './add-story-block-sheet';
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
 
@@ -100,7 +101,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
             title = (item as AdventurePost).caption;
             notes = (item as AdventurePost).story;
             date = (item as AdventurePost).createdAt;
-            Icon = Calendar;
+            Icon = (item as AdventurePost).type === 'milestone' ? Calendar : FileText;
             photoURL = (item as AdventurePost).mediaURL;
             break;
     }
@@ -148,7 +149,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     const [isLoading, setIsLoading] = useState(true);
     const [isUploading, setIsUploading] = useState(false);
     const [openCropDialog, setOpenCropDialog] = useState(false);
-    const [openAddStoryDialog, setOpenAddStoryDialog] = useState(false);
+    
     const router = useRouter();
     const { user } = useAuth();
     const { toast } = useToast();
@@ -280,51 +281,9 @@ function RideStoryPage({ params }: { params: { id: string } }) {
                 <CardHeader>
                     <div className="flex justify-between items-center">
                         <CardTitle>Ride Story</CardTitle>
-                        <Dialog open={openAddStoryDialog} onOpenChange={setOpenAddStoryDialog}>
-                            <DialogTrigger asChild>
-                                <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Add a Story Entry</DialogTitle>
-                                    <DialogDescription>What would you like to add to your ride's story?</DialogDescription>
-                                </DialogHeader>
-                                <div className="grid grid-cols-2 gap-4 py-4">
-                                     <Button variant="outline" asChild>
-                                        <Link href={`/garage/rides/${ride.id}/maintenance/add`}>
-                                            <Wrench className="w-4 h-4 mr-2"/>
-                                            Maintenance
-                                        </Link>
-                                    </Button>
-                                     <Button variant="outline" asChild>
-                                        <Link href={`/garage/corner/inventory/add?vehicleId=${ride.id}`}>
-                                            <Package className="w-4 h-4 mr-2"/>
-                                            Mod
-                                        </Link>
-                                    </Button>
-                                     <Button variant="outline" disabled onClick={handleFeatureNotImplemented}>
-                                        <Map className="w-4 h-4 mr-2"/>
-                                        Trip
-                                    </Button>
-                                     <Button variant="outline" disabled onClick={handleFeatureNotImplemented}>
-                                        <MapPin className="w-4 h-4 mr-2"/>
-                                        Spot
-                                    </Button>
-                                     <Button variant="outline" disabled onClick={handleFeatureNotImplemented}>
-                                        <Camera className="w-4 h-4 mr-2"/>
-                                        Media
-                                    </Button>
-                                     <Button variant="outline" disabled onClick={handleFeatureNotImplemented}>
-                                        <FileText className="w-4 h-4 mr-2"/>
-                                        Note
-                                    </Button>
-                                     <Button variant="outline" disabled onClick={handleFeatureNotImplemented}>
-                                        <Minus className="w-4 h-4 mr-2"/>
-                                        Divider
-                                    </Button>
-                                </div>
-                            </DialogContent>
-                        </Dialog>
+                        <AddStoryBlockSheet ride={ride}>
+                            <Button><Plus className="w-4 h-4 mr-2" />Add to Story</Button>
+                        </AddStoryBlockSheet>
                     </div>
                 </CardHeader>
                 <CardContent className="p-6 grid grid-cols-3 divide-x text-center">
