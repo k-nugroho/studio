@@ -82,7 +82,7 @@ export default function EditCustomizationClient({ customization }: { customizati
     defaultValues: {
       name: customization?.name || '',
       type: customization?.type || 'accessory',
-      // installedAt: customization ? new Date(customization.installedAt) : new Date(),
+      installedAt: customization?.purchasedAt ? new Date(customization.purchasedAt) : new Date(),
       price: customization?.price || 0,
       storeName: customization?.storeName || '',
       buyURL: customization?.buyURL || '',

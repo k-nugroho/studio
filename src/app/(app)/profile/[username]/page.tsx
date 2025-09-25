@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, getDocs, onSnapshot, updateDoc, arrayUnion, arrayRemove, doc, getDoc } from 'firebase/firestore';
@@ -52,8 +52,8 @@ export default function UserProfilePage() {
             setIsLoading(false);
             return;
         }
-        
-        const fetchUser = async () => {
+
+        const fetchUserAndData = async () => {
             let userDoc;
             // Check if usernameOrId could be a UID (Firestore IDs are typically 20-28 alphanumeric chars)
             if (usernameOrId.length >= 20 && /^[a-zA-Z0-9]+$/.test(usernameOrId)) {
@@ -73,15 +73,21 @@ export default function UserProfilePage() {
                     userDoc = querySnapshot.docs[0];
                 }
             }
-            return userDoc || null;
-        }
+            
+            if (userDoc) {
+                const userData = { ...userDoc.data(), uid: userDoc.id } as User;
+                setProfileUser(userData);
+                return userData.uid;
+            } else {
+                setProfileUser(null);
+                setIsLoading(false);
+                return null;
+            }
+        };
 
-        const setupListeners = (userDoc: any) => {
-            const userData = { ...userDoc.data(), uid: userDoc.id } as User;
-            setProfileUser(userData);
-
-            // Fetch posts
-            const postsQuery = query(collection(db, "adventurePosts"), where("author.uid", "==", userData.uid));
+        const setupListeners = (userId: string) => {
+             // Fetch posts
+            const postsQuery = query(collection(db, "adventurePosts"), where("author.uid", "==", userId));
             const unsubPosts = onSnapshot(postsQuery, (postsSnap) => {
                 const posts = postsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AdventurePost));
                  posts.sort((a, b) => {
@@ -97,7 +103,7 @@ export default function UserProfilePage() {
             });
 
             // Fetch vehicles
-            const vehiclesQuery = query(collection(db, "vehicles"), where("ownerId", "==", userData.uid));
+            const vehiclesQuery = query(collection(db, "vehicles"), where("ownerId", "==", userId));
             const unsubVehicles = onSnapshot(vehiclesQuery, (vehiclesSnap) => {
                 setUserVehicles(vehiclesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
             });
@@ -111,12 +117,10 @@ export default function UserProfilePage() {
         }
 
 
-        fetchUser().then(userDoc => {
-            if (userDoc) {
-                return setupListeners(userDoc);
-            } else {
-                setProfileUser(null);
-                setIsLoading(false);
+        fetchUserAndData().then(userId => {
+            if (userId) {
+                const cleanup = setupListeners(userId);
+                return cleanup;
             }
         }).catch(error => {
             console.error("Error fetching user profile:", error);
