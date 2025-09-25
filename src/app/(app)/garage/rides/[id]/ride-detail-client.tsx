@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, ChevronDown, Package, BookOpen } from "lucide-react"
+import { Plus, Pencil, Wrench, Settings, ArrowLeft, Images, MoreHorizontal, Bot, User, Hammer, MapPin, Notebook, Route, Loader2, BookOpen, Bike, CalendarDays, CheckCircle } from "lucide-react"
 import type { Ride, Task, Maintenance, Customization, AdventurePost, SavedRoute } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
@@ -16,13 +16,15 @@ import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/firestore";
+import { collection, query, where, onSnapshot, doc, updateDoc, orderBy } from "firebase/firestore";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
+} from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 export default function RideDetailClient({ ride }: { ride: Ride;}) {
   const { toast } = useToast();
@@ -40,7 +42,7 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
     setIsLoading(true);
 
     const unsubscribers = [
-      onSnapshot(query(collection(db, "maintenanceItems"), where("rideId", "==", ride.id)), snap => 
+      onSnapshot(query(collection(db, "maintenanceItems"), where("rideId", "==", ride.id), orderBy("plannedDate", "desc")), snap => 
         setMaintenanceItems(snap.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance)))
       ),
       onSnapshot(query(collection(db, "tasks"), where("rideId", "==", ride.id)), snap => 
@@ -67,12 +69,6 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
 
   }, [ride.id]);
   
-  const upcomingTasksCount = tasks.filter(t => t.date && new Date(t.date) > new Date() && !t.isDone).length;
-
-  const customizationsToShow = customizations.slice(0, 3);
-  const activeMaintenance = maintenanceItems.filter(item => item.status !== 'Done');
-  const historyMaintenanceCount = maintenanceItems.filter(item => item.status === 'Done').length;
-
   const handleTaskToggle = async (taskId: string, currentStatus: boolean) => {
     const taskRef = doc(db, 'tasks', taskId);
     try {
@@ -94,14 +90,18 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
   }
   
   const RideSpecs = () => (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-sm">
         <div>
             <p className="text-xs text-muted-foreground">Odometer</p>
             <p className="font-semibold">{ride.odometer.toLocaleString()} km</p>
         </div>
-            <div>
-            <p className="text-xs text-muted-foreground">Plate Number</p>
+        <div>
+            <p className="text-xs text-muted-foreground">Plate</p>
             <p className="font-semibold">{ride.plate}</p>
+        </div>
+        <div>
+            <p className="text-xs text-muted-foreground">Year</p>
+            <p className="font-semibold">{ride.year}</p>
         </div>
         <div>
             <p className="text-xs text-muted-foreground">Color</p>
@@ -112,31 +112,36 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
             <p className="font-semibold">{ride.fuelBrand}</p>
         </div>
         <div>
-            <p className="text-xs text-muted-foreground">Engine</p>
-            <p className="font-semibold text-xs truncate">{ride.specs?.engine || 'N/A'}</p>
-        </div>
-        <div>
-            <p className="text-xs text-muted-foreground">VIN</p>
-            <p className="font-semibold text-xs truncate">{ride.vin || 'N/A'}</p>
-        </div>
-        <div>
-            <p className="text-xs text-muted-foreground">Engine Number</p>
-            <p className="font-semibold text-xs truncate">{ride.engineNumber || 'N/A'}</p>
-        </div>
-        <div>
-            <p className="text-xs text-muted-foreground">Manufactured</p>
-            <p className="font-semibold text-xs"><FormattedDate dateString={ride.manufacturedDate} /></p>
-        </div>
-        <div>
             <p className="text-xs text-muted-foreground">Purchased</p>
             <p className="font-semibold text-xs"><FormattedDate dateString={ride.purchasedDate} /></p>
         </div>
     </div>
   );
 
+  const storyItems = [
+      ...maintenanceItems.filter(m => m.status === 'Done').map(m => ({...m, eventType: 'maintenance' as const, date: m.completionDate})),
+      ...customizations.map(c => ({...c, eventType: 'customization' as const, date: c.purchasedAt}))
+  ].sort((a,b) => new Date(b.date!).getTime() - new Date(a.date!).getTime()).slice(0, 3);
+  
+  const StorySnippetCard = ({item}: {item: any}) => {
+      const isMaint = item.eventType === 'maintenance';
+      const title = isMaint ? item.type : `Installed: ${item.name}`;
+      const Icon = isMaint ? Wrench : Settings;
+      
+      return (
+          <div className="flex items-start gap-4">
+            <Icon className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+            <div className="flex-grow">
+                <p className="font-semibold leading-tight">{title}</p>
+                <p className="text-xs text-muted-foreground"><FormattedDate dateString={item.date} format="MMM d, yyyy" /></p>
+            </div>
+          </div>
+      )
+  }
+
   return (
     <div className="space-y-8">
-      <div className="hidden md:flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
               <Link href="/garage/rides">
@@ -144,336 +149,192 @@ export default function RideDetailClient({ ride }: { ride: Ride;}) {
               </Link>
             </Button>
             <div>
-              <h1 className="text-3xl font-bold">Back to Garage</h1>
+              <h1 className="text-2xl font-bold">{ride.name}</h1>
               <p className="text-muted-foreground">
-                Viewing details for {ride.name}
+                {ride.brand} {ride.model}
               </p>
             </div>
         </div>
-        <Button asChild>
-            <Link href={`/garage/rides/${ride.id}/story`}>
-                <BookOpen className="w-4 h-4 mr-2" />
-                View Ride Story
-            </Link>
-        </Button>
+        <div className="flex gap-2">
+            <Button asChild variant="outline">
+                <Link href={`/garage/rides/${ride.id}/edit`}>
+                    <Pencil className="w-4 h-4" />
+                </Link>
+            </Button>
+        </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-        <div className="lg:col-span-1 space-y-8">
-            <Card className="overflow-hidden">
-                <CardHeader className="flex flex-row items-center justify-between gap-4 p-4 md:p-6">
-                    <div>
-                        <CardTitle className="text-2xl md:text-3xl">{ride.name}</CardTitle>
-                        <CardDescription className="text-sm md:text-base">
-                            {ride.brand} {ride.model} - {ride.year}
-                        </CardDescription>
-                    </div>
-                </CardHeader>
-                <div className="relative aspect-square w-full">
-                    <Image src={ride.photoURL} alt={`${ride.brand} ${ride.model}`} fill className="object-cover" data-ai-hint={rideImageHint} />
-                </div>
-                <CardContent className="p-4 md:p-6">
-                    <div className="md:hidden">
-                        <Accordion type="single" collapsible className="w-full">
-                            <AccordionItem value="item-1" className="border-b-0">
-                                <AccordionTrigger className="bg-muted hover:bg-muted/90 px-4 py-3 rounded-lg text-base font-semibold hover:no-underline">
-                                    Ride Details
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <RideSpecs />
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
-                    </div>
-                    <div className="hidden md:block">
-                         <RideSpecs />
-                    </div>
-                </CardContent>
-                 <CardFooter className="p-4 md:p-6">
-                    <div className="flex flex-row gap-2 w-full">
-                        <Button asChild variant="outline" className="flex-1">
-                            <Link href={`/garage/rides/${ride.id}/gallery`}>
-                                <Images className="w-4 h-4 sm:mr-2" />
-                                <span className="hidden sm:inline">Gallery</span>
-                            </Link>
-                        </Button>
-                        <Button asChild className="flex-1">
-                            <Link href={`/garage/rides/${ride.id}/edit`}>
-                                <Pencil className="w-4 h-4 sm:mr-2" />
-                                <span className="hidden sm:inline">Edit</span>
-                            </Link>
-                        </Button>
-                    </div>
-                </CardFooter>
-            </Card>
+      {/* Ride Header Card */}
+      <Card className="overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-3">
+          <div className="md:col-span-1 relative aspect-square">
+            <Image src={ride.photoURL} alt={`${ride.brand} ${ride.model}`} fill className="object-cover" data-ai-hint={rideImageHint} />
+          </div>
+          <div className="md:col-span-2 p-6 flex flex-col justify-between">
+            <RideSpecs />
+            <div className="flex justify-end mt-4">
+                <Button asChild>
+                    <Link href={`/garage/rides/${ride.id}/gallery`}>
+                        <Images className="w-4 h-4 sm:mr-2" />
+                        <span className="hidden sm:inline">View Gallery</span>
+                    </Link>
+                </Button>
+            </div>
+          </div>
         </div>
+      </Card>
+      
+      {/* Story Snippet */}
+      <Card>
+          <CardHeader className="flex-row items-center justify-between">
+              <CardTitle>Recent Milestones</CardTitle>
+              <Button asChild variant="secondary">
+                  <Link href={`/garage/rides/${ride.id}/story`}>
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    Open Full Ride Story
+                  </Link>
+              </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+              {storyItems.length > 0 ? (
+                storyItems.map((item, index) => <StorySnippetCard key={index} item={item} />)
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-4">No history recorded yet.</p>
+              )}
+          </CardContent>
+      </Card>
 
-        <div className="lg:col-span-1 space-y-8">
+      <Tabs defaultValue="maintenance" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5">
+            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
+            <TabsTrigger value="customizations">Parts</TabsTrigger>
+            <TabsTrigger value="tasks">Tasks</TabsTrigger>
+            <TabsTrigger value="routes">Routes</TabsTrigger>
+            <TabsTrigger value="adventures">Adventures</TabsTrigger>
+        </TabsList>
+        <TabsContent value="maintenance">
             <Card>
-                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <CardTitle>Parts</CardTitle>
-                        <CardDescription>You have {customizations.length} parts installed.</CardDescription>
-                    </div>
-                    <Button asChild size="icon">
-                        <Link href={`/garage/rides/${ride.id}/customizations`}>
-                            <Settings className="w-4 h-4" />
-                        </Link>
-                    </Button>
+                <CardHeader>
+                    <CardTitle>Maintenance Log</CardTitle>
+                    <CardDescription>
+                        {maintenanceItems.length} logs recorded for this ride.
+                    </CardDescription>
                 </CardHeader>
-                <CardContent>
-                    {customizations.length > 0 ? (
-                        <div className="space-y-4">
-                            {customizationsToShow.map(customization => {
-                                const imageHint = placeholderImages.find(p => p.imageUrl === customization.photoURL)?.imageHint || 'motorcycle part';
-                                return (
-                                <Link key={customization.id} href={`/garage/corner/inventory/${customization.id}/edit`} className="block p-2 -m-2 rounded-lg hover:bg-muted/50">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative w-16 h-12 rounded-md overflow-hidden">
-                                            {customization.photoURL && <Image src={customization.photoURL} alt={customization.name} fill className="object-cover" data-ai-hint={imageHint}/>}
-                                        </div>
-                                        <div>
-                                            <p className="font-semibold">{customization.name}</p>
-                                            <Badge variant="secondary" className="capitalize text-xs">{customization.type}</Badge>
-                                        </div>
-                                    </div>
-                                </Link>
-                            )})}
-                            {customizations.length > customizationsToShow.length && (
-                                <div className="pt-2">
-                                    <Link href={`/garage/rides/${ride.id}/customizations`} className="text-sm font-semibold text-primary hover:underline flex items-center">
-                                        <MoreHorizontal className="w-4 h-4 mr-1" />
-                                        View all {customizations.length} installed parts
-                                    </Link>
+                <CardContent className="space-y-4">
+                    <Button asChild><Link href={`/garage/rides/${ride.id}/maintenance/add`}><Plus className="w-4 h-4 mr-2"/>Add Log</Link></Button>
+                    {maintenanceItems.map(item => (
+                        <Link key={item.id} href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`} className="block border p-4 rounded-lg hover:bg-muted/50">
+                           <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="font-semibold">{item.type}</p>
+                                    <p className="text-sm text-muted-foreground">
+                                        <FormattedDate dateString={item.plannedDate} format="MMM d, yyyy" />
+                                    </p>
                                 </div>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground mb-2">No parts installed yet.</p>
-                            <Button asChild variant="outline" className="w-full sm:w-auto">
-                                <Link href={`/garage/rides/${ride.id}/customizations`}>
-                                    <Plus className="w-4 h-4 mr-2" />
-                                    Assign First Part
-                                </Link>
-                            </Button>
-                        </div>
-                    )}
+                                <Badge variant={item.status === 'Done' ? 'default' : 'secondary'}>{item.status}</Badge>
+                           </div>
+                        </Link>
+                    ))}
                 </CardContent>
             </Card>
-
+        </TabsContent>
+        <TabsContent value="customizations">
             <Card>
-              <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                      <CardTitle>Maintenance</CardTitle>
-                      <CardDescription>{activeMaintenance.length} upcoming plans and {historyMaintenanceCount} logs in history.</CardDescription>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                    <Button asChild size="icon">
-                        <Link href={`/garage/rides/${ride.id}/maintenance/add`}>
-                            <Plus className="w-4 h-4" />
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline" size="icon">
-                        <Link href={`/garage/rides/${ride.id}/maintenance`}>
-                            <Wrench className="w-4 h-4" />
-                        </Link>
-                    </Button>
-                  </div>
-              </CardHeader>
-              <CardContent>
-                {activeMaintenance.length > 0 ? (
-                  <div className="space-y-4">
-                      {activeMaintenance.slice(0, 3).map(item => {
-                          return (
-                          <Link key={item.id} href={`/garage/rides/${item.id}/maintenance/${item.id}/edit`} className="block">
-                            <div className="flex items-start gap-4 p-3 border rounded-lg hover:bg-muted/50">
-                                <div className="flex-1 space-y-1">
-                                  <div className="flex justify-between items-center">
-                                      <p className="font-semibold">{item.type}</p>
-                                      <Badge variant={item.status === 'Ongoing' ? 'secondary' : 'outline'}>{item.status}</Badge>
-                                  </div>
-                                  <p className="text-xs text-muted-foreground">Planned for: <FormattedDate dateString={item.plannedDate} /></p>
-                                  {item.planNotes && <p className="text-sm text-muted-foreground">{item.planNotes}</p>}
+                <CardHeader>
+                    <CardTitle>Installed Parts</CardTitle>
+                    <CardDescription>{customizations.length} parts installed on this ride.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Button asChild><Link href={`/garage/rides/${ride.id}/customizations`}><Plus className="w-4 h-4 mr-2"/>Manage Parts</Link></Button>
+                    {customizations.map(part => (
+                        <Link key={part.id} href={`/garage/corner/inventory/${part.id}/edit`} className="block border p-4 rounded-lg hover:bg-muted/50">
+                            <div className="flex items-center gap-4">
+                                <div className="relative w-20 h-16 rounded-md overflow-hidden bg-muted">
+                                    {part.photoURL && <Image src={part.photoURL} alt={part.name} fill className="object-cover" />}
+                                </div>
+                                <div>
+                                    <p className="font-semibold">{part.name}</p>
+                                    <Badge variant="secondary" className="capitalize">{part.type}</Badge>
                                 </div>
                             </div>
+                        </Link>
+                    ))}
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="tasks">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Tasks</CardTitle>
+                    <CardDescription>{tasks.length} tasks associated with this ride.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Button asChild><Link href={`/garage/corner/tasks/add?rideId=${ride.id}`}><Plus className="w-4 h-4 mr-2"/>Add Task</Link></Button>
+                    {tasks.map(task => (
+                        <div key={task.id} className="flex items-center gap-4 border p-4 rounded-lg">
+                             <Checkbox id={`task-tab-${task.id}`} checked={task.isDone} onClick={() => handleTaskToggle(task.id, task.isDone)} />
+                             <div className="flex-1">
+                                <label htmlFor={`task-tab-${task.id}`} className={`font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>{task.title}</label>
+                             </div>
+                             {task.date && !task.isDone && <Badge variant="destructive">Reminder</Badge>}
+                             <Button asChild variant="ghost" size="icon"><Link href={`/garage/corner/tasks/${task.id}/edit`}><Pencil className="w-4 h-4"/></Link></Button>
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="routes">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Route Plans</CardTitle>
+                    <CardDescription>{relatedRoutes.length} routes planned for this ride.</CardDescription>
+                </CardHeader>
+                 <CardContent className="space-y-4">
+                    <Button asChild><Link href="/plan"><Plus className="w-4 h-4 mr-2"/>New Plan</Link></Button>
+                    {relatedRoutes.map(route => (
+                        <div key={route.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div className="flex-grow">
+                                <Link href={`/plan/${route.id}`} className="hover:underline"><h3 className="font-semibold">{route.name}</h3></Link>
+                                <p className="text-sm text-muted-foreground sm:truncate">{route.description}</p>
+                            </div>
+                            <Button asChild><Link href={`/ride?routeId=${route.id}`}>Start</Link></Button>
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="adventures">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Logged Adventures</CardTitle>
+                    <CardDescription>{relatedAdventures.length} adventures logged with this ride.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     {relatedAdventures.map(post => {
+                        const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author?.photoURL)?.imageHint || 'profile person';
+                        const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
+                        return (
+                          <Link key={post.id} href={`/social/${post.id}`} className="block border rounded-lg p-4 hover:bg-muted/50">
+                              <div className="flex items-start gap-4">
+                                  <Avatar className="w-10 h-10 border">
+                                      <AvatarImage src={post.author.photoURL} alt={post.author.name} data-ai-hint={authorImageHint}/>
+                                      <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex-1 space-y-2">
+                                      <p className="text-sm leading-snug">{post.caption}</p>
+                                      {post.mediaURL && 
+                                        <div className="relative aspect-video rounded-lg overflow-hidden mt-2">
+                                          <Image src={post.mediaURL} alt={post.caption} fill className="object-cover" data-ai-hint={imageHint} />
+                                        </div>
+                                      }
+                                  </div>
+                              </div>
                           </Link>
                       )})}
-                       {activeMaintenance.length > 3 && (
-                            <div className="pt-2">
-                                 <Link href={`/garage/rides/${ride.id}/maintenance`} className="text-sm font-semibold text-primary hover:underline flex items-center">
-                                    <MoreHorizontal className="w-4 h-4 mr-1" />
-                                    View all {activeMaintenance.length} active plans
-                                 </Link>
-                            </div>
-                        )}
-                  </div>
-                  ) : (
-                    <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                        <p className="text-muted-foreground mb-2">No active maintenance plans.</p>
-                         <Button asChild className="w-full sm:w-auto">
-                            <Link href={`/garage/rides/${ride.id}/maintenance/add`}>
-                                <Plus className="w-4 h-4 mr-2" />
-                                Create First Plan
-                            </Link>
-                        </Button>
-                    </div>
-                  )}
-              </CardContent>
-            </Card>
-        </div>
-      </div>
-      
-      <div className="space-y-8">
-            <Card>
-                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <CardTitle>Tasks</CardTitle>
-                        <CardDescription>You have {tasks.length} tasks, {upcomingTasksCount} are upcoming.</CardDescription>
-                    </div>
-                     <Button asChild className="w-full sm:w-auto">
-                        <Link href={`/garage/corner/tasks?rideId=${ride.id}`}>
-                            <Hammer className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">Manage Tasks</span>
-                        </Link>
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    {tasks.length > 0 ? (
-                    <div className="space-y-4">
-                        {tasks.slice(0, 3).map(task => (
-                            <div key={task.id} className="flex items-center gap-4">
-                                <Checkbox id={`task-${task.id}`} checked={task.isDone} onClick={() => handleTaskToggle(task.id, task.isDone)} />
-                                <div className="flex-1">
-                                    <label htmlFor={`task-${task.id}`} className={`font-semibold ${task.isDone ? 'line-through text-muted-foreground' : ''}`}>
-                                        {task.title}
-                                    </label>
-                                </div>
-                                {task.date && !task.isDone && <Badge variant="destructive">Reminder</Badge>}
-                            </div>
-                        ))}
-                         {tasks.length > 3 && (
-                            <div className="pt-2">
-                                <Link href={`/garage/corner/tasks?rideId=${ride.id}`} className="text-sm font-semibold text-primary hover:underline flex items-center">
-                                    <MoreHorizontal className="w-4 h-4 mr-1" />
-                                    View all {tasks.length} tasks
-                                </Link>
-                            </div>
-                        )}
-                    </div>
-                    ) : (
-                        <div className="text-center py-4 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground mb-2">No tasks for this ride yet.</p>
-                            <Button asChild className="w-full sm:w-auto">
-                                <Link href={`/garage/corner/tasks/add?rideId=${ride.id}`}>
-                                    <Plus className="w-4 h-4 mr-2" />
-                                    Add First Task
-                                </Link>
-                            </Button>
-                        </div>
-                    )}
                 </CardContent>
             </Card>
-
-            <Card>
-                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <CardTitle>Route Plans</CardTitle>
-                        <CardDescription>You have {relatedRoutes.length} routes planned for this ride.</CardDescription>
-                    </div>
-                     <Button asChild className="w-full sm:w-auto">
-                        <Link href="/plan">
-                            <Plus className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">New Plan</span>
-                        </Link>
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    {relatedRoutes.length > 0 ? (
-                        <div className="space-y-4">
-                            {relatedRoutes.map(route => (
-                                <div key={route.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                    <div className="flex-grow">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <Link href={`/plan/${route.id}`} className="hover:underline">
-                                                <h3 className="font-semibold">{route.name}</h3>
-                                            </Link>
-                                            <Badge variant={route.createdBy === 'ai' ? 'default' : 'secondary'} className="text-xs">
-                                                {route.createdBy === 'ai' ? <Bot className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
-                                                {route.createdBy === 'ai' ? 'AI-Generated' : 'User-Created'}
-                                            </Badge>
-                                        </div>
-                                        <p className="text-sm text-muted-foreground sm:truncate">{route.description}</p>
-                                    </div>
-                                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                                        <Button asChild variant="outline" className="w-full sm:w-auto">
-                                            <Link href={`/plan/${route.id}`}>
-                                                View
-                                            </Link>
-                                        </Button>
-                                        <Button asChild className="w-full sm:w-auto">
-                                             <Link href={`/ride?routeId=${route.id}`}>
-                                                Start
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-muted-foreground text-center py-4 border-2 border-dashed rounded-lg">No routes planned for this ride yet.</p>
-                    )}
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <CardTitle>Adventures</CardTitle>
-                        <CardDescription>You've taken this ride on {relatedAdventures.length} logged adventures.</CardDescription>
-                    </div>
-                     <Button asChild variant="outline" className="w-full sm:w-auto">
-                        <Link href="/logbook">
-                            <Notebook className="w-4 h-4 sm:mr-2" />
-                            <span className="hidden sm:inline">View Logbook</span>
-                        </Link>
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    {relatedAdventures.length > 0 ? (
-                        <div className="space-y-4">
-                            {relatedAdventures.map(post => {
-                              const author = post.author;
-                              const authorImageHint = placeholderImages.find(p => p.imageUrl === author?.photoURL)?.imageHint || 'profile person';
-                              const imageHint = placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape';
-                              return (
-                                <Link key={post.id} href={`/logbook/${post.adventureLogId}`} className="block border rounded-lg p-4 hover:bg-muted/50">
-                                    <div className="flex items-start gap-4">
-                                        <Avatar className="w-10 h-10 border">
-                                            <AvatarImage src={author.photoURL} alt={author.name} data-ai-hint={authorImageHint}/>
-                                            <AvatarFallback>{author.name.charAt(0)}</AvatarFallback>
-                                        </Avatar>
-                                        <div className="flex-1 space-y-2">
-                                            <div className="flex items-center gap-2">
-                                                <p className="font-semibold">{author.name}</p>
-                                                <p className="text-xs text-muted-foreground">· <FormattedDate dateString={post.createdAt} format="MMM d" /></p>
-                                            </div>
-                                            <p className="text-sm leading-snug">{post.caption}</p>
-                                            <div className="relative aspect-video rounded-lg overflow-hidden mt-2">
-                                                <Image src={post.mediaURL} alt={post.caption} fill className="object-cover" data-ai-hint={imageHint} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </Link>
-                            )})}
-                        </div>
-                    ) : (
-                         <p className="text-muted-foreground text-center py-4 border-2 border-dashed rounded-lg">No adventures logged with this ride yet.</p>
-                    )}
-                </CardContent>
-            </Card>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
