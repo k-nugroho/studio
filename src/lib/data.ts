@@ -13,7 +13,7 @@ export const users: User[] = [
     email: 'rider@rouerider.com',
     ridingStyle: 'Touring',
     followers: ['user-2', 'user-3'],
-    following: ['user-2', 'user-3'],
+    following: ['user-2', 'user-3', 'user-4'],
     createdAt: '2024-07-26T10:00:00Z',
   },
   {
@@ -38,6 +38,17 @@ export const users: User[] = [
     following: ['user-1'],
     createdAt: '2024-07-26T10:00:00Z',
   },
+  {
+    uid: 'user-4',
+    name: 'odang odang',
+    username: 'masodang',
+    photoURL: getImage('user-4'),
+    email: 'odang@routerider.com',
+    ridingStyle: 'Cruiser',
+    followers: ['user-1'],
+    following: ['user-1'],
+    createdAt: '2024-07-28T11:00:00Z',
+  }
 ];
 
 export const adventurePosts: AdventurePost[] = [
@@ -47,10 +58,10 @@ export const adventurePosts: AdventurePost[] = [
     type: 'text',
     caption: 'Thinking about upgrading my exhaust system. Any recommendations for a Yamaha NMAX? Looking for something with a nice deep tone, but not too loud.',
     createdAt: '2024-07-21T09:00:00Z',
-    lastActivityAt: '2024-07-21T10:30:00Z',
-    likeCount: 25,
-    likes: ['user-2', 'user-3'],
-    commentCount: 2,
+    lastActivityAt: '2024-07-21T11:00:00Z',
+    likeCount: 26,
+    likes: ['user-2', 'user-3', 'user-4'],
+    commentCount: 3,
   },
   {
     id: 'post-1',
@@ -69,6 +80,24 @@ export const adventurePosts: AdventurePost[] = [
       distanceKm: 120,
       durationMin: 180,
       avgKph: 40,
+    },
+  },
+  {
+    id: 'post-5',
+    author: users[3],
+    rideId: 'ride-4',
+    mediaURL: getImage('adventure-post-5-media'),
+    type: 'photo',
+    caption: 'Cruising through the city lights. Nothing beats a night ride. #NightRide #CityScape',
+    createdAt: '2024-07-27T21:00:00Z',
+    lastActivityAt: '2024-07-27T21:30:00Z',
+    likeCount: 88,
+    likes: ['user-1'],
+    commentCount: 0,
+    routeStats: {
+      distanceKm: 25,
+      durationMin: 60,
+      avgKph: 25,
     },
   },
   {
@@ -127,9 +156,17 @@ export const comments: Comment[] = [
         createdAt: '2024-07-21T09:15:00Z',
     },
     {
+        id: 'comment-4',
+        postId: 'post-4',
+        author: users[3],
+        text: 'Setuju sama @agus_wijaya, brand X mantap. Atau coba brand Y, lebih kalem sedikit suaranya.',
+        replyingTo: 'agus_wijaya',
+        createdAt: '2024-07-21T11:00:00Z',
+    },
+    {
         id: 'comment-3',
         postId: 'post-4',
-        author: users[1],
+        author: users[0],
         text: '@agus_wijaya Boleh juga tuh, nanti aku cek. Thanks infonya!',
         replyingTo: 'agus_wijaya',
         createdAt: '2024-07-21T10:30:00Z',
@@ -214,6 +251,30 @@ export const rides: Ride[] = [
         manufacturedDate: '2023-02-01',
         purchasedDate: '2023-03-01',
         createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
+        id: 'ride-4',
+        ownerId: 'user-4',
+        name: 'The Classic',
+        type: 'motorcycle',
+        brand: 'Royal Enfield',
+        model: 'Classic 350',
+        year: 2023,
+        color: 'Stealth Black',
+        plate: 'B 4321 ODG',
+        vin: 'ME3J3A5B0P0123456',
+        engineNumber: 'J3A5-123456',
+        fuelBrand: 'Shell',
+        odometer: 5000,
+        photoURL: getImage('ride-4-photo'),
+        specs: {
+            engine: '349cc, Air-oil cooled, single-cylinder, 4-stroke',
+            avgSpeed: 70,
+            fuelConsumption: 35
+        },
+        manufacturedDate: '2023-05-20',
+        purchasedDate: '2023-07-01',
+        createdAt: '2024-07-28T12:00:00Z',
     }
 ];
 
@@ -400,6 +461,20 @@ export let customizations: Customization[] = [
         photoURL: 'https://picsum.photos/seed/gloves/400/300',
         price: 450000,
         createdAt: '2024-07-26T10:00:00Z',
+    },
+    {
+        id: 'cust-7',
+        ownerId: 'user-4',
+        rideId: 'ride-4',
+        name: 'Leather Saddlebags',
+        type: 'accessory',
+        status: 'Installed',
+        purchasedAt: '2023-08-15',
+        photoURL: getImage('cust-7-photo'),
+        price: 2500000,
+        storeName: 'Classic Leather Goods',
+        notes: 'Adds a vintage look and extra storage.',
+        createdAt: '2024-07-28T14:00:00Z',
     }
 ];
 
