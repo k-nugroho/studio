@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import type { Vehicle, Maintenance, Workshop } from '@/lib/types';
+import type { Ride, Maintenance, Workshop } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Plus, Pencil, Trash2, HardHat, MapPin, CheckCircle2, History, Settings, Bike, Loader2 } from 'lucide-react';
@@ -29,12 +29,12 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
 
 
-export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: string }) {
+export default function ManageMaintenanceClient({ rideId }: { rideId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
   
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [ride, setRide] = useState<Ride | null>(null);
   const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>([]);
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,16 +46,16 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
         return;
     }
     
-    const vehicleRef = doc(db, 'vehicles', vehicleId);
-    const unsubVehicle = onSnapshot(vehicleRef, (doc) => {
+    const rideRef = doc(db, 'rides', rideId);
+    const unsubRide = onSnapshot(rideRef, (doc) => {
         if (doc.exists() && doc.data().ownerId === user.uid) {
-            setVehicle({ id: doc.id, ...doc.data() } as Vehicle);
+            setRide({ id: doc.id, ...doc.data() } as Ride);
         } else {
-            setVehicle(null); // Triggers notFound()
+            setRide(null); // Triggers notFound()
         }
     });
 
-    const qMaint = query(collection(db, "maintenanceItems"), where("vehicleId", "==", vehicleId));
+    const qMaint = query(collection(db, "maintenanceItems"), where("rideId", "==", rideId));
     const unsubMaint = onSnapshot(qMaint, (snapshot) => {
         const logs = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Maintenance));
         logs.sort((a, b) => new Date(b.plannedDate).getTime() - new Date(a.plannedDate).getTime());
@@ -69,17 +69,17 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
     });
 
     return () => {
-        unsubVehicle();
+        unsubRide();
         unsubMaint();
         unsubWorkshops();
     };
-  }, [vehicleId, user, isAuthLoading]);
+  }, [rideId, user, isAuthLoading]);
   
   if (isLoading || isAuthLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
-  if (!vehicle) {
+  if (!ride) {
     notFound();
   }
 
@@ -125,7 +125,7 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
     return (
         <Card key={item.id} className="flex flex-col">
             <div className="flex-grow">
-              <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`} className="block hover:bg-muted/50 rounded-t-lg">
+              <Link href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`} className="block hover:bg-muted/50 rounded-t-lg">
                 <CardHeader className="p-3">
                     <div className="flex justify-between items-start">
                         <div>
@@ -165,7 +165,7 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
             </div>
             <CardFooter className="flex justify-end gap-2 p-3 pt-0">
                  <Button variant="outline" size="sm" asChild>
-                    <Link href={`/garage/${vehicle.id}/maintenance/${item.id}/edit`}>
+                    <Link href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`}>
                         <Pencil className="w-4 h-4 mr-2" /> Edit
                     </Link>
                 </Button>
@@ -197,12 +197,12 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
 
   const MaintenanceHistoryItem = ({ item }: { item: Maintenance }) => {
     return (
-      <Link href={`/garage/${vehicle?.id}/maintenance/${item.id}/edit`}>
+      <Link href={`/garage/rides/${ride?.id}/maintenance/${item.id}/edit`}>
         <div className="border p-2 rounded-lg hover:bg-muted/50">
           <div className="flex justify-between items-start">
               <div>
                   <p className="font-semibold text-xs">{item.type}</p>
-                   {vehicle && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {vehicle.brand} {vehicle.model}</p>}
+                   {ride && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {ride.brand} {ride.model}</p>}
               </div>
               <Badge className="bg-green-600 hover:bg-green-700 text-xs">
                   <CheckCircle2 className="w-3 h-3 mr-1"/>Done
@@ -221,17 +221,17 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className='flex items-center gap-4'>
             <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicle.id}`}>
+                <Link href={`/garage/rides/${ride.id}`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Manage Maintenance</h1>
-                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
+                <p className="text-muted-foreground">For {ride.brand} {ride.model}</p>
             </div>
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href={`/garage/${vehicle.id}/maintenance/add`}>
+          <Link href={`/garage/rides/${ride.id}/maintenance/add`}>
             <Plus className="w-4 h-4 mr-2" />
             Add Maintenance Plan
           </Link>
@@ -249,7 +249,7 @@ export default function ManageMaintenanceClient({ vehicleId }: { vehicleId: stri
              <div className="text-center py-12 border-2 border-dashed rounded-lg">
                 <p className="text-muted-foreground mb-4">No active maintenance plans.</p>
                 <Button asChild>
-                    <Link href={`/garage/${vehicle.id}/maintenance/add`}>
+                    <Link href={`/garage/rides/${ride.id}/maintenance/add`}>
                         <Plus className="w-4 h-4 mr-2" />
                         Create a Plan
                     </Link>

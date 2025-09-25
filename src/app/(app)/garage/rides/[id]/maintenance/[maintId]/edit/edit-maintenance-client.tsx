@@ -32,7 +32,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth.tsx';
-import type { Maintenance, Vehicle, Workshop } from '@/lib/types';
+import type { Maintenance, Ride, Workshop } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { onSnapshot, doc, updateDoc, collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -51,13 +51,13 @@ const formSchema = z.object({
   postCaption: z.string().optional(),
 });
 
-export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleId: string, maintId: string }) {
+export default function EditMaintenanceClient({ rideId, maintId }: { rideId: string, maintId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth();
   
   const [log, setLog] = useState<Maintenance | null>(null);
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [ride, setRide] = useState<Ride | null>(null);
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,8 +87,8 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
         setIsLoading(false);
     });
 
-    const unsubVehicle = onSnapshot(doc(db, 'vehicles', vehicleId), (doc) => {
-        setVehicle({id: doc.id, ...doc.data()} as Vehicle);
+    const unsubRide = onSnapshot(doc(db, 'rides', rideId), (doc) => {
+        setRide({id: doc.id, ...doc.data()} as Ride);
     });
 
     const unsubWorkshops = onSnapshot(collection(db, 'workshops'), (snap) => {
@@ -97,17 +97,17 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
 
     return () => {
         unsubLog();
-        unsubVehicle();
+        unsubRide();
         unsubWorkshops();
     };
-  }, [maintId, vehicleId, form]);
+  }, [maintId, rideId, form]);
 
-  if (isLoading || !vehicle || !log) {
+  if (isLoading || !ride || !log) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user || !vehicle || !log) return;
+    if (!user || !ride || !log) return;
     setIsSubmitting(true);
     
     try {
@@ -126,9 +126,9 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
         if (values.autoPostToFeed) {
             let autoPostText = '';
             if (values.status === 'Done') {
-                autoPostText = `Just completed a ${values.type} on my ${vehicle.name}!`;
+                autoPostText = `Just completed a ${values.type} on my ${ride.name}!`;
             } else {
-                autoPostText = `Just updated the maintenance plan for my ${vehicle.name}.`;
+                autoPostText = `Just updated the maintenance plan for my ${ride.name}.`;
             }
 
             const workshopName = workshops.find(w => w.id === values.workshopId)?.name;
@@ -157,7 +157,7 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
             });
         }
 
-        router.push(`/garage/${vehicleId}/maintenance`);
+        router.push(`/garage/rides/${rideId}/maintenance`);
 
     } catch (error) {
         console.error("Error updating log:", error);
@@ -179,13 +179,13 @@ export default function EditMaintenanceClient({ vehicleId, maintId }: { vehicleI
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicleId}/maintenance`}>
+                <Link href={`/garage/rides/${rideId}/maintenance`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Edit Maintenance Log</h1>
-                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
+                <p className="text-muted-foreground">For {ride.brand} {ride.model}</p>
             </div>
         </div>
         <Card>

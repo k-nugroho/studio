@@ -22,8 +22,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, CalendarIcon } from "lucide-react"
-import { notFound, useRouter } from 'next/navigation';
+import { ArrowLeft, CalendarIcon, Loader2 } from "lucide-react"
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
@@ -35,10 +35,8 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import { addDoc, collection, serverTimestamp, doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Switch } from '@/components/ui/switch';
-import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
-import type { Vehicle, Workshop } from '@/lib/types';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import type { Ride, Workshop } from '@/lib/types';
 
 const formSchema = z.object({
   type: z.enum(['Checking', 'Regular Oil changes', 'Fixing', 'Customization', 'Other']),
@@ -51,13 +49,14 @@ const formSchema = z.object({
 });
 
 
-export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string }) {
+export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth();
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [ride, setRide] = useState<Ride | null>(null);
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,30 +72,38 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
   const autoPostToFeed = useWatch({ control: form.control, name: 'autoPostToFeed' });
 
   useEffect(() => {
-    if (!vehicleId) return;
-    const unsubVehicle = onSnapshot(doc(db, 'vehicles', vehicleId), (doc) => {
-        setVehicle(doc.exists() ? {id: doc.id, ...doc.data()} as Vehicle : null);
+    if (!rideId) {
+        setIsLoading(false);
+        return;
+    };
+    const unsubRide = onSnapshot(doc(db, 'rides', rideId), (doc) => {
+        setRide(doc.exists() ? {id: doc.id, ...doc.data()} as Ride : null);
+        setIsLoading(false);
     });
     const unsubWorkshops = onSnapshot(collection(db, 'workshops'), (snap) => {
-        setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()}) as Workshop));
+        setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()} as Workshop)));
     });
     return () => {
-        unsubVehicle();
+        unsubRide();
         unsubWorkshops();
     };
-  }, [vehicleId]);
+  }, [rideId]);
 
-  if (!vehicle) {
+  if (isLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+  
+  if (!ride) {
+    return <p>Ride not found.</p>
   }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user || !vehicle) return;
+    if (!user || !ride) return;
     setIsSubmitting(true);
     
     try {
         const newLog = {
-          vehicleId: vehicleId,
+          rideId: rideId,
           type: values.type,
           status: values.status,
           plannedDate: values.plannedDate.toISOString(),
@@ -115,7 +122,7 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
 
         if (values.autoPostToFeed) {
             const workshopName = workshops.find(w => w.id === values.workshopId)?.name;
-            let autoPostText = `Just scheduled a ${values.type} for my ${vehicle.name}.`;
+            let autoPostText = `Just scheduled a ${values.type} for my ${ride.name}.`;
             if (workshopName) {
                 autoPostText += ` at ${workshopName}.`;
             }
@@ -146,7 +153,7 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
             });
         }
 
-        router.push(`/garage/${vehicleId}/maintenance`);
+        router.push(`/garage/rides/${rideId}/maintenance`);
 
     } catch (error) {
         console.error("Error adding maintenance plan:", error);
@@ -160,20 +167,20 @@ export default function AddMaintenanceClient({ vehicleId }: { vehicleId: string 
     <div className="space-y-8">
         <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
-                <Link href={`/garage/${vehicleId}/maintenance`}>
+                <Link href={`/garage/rides/${rideId}/maintenance`}>
                     <ArrowLeft />
                 </Link>
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Add Maintenance Plan</h1>
-                <p className="text-muted-foreground">For {vehicle.brand} {vehicle.model}</p>
+                <p className="text-muted-foreground">For {ride.brand} {ride.model}</p>
             </div>
         </div>
         <Card>
             <CardHeader>
                 <CardTitle>New Plan Details</CardTitle>
                 <CardDescription>
-                    Fill out the form below to add a new maintenance plan for your vehicle.
+                    Fill out the form below to add a new maintenance plan for your ride.
                 </CardDescription>
             </CardHeader>
             <CardContent>
