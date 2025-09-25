@@ -142,7 +142,7 @@ function AddPartForm() {
             notes: values.notes,
             status: values.rideId !== 'none' ? 'Installed' : 'Available',
             photoURL: imageUrl,
-            rideId: values.rideId === 'none' ? undefined : values.rideId,
+            rideId: values.rideId === 'none' ? null : values.rideId,
             createdAt: serverTimestamp(),
             ownerId: user.uid,
         });
@@ -483,5 +483,3 @@ export default function AddPartPage() {
         </Suspense>
     )
 }
-
-    

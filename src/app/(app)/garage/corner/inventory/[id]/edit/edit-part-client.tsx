@@ -129,7 +129,7 @@ export default function EditCustomizationClient({ part }: { part: Customization 
         }
 
         const partRef = doc(db, 'customizations', part.id);
-        const finalRideId = values.rideId === 'none' ? undefined : values.rideId;
+        const finalRideId = values.rideId === 'none' ? null : values.rideId;
         
         await updateDoc(partRef, {
             ...values,
@@ -385,7 +385,7 @@ export default function EditCustomizationClient({ part }: { part: Customization 
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Install on Ride (Optional)</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Keep in inventory" />
@@ -434,5 +434,3 @@ export default function EditCustomizationClient({ part }: { part: Customization 
     </div>
   )
 }
-
-    

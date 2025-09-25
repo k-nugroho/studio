@@ -27,15 +27,28 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, updateDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth.tsx';
 
-function CustomizationsClient({ ride }: { ride: Ride }) {
+function CustomizationsClient({ rideId }: { rideId: string }) {
   const { toast } = useToast();
   const { user } = useAuth();
   const router = useRouter();
 
+  const [ride, setRide] = useState<Ride | null>(null);
   const [installedCustomizations, setInstalledCustomizations] = useState<Customization[]>([]);
   const [availableCustomizations, setAvailableCustomizations] = useState<Customization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!rideId) return;
+    const unsubRide = onSnapshot(doc(db, 'rides', rideId), (docSnap) => {
+        if(docSnap.exists()){
+            setRide({ id: docSnap.id, ...docSnap.data() } as Ride);
+        } else {
+            setRide(null); // Will trigger notFound
+        }
+    });
+    return () => unsubRide();
+  }, [rideId]);
 
   useEffect(() => {
     if (!user) return;
@@ -43,15 +56,16 @@ function CustomizationsClient({ ride }: { ride: Ride }) {
     const q = query(collection(db, "customizations"), where("ownerId", "==", user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const allParts = snapshot.docs.map(d => ({id: d.id, ...d.data()}) as Customization);
-        setInstalledCustomizations(allParts.filter(p => p.rideId === ride.id));
+        setInstalledCustomizations(allParts.filter(p => p.rideId === rideId));
         setAvailableCustomizations(allParts.filter(p => p.status === 'Available'));
         setIsLoading(false);
     });
     return () => unsubscribe();
-  }, [user, ride.id]);
+  }, [user, rideId]);
 
 
   const handleAssignCustomization = async (customizationId: string) => {
+    if (!ride) return;
     const partToAssign = availableCustomizations.find(p => p.id === customizationId);
     if (!partToAssign) return;
 
@@ -96,8 +110,12 @@ function CustomizationsClient({ ride }: { ride: Ride }) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(price);
   }
   
-  if (isLoading) {
+  if (isLoading || !ride) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+  
+  if (!ride) {
+    notFound();
   }
 
   return (
@@ -236,32 +254,5 @@ function CustomizationsClient({ ride }: { ride: Ride }) {
 }
 
 export default function CustomizationsPage({ params }: { params: { id: string } }) {
-  const [ride, setRide] = useState<Ride | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const rideId = params.id;
-  
-  useEffect(() => {
-    if (!rideId) {
-        setIsLoading(false);
-        return;
-    }
-    const docRef = doc(db, 'rides', rideId);
-    getDoc(docRef).then(docSnap => {
-        if (docSnap.exists()) {
-            setRide({ id: docSnap.id, ...docSnap.data() } as Ride);
-        }
-        setIsLoading(false);
-    })
-  }, [rideId]);
-  
-  if (isLoading) {
-    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
-  }
-  
-  if (!ride) {
-    notFound();
-  }
-
-  return <CustomizationsClient ride={ride} />;
+  return <CustomizationsClient rideId={params.id} />;
 }
-    
