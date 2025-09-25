@@ -1,14 +1,17 @@
-import {genkit, isConfigured} from 'genkit';
+
+import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
 
+let aiInstance: any;
+
 function initializeGenkit() {
-  if (isConfigured()) {
-    return genkit();
+  if (!aiInstance) {
+    aiInstance = genkit({
+      plugins: [googleAI()],
+      model: 'googleai/gemini-2.5-flash',
+    });
   }
-  return genkit({
-    plugins: [googleAI()],
-    model: 'googleai/gemini-2.5-flash',
-  });
+  return aiInstance;
 }
 
 export const ai = initializeGenkit();
