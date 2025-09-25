@@ -74,53 +74,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-        setIsLoading(true);
-        if (firebaseUser) {
-            Cookies.remove('currentUserUid'); // Clear any demo cookie
-            const userRef = doc(db, 'users', firebaseUser.uid);
-            const docSnap = await getDoc(userRef);
-            if (docSnap.exists()) {
-                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-                const newUser: User = {
-                    uid: firebaseUser.uid,
-                    name: firebaseUser.displayName || 'New Rider',
-                    username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
-                    email: firebaseUser.email || '',
-                    photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
-                    ridingStyle: 'Touring',
-                    followers: [],
-                    following: [],
-                    createdAt: serverTimestamp() as FieldValue,
-                };
-                await setDoc(userRef, newUser);
-                setUserState(newUser);
-            }
-             setIsLoading(false);
+      if (firebaseUser) {
+        Cookies.remove('currentUserUid'); // Clear any demo cookie
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        const docSnap = await getDoc(userRef);
+        if (docSnap.exists()) {
+          setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
         } else {
-            const demoUid = Cookies.get('currentUserUid');
-            if (demoUid) {
-                const demoUserRef = doc(db, 'users', demoUid);
-                try {
-                    const docSnap = await getDoc(demoUserRef);
-                    if (docSnap.exists()) {
-                        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-                    } else {
-                        Cookies.remove('currentUserUid');
-                        setUserState(null);
-                    }
-                } catch (error) {
-                    console.error("Error fetching demo user:", error);
-                    Cookies.remove('currentUserUid');
-                    setUserState(null);
-                } finally {
-                    setIsLoading(false);
-                }
-            } else {
-                setUserState(null);
-                setIsLoading(false);
-            }
+          const newUser: User = {
+            uid: firebaseUser.uid,
+            name: firebaseUser.displayName || 'New Rider',
+            username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+            email: firebaseUser.email || '',
+            photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+            ridingStyle: 'Touring',
+            followers: [],
+            following: [],
+            createdAt: serverTimestamp() as FieldValue,
+          };
+          await setDoc(userRef, newUser);
+          setUserState(newUser);
         }
+        setIsLoading(false);
+      } else {
+        // No Firebase user, check for demo user cookie
+        const demoUid = Cookies.get('currentUserUid');
+        if (demoUid) {
+          const demoUserRef = doc(db, 'users', demoUid);
+          try {
+            const docSnap = await getDoc(demoUserRef);
+            if (docSnap.exists()) {
+              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+              // Cookie is invalid, remove it
+              Cookies.remove('currentUserUid');
+              setUserState(null);
+            }
+          } catch (error) {
+            console.error("Error fetching demo user:", error);
+            Cookies.remove('currentUserUid');
+            setUserState(null);
+          } finally {
+            setIsLoading(false);
+          }
+        } else {
+          // No Firebase user and no demo cookie
+          setUserState(null);
+          setIsLoading(false);
+        }
+      }
     });
 
     return () => unsubscribe();

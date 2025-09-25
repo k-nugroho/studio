@@ -167,6 +167,19 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, router]);
 
+  if (isLoading) {
+    return (
+        <div className="flex items-center justify-center h-screen">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+    );
+  }
+
+  // This prevents rendering children if the user is null, before the redirect happens.
+  if (!user) {
+      return null;
+  }
+
   const userImageHint = user ? (placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person') : '';
 
   return (
@@ -279,11 +292,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         {isMobile && <MobileHeader />}
-        {isLoading || !user ? (
-            <div className="flex items-center justify-center h-full">
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-        ) : children}
+        {children}
         {isMobile && <MobileBottomNav />}
       </SidebarInset>
     </SidebarProvider>
