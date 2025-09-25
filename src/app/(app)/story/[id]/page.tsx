@@ -19,13 +19,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { AddStoryBlockSheet } from './add-story-block-sheet';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-    ssr: false,
-    loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
-
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
 
@@ -155,8 +148,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     const [customizations, setCustomizations] = useState<Customization[]>([]);
     const [posts, setPosts] = useState<AdventurePost[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [isUploading, setIsUploading] = useState(false);
-    const [openCropDialog, setOpenCropDialog] = useState(false);
     
     const router = useRouter();
     const { user } = useAuth();
@@ -196,30 +187,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
         };
     }, [rideId]);
 
-    const handleCoverImageUpload = async (imageDataUrl: string) => {
-        if (!user || !ride) {
-            toast({ variant: "destructive", title: "Error", description: "User or ride not found." });
-            return;
-        }
-        setIsUploading(true);
-        try {
-            const storageRef = ref(storage, `user-content/${user.uid}/ride-covers/${ride.id}`);
-            await uploadString(storageRef, imageDataUrl, 'data_url');
-            const downloadURL = await getDownloadURL(storageRef);
-            
-            const rideRef = doc(db, 'rides', ride.id);
-            await updateDoc(rideRef, { coverPhotoURL: downloadURL });
-            
-            setOpenCropDialog(false);
-            toast({ title: "Cover Image Updated!" });
-        } catch (error) {
-            console.error("Error uploading cover image:", error);
-            toast({ variant: "destructive", title: "Upload Failed" });
-        } finally {
-            setIsUploading(false);
-        }
-    };
-
     if (isLoading) {
         return <div className="flex h-screen items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
     }
@@ -253,23 +220,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
             </div>
             {isOwner && (
                 <div className="absolute top-4 right-4 z-10">
-                    <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
-                        <DialogTrigger asChild>
-                            <Button variant="secondary" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Edit className="w-4 h-4 mr-2"/>
-                                Edit Cover
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>Upload New Cover Image</DialogTitle>
-                            </DialogHeader>
-                            <ImageCropper
-                                onCrop={handleCoverImageUpload}
-                                aspect={16 / 9}
-                            />
-                        </DialogContent>
-                    </Dialog>
+                    {/* Placeholder for future edit cover functionality */}
                 </div>
             )}
             <div className="absolute bottom-6 left-6 right-6 z-10 text-white">
@@ -351,5 +302,3 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
-
-    
