@@ -11,7 +11,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel"
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Bike, Bot, Users } from "lucide-react";
+import { Bike, Bot, Users, Play, Wrench, HardHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const features = [
@@ -29,7 +29,22 @@ const features = [
     icon: Users,
     title: "Thriving Community",
     description: "Share your adventures, follow other riders, and engage in conversations about everything motorcycle-related."
-  }
+  },
+  {
+    icon: Play,
+    title: "Ride Tracking",
+    description: "Track your rides in real-time with an interactive map and live stats for speed, distance, and duration."
+  },
+  {
+    icon: Wrench,
+    title: "Maintenance Logs",
+    description: "Log every service, from oil changes to major repairs, and get reminders for upcoming maintenance tasks."
+  },
+  {
+    icon: HardHat,
+    title: "Workshop Directory",
+    description: "Save and manage a list of your favorite mechanics and service centers, complete with notes and contact info."
+  },
 ];
 
 const FeatureCard = ({ icon, title, description }: { icon: React.ElementType, title: string, description: string }) => {
@@ -51,13 +66,13 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ElementType, ti
 
 
 export default function FeatureCarousel() {
+  const [api, setApi] = React.useState<CarouselApi>()
+  const [current, setCurrent] = React.useState(0)
+ 
   const plugin = React.useRef(
     Autoplay({ delay: 4000, stopOnInteraction: true })
   )
 
-  const [api, setApi] = React.useState<CarouselApi>()
-  const [current, setCurrent] = React.useState(0)
- 
   React.useEffect(() => {
     if (!api) {
       return
