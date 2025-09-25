@@ -174,11 +174,37 @@ export default function AddRideClient() {
         // Remove fields not part of the main ride document structure for the ride itself
         const { engine, avgSpeed, fuelConsumption, autoPostToFeed, postCaption, ...mainData } = newRideData;
 
-        await addDoc(collection(db, 'rides'), mainData);
+        const rideDocRef = await addDoc(collection(db, 'rides'), mainData);
+        const rideId = rideDocRef.id;
+
+        // Auto-create "Ownership started" post
+        const storyPostData = {
+            author: {
+                uid: user.uid,
+                name: user.name,
+                username: user.username,
+                photoURL: user.photoURL,
+            },
+            rideId: rideId,
+            caption: `Ownership started for ${values.name}.`,
+            type: 'text' as const, // Milestone can be represented as text for now
+            createdAt: values.purchasedDate || serverTimestamp(),
+            lastActivityAt: values.purchasedDate || serverTimestamp(),
+            likeCount: 0,
+            commentCount: 0,
+            // In a real app, this would be a real adventure log ID
+            adventureLogId: `adv-log-${rideId}`, 
+        };
+        await addDoc(collection(db, 'adventurePosts'), storyPostData);
 
         toast({
-          title: "Ride Added",
-          description: "Your new ride has been saved to your garage.",
+          title: "Ride Added!",
+          description: "Your Ride Story is set up—add a cover or keep it private for now.",
+          action: (
+            <Link href={`/story/${rideId}`}>
+                <Button variant="outline">Open Ride Story</Button>
+            </Link>
+          )
         });
 
         if (autoPostToFeed) {
@@ -207,7 +233,7 @@ export default function AddRideClient() {
             });
         }
 
-        router.push(`/garage/rides`);
+        router.push(`/garage/rides/${rideId}`);
     } catch (error) {
         console.error("Error adding ride:", error);
         toast({
