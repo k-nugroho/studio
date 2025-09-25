@@ -23,6 +23,7 @@ interface AuthContextType {
     user: User | null;
     isLoading: boolean;
     setUser: (user: User) => Promise<void>;
+    setDemoUser: (uid: string) => Promise<void>;
     signInWithGoogle: () => Promise<void>;
     signOut: () => Promise<void>;
 }
@@ -49,6 +50,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await setDoc(userRef, finalUserData, { merge: true });
       setUserState(userToUpdate);
   };
+  
+  const setDemoUser = useCallback(async (uid: string) => {
+    setIsLoading(true);
+    const demoUserRef = doc(db, 'users', uid);
+    const docSnap = await getDoc(demoUserRef);
+    if (docSnap.exists()) {
+        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+    } else {
+        setUserState(null);
+    }
+    setIsLoading(false);
+  }, []);
 
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
@@ -74,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setIsLoading(true);
       if (firebaseUser) {
         Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
@@ -95,35 +109,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await setDoc(userRef, newUser);
           setUserState(newUser);
         }
-        setIsLoading(false);
       } else {
-        const demoUid = Cookies.get('currentUserUid');
-        if (demoUid) {
-          const demoUserRef = doc(db, 'users', demoUid);
-          getDoc(demoUserRef).then(docSnap => {
-            if (docSnap.exists()) {
-              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-              Cookies.remove('currentUserUid');
-              setUserState(null);
-            }
-            setIsLoading(false);
-          }).catch(() => {
+          // No firebase user, check for demo cookie as a fallback
+          const demoUid = Cookies.get('currentUserUid');
+          if (demoUid) {
+             await setDemoUser(demoUid);
+          } else {
             setUserState(null);
-            setIsLoading(false);
-          });
-        } else {
-          setUserState(null);
-          setIsLoading(false);
-        }
+          }
       }
+      setIsLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [setDemoUser]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, setDemoUser, signInWithGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );

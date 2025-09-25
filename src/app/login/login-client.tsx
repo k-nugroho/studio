@@ -34,7 +34,7 @@ export default function LoginClient() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
-  const { user, signInWithGoogle, isLoading: isAuthLoading } = useAuth();
+  const { user, signInWithGoogle, setDemoUser, isLoading: isAuthLoading } = useAuth();
   
   useEffect(() => {
     if (user && !isAuthLoading) {
@@ -54,8 +54,8 @@ export default function LoginClient() {
     
     try {
       await switchUser(selectedUserId);
-      // Let the useAuth hook handle the redirect after state is updated
-      router.push('/home');
+      await setDemoUser(selectedUserId);
+      // The useEffect will now catch the user change and redirect.
     } catch (error) {
       console.error("Error switching user:", error);
       setError("Failed to switch user. Please try again.");
