@@ -123,7 +123,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
                      {photoURL && (
                         <CardContent>
                              <div className="relative aspect-video rounded-lg overflow-hidden">
-                                <Image src={photoURL} alt={title} fill className="object-cover" />
+                                <Image src={photoURL} alt={title || 'Timeline image'} fill className="object-cover" />
                             </div>
                         </CardContent>
                     )}
