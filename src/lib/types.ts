@@ -10,7 +10,7 @@ export type User = {
   ridingStyle?: string;
   followers: string[];
   following: string[];
-  createdAt: string;
+  createdAt: FieldValue | string;
 };
 
 export type Vehicle = {

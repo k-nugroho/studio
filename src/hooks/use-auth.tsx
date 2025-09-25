@@ -5,7 +5,7 @@ import { useState, useEffect, useContext, createContext, type ReactNode, useCall
 import { useRouter } from 'next/navigation';
 import type { User } from '@/lib/types';
 import { db, auth } from '@/lib/firebase';
-import { doc, setDoc, onSnapshot, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot, getDoc, serverTimestamp, FieldValue } from 'firebase/firestore';
 import { 
     onAuthStateChanged, 
     type User as FirebaseUser,
@@ -38,9 +38,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!db || !userToUpdate) return;
       const userRef = doc(db, "users", userToUpdate.uid);
       
-      let finalUserData = { ...userToUpdate };
+      let finalUserData: Partial<User> = { ...userToUpdate };
       if (!finalUserData.username) {
-          finalUserData.username = generateUsernameFromName(finalUserData.name);
+          finalUserData.username = generateUsernameFromName(finalUserData.name!);
+      }
+      if (typeof finalUserData.createdAt === 'string') {
+        // This is a client-side update, don't overwrite createdAt
+        delete (finalUserData as Partial<User>).createdAt;
       }
       
       await setDoc(userRef, finalUserData, { merge: true });
@@ -70,63 +74,62 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let unsubDemoUser: (() => void) | null = null;
-    
-    const unsubAuth = onAuthStateChanged(auth, async (firebaseUser) => {
-      // If a real Firebase user is found, they take precedence.
+  
+    const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
+      // If a real Firebase user logs in, they take precedence.
       if (firebaseUser) {
-        // Stop listening for demo user changes if we have a real user
-        if (unsubDemoUser) unsubDemoUser();
+        if (unsubDemoUser) unsubDemoUser(); // Stop listening for demo user changes
         Cookies.remove('currentUserUid');
-
+  
         const userRef = doc(db, 'users', firebaseUser.uid);
-        const docSnap = await getDoc(userRef);
-
-        if (docSnap.exists()) {
-          setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-        } else {
-          const newUser: User = {
-            uid: firebaseUser.uid,
-            name: firebaseUser.displayName || 'New Rider',
-            username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
-            email: firebaseUser.email || '',
-            photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
-            ridingStyle: 'Touring',
-            followers: [],
-            following: [],
-            createdAt: serverTimestamp() as unknown as string,
-          };
-          await setDoc(userRef, newUser);
-          setUserState(newUser);
-        }
-        setIsLoading(false);
-      } else {
-        // No real Firebase user, so check for a demo user cookie.
-        const mockUid = Cookies.get('currentUserUid');
-        if (mockUid) {
-          const userRef = doc(db, 'users', mockUid);
-          unsubDemoUser = onSnapshot(userRef, (docSnap) => {
-            if (docSnap.exists()) {
-              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-              // Cookie exists but user doesn't, so clear cookie and state
-              Cookies.remove('currentUserUid');
-              setUserState(null);
-            }
+        // Use a real-time listener for the signed-in user
+        const unsubRealUser = onSnapshot(userRef, (docSnap) => {
+          if (docSnap.exists()) {
+            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             setIsLoading(false);
-          }, (error) => {
-            console.error("Error fetching demo user:", error);
+          } else {
+            // Create a new user profile if it doesn't exist
+            const newUser: User = {
+              uid: firebaseUser.uid,
+              name: firebaseUser.displayName || 'New Rider',
+              username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+              email: firebaseUser.email || '',
+              photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+              ridingStyle: 'Touring',
+              followers: [],
+              following: [],
+              createdAt: serverTimestamp() as FieldValue,
+            };
+            setDoc(userRef, newUser).then(() => {
+              setUserState(newUser);
+              setIsLoading(false);
+            });
+          }
+        });
+        return unsubRealUser; // Return the unsubscribe function for the real user
+      } 
+      
+      // No real Firebase user, so check for a demo user cookie.
+      const mockUid = Cookies.get('currentUserUid');
+      if (mockUid) {
+        const userRef = doc(db, 'users', mockUid);
+        unsubDemoUser = onSnapshot(userRef, (docSnap) => {
+          if (docSnap.exists()) {
+            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+          } else {
+            // Cookie exists but user doesn't, so clear cookie and state
             Cookies.remove('currentUserUid');
             setUserState(null);
-            setIsLoading(false);
-          });
-        } else {
-          // No real user and no demo user.
-          setUserState(null);
+          }
           setIsLoading(false);
-        }
+        });
+      } else {
+        // No real user and no demo user.
+        setUserState(null);
+        setIsLoading(false);
       }
     });
-
+  
     return () => {
       unsubAuth();
       if (unsubDemoUser) {
