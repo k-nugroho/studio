@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import FormattedDate from '@/components/FormattedDate';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { LoginPromptDialog } from '@/components/auth/login-prompt-dialog';
+import LoginPromptDialog from '@/components/auth/login-prompt-dialog';
 import FeatureCarousel from '@/components/landing/feature-carousel';
 
 const DemoTimelineItem = ({ icon, title, description, date, imageUrl, imageHint, children }: { icon: React.ElementType, title: string, description: string, date: string, imageUrl?: string, imageHint?: string, children?: React.ReactNode }) => {
