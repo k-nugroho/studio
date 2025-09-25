@@ -4,7 +4,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { notFound, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Plus, Trash2, Star, ThumbsDown, Loader2, Upload } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,7 @@ import AutocompleteInput from '@/components/plan/autocomplete-input';
 import { getGeocode, getLatLng } from "use-places-autocomplete";
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { db, storage } from '@/lib/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, updateDoc, arrayUnion } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -43,7 +43,7 @@ const formSchema = z.object({
 export default function AddSpotClient() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
@@ -94,21 +94,29 @@ export default function AddSpotClient() {
         await uploadString(storageRef, croppedImage, 'data_url');
         const photoURL = await getDownloadURL(storageRef);
 
-        await addDoc(collection(db, "favoriteSpots"), {
-            ownerId: user.uid,
-            spot: {
-                name: values.name,
-                category: values.category,
-                address: values.address,
-                notes: values.notes,
-                rating: values.rating,
-                photoURL: photoURL,
-                geo: latLng,
-            },
+        const newSpot = {
+            name: values.name,
+            category: values.category,
+            address: values.address,
+            notes: values.notes,
+            rating: values.rating,
+            photoURL: photoURL,
+            geo: latLng,
+            addedBy: user.uid,
+            bookmarkedBy: [user.uid],
             createdAt: serverTimestamp(),
-        });
+        };
 
-        toast({ title: 'Spot Saved', description: 'Your new favorite spot has been added.' });
+        const docRef = await addDoc(collection(db, "favoriteSpots"), newSpot);
+
+        // Also add to user's bookmarks
+        const userRef = doc(db, "users", user.uid);
+        await updateDoc(userRef, {
+            bookmarkedSpots: arrayUnion(docRef.id)
+        });
+        setUser({ ...user, bookmarkedSpots: [...(user.bookmarkedSpots || []), docRef.id] });
+
+        toast({ title: 'Spot Added & Bookmarked', description: 'Your new spot has been added to the community directory.' });
         router.push('/garage/spots');
     } catch (error) {
         console.error("Error saving spot: ", error);
@@ -128,7 +136,7 @@ export default function AddSpotClient() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold">Add New Spot</h1>
-          <p className="text-muted-foreground">Bookmark a new location.</p>
+          <p className="text-muted-foreground">Add a new location to the community directory.</p>
         </div>
       </div>
       <Form {...form}>

@@ -12,6 +12,8 @@ export type User = {
   following: string[];
   postCount?: number;
   createdAt: FieldValue | string;
+  bookmarkedSpots?: string[];
+  bookmarkedWorkshops?: string[];
 };
 
 export type Ride = {
@@ -197,18 +199,17 @@ export type AdventurePost = {
 
 export type FavoriteSpot = {
     id: string;
-    ownerId: string;
-    spot: {
-      name: string;
-      category: 'gas' | 'cafe' | 'mosque' | 'workshop' | 'scenic' | 'other';
-      geo?: { lat: number; lng: number };
-      address?: string;
-      photoURL: string;
-      notes?: string;
-      rating?: 'favorite' | 'avoid';
-      wazeLink?: string;
-    };
-    createdAt: string;
+    // ownerId is removed to make it a global resource
+    name: string;
+    category: 'gas' | 'cafe' | 'mosque' | 'workshop' | 'scenic' | 'other';
+    geo?: { lat: number; lng: number };
+    address?: string;
+    photoURL: string;
+    notes?: string;
+    rating?: 'favorite' | 'avoid'; // This can be user-specific in a subcollection
+    addedBy: string; // UID of user who first added it
+    createdAt: FieldValue | string;
+    bookmarkedBy: string[]; // List of UIDs who bookmarked this
 }
 
 export type SavedRoute = {
@@ -229,13 +230,14 @@ export type SavedRoute = {
 export type Mechanic = {
   id: string;
   name: string;
-  rating?: 'good' | 'bad';
   whatsapp?: string;
+  upvotes: number;
+  downvotes: number;
+  votedBy: { [userId: string]: 'up' | 'down' };
 };
 
 export type Workshop = {
   id: string;
-  ownerId: string;
   name:string;
   address: string;
   category: 'general' | 'custom' | 'official_dealer' | 'paint';
@@ -244,5 +246,7 @@ export type Workshop = {
   whatsapp?: string;
   notes?: string;
   mechanics?: Mechanic[];
+  bookmarkedBy: string[];
+  addedBy: string; // UID of user who first added it
   createdAt?: FieldValue | string;
 };
