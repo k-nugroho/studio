@@ -11,6 +11,7 @@ import FormattedDate from '@/components/FormattedDate';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import LoginPromptDialog from '@/components/auth/login-prompt-dialog';
 import FeatureCarousel from '@/components/landing/feature-carousel';
+import CommunityTeaser from '@/components/landing/community-teaser';
 
 const DemoTimelineItem = ({ icon, title, description, date, imageUrl, imageHint, children }: { icon: React.ElementType, title: string, description: string, date: string, imageUrl?: string, imageHint?: string, children?: React.ReactNode }) => {
     const Icon = icon;
@@ -225,35 +226,10 @@ export default function Home() {
                 {/* Community Teaser */}
                 <section className="w-full pb-16 md:pb-24">
                     <div className="container px-4 md:px-6">
-                        <Card className="bg-muted/50 text-center p-8">
+                        <Card className="bg-muted/50 text-center p-8 overflow-hidden">
                             <h3 className="text-2xl font-bold mb-2">See other riders’ adventures</h3>
-                            <p className="text-muted-foreground mb-4">Coming Soon: A full community feed to explore.</p>
-                             <div className="relative max-w-sm mx-auto">
-                                <Card className="transform -rotate-6 transition hover:rotate-0 hover:scale-105 z-10 relative">
-                                    <CardHeader className="flex flex-row items-center gap-3 p-3">
-                                        <Avatar className="w-8 h-8">
-                                            <AvatarImage src={placeholderImages.find(p => p.id === 'user-2')?.imageUrl} />
-                                            <AvatarFallback>C</AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <p className="font-semibold text-sm">Citra Lestari</p>
-                                            <p className="text-xs text-left">Menikmati senja di pantai Anyer...</p>
-                                        </div>
-                                    </CardHeader>
-                                </Card>
-                                 <Card className="absolute top-8 -right-8 transform rotate-6 transition hover:rotate-0 hover:scale-105">
-                                    <CardHeader className="flex flex-row items-center gap-3 p-3">
-                                        <Avatar className="w-8 h-8">
-                                            <AvatarImage src={placeholderImages.find(p => p.id === 'user-3')?.imageUrl} />
-                                            <AvatarFallback>A</AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <p className="font-semibold text-sm">Agus Wijaya</p>
-                                            <p className="text-xs text-left">Main lumpur di trek Hambalang...</p>
-                                        </div>
-                                    </CardHeader>
-                                </Card>
-                            </div>
+                            <p className="text-muted-foreground mb-4">A full community feed to explore.</p>
+                             <CommunityTeaser />
                         </Card>
                     </div>
                 </section>
