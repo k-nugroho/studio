@@ -2,7 +2,7 @@
 
 'use client';
 
-import type { Workshop, Maintenance, Vehicle } from "@/lib/types";
+import type { Workshop, Maintenance, Ride } from "@/lib/types";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
     const { toast } = useToast();
     const [workshop, setWorkshop] = useState<Workshop | null>(null);
     const [maintenanceItems, setMaintenanceItems] = useState<Maintenance[]>([]);
-    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+    const [rides, setRides] = useState<Ride[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -62,15 +62,15 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
         });
         
         // This could be optimized if we store ownerId on workshops too
-        const qVehicles = query(collection(db, "vehicles"));
-        const unsubscribeVehicles = onSnapshot(qVehicles, (snapshot) => {
-            setVehicles(snapshot.docs.map(doc => doc.data() as Vehicle));
+        const qRides = query(collection(db, "rides"));
+        const unsubscribeRides = onSnapshot(qRides, (snapshot) => {
+            setRides(snapshot.docs.map(doc => doc.data() as Ride));
         });
 
         return () => {
             unsubscribeWorkshop();
             unsubscribeMaint();
-            unsubscribeVehicles();
+            unsubscribeRides();
         };
     }, [workshopId]);
 
@@ -99,8 +99,8 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
         }
     };
     
-    const getVehicleById = (vehicleId: string): Vehicle | undefined => {
-        return vehicles.find(v => v.id === vehicleId);
+    const getRideById = (rideId: string): Ride | undefined => {
+        return rides.find(v => v.id === rideId);
     }
     
     if (isLoading) {
@@ -223,13 +223,13 @@ function WorkshopDetailClient({ workshopId }: { workshopId: string }) {
                              {maintenanceItems.length > 0 ? (
                                 <div className="space-y-4">
                                     {maintenanceItems.map(item => {
-                                        const vehicle = getVehicleById(item.vehicleId);
+                                        const ride = getRideById(item.rideId);
                                         return (
                                         <div key={item.id} className="p-3 border rounded-lg">
                                             <div className="flex justify-between items-start mb-1">
                                                 <div>
                                                     <p className="font-semibold">{item.type}</p>
-                                                    {vehicle && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {vehicle.brand} {vehicle.model}</p>}
+                                                    {ride && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {ride.brand} {ride.model}</p>}
                                                 </div>
                                                 <Badge className="bg-green-600 hover:bg-green-700">
                                                     <CheckCircle2 className="w-3 h-3 mr-1"/>Done

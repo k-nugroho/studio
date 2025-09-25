@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -22,7 +23,7 @@ function RideCard({ ride }: { ride: Ride }) {
     const imageHint = placeholderImages.find(p => p.imageUrl === ride.photoURL)?.imageHint || 'motorcycle custom';
     return (
         <Card className="overflow-hidden">
-            <Link href={`/garage/${ride.id}`}>
+            <Link href={`/garage/rides/${ride.id}`}>
                 <div className="relative aspect-square">
                     <Image src={ride.photoURL} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} />
                 </div>

@@ -5,11 +5,11 @@
 import { notFound, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as VehicleIcon, Loader2 } from 'lucide-react';
+import { ArrowLeft, Bot, User, Clock, Milestone, Pencil, MapPin, Share, Bike as RideIcon, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import MapView from '@/components/plan/map-view';
-import type { SavedRoute, Vehicle } from '@/lib/types';
+import type { SavedRoute, Ride } from '@/lib/types';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import React, { useState, useEffect } from 'react';
@@ -23,7 +23,7 @@ function PlanDetailClient({ routeId }: { routeId: string }) {
   const { user } = useAuth();
   
   const [route, setRoute] = useState<SavedRoute | null>(null);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [rides, setRides] = useState<Ride[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -43,11 +43,11 @@ function PlanDetailClient({ routeId }: { routeId: string }) {
 
   useEffect(() => {
     if (!user) return;
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
-    const unsubVehicles = onSnapshot(q, (snapshot) => {
-      setVehicles(snapshot.docs.map(v => ({ id: v.id, ...v.data() } as Vehicle)));
+    const q = query(collection(db, "rides"), where("ownerId", "==", user.uid));
+    const unsubRides = onSnapshot(q, (snapshot) => {
+      setRides(snapshot.docs.map(v => ({ id: v.id, ...v.data() } as Ride)));
     });
-    return () => unsubVehicles();
+    return () => unsubRides();
   }, [user]);
 
   if (isLoading) {
@@ -80,19 +80,19 @@ function PlanDetailClient({ routeId }: { routeId: string }) {
     return url;
   }
 
-  const handleVehicleSelection = async (selectedVehicleId: string) => {
+  const handleRideSelection = async (selectedRideId: string) => {
     if (!route) return;
     const routeRef = doc(db, "savedRoutes", route.id);
     try {
-        await updateDoc(routeRef, { vehicleId: selectedVehicleId });
-        const selectedVehicle = vehicles.find(b => b.id === selectedVehicleId);
+        await updateDoc(routeRef, { rideId: selectedRideId });
+        const selectedRide = rides.find(b => b.id === selectedRideId);
         toast({
-            title: "Vehicle Assigned",
-            description: `This route has been assigned to your ${selectedVehicle?.brand} ${selectedVehicle?.model}.`,
+            title: "Ride Assigned",
+            description: `This route has been assigned to your ${selectedRide?.brand} ${selectedRide?.model}.`,
         });
     } catch (error) {
-        console.error("Error assigning vehicle:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not assign vehicle."});
+        console.error("Error assigning ride:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not assign ride."});
     }
   };
 
@@ -196,19 +196,19 @@ function PlanDetailClient({ routeId }: { routeId: string }) {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        <VehicleIcon className="w-5 h-5 text-primary" /> Assign to Vehicle
+                        <RideIcon className="w-5 h-5 text-primary" /> Assign to Ride
                     </CardTitle>
-                    <CardDescription>Select which vehicle you'll use for this route.</CardDescription>
+                    <CardDescription>Select which ride you'll use for this route.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Select onValueChange={handleVehicleSelection} value={route.vehicleId}>
+                    <Select onValueChange={handleRideSelection} value={route.rideId}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Select a vehicle..." />
+                            <SelectValue placeholder="Select a ride..." />
                         </SelectTrigger>
                         <SelectContent>
-                            {vehicles.map(vehicle => (
-                                <SelectItem key={vehicle.id} value={vehicle.id}>
-                                    {vehicle.brand} {vehicle.model} ({vehicle.year})
+                            {rides.map(ride => (
+                                <SelectItem key={ride.id} value={ride.id}>
+                                    {ride.brand} {ride.model} ({ride.year})
                                 </SelectItem>
                             ))}
                         </SelectContent>

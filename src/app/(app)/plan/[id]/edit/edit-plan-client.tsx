@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -6,13 +7,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as VehicleIcon, Loader2 } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Plus, Trash2, GripVertical, Bike as RideIcon, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import type { SavedRoute, Vehicle } from '@/lib/types';
+import type { SavedRoute, Ride } from '@/lib/types';
 import MapView from '@/components/plan/map-view';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -34,12 +35,12 @@ const formSchema = z.object({
   waypoints: z.array(z.object({ value: z.string().min(1, "Waypoint can't be empty.") })),
   plannedDate: z.date().optional(),
   hasReminder: z.boolean().optional(),
-  vehicleId: z.string().optional(),
+  rideId: z.string().optional(),
 });
 
 function EditPlanForm({ routeId }: { routeId: string}) {
   const [route, setRoute] = useState<SavedRoute | null>(null);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [rides, setRides] = useState<Ride[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
@@ -66,7 +67,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
                 waypoints: routeData.mapPoints.split(',').map(p => ({ value: p.trim() })),
                 plannedDate: routeData.plannedDate ? new Date(routeData.plannedDate) : undefined,
                 hasReminder: routeData.hasReminder || false,
-                vehicleId: routeData.vehicleId,
+                rideId: routeData.rideId,
             });
         }
         setIsLoading(false);
@@ -75,9 +76,9 @@ function EditPlanForm({ routeId }: { routeId: string}) {
 
   useEffect(() => {
       if (!user) return;
-      const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+      const q = query(collection(db, "rides"), where("ownerId", "==", user.uid));
       const unsubscribe = onSnapshot(q, (snapshot) => {
-          setVehicles(snapshot.docs.map(v => ({ id: v.id, ...v.data() } as Vehicle)));
+          setRides(snapshot.docs.map(v => ({ id: v.id, ...v.data() } as Ride)));
       });
       return () => unsubscribe();
   }, [user]);
@@ -110,7 +111,7 @@ function EditPlanForm({ routeId }: { routeId: string}) {
             mapPoints: mapPoints,
             plannedDate: values.plannedDate?.toISOString(),
             hasReminder: values.hasReminder,
-            vehicleId: values.vehicleId,
+            rideId: values.rideId,
         });
 
         toast({
@@ -272,26 +273,26 @@ function EditPlanForm({ routeId }: { routeId: string}) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
-                                <VehicleIcon className="w-5 h-5 text-primary" /> Assign to Vehicle
+                                <RideIcon className="w-5 h-5 text-primary" /> Assign to Ride
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                              <FormField
                                 control={form.control}
-                                name="vehicleId"
+                                name="rideId"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Select which vehicle you'll use for this route.</FormLabel>
+                                        <FormLabel>Select which ride you'll use for this route.</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select a vehicle..." />
+                                                    <SelectValue placeholder="Select a ride..." />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {vehicles.map(vehicle => (
-                                                    <SelectItem key={vehicle.id} value={vehicle.id}>
-                                                        {vehicle.brand} {vehicle.model} ({vehicle.year})
+                                                {rides.map(ride => (
+                                                    <SelectItem key={ride.id} value={ride.id}>
+                                                        {ride.brand} {ride.model} ({ride.year})
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>

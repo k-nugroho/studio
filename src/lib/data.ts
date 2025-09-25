@@ -1,4 +1,5 @@
 
+
 import type { User, AdventurePost, Ride, Maintenance, FavoriteSpot, Task, Customization, SavedRoute, Workshop, Comment } from './types';
 import { placeholderImages } from './placeholder-images';
 

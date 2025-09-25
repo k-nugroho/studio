@@ -23,7 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import React, { useEffect, useState } from 'react';
-import type { Task, Vehicle, SavedRoute } from '@/lib/types';
+import type { Task, Ride, SavedRoute } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
@@ -39,8 +39,8 @@ const formSchema = z.object({
   notes: z.string().optional(),
   date: z.date().optional(),
   isDone: z.boolean(),
-  vehicleId: z.string().optional(),
   rideId: z.string().optional(),
+  routeId: z.string().optional(),
 });
 
 function EditTaskClient({ taskId }: { taskId: string }) {
@@ -50,7 +50,7 @@ function EditTaskClient({ taskId }: { taskId: string }) {
   const [task, setTask] = useState<Task | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [rides, setRides] = useState<Ride[]>([]);
   const [routes, setRoutes] = useState<SavedRoute[]>([]);
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -70,8 +70,8 @@ function EditTaskClient({ taskId }: { taskId: string }) {
             form.reset({
                 ...taskData,
                 date: taskData.date ? new Date(taskData.date) : undefined,
-                vehicleId: taskData.vehicleId || 'none',
                 rideId: taskData.rideId || 'none',
+                routeId: taskData.routeId || 'none',
             });
         }
         setIsLoading(false);
@@ -80,9 +80,9 @@ function EditTaskClient({ taskId }: { taskId: string }) {
   
   useEffect(() => {
     if (!user) return;
-    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
-    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
-        setVehicles(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Vehicle)));
+    const qRides = query(collection(db, "rides"), where("ownerId", "==", user.uid));
+    const unsubRides = onSnapshot(qRides, (snapshot) => {
+        setRides(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Ride)));
     });
 
     const qRoutes = query(collection(db, "savedRoutes"), where("ownerId", "==", user.uid));
@@ -91,7 +91,7 @@ function EditTaskClient({ taskId }: { taskId: string }) {
     });
 
     return () => {
-        unsubVehicles();
+        unsubRides();
         unsubRoutes();
     };
   }, [user]);
@@ -108,15 +108,15 @@ function EditTaskClient({ taskId }: { taskId: string }) {
     if (!task) return;
     setIsSubmitting(true);
     const taskRef = doc(db, 'tasks', task.id);
-    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
     const finalRideId = values.rideId === 'none' ? undefined : values.rideId;
+    const finalRouteId = values.routeId === 'none' ? undefined : values.routeId;
 
     try {
         await updateDoc(taskRef, {
             ...values,
             date: values.date?.toISOString(),
-            vehicleId: finalVehicleId,
             rideId: finalRideId,
+            routeId: finalRouteId,
         });
         toast({
           title: "Task Updated",
@@ -218,17 +218,17 @@ function EditTaskClient({ taskId }: { taskId: string }) {
                      <div className="grid md:grid-cols-2 gap-8">
                         <FormField
                             control={form.control}
-                            name="vehicleId"
+                            name="rideId"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Assign to Vehicle (Optional)</FormLabel>
+                                <FormLabel>Assign to Ride (Optional)</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
-                                    <SelectTrigger><SelectValue placeholder="Select a vehicle" /></SelectTrigger>
+                                    <SelectTrigger><SelectValue placeholder="Select a ride" /></SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
                                         <SelectItem value="none">General (Unassigned)</SelectItem>
-                                        {vehicles.map(v => (
+                                        {rides.map(v => (
                                             <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
                                         ))}
                                     </SelectContent>
@@ -239,7 +239,7 @@ function EditTaskClient({ taskId }: { taskId: string }) {
                         />
                         <FormField
                             control={form.control}
-                            name="rideId"
+                            name="routeId"
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Link to Ride (Optional)</FormLabel>
@@ -307,5 +307,3 @@ export default function EditTaskPage({ params }: { params: { taskId: string } })
   const { taskId } = resolvedParams;
   return <EditTaskClient taskId={taskId} />;
 }
-
-    

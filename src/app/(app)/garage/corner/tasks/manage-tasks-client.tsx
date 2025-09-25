@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { Vehicle, Task } from '@/lib/types';
+import type { Ride, Task } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -42,10 +43,10 @@ export default function ManageTasksClient() {
   const searchParams = useSearchParams();
 
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [rides, setRides] = useState<Ride[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
-  const [filter, setFilter] = useState(searchParams.get('vehicleId') || 'all');
+  const [filter, setFilter] = useState(searchParams.get('rideId') || 'all');
 
   useEffect(() => {
     if (!user) {
@@ -59,9 +60,9 @@ export default function ManageTasksClient() {
     if (filter === 'all') {
         tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid));
     } else if (filter === 'unassigned') {
-        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid), where("vehicleId", "==", null));
+        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid), where("rideId", "==", null));
     } else {
-        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid), where("vehicleId", "==", filter));
+        tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid), where("rideId", "==", filter));
     }
 
     const unsubTasks = onSnapshot(tasksQuery, (snapshot) => {
@@ -69,14 +70,14 @@ export default function ManageTasksClient() {
         setIsLoading(false);
     });
 
-    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
-    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
-        setVehicles(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Vehicle)));
+    const qRides = query(collection(db, "rides"), where("ownerId", "==", user.uid));
+    const unsubRides = onSnapshot(qRides, (snapshot) => {
+        setRides(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Ride)));
     });
 
     return () => {
         unsubTasks();
-        unsubVehicles();
+        unsubRides();
     };
   }, [user, isAuthLoading, filter]);
 
@@ -107,10 +108,10 @@ export default function ManageTasksClient() {
     }
   }
 
-  const getVehicleName = (vehicleId?: string) => {
-    if (!vehicleId) return "General";
-    const vehicle = vehicles.find(v => v.id === vehicleId);
-    return vehicle ? `${vehicle.brand} ${vehicle.model}` : "Unknown Vehicle";
+  const getRideName = (rideId?: string) => {
+    if (!rideId) return "General";
+    const ride = rides.find(v => v.id === rideId);
+    return ride ? `${ride.brand} ${ride.model}` : "Unknown Ride";
   }
 
   if (isAuthLoading) {
@@ -128,7 +129,7 @@ export default function ManageTasksClient() {
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">Manage Tasks</h1>
-                <p className="text-muted-foreground">All your general and vehicle-specific tasks.</p>
+                <p className="text-muted-foreground">All your general and ride-specific tasks.</p>
             </div>
         </div>
         <Button asChild className="w-full sm:w-auto">
@@ -149,13 +150,13 @@ export default function ManageTasksClient() {
                 <div className="w-full sm:w-64">
                     <Select value={filter} onValueChange={setFilter}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Filter by vehicle..." />
+                            <SelectValue placeholder="Filter by ride..." />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Vehicles</SelectItem>
+                            <SelectItem value="all">All Rides</SelectItem>
                             <SelectItem value="unassigned">General (Unassigned)</SelectItem>
                             <Separator className="my-1"/>
-                            {vehicles.map(v => (
+                            {rides.map(v => (
                                 <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
                             ))}
                         </SelectContent>
@@ -181,7 +182,7 @@ export default function ManageTasksClient() {
                                     <Badge variant="outline" className="capitalize">{task.type}</Badge>
                                     <div className="flex items-center gap-1">
                                         <Bike className="w-3 h-3" />
-                                        {getVehicleName(task.vehicleId)}
+                                        {getRideName(task.rideId)}
                                     </div>
                                 </div>
                             </div>
@@ -237,5 +238,3 @@ export default function ManageTasksClient() {
     </div>
   );
 }
-
-    
