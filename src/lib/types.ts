@@ -125,8 +125,9 @@ export type AdventurePost = {
   };
   rideId?: string;
   mediaURL?: string;
-  type: 'photo' | 'video' | 'text';
+  type: 'photo' | 'video' | 'text' | 'milestone';
   caption: string;
+  story?: string;
   createdAt: Timestamp | FieldValue | string;
   lastActivityAt?: Timestamp | FieldValue | string;
   likeCount: number;
@@ -137,6 +138,7 @@ export type AdventurePost = {
     durationMin: number;
     avgKph: number;
   };
+  privacy?: 'private' | 'followers' | 'public';
 };
 
 export type FavoriteSpot = {
@@ -187,5 +189,3 @@ export type Workshop = {
   mechanics?: Mechanic[];
   createdAt?: FieldValue | string;
 };
-
-    

@@ -187,13 +187,12 @@ export default function AddRideClient() {
             },
             rideId: rideId,
             caption: `Ownership started for ${values.name}.`,
-            type: 'text' as const, // Milestone can be represented as text for now
+            type: 'milestone' as const,
+            privacy: 'private',
             createdAt: values.purchasedDate || serverTimestamp(),
             lastActivityAt: values.purchasedDate || serverTimestamp(),
             likeCount: 0,
             commentCount: 0,
-            // In a real app, this would be a real adventure log ID
-            adventureLogId: `adv-log-${rideId}`, 
         };
         await addDoc(collection(db, 'adventurePosts'), storyPostData);
 
