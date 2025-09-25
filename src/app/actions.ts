@@ -12,7 +12,7 @@ import {
     vehicles as mockVehicles, 
     maintenanceItems as mockMaintenance, 
     customizations as mockCustomizations, 
-    todos as mockTodos, 
+    tasks as mockTasks, 
     savedRoutes as mockSavedRoutes, 
     workshops as mockWorkshops, 
     adventurePosts as mockAdventurePosts, 
@@ -186,7 +186,7 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         await seedCollection(batch, 'users', mockUsers);
         await seedCollection(batch, 'vehicles', mockVehicles);
         await seedCollection(batch, 'maintenanceItems', mockMaintenance);
-        await seedCollection(batch, 'todos', mockTodos);
+        await seedCollection(batch, 'tasks', mockTasks);
         await seedCollection(batch, 'customizations', mockCustomizations);
         await seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
         await seedCollection(batch, 'savedRoutes', mockSavedRoutes);

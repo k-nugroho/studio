@@ -73,7 +73,7 @@ export default function GarageClient() {
     const unsubMaint = createUnsubscriber("maintenanceItems", "maintenanceCount");
     const unsubCust = createUnsubscriber("customizations", "customizationCount");
 
-    const qTodos = query(collection(db, "todos"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false), where("vehicleId", "in", vehicleIds));
+    const qTodos = query(collection(db, "tasks"), where("ownerId", "==", currentUser.uid), where("isUrgent", "==", true), where("isDone", "==", false), where("vehicleId", "in", vehicleIds));
     const unsubTodos = onSnapshot(qTodos, (snap) => {
        const counts = snap.docs.reduce((acc, doc) => {
             const vehicleId = doc.data().vehicleId;
@@ -172,9 +172,9 @@ export default function GarageClient() {
                           <Settings className="w-4 h-4" />
                           <span>{summary.customizationCount || 0} Customizations</span>
                       </Link>
-                      <Link href={`/garage/corner/todos?vehicleId=${currentVehicle.id}`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
+                      <Link href={`/garage/corner/tasks?vehicleId=${currentVehicle.id}`} className={`flex items-center gap-2 ${summary.urgentTodoCount > 0 ? 'text-destructive hover:text-destructive/80' : 'hover:text-primary'}`}>
                           <CircleAlert className="w-4 h-4" />
-                          <span>{summary.urgentTodoCount || 0} Urgent Todos</span>
+                          <span>{summary.urgentTodoCount || 0} Urgent Tasks</span>
                       </Link>
                   </div>
               </CardFooter>
@@ -189,3 +189,5 @@ export default function GarageClient() {
     </div>
   )
 }
+
+    

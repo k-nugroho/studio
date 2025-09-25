@@ -1,5 +1,5 @@
 
-import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Todo, Customization, SavedRoute, Workshop, Comment } from './types';
+import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Task, Customization, SavedRoute, Workshop, Comment } from './types';
 import { placeholderImages } from './placeholder-images';
 
 const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.imageUrl || '';
@@ -282,38 +282,40 @@ export let maintenanceItems: Maintenance[] = [
     },
 ];
 
-export let todos: Todo[] = [
+export let tasks: Task[] = [
     {
-        id: 'todo-1',
+        id: 'task-1',
         ownerId: 'user-1',
         vehicleId: 'vehicle-1',
         title: 'Check brake pads squeaking',
-        isUrgent: true,
+        type: 'maintenance',
+        date: '2024-08-01T00:00:00.000Z',
         isDone: false,
         notes: 'Happens on hard braking, check front pads.'
     },
     {
-        id: 'todo-2',
+        id: 'task-2',
         ownerId: 'user-1',
         vehicleId: 'vehicle-1',
         title: 'Tighten left mirror',
-        isUrgent: false,
+        type: 'maintenance',
         isDone: true,
         notes: 'Tighten the nut at the base.'
     },
     {
-        id: 'todo-3',
+        id: 'task-3',
         ownerId: 'user-1',
         title: 'Buy new riding gloves',
-        isUrgent: false,
+        type: 'personal',
         isDone: false,
     },
     {
-        id: 'todo-4',
+        id: 'task-4',
         ownerId: 'user-3',
         vehicleId: 'vehicle-3',
         title: 'Cuci motor setelah main lumpur',
-        isUrgent: true,
+        type: 'maintenance',
+        date: '2024-07-28T00:00:00.000Z',
         isDone: false,
         notes: 'Pastikan bagian mesin dan rantai bersih.'
     },
@@ -523,3 +525,5 @@ export let workshops: Workshop[] = [
         createdAt: '2024-07-26T10:00:00Z',
     },
 ];
+
+    
