@@ -61,7 +61,6 @@ export type Task = {
   id: string;
   ownerId: string;
   rideId?: string;
-  linkedRideId?: string;
   title: string;
   type: 'event' | 'maintenance' | 'personal' | 'other';
   date?: string; // Optional date for reminder
