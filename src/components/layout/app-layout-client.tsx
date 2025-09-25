@@ -30,7 +30,7 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
+  { href: '/garage/rides', label: 'Garage', icon: Wrench, subItems: [
     { href: '/garage/rides', label: 'My Rides', icon: Bike },
     { href: '/garage/corner', label: 'Corner', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
@@ -49,7 +49,7 @@ const menuItems = [
 
 const mobileMenuItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/garage', label: 'Garage', icon: Wrench },
+  { href: '/garage/rides', label: 'Garage', icon: Wrench },
   { href: '/social', label: 'Social', icon: Users },
   { href: '/plan', label: 'Plan', icon: Map },
 ];
