@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, getDocs, onSnapshot, updateDoc, arrayUnion, arrayRemove, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import type { User, AdventurePost, Vehicle } from '@/lib/types';
+import type { User, AdventurePost, Ride } from '@/lib/types';
 import { Loader2, AtSign, MapPin, Bike, Heart } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -18,17 +18,17 @@ import PostCard from '@/components/community/post-card';
 import Image from 'next/image';
 import Link from 'next/link';
 
-function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
-    const imageHint = placeholderImages.find(p => p.imageUrl === vehicle.photoURL)?.imageHint || 'motorcycle custom';
+function RideCard({ ride }: { ride: Ride }) {
+    const imageHint = placeholderImages.find(p => p.imageUrl === ride.photoURL)?.imageHint || 'motorcycle custom';
     return (
         <Card className="overflow-hidden">
-            <Link href={`/garage/${vehicle.id}`}>
+            <Link href={`/garage/${ride.id}`}>
                 <div className="relative aspect-square">
-                    <Image src={vehicle.photoURL} alt={vehicle.name} fill className="object-cover" data-ai-hint={imageHint} />
+                    <Image src={ride.photoURL} alt={ride.name} fill className="object-cover" data-ai-hint={imageHint} />
                 </div>
                 <CardContent className="p-3">
-                    <p className="font-semibold truncate">{vehicle.name}</p>
-                    <p className="text-xs text-muted-foreground">{vehicle.brand} {vehicle.model}</p>
+                    <p className="font-semibold truncate">{ride.name}</p>
+                    <p className="text-xs text-muted-foreground">{ride.brand} {ride.model}</p>
                 </CardContent>
             </Link>
         </Card>
@@ -40,7 +40,7 @@ export default function UserProfilePage() {
     const { user: currentUser, setUser: setCurrentUser, isLoading: isAuthLoading } = useAuth();
     const [profileUser, setProfileUser] = useState<User | null>(null);
     const [userPosts, setUserPosts] = useState<AdventurePost[]>([]);
-    const [userVehicles, setUserVehicles] = useState<Vehicle[]>([]);
+    const [userRides, setUserRides] = useState<Ride[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isFollowing, setIsFollowing] = useState(false);
     const [isUpdatingFollow, setIsUpdatingFollow] = useState(false);
@@ -102,17 +102,17 @@ export default function UserProfilePage() {
                 setUserPosts(posts);
             });
 
-            // Fetch vehicles
-            const vehiclesQuery = query(collection(db, "vehicles"), where("ownerId", "==", userId));
-            const unsubVehicles = onSnapshot(vehiclesQuery, (vehiclesSnap) => {
-                setUserVehicles(vehiclesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+            // Fetch rides
+            const ridesQuery = query(collection(db, "rides"), where("ownerId", "==", userId));
+            const unsubRides = onSnapshot(ridesQuery, (ridesSnap) => {
+                setUserRides(ridesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ride)));
             });
             
             setIsLoading(false);
             
             return () => {
                 unsubPosts();
-                unsubVehicles();
+                unsubRides();
             };
         }
 
@@ -254,13 +254,13 @@ export default function UserProfilePage() {
                 </TabsContent>
                 <TabsContent value="garage">
                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                         {userVehicles.length > 0 ? (
-                            userVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} />)
+                         {userRides.length > 0 ? (
+                            userRides.map(ride => <RideCard key={ride.id} ride={ride} />)
                          ) : (
                              <div className="col-span-full">
                                 <Card className="mt-4">
                                     <CardContent className="p-8 text-center text-muted-foreground">
-                                        This user hasn't added any vehicles to their garage yet.
+                                        This user hasn't added any rides to their garage yet.
                                     </CardContent>
                                 </Card>
                             </div>

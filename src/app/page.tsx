@@ -62,7 +62,7 @@ const CornerItemCard = ({ name, type, imageUrl, imageHint }: { name: string, typ
 
 export default function Home() {
     const heroImage = placeholderImages.find(p => p.id === 'adventure-log-1-cover');
-    const vehicleImage = placeholderImages.find(p => p.id === 'vehicle-1-photo');
+    const rideImage = placeholderImages.find(p => p.id === 'vehicle-1-photo');
     const exhaustImage = placeholderImages.find(p => p.id === 'customization-1-photo');
     const tireImage = { imageUrl: "https://picsum.photos/seed/tires/400/400", imageHint: "motorcycle tires" };
     const oilImage = { imageUrl: "https://picsum.photos/seed/oil/400/400", imageHint: "engine oil" };
@@ -117,7 +117,7 @@ export default function Home() {
                              <Card>
                                 <CardContent className="p-0">
                                     <div className="relative aspect-square">
-                                        {vehicleImage && <Image src={vehicleImage.imageUrl} alt="Demo Bike" fill className="object-cover rounded-t-lg" />}
+                                        {rideImage && <Image src={rideImage.imageUrl} alt="Demo Bike" fill className="object-cover rounded-t-lg" />}
                                     </div>
                                     <div className="p-4">
                                         <CardTitle className="text-xl">Si Putih</CardTitle>
@@ -138,7 +138,7 @@ export default function Home() {
                              <LoginPromptDialog>
                                 <Button className="w-full">
                                     <Plus className="w-4 h-4 mr-2"/>
-                                    Add Your Vehicle
+                                    Add Your Ride
                                 </Button>
                              </LoginPromptDialog>
                         </div>

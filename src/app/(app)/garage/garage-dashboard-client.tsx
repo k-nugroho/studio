@@ -9,14 +9,14 @@ import { collection, query, where, onSnapshot, orderBy, limit } from "firebase/f
 import { db } from "@/lib/firebase"
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { useState, useEffect } from "react";
-import type { Vehicle, Maintenance, Task, Customization, Workshop } from "@/lib/types";
+import type { Ride, Maintenance, Task, Customization, Workshop } from "@/lib/types";
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import FormattedDate from "@/components/FormattedDate"
 
-function VehicleHealthCard({ vehicle, tasks, maintenance }: { vehicle: Vehicle, tasks: Task[], maintenance: Maintenance[] }) {
-    const upcomingTasks = tasks.filter(t => t.vehicleId === vehicle.id && t.date && new Date(t.date) > new Date() && !t.isDone).length;
-    const upcomingMaint = maintenance.filter(m => m.vehicleId === vehicle.id && m.status !== 'Done').length;
+function RideHealthCard({ ride, tasks, maintenance }: { ride: Ride, tasks: Task[], maintenance: Maintenance[] }) {
+    const upcomingTasks = tasks.filter(t => t.rideId === ride.id && t.date && new Date(t.date) > new Date() && !t.isDone).length;
+    const upcomingMaint = maintenance.filter(m => m.rideId === ride.id && m.status !== 'Done').length;
     const attentionItems = upcomingTasks + upcomingMaint;
 
     let healthStatus: "Excellent" | "Good" | "Needs Attention" = "Excellent";
@@ -31,15 +31,15 @@ function VehicleHealthCard({ vehicle, tasks, maintenance }: { vehicle: Vehicle, 
 
     return (
         <Card className="overflow-hidden">
-            <Link href={`/garage/${vehicle.id}`}>
+            <Link href={`/garage/${ride.id}`}>
                 <div className="relative aspect-video">
-                    <Image src={vehicle.photoURL} alt={vehicle.name} fill className="object-cover" />
+                    <Image src={ride.photoURL} alt={ride.name} fill className="object-cover" />
                 </div>
                 <CardContent className="p-4">
-                    <p className="font-semibold truncate">{vehicle.brand} {vehicle.model}</p>
+                    <p className="font-semibold truncate">{ride.brand} {ride.model}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{vehicle.year}</span>
-                        <span>{vehicle.odometer.toLocaleString()} km</span>
+                        <span>{ride.year}</span>
+                        <span>{ride.odometer.toLocaleString()} km</span>
                     </div>
                      <div className={`mt-2 text-sm font-semibold flex items-center gap-1 ${healthColor}`}>
                         <CheckCircle2 className="w-4 h-4" /> {healthStatus}
@@ -52,7 +52,7 @@ function VehicleHealthCard({ vehicle, tasks, maintenance }: { vehicle: Vehicle, 
 
 function UpcomingTask({ item }: { item: Task | Maintenance }) {
     const isTask = 'title' in item;
-    const link = isTask ? `/garage/corner/tasks/${item.id}/edit` : `/garage/${item.vehicleId}/maintenance/${item.id}/edit`;
+    const link = isTask ? `/garage/corner/tasks/${item.id}/edit` : `/garage/${item.rideId}/maintenance/${item.id}/edit`;
     const title = isTask ? (item as Task).title : (item as Maintenance).type;
     const date = isTask ? (item as Task).date : (item as Maintenance).plannedDate;
 
@@ -75,7 +75,7 @@ function RecentLog({ item }: { item: Customization | Maintenance }) {
     const isCustomization = 'purchasedAt' in item;
     const title = isCustomization ? `Added ${(item as Customization).name}` : `Completed ${(item as Maintenance).type}`;
     const date = isCustomization ? (item as Customization).purchasedAt : (item as Maintenance).completionDate;
-    const link = isCustomization ? `/garage/corner/inventory/${item.id}/edit` : `/garage/${item.vehicleId}/maintenance/${item.id}/edit`;
+    const link = isCustomization ? `/garage/corner/inventory/${item.id}/edit` : `/garage/${item.rideId}/maintenance/${item.id}/edit`;
 
     return (
          <Link href={link} className="block p-3 rounded-md hover:bg-muted/50">
@@ -95,7 +95,7 @@ function RecentLog({ item }: { item: Customization | Maintenance }) {
 
 export default function GarageDashboardClient() {
     const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+    const [rides, setRides] = useState<Ride[]>([]);
     const [maintenance, setMaintenance] = useState<Maintenance[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
     const [customizations, setCustomizations] = useState<Customization[]>([]);
@@ -110,8 +110,8 @@ export default function GarageDashboardClient() {
         }
 
         const unsubscribers = [
-            onSnapshot(query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid)), snap => {
-                setVehicles(snap.docs.map(d => ({id: d.id, ...d.data()}) as Vehicle));
+            onSnapshot(query(collection(db, "rides"), where("ownerId", "==", currentUser.uid)), snap => {
+                setRides(snap.docs.map(d => ({id: d.id, ...d.data()}) as Ride));
             }),
             onSnapshot(query(collection(db, "maintenanceItems"), where("ownerId", "==", currentUser.uid)), snap => {
                 setMaintenance(snap.docs.map(d => ({id: d.id, ...d.data()}) as Maintenance));
@@ -166,7 +166,7 @@ export default function GarageDashboardClient() {
         <div className="md:hidden">
             <h1 className="text-3xl font-bold">Garage Dashboard</h1>
             <p className="text-muted-foreground">
-                An overview of all your vehicles, parts, and favorite workshops.
+                An overview of all your rides, parts, and favorite workshops.
             </p>
         </div>
 
@@ -178,15 +178,15 @@ export default function GarageDashboardClient() {
                             <Bike className="w-6 h-6 sm:w-8 sm:h-8" />
                         </div>
                     </div>
-                    <CardTitle>My Vehicles</CardTitle>
+                    <CardTitle>My Rides</CardTitle>
                     <CardDescription>
-                        Manage details, maintenance, and customizations for your {vehicles.length} vehicle(s).
+                        Manage details, maintenance, and customizations for your {rides.length} ride(s).
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
                     <Button asChild className="w-full">
-                        <Link href="/garage/vehicles">
-                            Manage Vehicles <ArrowRight className="w-4 h-4 ml-2" />
+                        <Link href="/garage/rides">
+                            Manage Rides <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>
                 </CardFooter>
@@ -236,16 +236,16 @@ export default function GarageDashboardClient() {
         <div className="grid lg:grid-cols-2 gap-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Vehicle Fleet</CardTitle>
-                    <CardDescription>At-a-glance summary of your vehicles' health.</CardDescription>
+                    <CardTitle>Ride Fleet</CardTitle>
+                    <CardDescription>At-a-glance summary of your rides' health.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {vehicles.length > 0 ? (
+                    {rides.length > 0 ? (
                         <div className="grid sm:grid-cols-2 gap-4">
-                            {vehicles.map(v => <VehicleHealthCard key={v.id} vehicle={v} tasks={tasks} maintenance={maintenance} />)}
+                            {rides.map(v => <RideHealthCard key={v.id} ride={v} tasks={tasks} maintenance={maintenance} />)}
                         </div>
                     ) : (
-                        <p className="text-sm text-muted-foreground text-center py-8">No vehicles in your garage yet.</p>
+                        <p className="text-sm text-muted-foreground text-center py-8">No rides in your garage yet.</p>
                     )}
                 </CardContent>
             </Card>

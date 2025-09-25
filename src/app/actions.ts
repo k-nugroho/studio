@@ -9,7 +9,7 @@ import {
 import { db } from '@/lib/firebase';
 import { 
     users as mockUsers, 
-    vehicles as mockVehicles, 
+    rides as mockRides, 
     maintenanceItems as mockMaintenance, 
     customizations as mockCustomizations, 
     tasks as mockTasks, 
@@ -184,7 +184,7 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         const batch = writeBatch(db);
         
         await seedCollection(batch, 'users', mockUsers);
-        await seedCollection(batch, 'vehicles', mockVehicles);
+        await seedCollection(batch, 'rides', mockRides);
         await seedCollection(batch, 'maintenanceItems', mockMaintenance);
         await seedCollection(batch, 'tasks', mockTasks);
         await seedCollection(batch, 'customizations', mockCustomizations);

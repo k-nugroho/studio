@@ -13,7 +13,7 @@ export type User = {
   createdAt: FieldValue | string;
 };
 
-export type Vehicle = {
+export type Ride = {
   id:string;
   ownerId: string;
   name: string;
@@ -41,7 +41,7 @@ export type Vehicle = {
 
 export type Maintenance = {
   id: string;
-  vehicleId: string;
+  rideId: string;
   ownerId: string;
   type: 'Checking' | 'Regular Oil changes' | 'Fixing' | 'Customization' | 'Other';
   status: 'Not Yet' | 'Ongoing' | 'Done';
@@ -60,8 +60,8 @@ export type Maintenance = {
 export type Task = {
   id: string;
   ownerId: string;
-  vehicleId?: string;
   rideId?: string;
+  linkedRideId?: string;
   title: string;
   type: 'event' | 'maintenance' | 'personal' | 'other';
   date?: string; // Optional date for reminder
@@ -72,7 +72,7 @@ export type Task = {
 export type Customization = {
   id: string;
   ownerId: string;
-  vehicleId?: string;
+  rideId?: string;
   name: string;
   type: 'performance' | 'cosmetic' | 'accessory' | 'gear' | 'other' | 'customization';
   status: 'Available' | 'Installed';
@@ -124,7 +124,7 @@ export type AdventurePost = {
       username?: string;
       photoURL: string;
   };
-  vehicleId?: string;
+  rideId?: string;
   mediaURL?: string;
   type: 'photo' | 'video' | 'text';
   caption: string;
@@ -156,7 +156,7 @@ export type FavoriteSpot = {
 export type SavedRoute = {
   id: string;
   ownerId: string;
-  vehicleId?: string;
+  rideId?: string;
   name: string;
   description: string;
   distanceKm: number;

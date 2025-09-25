@@ -31,7 +31,7 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 const menuItems = [
   { href: '/home', label: 'Home', icon: Home },
   { href: '/garage', label: 'Garage', icon: Wrench, subItems: [
-    { href: '/garage/vehicles', label: 'My Vehicles', icon: Bike },
+    { href: '/garage/rides', label: 'My Rides', icon: Bike },
     { href: '/garage/corner', label: 'Corner', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
@@ -52,7 +52,6 @@ const mobileMenuItems = [
   { href: '/garage', label: 'Garage', icon: Wrench },
   { href: '/social', label: 'Social', icon: Users },
   { href: '/plan', label: 'Plan', icon: Map },
-  { href: '/ride', label: 'Ride', icon: Bike },
 ];
 
 function MobileBottomNav() {

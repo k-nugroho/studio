@@ -26,7 +26,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import FormattedDate from '@/components/FormattedDate';
-import type { User, Vehicle, AdventurePost, Maintenance, SavedRoute } from '@/lib/types';
+import type { User, Ride, AdventurePost, Maintenance, SavedRoute } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, onSnapshot, orderBy, limit } from 'firebase/firestore';
@@ -38,7 +38,7 @@ export default function HomePage() {
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
   const [greeting, setGreeting] = useState('Welcome back');
   
-  const [primaryVehicle, setPrimaryVehicle] = useState<Vehicle | null>(null);
+  const [primaryRide, setPrimaryRide] = useState<Ride | null>(null);
   const [upcomingMaintenance, setUpcomingMaintenance] = useState<Maintenance | null>(null);
   const [nextRide, setNextRide] = useState<SavedRoute | null>(null);
   
@@ -60,17 +60,17 @@ export default function HomePage() {
 
     setIsLoading(true);
 
-    // Fetch primary vehicle
-    const qVehicles = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid), limit(1));
-    const unsubVehicles = onSnapshot(qVehicles, (snapshot) => {
+    // Fetch primary ride
+    const qRides = query(collection(db, "rides"), where("ownerId", "==", currentUser.uid), limit(1));
+    const unsubRides = onSnapshot(qRides, (snapshot) => {
       if (!snapshot.empty) {
-        const vehicle = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Vehicle;
-        setPrimaryVehicle(vehicle);
+        const ride = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Ride;
+        setPrimaryRide(ride);
 
-        // Fetch maintenance items for this vehicle
+        // Fetch maintenance items for this ride
         const qMaint = query(
             collection(db, "maintenanceItems"), 
-            where("vehicleId", "==", vehicle.id)
+            where("rideId", "==", ride.id)
         );
         const unsubMaint = onSnapshot(qMaint, (maintSnap) => {
             const allMaintItems = maintSnap.docs.map(doc => doc.data() as Maintenance);
@@ -83,27 +83,27 @@ export default function HomePage() {
 
         return () => unsubMaint();
       } else {
-        setPrimaryVehicle(null);
+        setPrimaryRide(null);
         setUpcomingMaintenance(null);
       }
     });
     
     // Fetch next planned ride
-    const qRides = query(
+    const qSavedRoutes = query(
         collection(db, "savedRoutes"),
         where("plannedDate", ">=", new Date().toISOString()),
         orderBy("plannedDate", "asc"),
         limit(1)
     );
-    const unsubRides = onSnapshot(qRides, (rideSnap) => {
+    const unsubSavedRoutes = onSnapshot(qSavedRoutes, (rideSnap) => {
       setNextRide(rideSnap.empty ? null : {id: rideSnap.docs[0].id, ...rideSnap.docs[0].data()} as SavedRoute);
     });
     
     const timer = setTimeout(() => setIsLoading(false), 300);
 
     return () => {
-      unsubVehicles();
       unsubRides();
+      unsubSavedRoutes();
       clearTimeout(timer);
     };
 
@@ -136,7 +136,7 @@ export default function HomePage() {
       }
       
       return (
-        <Link href={isMaint ? `/garage/${primaryVehicle?.id}/maintenance` : `/plan/${nextRide?.id}`}>
+        <Link href={isMaint ? `/garage/${primaryRide?.id}/maintenance` : `/plan/${nextRide?.id}`}>
             <div className="flex items-center gap-4">
                 <div className="bg-primary/10 text-primary p-3 rounded-full">
                    {isMaint ? <Wrench className="w-6 h-6" /> : <Route className="w-6 h-6" />}
@@ -164,12 +164,12 @@ export default function HomePage() {
         </p>
       </div>
       
-      {!primaryVehicle ? (
+      {!primaryRide ? (
         <Card className="text-center p-8">
             <h3 className="text-xl font-semibold mb-2">Welcome to RouteRider!</h3>
-            <p className="text-muted-foreground mb-4">Add your first vehicle to unlock all features and start your journey.</p>
+            <p className="text-muted-foreground mb-4">Add your first ride to unlock all features and start your journey.</p>
             <Button asChild>
-                <Link href="/garage/vehicles/add"><Plus className="w-4 h-4 mr-2" /> Add Vehicle</Link>
+                <Link href="/garage/rides/add"><Plus className="w-4 h-4 mr-2" /> Add Ride</Link>
             </Button>
         </Card>
       ) : (
@@ -177,22 +177,22 @@ export default function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2">
                 <div className="relative aspect-video md:aspect-square">
                     <Image 
-                        src={primaryVehicle.photoURL} 
-                        alt={primaryVehicle.name} 
+                        src={primaryRide.photoURL} 
+                        alt={primaryRide.name} 
                         fill 
                         className="object-cover" 
-                        data-ai-hint={placeholderImages.find(p => p.imageUrl === primaryVehicle.photoURL)?.imageHint || 'motorcycle custom'}
+                        data-ai-hint={placeholderImages.find(p => p.imageUrl === primaryRide.photoURL)?.imageHint || 'motorcycle custom'}
                     />
                 </div>
                 <div className="p-6 flex flex-col justify-between">
                     <div>
-                        <Badge variant="secondary">{primaryVehicle.year}</Badge>
-                        <h2 className="text-2xl font-bold mt-1">{primaryVehicle.name}</h2>
-                        <p className="text-muted-foreground">{primaryVehicle.brand} {primaryVehicle.model}</p>
-                         <p className="text-sm font-semibold mt-4">{primaryVehicle.odometer.toLocaleString()} km</p>
+                        <Badge variant="secondary">{primaryRide.year}</Badge>
+                        <h2 className="text-2xl font-bold mt-1">{primaryRide.name}</h2>
+                        <p className="text-muted-foreground">{primaryRide.brand} {primaryRide.model}</p>
+                         <p className="text-sm font-semibold mt-4">{primaryRide.odometer.toLocaleString()} km</p>
                     </div>
                     <Button asChild className="w-full mt-4">
-                        <Link href={`/garage/${primaryVehicle.id}`}>
+                        <Link href={`/garage/${primaryRide.id}`}>
                             <Bike className="w-4 h-4 mr-2" /> View Details
                         </Link>
                     </Button>
@@ -206,7 +206,7 @@ export default function HomePage() {
             <Link href="/plan">
                 <CardContent className="p-6 flex flex-col items-center justify-center text-center gap-2 aspect-square">
                     <Map className="w-8 h-8 text-primary" />
-                    <p className="font-semibold">Plan a Ride</p>
+                    <p className="font-semibold">Plan a Route</p>
                 </CardContent>
             </Link>
           </Card>
@@ -219,7 +219,7 @@ export default function HomePage() {
             </Link>
           </Card>
            <Card className="hover:bg-muted/50 transition-colors">
-            <Link href="/garage/vehicles">
+            <Link href="/garage">
                 <CardContent className="p-6 flex flex-col items-center justify-center text-center gap-2 aspect-square">
                     <Wrench className="w-8 h-8 text-primary" />
                     <p className="font-semibold">My Garage</p>

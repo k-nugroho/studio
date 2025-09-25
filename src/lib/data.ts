@@ -1,5 +1,5 @@
 
-import type { User, AdventurePost, Vehicle, Maintenance, FavoriteSpot, Task, Customization, SavedRoute, Workshop, Comment } from './types';
+import type { User, AdventurePost, Ride, Maintenance, FavoriteSpot, Task, Customization, SavedRoute, Workshop, Comment } from './types';
 import { placeholderImages } from './placeholder-images';
 
 const getImage = (id: string) => placeholderImages.find(img => img.id === id)?.imageUrl || '';
@@ -56,7 +56,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-1',
     adventureLogId: 'adv-1',
     author: users[0],
-    vehicleId: 'vehicle-1',
+    rideId: 'ride-1',
     mediaURL: getImage('adventure-post-4-media'),
     type: 'photo',
     caption: 'Pagi yang cerah di puncak! Perjalanan yang luar biasa. 🌄 #PuncakBogor #TouringLife',
@@ -75,7 +75,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-2',
     adventureLogId: 'adv-2',
     author: users[1],
-    vehicleId: 'vehicle-2',
+    rideId: 'ride-2',
     mediaURL: getImage('adventure-post-2-media'),
     type: 'photo',
     caption: 'Menikmati senja di pantai Anyer. Suasananya tenang dan damai. 🌅 #AnyerBeach #SunsetRide',
@@ -94,7 +94,7 @@ export const adventurePosts: AdventurePost[] = [
     id: 'post-3',
     adventureLogId: 'adv-3',
     author: users[2],
-    vehicleId: 'vehicle-3',
+    rideId: 'ride-3',
     mediaURL: getImage('adventure-post-3-media'),
     type: 'photo',
     caption: 'Main lumpur di trek Hambalang. Seru abis! 🤘 #Offroad #Hambalang',
@@ -136,9 +136,9 @@ export const comments: Comment[] = [
     },
 ];
 
-export const vehicles: Vehicle[] = [
+export const rides: Ride[] = [
     {
-        id: 'vehicle-1',
+        id: 'ride-1',
         ownerId: 'user-1',
         name: 'Si Putih',
         type: 'motorcycle',
@@ -168,7 +168,7 @@ export const vehicles: Vehicle[] = [
         createdAt: '2024-07-26T10:00:00Z',
     },
     {
-        id: 'vehicle-2',
+        id: 'ride-2',
         ownerId: 'user-2',
         name: 'Vario Kesayangan',
         type: 'motorcycle',
@@ -192,7 +192,7 @@ export const vehicles: Vehicle[] = [
         createdAt: '2024-07-26T10:00:00Z',
     },
     {
-        id: 'vehicle-3',
+        id: 'ride-3',
         ownerId: 'user-3',
         name: 'Trail Blazer',
         type: 'motorcycle',
@@ -220,7 +220,7 @@ export const vehicles: Vehicle[] = [
 export let maintenanceItems: Maintenance[] = [
     {
         id: 'maint-1',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         ownerId: 'user-1',
         type: 'Regular Oil changes',
         status: 'Done',
@@ -232,7 +232,7 @@ export let maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-2',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         ownerId: 'user-1',
         type: 'Checking',
         status: 'Not Yet',
@@ -241,7 +241,7 @@ export let maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-3',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         ownerId: 'user-1',
         type: 'Fixing',
         status: 'Ongoing',
@@ -251,7 +251,7 @@ export let maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-4',
-        vehicleId: 'vehicle-2',
+        rideId: 'ride-2',
         ownerId: 'user-2',
         type: 'Regular Oil changes',
         status: 'Done',
@@ -262,7 +262,7 @@ export let maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-5',
-        vehicleId: 'vehicle-3',
+        rideId: 'ride-3',
         ownerId: 'user-3',
         type: 'Fixing',
         status: 'Done',
@@ -273,7 +273,7 @@ export let maintenanceItems: Maintenance[] = [
     },
     {
         id: 'maint-6',
-        vehicleId: 'vehicle-3',
+        rideId: 'ride-3',
         ownerId: 'user-3',
         type: 'Customization',
         status: 'Ongoing',
@@ -286,7 +286,7 @@ export let tasks: Task[] = [
     {
         id: 'task-1',
         ownerId: 'user-1',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         title: 'Check brake pads squeaking',
         type: 'maintenance',
         date: '2024-08-01T00:00:00.000Z',
@@ -296,7 +296,7 @@ export let tasks: Task[] = [
     {
         id: 'task-2',
         ownerId: 'user-1',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         title: 'Tighten left mirror',
         type: 'maintenance',
         isDone: true,
@@ -312,7 +312,7 @@ export let tasks: Task[] = [
     {
         id: 'task-4',
         ownerId: 'user-3',
-        vehicleId: 'vehicle-3',
+        rideId: 'ride-3',
         title: 'Cuci motor setelah main lumpur',
         type: 'maintenance',
         date: '2024-07-28T00:00:00.000Z',
@@ -325,7 +325,7 @@ export let customizations: Customization[] = [
     {
         id: 'cust-1',
         ownerId: 'user-1',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         name: 'Akrapovič Exhaust',
         type: 'performance',
         status: 'Installed',
@@ -339,7 +339,7 @@ export let customizations: Customization[] = [
     {
         id: 'cust-2',
         ownerId: 'user-1',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         name: 'Custom Windshield',
         type: 'cosmetic',
         status: 'Installed',
@@ -365,7 +365,7 @@ export let customizations: Customization[] = [
     {
         id: 'cust-4',
         ownerId: 'user-2',
-        vehicleId: 'vehicle-2',
+        rideId: 'ride-2',
         name: 'Box Givi',
         type: 'accessory',
         status: 'Installed',
@@ -379,7 +379,7 @@ export let customizations: Customization[] = [
     {
         id: 'cust-5',
         ownerId: 'user-3',
-        vehicleId: 'vehicle-3',
+        rideId: 'ride-3',
         name: 'Handguard',
         type: 'performance',
         status: 'Installed',
@@ -445,7 +445,7 @@ export const savedRoutes: SavedRoute[] = [
     {
         id: 'route-1',
         ownerId: 'user-1',
-        vehicleId: 'vehicle-1',
+        rideId: 'ride-1',
         name: 'Puncak Weekend Loop',
         description: 'A classic scenic ride to Puncak Pass, great for a weekend morning.',
         distanceKm: 120,
@@ -458,7 +458,7 @@ export const savedRoutes: SavedRoute[] = [
     {
         id: 'route-2',
         ownerId: 'user-2',
-        vehicleId: 'vehicle-2',
+        rideId: 'ride-2',
         name: 'Coastal Cruise to Anyer',
         description: 'A relaxing ride along the coast to Anyer beach.',
         distanceKm: 85,
@@ -470,7 +470,7 @@ export const savedRoutes: SavedRoute[] = [
     {
         id: 'route-3',
         ownerId: 'user-3',
-        vehicleId: 'vehicle-3',
+        rideId: 'ride-3',
         name: 'Hambalang Off-road Challenge',
         description: 'A challenging off-road track near Sentul.',
         distanceKm: 45,

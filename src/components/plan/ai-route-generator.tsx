@@ -32,14 +32,14 @@ import type { GenerateRouteSuggestionOutput } from "@/ai/flows/ai-route-suggesti
 import AiRouteSuggestion from "./ai-route-suggestion"
 import { useToast } from "@/hooks/use-toast"
 import { Textarea } from "../ui/textarea"
-import type { Vehicle, User } from "@/lib/types"
+import type { Ride, User } from "@/lib/types"
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { collection, query, where, onSnapshot } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 
 const formSchema = z.object({
   prompt: z.string().min(10, "Please describe the ride you're looking for."),
-  vehicleId: z.string({ required_error: "Please select a vehicle."}),
+  rideId: z.string({ required_error: "Please select a ride."}),
 })
 
 export default function AiRouteGenerator() {
@@ -47,13 +47,13 @@ export default function AiRouteGenerator() {
   const [suggestion, setSuggestion] = useState<GenerateRouteSuggestionOutput | null>(null)
   const { toast } = useToast()
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
-  const [userVehicles, setUserVehicles] = useState<Vehicle[]>([]);
+  const [userRides, setUserRides] = useState<Ride[]>([]);
 
   useEffect(() => {
     if (!currentUser) return;
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", currentUser.uid));
+    const q = query(collection(db, "rides"), where("ownerId", "==", currentUser.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      setUserVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+      setUserRides(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ride)));
     });
     return () => unsubscribe();
   }, [currentUser]);
@@ -62,39 +62,39 @@ export default function AiRouteGenerator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       prompt: "",
-      vehicleId: userVehicles.length > 0 ? userVehicles[0].id : undefined,
+      rideId: userRides.length > 0 ? userRides[0].id : undefined,
     },
   });
   
-  // Update default vehicleId when vehicles load
+  // Update default rideId when rides load
   useEffect(() => {
-      if (userVehicles.length > 0 && !form.getValues('vehicleId')) {
-          form.setValue('vehicleId', userVehicles[0].id);
+      if (userRides.length > 0 && !form.getValues('rideId')) {
+          form.setValue('rideId', userRides[0].id);
       }
-  }, [userVehicles, form]);
+  }, [userRides, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     setSuggestion(null)
     
-    const selectedVehicle = userVehicles.find(b => b.id === values.vehicleId);
-    if (!selectedVehicle || !currentUser) {
+    const selectedRide = userRides.find(b => b.id === values.rideId);
+    if (!selectedRide || !currentUser) {
         toast({
             variant: "destructive",
             title: "Error",
-            description: "Selected vehicle or user not found.",
+            description: "Selected ride or user not found.",
         });
         setIsLoading(false);
         return;
     }
 
-    const vehicleDetails = `
-        Brand: ${selectedVehicle.brand} ${selectedVehicle.model} (${selectedVehicle.year})
-        Odometer: ${selectedVehicle.odometer} km
-        Fuel Brand: ${selectedVehicle.fuelBrand}
-        Engine: ${selectedVehicle.specs?.engine || 'N/A'}
-        Average Speed: ${selectedVehicle.specs?.avgSpeed || 'N/A'} km/h
-        Fuel Consumption: ${selectedVehicle.specs?.fuelConsumption || 'N/A'} km/L
+    const rideDetails = `
+        Brand: ${selectedRide.brand} ${selectedRide.model} (${selectedRide.year})
+        Odometer: ${selectedRide.odometer} km
+        Fuel Brand: ${selectedRide.fuelBrand}
+        Engine: ${selectedRide.specs?.engine || 'N/A'}
+        Average Speed: ${selectedRide.specs?.avgSpeed || 'N/A'} km/h
+        Fuel Consumption: ${selectedRide.specs?.fuelConsumption || 'N/A'} km/L
     `;
 
     const riderProfile = `
@@ -105,7 +105,7 @@ export default function AiRouteGenerator() {
     try {
       const result = await getAiRouteSuggestion({
           prompt: values.prompt,
-          bikeDetails: vehicleDetails,
+          bikeDetails: rideDetails,
           riderProfile: riderProfile,
       })
       setSuggestion(result)
@@ -136,22 +136,22 @@ export default function AiRouteGenerator() {
           <CardContent className="space-y-6 pt-6">
             <FormField
               control={form.control}
-              name="vehicleId"
+              name="rideId"
               render={({ field }) => (
                   <FormItem>
-                  <FormLabel>Select Your Vehicle</FormLabel>
+                  <FormLabel>Select Your Ride</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                       <SelectTrigger>
-                          <SelectValue placeholder="Which vehicle are you taking?" />
+                          <SelectValue placeholder="Which ride are you taking?" />
                       </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {userVehicles.length > 0 ? userVehicles.map(vehicle => (
-                            <SelectItem key={vehicle.id} value={vehicle.id}>
-                                {vehicle.brand} {vehicle.model} ({vehicle.year})
+                        {userRides.length > 0 ? userRides.map(ride => (
+                            <SelectItem key={ride.id} value={ride.id}>
+                                {ride.brand} {ride.model} ({ride.year})
                             </SelectItem>
-                        )) : <SelectItem value="none" disabled>No vehicles available</SelectItem>}
+                        )) : <SelectItem value="none" disabled>No rides available</SelectItem>}
                       </SelectContent>
                   </Select>
                   <FormMessage />
@@ -163,7 +163,7 @@ export default function AiRouteGenerator() {
               name="prompt"
               render={({ field }) => (
                   <FormItem>
-                  <FormLabel>What kind of ride are you looking for?</FormLabel>
+                  <FormLabel>What kind of route are you looking for?</FormLabel>
                   <FormControl>
                       <Textarea 
                         placeholder="e.g., 'A short, scenic ride for this afternoon with some nice coffee spots.' or 'A challenging full-day trip through mountain roads.'" 
