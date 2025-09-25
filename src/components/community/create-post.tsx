@@ -19,6 +19,7 @@ import { Form, FormControl, FormField, FormItem } from '../ui/form';
 import { Separator } from '../ui/separator';
 import Image from 'next/image';
 import type { Ride } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
     text: z.string().max(280, "Post cannot exceed 280 characters."),
@@ -26,13 +27,15 @@ const formSchema = z.object({
 
 interface CreatePostProps {
     rideId?: string | null;
+    imageUrl?: string | null;
 }
 
-export default function CreatePost({ rideId }: CreatePostProps) {
+export default function CreatePost({ rideId, imageUrl }: CreatePostProps) {
     const { user, isLoading: isAuthLoading } = useAuth();
     const { toast } = useToast();
+    const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(imageUrl || null);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [taggedRide, setTaggedRide] = useState<Ride | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +57,12 @@ export default function CreatePost({ rideId }: CreatePostProps) {
             return () => unsub();
         }
     }, [rideId]);
+
+    useEffect(() => {
+        if (imageUrl) {
+            setImagePreview(imageUrl);
+        }
+    }, [imageUrl]);
 
 
     const textValue = form.watch('text');
@@ -77,6 +86,10 @@ export default function CreatePost({ rideId }: CreatePostProps) {
         if(fileInputRef.current) {
             fileInputRef.current.value = "";
         }
+        // If the image was passed via URL param, remove it from the URL
+        if(imageUrl) {
+            router.replace('/social', { scroll: false });
+        }
     }
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
@@ -85,13 +98,13 @@ export default function CreatePost({ rideId }: CreatePostProps) {
             return;
         }
         
-        if (!values.text && !imageFile) {
+        if (!values.text && !imagePreview) {
             form.setError("text", { type: "manual", message: "Post cannot be empty." });
             return;
         }
 
         setIsSubmitting(true);
-        let mediaURL = '';
+        let mediaURL = imageUrl || '';
 
         try {
             if (imageFile) {
@@ -110,7 +123,7 @@ export default function CreatePost({ rideId }: CreatePostProps) {
                     photoURL: user.photoURL,
                 },
                 caption: values.text,
-                type: imageFile ? 'photo' : 'text',
+                type: mediaURL ? 'photo' : 'text',
                 createdAt: time,
                 lastActivityAt: time,
                 likeCount: 0,
@@ -217,7 +230,7 @@ export default function CreatePost({ rideId }: CreatePostProps) {
                                 </span>
                             )}
                             <Separator orientation="vertical" className="h-6" />
-                            <Button type="submit" disabled={isSubmitting || (!form.getValues('text') && !imageFile) || characterCount > 280}>
+                            <Button type="submit" disabled={isSubmitting || (!form.getValues('text') && !imagePreview) || characterCount > 280}>
                                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                                 Post
                             </Button>
@@ -228,3 +241,5 @@ export default function CreatePost({ rideId }: CreatePostProps) {
         </div>
     );
 }
+
+    

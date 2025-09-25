@@ -1,14 +1,15 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -25,7 +26,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, ArrowLeft, Upload, Loader2, AlertCircle, Trash2, GripVertical, Star, CheckCircle } from "lucide-react"
+import { CalendarIcon, ArrowLeft, Upload, Loader2, Trash2, CheckCircle, Star } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import type { Ride } from '@/lib/types';
@@ -34,9 +35,8 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
-import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch, arrayUnion } from 'firebase/firestore';
+import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch, arrayUnion, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import {
   AlertDialog,
@@ -52,6 +52,8 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 
 const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
   ssr: false,
@@ -77,6 +79,8 @@ const formSchema = z.object({
   avgSpeed: z.coerce.number().optional(),
   fuelConsumption: z.coerce.number().optional(),
   gallery: z.array(z.string()).optional(),
+  autoPostToFeed: z.boolean(),
+  postCaption: z.string().optional(),
 });
 
 export default function EditRideClient({ ride }: { ride: Ride }) {
@@ -108,8 +112,12 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
       avgSpeed: ride?.specs?.avgSpeed || 0,
       fuelConsumption: ride?.specs?.fuelConsumption || 0,
       gallery: ride?.gallery || [],
+      autoPostToFeed: false,
+      postCaption: '',
     },
   });
+
+  const autoPostToFeed = useWatch({ control: form.control, name: 'autoPostToFeed' });
 
   if (!ride) {
     notFound();
@@ -194,7 +202,29 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
           }
         };
 
-        await updateDoc(rideRef, updatedRideData);
+        const { autoPostToFeed, postCaption, ...finalData } = updatedRideData;
+
+        await updateDoc(rideRef, finalData);
+
+        if (autoPostToFeed && values.photoURL !== ride.photoURL) {
+            const autoPostText = `Gave my ${values.name} a refreshed look! What do you think?`;
+            const finalCaptionText = [autoPostText, postCaption].filter(Boolean).join('\n\n');
+            const time = serverTimestamp();
+
+            await addDoc(collection(db, 'adventurePosts'), {
+                author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
+                caption: finalCaptionText,
+                type: 'photo',
+                mediaURL: values.photoURL,
+                rideId: ride.id,
+                createdAt: time,
+                lastActivityAt: time,
+                likeCount: 0,
+                commentCount: 0,
+            });
+            toast({ title: "Posted to Feed!", description: "Your ride's new look has been shared." });
+        }
+
 
         toast({
           title: "Ride Updated",
@@ -625,6 +655,47 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                             />
                          </div>
                     </div>
+                     <div className="space-y-4 rounded-lg border p-4">
+                        <FormField
+                            control={form.control}
+                            name="autoPostToFeed"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between">
+                                    <div className="space-y-0.5">
+                                        <FormLabel className="text-base">Share new look</FormLabel>
+                                        <FormDescription>
+                                            Post an update if you change the primary photo.
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                        {autoPostToFeed && (
+                             <FormField
+                                control={form.control}
+                                name="postCaption"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Add a caption</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                        placeholder="Add a personal touch to your post... (optional)"
+                                        className="resize-none"
+                                        {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
+                    </div>
 
 
                     <div className="flex justify-end gap-2">
@@ -641,3 +712,5 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     </div>
   )
 }
+
+    

@@ -9,10 +9,11 @@ import { Suspense } from "react";
 function SocialPageContent() {
     const searchParams = useSearchParams();
     const rideId = searchParams.get('rideId');
+    const imageUrl = searchParams.get('image');
 
     return (
         <div className="border rounded-lg">
-            <CreatePost rideId={rideId} />
+            <CreatePost rideId={rideId} imageUrl={imageUrl} />
             <CommunityFeed />
         </div>
     )

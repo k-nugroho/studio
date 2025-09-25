@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import type { Ride } from '@/lib/types';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, Upload, Trash2, Star, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, Upload, Trash2, Star, CheckCircle, Share } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { db, storage } from '@/lib/firebase';
@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import dynamic from 'next/dynamic';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
   ssr: false,
@@ -142,6 +143,7 @@ function RideGalleryClient({ rideId }: { rideId: string }) {
               {galleryImages.map((url, index) => {
                  const imageHint = placeholderImages.find(p => p.imageUrl === url)?.imageHint || 'motorcycle custom';
                  const isPrimary = ride.photoURL === url;
+                 const shareUrl = `/social/add?image=${encodeURIComponent(url)}&rideId=${ride.id}`;
                 return (
                 <div key={index} className="relative aspect-square rounded-lg overflow-hidden group border-2 border-transparent">
                   <Image
@@ -153,6 +155,7 @@ function RideGalleryClient({ rideId }: { rideId: string }) {
                   />
                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
                         {!isPrimary && <Button size="sm" onClick={() => setAsPrimary(url)}><Star className="w-4 h-4 mr-2" /> Set Primary</Button>}
+                        <Button size="sm" variant="secondary" asChild><Link href={shareUrl}><Share className="w-4 h-4 mr-2"/> Share</Link></Button>
                         <Button size="sm" variant="destructive" onClick={() => handleDeleteImage(url)}><Trash2 className="w-4 h-4 mr-2"/> Delete</Button>
                    </div>
                    {isPrimary && (
@@ -183,3 +186,5 @@ export default function RideGalleryPage({ params }: { params: { id: string } }) 
     const rideId = resolvedParams.id;
     return <RideGalleryClient rideId={rideId} />;
 }
+
+    
