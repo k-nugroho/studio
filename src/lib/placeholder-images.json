@@ -97,6 +97,12 @@
       "imageHint": "mountain road"
     },
     {
+      "id": "garage-hero",
+      "description": "Hero image for the landing page showing a garage with a bike and car",
+      "imageUrl": "https://images.unsplash.com/photo-1599751449213-a44a6f23b7a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnYXJhZ2UlMjBiaWtlJTIwY2FyfGVufDB8fHx8MTc1ODc3OTU5NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "garage bike car"
+    },
+    {
       "id": "adventure-post-1-media",
       "description": "Media for the first adventure post",
       "imageUrl": "https://images.unsplash.com/photo-1610552050890-fe99536c2615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtb3VudGFpbiUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NTg1ODM2NjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",

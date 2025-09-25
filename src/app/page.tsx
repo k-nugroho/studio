@@ -1,4 +1,5 @@
 
+
 import Header from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -61,7 +62,7 @@ const CornerItemCard = ({ name, type, imageUrl, imageHint }: { name: string, typ
 );
 
 export default function Home() {
-    const heroImage = placeholderImages.find(p => p.id === 'adventure-log-1-cover');
+    const heroImage = placeholderImages.find(p => p.id === 'garage-hero');
     const rideImage = placeholderImages.find(p => p.id === 'vehicle-1-photo');
     const exhaustImage = placeholderImages.find(p => p.id === 'customization-1-photo');
     const tireImage = { imageUrl: "https://picsum.photos/seed/tires/400/400", imageHint: "motorcycle tires" };
