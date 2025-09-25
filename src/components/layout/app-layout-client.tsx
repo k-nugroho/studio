@@ -158,6 +158,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
+  const pathname = usePathname();
   
   useEffect(() => {
     if (!isLoading && !user) {
@@ -165,12 +166,16 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, router]);
 
-  if (isLoading || !user) {
+  if (isLoading) {
     return (
         <div className="flex items-center justify-center h-screen">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
     );
+  }
+  
+  if (!user) {
+      return null;
   }
   
   const userImageHint = placeholderImages.find(p => p.imageUrl === user.photoURL)?.imageHint || 'profile person';

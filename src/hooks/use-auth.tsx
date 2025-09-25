@@ -64,12 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     try {
       await firebaseSignOut(auth);
+      Cookies.remove('currentUserUid');
+      setUserState(null);
+      router.push('/login');
     } catch (error) {
       console.error("Error signing out:", error);
-    } finally {
-        Cookies.remove('currentUserUid');
-        setUserState(null);
-        router.push('/login');
     }
   }, [router]);
   
