@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { notFound, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, Trash2, User, Upload, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, User, Upload, AlertCircle, Loader2, Star, ThumbsDown } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -38,6 +38,7 @@ const formSchema = z.object({
   photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   whatsapp: z.string().optional(),
   notes: z.string().optional(),
+  rating: z.enum(['favorite', 'avoid']).optional(),
   mechanics: z.array(mechanicSchema).optional(),
 });
 
@@ -194,7 +195,7 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Category</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
                                         <SelectContent>
                                             <SelectItem value="general">General</SelectItem>
@@ -232,6 +233,28 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
                                 )}
                             />
                         </div>
+                         <FormField
+                            control={form.control}
+                            name="rating"
+                            render={({ field }) => (
+                                <FormItem className="space-y-3">
+                                    <FormLabel>Quick Tag</FormLabel>
+                                    <FormControl>
+                                        <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4 pt-2">
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl><RadioGroupItem value="favorite" /></FormControl>
+                                                <FormLabel className="font-normal flex items-center gap-1"><Star className="w-4 h-4 text-amber-400"/>Favorite</FormLabel>
+                                            </FormItem>
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl><RadioGroupItem value="avoid" /></FormControl>
+                                                <FormLabel className="font-normal flex items-center gap-1"><ThumbsDown className="w-4 h-4 text-destructive"/>Avoid</FormLabel>
+                                            </FormItem>
+                                        </RadioGroup>
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <FormField
                             control={form.control}
                             name="notes"
@@ -295,7 +318,7 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
                                             <FormControl>
                                                 <RadioGroup
                                                 onValueChange={field.onChange}
-                                                defaultValue={field.value}
+                                                value={field.value}
                                                 className="flex space-x-4"
                                                 >
                                                 <FormItem className="flex items-center space-x-2 space-y-0">

@@ -397,37 +397,35 @@ export let customizations: Customization[] = [
 export const favoriteSpots: FavoriteSpot[] = [
     {
         id: 'spot-1',
-        ownerId: 'user-1',
-        spot: {
-            name: 'Kopi Klotok',
-            category: 'cafe',
-            geo: { lat: -7.756, lng: 110.424 },
-            photoURL: getImage('spot-1-photo'),
-            notes: 'Great view and traditional coffee.'
-        },
+        name: 'Kopi Klotok',
+        category: 'cafe',
+        geo: { lat: -7.756, lng: 110.424 },
+        photoURL: getImage('spot-1-photo'),
+        notes: 'Great view and traditional coffee.',
+        rating: 'favorite',
+        addedBy: 'user-1',
+        bookmarkedBy: ['user-1', 'user-2'],
         createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'spot-2',
-        ownerId: 'user-2',
-        spot: {
-            name: 'Warungboto',
-            category: 'scenic',
-            geo: { lat: -7.810, lng: 110.386 },
-            photoURL: getImage('spot-2-photo'),
-            notes: 'Historic site, good for photos.'
-        },
+        name: 'Warungboto',
+        category: 'scenic',
+        geo: { lat: -7.810, lng: 110.386 },
+        photoURL: getImage('spot-2-photo'),
+        notes: 'Historic site, good for photos.',
+        addedBy: 'user-2',
+        bookmarkedBy: ['user-1', 'user-2'],
         createdAt: '2024-07-26T10:00:00Z',
     },
     {
         id: 'spot-3',
-        ownerId: 'user-3',
-        spot: {
-            name: 'Shell Pluit',
-            category: 'gas',
-            geo: { lat: -6.125, lng: 106.786 },
-            photoURL: getImage('spot-3-photo'),
-        },
+        name: 'Shell Pluit',
+        category: 'gas',
+        geo: { lat: -6.125, lng: 106.786 },
+        photoURL: getImage('spot-3-photo'),
+        addedBy: 'user-3',
+        bookmarkedBy: ['user-3'],
         createdAt: '2024-07-26T10:00:00Z',
     }
 ];
@@ -487,7 +485,8 @@ export const savedRoutes: SavedRoute[] = [
 export let workshops: Workshop[] = [
     {
         id: 'ws-1',
-        ownerId: 'user-1',
+        addedBy: 'user-1',
+        bookmarkedBy: ['user-1', 'user-2'],
         name: 'Bengkel Maju Jaya',
         category: 'general',
         address: 'Jl. Raya Bogor No. 123, Jakarta Timur',
@@ -495,6 +494,7 @@ export let workshops: Workshop[] = [
         photoURL: getImage('workshop-1-photo'),
         whatsapp: '6281234567890',
         notes: 'General service, tire change, and spare parts.',
+        rating: 'favorite',
         mechanics: [
             { id: 'mech-1', name: 'Budi', rating: 'good', whatsapp: '6281200000001' },
             { id: 'mech-2', name: 'Joko', rating: 'bad', whatsapp: '6281200000002' },
@@ -503,7 +503,8 @@ export let workshops: Workshop[] = [
     },
     {
         id: 'ws-2',
-        ownerId: 'user-3',
+        addedBy: 'user-3',
+        bookmarkedBy: ['user-3'],
         name: 'Cat Custom Paint',
         category: 'paint',
         address: 'Jl. Panjang Arteri, Jakarta Barat',
@@ -511,6 +512,7 @@ export let workshops: Workshop[] = [
         photoURL: getImage('workshop-2-photo'),
         whatsapp: '6281234567891',
         notes: 'Specializes in custom airbrush and body painting.',
+        rating: 'avoid',
          mechanics: [
             { id: 'mech-3', name: 'Asep', rating: 'good', whatsapp: '6281200000003' },
         ],
@@ -518,7 +520,8 @@ export let workshops: Workshop[] = [
     },
     {
         id: 'ws-3',
-        ownerId: 'user-2',
+        addedBy: 'user-2',
+        bookmarkedBy: ['user-2'],
         name: 'Dealer Resmi Honda',
         category: 'official_dealer',
         address: 'Jl. Dewi Sartika No. 255, Cawang',
@@ -879,6 +882,7 @@ export const moodboardItems: MoodboardItem[] = [
 ];
     
     
+
 
 
 

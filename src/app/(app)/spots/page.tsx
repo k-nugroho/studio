@@ -25,7 +25,7 @@ export default function FavoriteSpotsPage() {
         if (!isAuthLoading) setIsLoading(false);
         return;
     }
-    const q = query(collection(db, "favoriteSpots"), where("ownerId", "==", user.uid));
+    const q = query(collection(db, "favoriteSpots"), where("addedBy", "==", user.uid));
     const unsub = onSnapshot(q, (snapshot) => {
         setFavoriteSpots(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FavoriteSpot)));
         setIsLoading(false);
@@ -33,7 +33,7 @@ export default function FavoriteSpotsPage() {
     return () => unsub();
   }, [user, isAuthLoading]);
 
-  const generateGoogleMapsUrl = (spot: FavoriteSpot['spot']) => {
+  const generateGoogleMapsUrl = (spot: FavoriteSpot) => {
     if (spot.geo) {
         return `https://www.google.com/maps/search/?api=1&query=${spot.geo.lat},${spot.geo.lng}`;
     }
@@ -68,18 +68,18 @@ export default function FavoriteSpotsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {favoriteSpots.map(favSpot => {
-              const imageHint = placeholderImages.find(p => p.imageUrl === favSpot.spot.photoURL)?.imageHint || 'cafe building';
+            {favoriteSpots.map(spot => {
+              const imageHint = placeholderImages.find(p => p.imageUrl === spot.photoURL)?.imageHint || 'cafe building';
               return (
-              <Card key={favSpot.id} className="overflow-hidden">
+              <Card key={spot.id} className="overflow-hidden">
                 <div className="relative aspect-video">
-                  <Image src={favSpot.spot.photoURL} alt={favSpot.spot.name} fill className="object-cover" data-ai-hint={imageHint} />
-                   {favSpot.spot.rating === 'favorite' && (
+                  <Image src={spot.photoURL} alt={spot.name} fill className="object-cover" data-ai-hint={imageHint} />
+                   {spot.rating === 'favorite' && (
                        <div className="absolute top-2 right-2 bg-amber-400 text-white rounded-full p-1.5 shadow-lg">
                            <Star className="w-4 h-4" />
                        </div>
                    )}
-                   {favSpot.spot.rating === 'avoid' && (
+                   {spot.rating === 'avoid' && (
                         <div className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1.5 shadow-lg">
                             <ThumbsDown className="w-4 h-4" />
                         </div>
@@ -87,14 +87,14 @@ export default function FavoriteSpotsPage() {
                 </div>
                 <CardContent className="p-4">
                   <div className="flex justify-between items-start">
-                    <h3 className="font-semibold">{favSpot.spot.name}</h3>
-                    <Badge variant="secondary" className="capitalize">{favSpot.spot.category}</Badge>
+                    <h3 className="font-semibold">{spot.name}</h3>
+                    <Badge variant="secondary" className="capitalize">{spot.category}</Badge>
                   </div>
-                  {favSpot.spot.notes && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{favSpot.spot.notes}</p>}
+                  {spot.notes && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{spot.notes}</p>}
                 </CardContent>
                 <CardContent className="p-4 pt-0">
                     <Button variant="outline" size="sm" className="w-full" asChild>
-                        <a href={generateGoogleMapsUrl(favSpot.spot)} target="_blank" rel="noopener noreferrer">
+                        <a href={generateGoogleMapsUrl(spot)} target="_blank" rel="noopener noreferrer">
                             <MapPin className="w-4 h-4 mr-2" />
                             Show on Map
                         </a>

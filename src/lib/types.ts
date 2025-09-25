@@ -230,9 +230,7 @@ export type Mechanic = {
   id: string;
   name: string;
   whatsapp?: string;
-  upvotes: number;
-  downvotes: number;
-  votedBy: { [userId: string]: 'up' | 'down' };
+  rating?: 'good' | 'bad';
 };
 
 export type Workshop = {
@@ -245,6 +243,7 @@ export type Workshop = {
   whatsapp?: string;
   url?: string;
   notes?: string;
+  rating?: 'favorite' | 'avoid';
   mechanics?: Mechanic[];
   bookmarkedBy: string[];
   addedBy: string;
