@@ -33,7 +33,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
 
   const setUser = async (userToUpdate: User) => {
       if (!db || !userToUpdate) return;
@@ -65,86 +64,81 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await firebaseSignOut(auth);
       Cookies.remove('currentUserUid');
       setUserState(null);
-      // No router.push here, let the consuming components decide
     } catch (error) {
-      console.error("Error signing out:", error);
+        console.error("Error signing out:", error);
     }
   }, []);
   
-  const handleAuthState = useCallback(async () => {
+  const recheckAuthState = useCallback(async () => {
     setIsLoading(true);
+    
+    // Check for a real Firebase user first
     const firebaseUser = auth.currentUser;
-
     if (firebaseUser) {
-      Cookies.remove('currentUserUid');
-      const userRef = doc(db, 'users', firebaseUser.uid);
-      const docSnap = await getDoc(userRef);
-      
-      if (docSnap.exists()) {
-        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-      } else {
-        const newUser: User = {
-            uid: firebaseUser.uid,
-            name: firebaseUser.displayName || 'New Rider',
-            username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
-            email: firebaseUser.email || '',
-            photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
-            ridingStyle: 'Touring',
-            followers: [],
-            following: [],
-            createdAt: serverTimestamp() as FieldValue,
-        };
-        await setDoc(userRef, newUser);
-        setUserState(newUser);
-      }
-    } else {
-      const demoUid = Cookies.get('currentUserUid');
-      if (demoUid) {
+        Cookies.remove('currentUserUid'); // Clear any demo cookie
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        const docSnap = await getDoc(userRef);
+        if (docSnap.exists()) {
+            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+        } else {
+            // Create a new user profile if it doesn't exist
+            const newUser: User = {
+                uid: firebaseUser.uid,
+                name: firebaseUser.displayName || 'New Rider',
+                username: generateUsernameFromName(firebaseUser.displayName || 'New Rider'),
+                email: firebaseUser.email || '',
+                photoURL: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/300/300`,
+                ridingStyle: 'Touring',
+                followers: [],
+                following: [],
+                createdAt: serverTimestamp() as FieldValue,
+            };
+            await setDoc(userRef, newUser);
+            setUserState(newUser);
+        }
+        setIsLoading(false);
+        return;
+    }
+
+    // If no real user, check for a demo user cookie
+    const demoUid = Cookies.get('currentUserUid');
+    if (demoUid) {
         const demoUserRef = doc(db, 'users', demoUid);
         try {
-          const docSnap = await getDoc(demoUserRef);
-          if (docSnap.exists()) {
-            setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-          } else {
+            const docSnap = await getDoc(demoUserRef);
+            if (docSnap.exists()) {
+                setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+            } else {
+                Cookies.remove('currentUserUid');
+                setUserState(null);
+            }
+        } catch (error) {
+            console.error("Error fetching demo user:", error);
             Cookies.remove('currentUserUid');
             setUserState(null);
-          }
-        } catch (error) {
-          console.error("Error fetching demo user:", error);
-          Cookies.remove('currentUserUid');
-          setUserState(null);
         }
-      } else {
+    } else {
+        // No real user and no demo cookie
         setUserState(null);
-      }
     }
+    
     setIsLoading(false);
   }, []);
   
   useEffect(() => {
-    handleAuthState(); // Initial check
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-        // This listener only handles real auth state changes from Firebase
-        handleAuthState();
-    });
-    
-    // Also listen for storage events to sync across tabs (optional but good practice)
-    const handleStorageChange = (event: StorageEvent) => {
-        if (event.key === 'currentUserUid') {
-            handleAuthState();
-        }
-    };
-    window.addEventListener('storage', handleStorageChange);
+    recheckAuthState(); // Initial check on mount
 
-    return () => {
-        unsubscribe();
-        window.removeEventListener('storage', handleStorageChange);
-    };
-  }, [handleAuthState]);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        // This listener handles real auth state changes (sign-in/sign-out)
+        recheckAuthState();
+    });
+
+    return () => unsubscribe();
+  }, [recheckAuthState]);
 
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState: handleAuthState }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState }}>
       {children}
     </AuthContext.Provider>
   );
