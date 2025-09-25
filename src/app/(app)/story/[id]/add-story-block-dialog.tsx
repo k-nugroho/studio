@@ -42,8 +42,7 @@ const entryTypes = [
   { type: 'divider' as BlockType, icon: Minus, title: 'Divider', description: 'Add a visual break in your story.' },
 ];
 
-const formSchema = z.object({
-  type: z.string(),
+const baseSchema = z.object({
   title: z.string().min(1, "Title is required"),
   date: z.date(),
   tags: z.string().optional(),
@@ -51,29 +50,67 @@ const formSchema = z.object({
   privacy: z.enum(['private', 'followers', 'public']),
   contributors: z.string().optional(),
   rideId: z.string(),
-  // Block specific fields
-  serviceType: z.string().optional(),
+});
+
+const maintenanceSchema = baseSchema.extend({
+  type: z.literal('maintenance'),
+  serviceType: z.string().min(1, "Service type is required"),
   mileage: z.coerce.number().optional(),
   cost: z.coerce.number().optional(),
   vendor: z.string().optional(),
   parts: z.string().optional(),
   nextDueDate: z.date().optional(),
-  modCategory: z.string().optional(),
-  modPrice: z.coerce.number().optional(),
-  modVendor: z.string().optional(),
-  tripRoute: z.string().optional(),
-  tripDistance: z.coerce.number().optional(),
-  tripTime: z.coerce.number().optional(),
-  spotName: z.string().optional(),
-  spotType: z.string().optional(),
-  spotAddress: z.string().optional(),
-  spotRating: z.coerce.number().optional(),
-  spotNotes: z.string().optional(),
-  mediaCaption: z.string().optional(),
-  noteText: z.string().optional(),
-  dividerIcon: z.string().optional(),
 });
 
+const modSchema = baseSchema.extend({
+  type: z.literal('mod'),
+  modCategory: z.string().min(1, "Category is required"),
+  modPrice: z.coerce.number().optional(),
+  modVendor: z.string().optional(),
+  installNotes: z.string().optional(),
+});
+
+const tripSchema = baseSchema.extend({
+    type: z.literal('trip'),
+    tripRoute: z.string().optional(),
+    tripDistance: z.coerce.number().optional(),
+    tripTime: z.coerce.number().optional(),
+});
+
+const spotSchema = baseSchema.extend({
+    type: z.literal('spot'),
+    spotName: z.string().min(1, "Spot name is required"),
+    spotType: z.enum(['scenic', 'food', 'fuel', 'workshop']),
+    spotAddress: z.string().optional(),
+    spotRating: z.coerce.number().optional(),
+    spotNotes: z.string().optional(),
+});
+
+const mediaSchema = baseSchema.extend({
+    type: z.literal('media'),
+    mediaCaption: z.string().optional(),
+});
+
+const noteSchema = baseSchema.extend({
+    type: z.literal('note'),
+    noteText: z.string().optional(),
+});
+
+const dividerSchema = baseSchema.extend({
+    type: z.literal('divider'),
+    dividerIcon: z.string().optional(),
+});
+
+
+const formSchema = z.discriminatedUnion("type", [
+    maintenanceSchema,
+    modSchema,
+    tripSchema,
+    spotSchema,
+    mediaSchema,
+    noteSchema,
+    dividerSchema
+]);
 
 function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished: () => void }) {
   const [selectedType, setSelectedType] = useState<BlockType | null>(null);
@@ -83,12 +120,24 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    // We can't set defaultValues here because of the discriminated union.
+    // They will be set when a type is selected.
+  });
+
+  const handleTypeSelect = (type: BlockType) => {
+    setSelectedType(type);
+    // Reset form with default values for the selected type
+    form.reset({
+      type: type,
       rideId,
       privacy: 'private',
       date: new Date(),
-    },
-  });
+      title: '',
+      tags: '',
+      location: '',
+      contributors: '',
+    });
+  };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!user || !selectedType) return;
@@ -100,20 +149,19 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
             ownerId: user.uid,
             rideId: values.rideId,
             title: values.title,
-            createdAt: values.date.toISOString(),
+            createdAt: values.date,
             type: selectedType,
             privacy: values.privacy,
             tags: values.tags?.split(',').map(t => t.trim()).filter(Boolean),
             location: values.location,
             contributors: values.contributors?.split(',').map(c => c.trim()).filter(Boolean),
-            caption: '', // default
+            caption: '', 
             likeCount: 0,
             commentCount: 0,
             lastActivityAt: serverTimestamp(),
         };
 
-        // Add block-specific details
-        switch (selectedType) {
+        switch (values.type) {
             case 'maintenance':
                 post.caption = `Completed a ${values.serviceType} service.`;
                 post.maintenanceDetails = { 
@@ -122,7 +170,7 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
                     cost: values.cost, 
                     vendorId: values.vendor, 
                     parts: values.parts?.split(',').map(p => p.trim()).filter(Boolean), 
-                    nextDueDate: values.nextDueDate?.toISOString() 
+                    nextDueDate: values.nextDueDate 
                 };
                 break;
             case 'mod':
@@ -192,7 +240,7 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
     switch (selectedType) {
         case 'maintenance': return (
             <div className="space-y-4">
-                <FormField control={form.control} name="serviceType" render={({ field }) => ( <FormItem><FormLabel>Service Type</FormLabel><FormControl><Input placeholder="Oil Change, Chain Clean, etc." {...field} /></FormControl></FormItem> )}/>
+                <FormField control={form.control} name="serviceType" render={({ field }) => ( <FormItem><FormLabel>Service Type</FormLabel><FormControl><Input placeholder="Oil Change, Chain Clean, etc." {...field} /></FormControl><FormMessage /></FormItem> )}/>
                 <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="mileage" render={({ field }) => ( <FormItem><FormLabel>Mileage (km)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem> )}/>
                     <FormField control={form.control} name="cost" render={({ field }) => ( <FormItem><FormLabel>Cost (Rp)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem> )}/>
@@ -203,10 +251,10 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
         );
         case 'mod': return (
              <div className="space-y-4">
-                <FormField control={form.control} name="modCategory" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><FormControl><Input placeholder="Exhaust, Tires, Cosmetics" {...field} /></FormControl></FormItem> )}/>
+                <FormField control={form.control} name="modCategory" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><FormControl><Input placeholder="Exhaust, Tires, Cosmetics" {...field} /></FormControl><FormMessage /></FormItem> )}/>
                 <FormField control={form.control} name="modVendor" render={({ field }) => ( <FormItem><FormLabel>Vendor/Store</FormLabel><FormControl><Input placeholder="Toko Racing" {...field} /></FormControl></FormItem> )}/>
-                <FormField control={form.control} name="modPrice" render={({ field }) => ( <FormItem><FormLabel>Price (Rp)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem> )}/>
-                <FormField control={form.control} name="installNotes" render={({ field }) => ( <FormItem><FormLabel>Install Notes</FormLabel><FormControl><Textarea placeholder="Notes about the installation process..." {...field} /></FormControl></FormItem> )}/>
+                <FormField control={form.control} name="modPrice" render={({ field }) => ( <FormItem><FormLabel>Price (Rp)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )}/>
+                <FormField control={form.control} name="installNotes" render={({ field }) => ( <FormItem><FormLabel>Install Notes</FormLabel><FormControl><Textarea placeholder="Notes about the installation process..." {...field} /></FormControl><FormMessage /></FormItem> )}/>
             </div>
         );
         case 'trip': return (
@@ -220,7 +268,7 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
         );
         case 'spot': return (
             <div className="space-y-4">
-                <FormField control={form.control} name="spotName" render={({ field }) => ( <FormItem><FormLabel>Spot Name</FormLabel><FormControl><Input placeholder="e.g., Kopi Klotok" {...field} /></FormControl></FormItem> )}/>
+                <FormField control={form.control} name="spotName" render={({ field }) => ( <FormItem><FormLabel>Spot Name</FormLabel><FormControl><Input placeholder="e.g., Kopi Klotok" {...field} /></FormControl><FormMessage /></FormItem> )}/>
                  <FormField
                     control={form.control}
                     name="spotType"
@@ -267,7 +315,7 @@ function StoryBlockComposer({ rideId, onFinished }: { rideId: string, onFinished
             </DialogHeader>
             <div className="grid grid-cols-2 gap-4 py-4">
             {entryTypes.map(({ type, icon: Icon, title, description }) => (
-                <button key={type} onClick={() => setSelectedType(type)} className="flex flex-col items-center justify-center p-4 text-center border rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors h-32">
+                <button key={type} onClick={() => handleTypeSelect(type)} className="flex flex-col items-center justify-center p-4 text-center border rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors h-32">
                 <Icon className="w-8 h-8 mb-2" />
                 <p className="font-semibold">{title}</p>
                 <p className="text-xs text-muted-foreground">{description}</p>
@@ -327,4 +375,3 @@ export default function AddStoryBlockDialog({ rideId, children }: AddStoryBlockD
     </Dialog>
   );
 }
-
