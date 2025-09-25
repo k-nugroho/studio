@@ -38,48 +38,4 @@ const GenerateRouteSuggestionOutputSchema = z.object({
     .describe('The estimated total time for the ride in minutes.'),
   estimatedFuelConsumption: z
     .number()
-    .describe('The estimated fuel consumption for the route in liters.'),
-  notableSpots: z
-    .string()
-    .describe('A list of notable spots along the route such as gas stations or cafes'),
-});
-export type GenerateRouteSuggestionOutput = z.infer<typeof GenerateRouteSuggestionOutputSchema>;
-
-export async function generateRouteSuggestion(
-  input: GenerateRouteSuggestionInput
-): Promise<GenerateRouteSuggestionOutput> {
-  return generateRouteSuggestionFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'generateRouteSuggestionPrompt',
-  input: {schema: GenerateRouteSuggestionInputSchema},
-  output: {schema: GenerateRouteSuggestionOutputSchema},
-  prompt: `You are a route suggestion expert for Indonesian bikers.
-
-  Based on the rider's preferences and bike, suggest an interesting route.
-
-  Rider's request: {{prompt}}
-
-  Rider's Profile:
-  {{riderProfile}}
-
-  Bike Details:
-  {{bikeDetails}}
-  
-  Please tailor the route based on all this information. For example, if the bike is a sports bike, suggest routes with more winding roads. If the rider prefers a relaxed pace, suggest scenic and less challenging routes.
-
-  Provide a catchy route name, a detailed routeDescription, a comma-separated list of mapPoints, estimatedDistanceKm, estimatedTimeMin, estimatedFuelConsumption, and a summary of notableSpots.`,
-});
-
-const generateRouteSuggestionFlow = ai.defineFlow(
-  {
-    name: 'generateRouteSuggestionFlow',
-    inputSchema: GenerateRouteSuggestionInputSchema,
-    outputSchema: GenerateRouteSuggestionOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
+d
