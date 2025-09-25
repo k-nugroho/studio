@@ -7,15 +7,15 @@ RouteRider is a comprehensive Next.js application designed for motorcycle enthus
 ## Core Features
 
 ### 1. Smart Garage Management
-Keep a detailed digital inventory of all your vehicles. For each vehicle, you can:
+Keep a detailed digital inventory of all your vehicles ("Rides"). For each vehicle, you can:
 - **Track Key Details**: Log brand, model, year, odometer, plate number, and more.
 - **Manage Maintenance**: Schedule upcoming maintenance, log completed services, and keep notes on your experiences.
-- **Customize Your Ride**: Keep track of all installed performance and cosmetic parts.
-- **Todo Lists**: Create vehicle-specific or general tasks, with options for urgency.
+- **Manage Parts Inventory**: Keep track of all owned parts and gear, and assign them to your rides.
+- **Create a Ride Story**: Automatically build a timeline of your ride's history, from purchase to every mod and maintenance event.
 
 ### 2. Intelligent Ride Planning
-- **AI Route Generator**: Describe your ideal ride (e.g., "a scenic coastal route for a beginner" or "a challenging mountain pass for an expert"), and let AI generate a personalized route complete with waypoints, distance, and estimated time.
-- **Manual Route Builder**: For those who prefer to chart their own course, a manual builder allows you to create routes by placing waypoints on a map.
+- **AI Route Generator**: Describe your ideal ride (e.g., "a scenic coastal route for a beginner"), and let AI generate a personalized route complete with waypoints, distance, and estimated time.
+- **Manual Route Builder**: A simplified builder allows you to create routes by placing waypoints on a map.
 - **Saved Plans**: All your generated and created routes are saved in a central list for easy access and re-use.
 
 ### 3. Real-Time Ride Tracking
@@ -24,12 +24,11 @@ A dedicated "Ride Mode" turns your device into a live dashboard. Track your spee
 ### 4. Community & Social Feed
 - **Share Your Adventures**: Post updates, photos, and stories from your rides to a collaborative community feed.
 - **Engage with Others**: Like and comment on posts from other riders.
-- **Rider Profiles**: View profiles of other users, see their garage, and follow them to stay updated on their adventures.
-- **Adventure Logs**: Group related posts together into a detailed logbook of a multi-day trip or special journey.
+- **Rider Profiles**: View profiles of other users, see their garage, and follow their adventures.
 
 ### 5. Workshops & Favorite Spots
-- **Workshop Directory**: Save and manage a list of your favorite mechanics and service centers, complete with contact info, notes, and trusted mechanics.
-- **Favorite Spots**: Keep a collection of must-visit places, from scenic viewpoints to great cafes, and easily add them to your future ride plans.
+- **Workshop Directory**: Discover and bookmark workshops shared by the community.
+- **Favorite Spots**: Save and manage a collection of must-visit places, from scenic viewpoints to great cafes, and easily add them to your future ride plans.
 
 ## Tech Stack
 
@@ -38,6 +37,67 @@ A dedicated "Ride Mode" turns your device into a live dashboard. Track your spee
 - **Backend & Database**: [Firebase](https://firebase.google.com/) (Firestore) for real-time data storage and user authentication.
 - **Generative AI**: [Google AI](https://ai.google/) via [Genkit](https://firebase.google.com/docs/genkit) for the AI Route Generator.
 - **Mapping**: [Google Maps Platform](https://mapsplatform.google.com/) for interactive maps and location services.
+
+## Application Sitemap & Structure
+
+This serves as a blueprint for the app's routes and file organization.
+
+```
+/
+├── (public) Landing Page            - src/app/page.tsx
+└── /login                           - src/app/login/page.tsx
+
+Authenticated Routes (/app)
+├── /home                            - src/app/(app)/home/page.tsx (Dashboard)
+├── /ride                            - src/app/(app)/ride/page.tsx (Live Ride Tracking)
+│
+├── /garage                          - src/app/(app)/garage/page.tsx (Garage Dashboard)
+│   ├── /rides                       - src/app/(app)/garage/rides/page.tsx (List of user's rides)
+│   │   ├── /add                     - src/app/(app)/garage/rides/add/page.tsx
+│   │   └── /[id]                    - src/app/(app)/garage/rides/[id]/page.tsx (Ride Detail)
+│   │       ├── /edit                - src/app/(app)/garage/rides/[id]/edit/page.tsx
+│   │       ├── /gallery             - src/app/(app)/garage/rides/[id]/gallery/page.tsx
+│   │       ├── /maintenance         - src/app/(app)/garage/rides/[id]/maintenance/page.tsx
+│   │       │   ├── /add             - src/app/(app)/garage/rides/[id]/maintenance/add/page.tsx
+│   │       │   └── /[maintId]/edit  - src/app/(app)/garage/rides/[id]/maintenance/[maintId]/edit/page.tsx
+│   │       └── /customizations      - src/app/(app)/garage/rides/[id]/customizations/page.tsx
+│   │
+│   ├── /corner                      - src/app/(app)/garage/corner/page.tsx (Inventory, Tasks)
+│   │   ├── /inventory               - src/app/(app)/garage/corner/inventory/page.tsx
+│   │   │   ├── /add                 - src/app/(app)/garage/corner/inventory/add/page.tsx
+│   │   │   └── /[id]/edit           - src/app/(app)/garage/corner/inventory/[id]/edit/page.tsx
+│   │   ├── /tasks                   - src/app/(app)/garage/corner/tasks/page.tsx
+│   │   │   ├── /add                 - src/app/(app)/garage/corner/tasks/add/page.tsx
+│   │   │   └── /[taskId]/edit       - src/app/(app)/garage/corner/tasks/[taskId]/edit/page.tsx
+│   │   └── /moodboard               - src/app/(app)/garage/corner/moodboard/page.tsx
+│   │
+│   ├── /workshops                   - src/app/(app)/garage/workshops/page.tsx
+│   │   ├── /add                     - src/app/(app)/garage/workshops/add/page.tsx
+│   │   └── /[id]                    - src/app/(app)/garage/workshops/[id]/page.tsx
+│   │
+│   └── /spots                       - src/app/(app)/garage/spots/page.tsx
+│       └── /add                     - src/app/(app)/garage/spots/add/page.tsx
+│
+├── /plan                            - src/app/(app)/plan/page.tsx (Planning Dashboard)
+│   ├── /ai                          - src/app/(app)/plan/ai/page.tsx
+│   ├── /builder                     - src/app/(app)/plan/builder/page.tsx
+│   ├── /list                        - src/app/(app)/plan/list/page.tsx
+│   └── /[id]                        - src/app/(app)/plan/[id]/page.tsx (Plan Detail)
+│
+├── /social                          - src/app/(app)/social/page.tsx (Community Feed)
+│   ├── /friends                     - src/app/(app)/social/friends/page.tsx
+│   └── /[postId]                    - src/app/(app)/social/[postId]/page.tsx (Post Detail)
+│
+├── /profile                         - src/app/(app)/profile/page.tsx (Own Profile)
+│   ├── /edit                        - src/app/(app)/profile/edit/page.tsx
+│   └── /[username]                  - src/app/(app)/profile/[username]/page.tsx (Public Profile)
+│
+├── /settings                        - src/app/(app)/settings/page.tsx
+│   ├── /account                     - src/app/(app)/settings/account/page.tsx
+│   └── /privacy                     - src/app/(app)/settings/privacy/page.tsx
+│
+└── /story/[id]                      - src/app/story/[id]/page.tsx (Full-screen Ride Story)
+```
 
 ## Getting Started
 
@@ -66,47 +126,10 @@ npm install
 ```
 
 ### 4. Seed the Database (Optional but Recommended)
-The login page provides a "Seed Database" button. Clicking this will populate your Firestore database with a set of mock users, vehicles, posts, and more, allowing you to explore the app's features immediately.
+The login page provides a "Seed Database" button for demo users. Clicking this will populate your Firestore database with a set of mock users, vehicles, posts, and more, allowing you to explore the app's features immediately.
 
 ### 5. Run the Development Server
 ```bash
 npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-## Project Structure
-
-```
-/src
-├── app/
-│   ├── (app)/                # Authenticated routes (main application)
-│   │   ├── garage/           # Garage, vehicles, maintenance, etc.
-│   │   ├── home/             # Main dashboard
-│   │   ├── plan/             # AI planner, manual builder, saved routes
-│   │   ├── profile/          # User profiles
-│   │   └── ...
-│   ├── (auth)/               # Login and authentication routes
-│   ├── api/                  # API routes (e.g., Genkit)
-│   ├── layout.tsx            # Root layout
-│   └── page.tsx              # Public landing page
-├── ai/
-│   └── flows/                # Genkit AI flows
-├── components/
-│   ├── community/            # Social feed components
-│   ├── garage/             # Garage-specific components
-│   ├── layout/               # Main layout components (sidebar, header)
-│   ├── plan/               # Route planning components
-│   └── ui/                   # Reusable UI components (from shadcn/ui)
-├── hooks/
-│   ├── use-auth.tsx          # Authentication context and hook
-│   └── use-toast.ts          # Toast notification hook
-├── lib/
-│   ├── auth.ts               # Server-side auth helpers
-│   ├── data.ts               # Mock data for seeding the database
-│   ├── firebase.ts           # Firebase initialization
-│   ├── types.ts              # Core TypeScript types
-│   └── ...
-└── public/
-    ├── manifest.json         # PWA manifest
-    └── *.png                 # App icons
-```
