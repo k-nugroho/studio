@@ -20,7 +20,7 @@ import {
     comments as mockComments
 } from '@/lib/data';
 import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
-import type { User } from '@/lib/types';
+import type { User, AdventurePost } from '@/lib/types';
 import { cookies } from 'next/headers'
 
 // This is a server-only file.
@@ -39,9 +39,9 @@ export async function switchUser(uid: string) {
     cookies().set('currentUserUid', uid, { path: '/', maxAge: 60 * 60 * 24 * 7 });
 }
 
-export async function toggleLike(postId: string, userId: string, isLiked: boolean) {
+export async function toggleLike(post: AdventurePost, userId: string, isLiked: boolean) {
     if (!db) throw new Error("Firestore not initialized");
-    const postRef = doc(db, "adventurePosts", postId);
+    const postRef = doc(db, "adventurePosts", post.id);
     const time = serverTimestamp();
 
     try {
@@ -94,6 +94,7 @@ export async function addComment(postId: string, author: User, text: string, rep
     if (!db) throw new Error("Firestore not initialized");
     
     const postRef = doc(db, "adventurePosts", postId);
+    const userRef = doc(db, "users", author.uid);
     const commentsColRef = collection(db, "comments");
     const time = serverTimestamp();
 
@@ -168,17 +169,28 @@ const cleanData = (obj: any): any => {
 
 async function seedCollection(batch: any, collectionName: string, data: any[]) {
     if (!db) return;
+    const postCounts: Record<string, number> = {};
+
+    if (collectionName === 'adventurePosts') {
+        data.forEach(post => {
+            postCounts[post.author.uid] = (postCounts[post.author.uid] || 0) + 1;
+        });
+    }
+
     data.forEach((item) => {
-        // Firestore uses 'uid' for users, but our mock data might use 'id'. Let's be consistent.
-        const docId = collectionName === 'users' ? item.uid : item.id;
+        const docId = item.uid || item.id;
        
         if (!docId) {
             console.warn(`Skipping item in ${collectionName} due to missing id:`, item);
             return;
         }
         const docRef = doc(db, collectionName, docId);
-        const cleanedItem = { ...item };
-        // The serverTimestamp is an object, so we don't want to clean it
+        
+        let cleanedItem = { ...item };
+        if (collectionName === 'users') {
+            cleanedItem.postCount = postCounts[docId] || 0;
+        }
+
         if (cleanedItem.createdAt && typeof cleanedItem.createdAt !== 'object') {
             cleanedItem.createdAt = new Date(cleanedItem.createdAt);
         }
@@ -198,14 +210,17 @@ export async function seedDatabase(): Promise<{ success: boolean, message: strin
         console.log("Starting database seeding process...");
         const batch = writeBatch(db);
         
+        // Seed posts first to calculate counts
+        await seedCollection(batch, 'adventurePosts', mockAdventurePosts);
+        // Then seed users with post counts
         await seedCollection(batch, 'users', mockUsers);
+
         await seedCollection(batch, 'rides', mockRides);
         await seedCollection(batch, 'maintenanceItems', mockMaintenance);
         await seedCollection(batch, 'tasks', mockTasks);
         await seedCollection(batch, 'customizations', mockCustomizations);
         await seedCollection(batch, 'favoriteSpots', mockFavoriteSpots);
         await seedCollection(batch, 'savedRoutes', mockSavedRoutes);
-        await seedCollection(batch, 'adventurePosts', mockAdventurePosts);
         await seedCollection(batch, 'workshops', mockWorkshops);
         await seedCollection(batch, 'comments', mockComments);
         

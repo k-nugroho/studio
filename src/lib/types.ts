@@ -10,6 +10,7 @@ export type User = {
   ridingStyle?: string;
   followers: string[];
   following: string[];
+  postCount?: number;
   createdAt: FieldValue | string;
 };
 

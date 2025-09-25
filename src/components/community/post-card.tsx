@@ -61,7 +61,7 @@ export default function PostCard({ post, isDetailPage = false, onCommentClick }:
     if (isLiking) return;
     setIsLiking(true);
     try {
-      await toggleLike(post.id, user.uid, !!isLiked);
+      await toggleLike(post, user.uid, !!isLiked);
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Could not update like.' });
     } finally {

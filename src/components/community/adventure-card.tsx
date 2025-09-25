@@ -65,7 +65,7 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
     if (isLiking) return;
     setIsLiking(true);
     try {
-      await toggleLike(post.id, user.uid, !!isLiked);
+      await toggleLike(post, user.uid, !!isLiked);
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Could not update like.' });
     } finally {
@@ -78,7 +78,6 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
       try {
           await deletePost(post.id);
           toast({ title: 'Post Deleted', description: 'Your post has been removed.' });
-          // No need to remove from local state as Firestore listener will do it
       } catch (error) {
           toast({ variant: 'destructive', title: 'Error', description: 'Could not delete post.' });
           setIsDeleting(false);
