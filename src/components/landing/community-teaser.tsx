@@ -33,6 +33,7 @@ export default function CommunityTeaser() {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    // This ensures the component only renders on the client, preventing hydration errors with dnd.
     setIsClient(true);
   }, []);
 
@@ -47,12 +48,12 @@ export default function CommunityTeaser() {
     setCards(items);
   };
   
+  // Render a static version on the server and during initial client render
   if (!isClient) {
-    // Render a static version on the server to avoid hydration mismatch
     return (
       <div className="relative max-w-sm mx-auto h-48 flex items-center justify-center">
-          {cards.map((card, index) => {
-            const zIndex = cards.length - index;
+          {initialCards.map((card, index) => {
+            const zIndex = initialCards.length - index;
             const rotation = (index - 1) * 8; 
             const translation = (index - 1) * 30;
 
@@ -83,11 +84,11 @@ export default function CommunityTeaser() {
     );
   }
 
-
+  // Render the interactive version only on the client
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="relative max-w-sm mx-auto h-48 flex items-center justify-center">
-        <Droppable droppableId="community-teaser" direction="horizontal" isDropDisabled={false}>
+        <Droppable droppableId="community-teaser" direction="horizontal">
           {(provided) => (
             <div
               {...provided.droppableProps}
