@@ -14,4 +14,5 @@ function initializeGenkit() {
   return aiInstance;
 }
 
+// Initialize on first access
 export const ai = initializeGenkit();
