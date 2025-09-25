@@ -43,10 +43,6 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  devIndicators: {
-    position: 'bottom-right',
-  },
-  allowedDevOrigins: ["*.cloudworkstations.dev"],
 };
 
 export default nextConfig;
