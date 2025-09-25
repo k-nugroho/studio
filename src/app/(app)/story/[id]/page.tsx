@@ -16,10 +16,16 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import ImageCropper from '@/components/image-cropper';
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { AddStoryBlockSheet } from './add-story-block-sheet';
+import dynamic from 'next/dynamic';
+
+const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
+    ssr: false,
+    loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+});
+
 
 type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
 
@@ -69,7 +75,7 @@ function groupAndSortTimeline(items: TimelineItem[]) {
             }
 
             const dA = typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA);
-            const dB = typeof dateB === 'object' && 'toDate' in dateB ? dateB.toDate() : new Date(dateB);
+            const dB = typeof dateB === 'object' && 'toDate' in dateB ? dB.toDate() : new Date(dateB);
 
             return dB.getTime() - dA.getTime();
         });
@@ -343,3 +349,5 @@ function RideStoryPage({ params }: { params: { id: string } }) {
 }
 
 export default RideStoryPage;
+
+    
