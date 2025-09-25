@@ -16,19 +16,12 @@ import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Workshop } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import React, { useState, useEffect, useRef } from 'react';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
 
 const mechanicSchema = z.object({
     id: z.string(),
@@ -50,12 +43,12 @@ const formSchema = z.object({
 function EditWorkshopClient({ workshopId }: { workshopId: string }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
-  const [newImage, setNewImage] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -72,7 +65,7 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
             const data = docSnap.data() as Workshop;
             setWorkshop(data);
             form.reset(data);
-            setNewImage(data.photoURL);
+            setImagePreview(data.photoURL);
         } else {
             notFound();
         }
@@ -86,35 +79,28 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
     name: "mechanics",
   });
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage) {
-        toast({ variant: "destructive", title: "Storage Not Configured" });
-        return;
-    }
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `workshop-photos/${workshopId}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      setNewImage(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-      toast({ title: "Image Uploaded", description: "Image is ready. Save the form to apply." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Upload Failed" });
-      console.error(error);
-    } finally {
-        setIsUploading(false);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setNewImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!db) return;
+    if (!db || !workshop) return;
     setIsSubmitting(true);
+    let imageUrl = workshop.photoURL;
     try {
+        if (newImageFile) {
+            const storageRef = ref(storage, `workshop-photos/${workshopId}`);
+            const snapshot = await uploadBytes(storageRef, newImageFile);
+            imageUrl = await getDownloadURL(snapshot.ref);
+        }
+
         await setDoc(doc(db, "workshops", workshopId), {
             ...values,
-            photoURL: newImage || workshop?.photoURL,
+            photoURL: imageUrl,
         }, { merge: true });
 
         toast({
@@ -171,32 +157,23 @@ function EditWorkshopClient({ workshopId }: { workshopId: string }) {
                         )}
                         <div className="flex flex-col items-center gap-4">
                             <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                                {newImage ? (
-                                    <Image src={newImage} alt={workshop.name || "Workshop image"} fill className="object-cover rounded-md" />
+                                {imagePreview ? (
+                                    <Image src={imagePreview} alt={workshop.name || "Workshop image"} fill className="object-cover rounded-md" />
                                 ) : (
                                     <span className="text-sm text-muted-foreground">Workshop Image</span>
                                 )}
                             </div>
-                            <Dialog open={open} onOpenChange={setOpen}>
-                                <DialogTrigger asChild>
-                                    <Button type="button" variant="outline" disabled={!storage}>
-                                        <Upload className="w-4 h-4 mr-2" />
-                                        Upload Image
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Upload Workshop Image</DialogTitle>
-                                    </DialogHeader>
-                                    <ImageCropper 
-                                        onCrop={handleImageUpload}
-                                        isUploading={isUploading}
-                                        onUploadStart={() => setIsUploading(true)}
-                                        onUploadComplete={() => setIsUploading(false)}
-                                        aspect={16/9}
-                                    />
-                                </DialogContent>
-                            </Dialog>
+                             <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                accept="image/jpeg, image/png, image/gif"
+                                className="hidden"
+                            />
+                            <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
+                                <Upload className="w-4 h-4 mr-2" />
+                                Upload Image
+                            </Button>
                         </div>
                         <div className="grid md:grid-cols-2 gap-6">
                             <FormField
@@ -373,3 +350,5 @@ export default function EditWorkshopPage({ params }: { params: { id: string } })
     const resolvedParams = React.use(params);
     return <EditWorkshopClient workshopId={resolvedParams.id} />;
 }
+
+    

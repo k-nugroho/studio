@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -32,22 +32,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
-import React, { useState, useEffect, Suspense } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import React, { useState, useEffect, Suspense, useRef } from 'react';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import type { Vehicle } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Switch } from '@/components/ui/switch';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
 
 const formSchema = z.object({
   name: z.string().min(2, 'Part name is required'),
@@ -71,11 +64,11 @@ function AddPartForm() {
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
   
-  const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [newImageFile, setNewImageFile] = useState<File | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const defaultVehicleId = searchParams.get('vehicleId') || 'none';
 
@@ -107,40 +100,26 @@ function AddPartForm() {
     return () => unsubscribe();
   }, [user]);
 
-
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage || !user) {
-        toast({ variant: "destructive", title: "Storage Not Configured" });
-        return;
-    }
-
-    setIsUploading(true);
-    try {
-      const partId = `part-img-${user.uid}-${Date.now()}`;
-      const storageRef = ref(storage, `inventory-photos/${partId}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      setNewImage(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-      toast({ title: "Image Uploaded", description: "The image is ready. Save the form to add the part." });
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-      setIsUploading(false);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setNewImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
     }
   };
-
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) return;
     setIsSubmitting(true);
-    const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
+    let imageUrl = `https://picsum.photos/seed/part-${Date.now()}/400/300`;
     
     try {
-        const imageUrl = newImage || `https://picsum.photos/seed/part-${Date.now()}/400/300`;
+        if (newImageFile) {
+            const storageRef = ref(storage, `inventory-photos/${user.uid}/${Date.now()}-${newImageFile.name}`);
+            const snapshot = await uploadBytes(storageRef, newImageFile);
+            imageUrl = await getDownloadURL(snapshot.ref);
+        }
+      
         await addDoc(collection(db, "customizations"), {
             name: values.name,
             type: values.type,
@@ -149,9 +128,9 @@ function AddPartForm() {
             storeName: values.storeName,
             buyURL: values.buyURL,
             notes: values.notes,
-            status: finalVehicleId ? 'Installed' : 'Available',
+            status: values.vehicleId !== 'none' ? 'Installed' : 'Available',
             photoURL: imageUrl,
-            vehicleId: finalVehicleId,
+            vehicleId: values.vehicleId === 'none' ? undefined : values.vehicleId,
             createdAt: serverTimestamp(),
             ownerId: user.uid,
         });
@@ -197,7 +176,7 @@ function AddPartForm() {
   }
 
   if (isAuthLoading) {
-    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin" /></div>;
+    return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin"/></div>;
   }
 
   return (
@@ -234,32 +213,23 @@ function AddPartForm() {
                     )}
                     <div className="flex flex-col items-center gap-4">
                         <div className="relative w-48 h-48 rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                            {newImage ? (
-                                <Image src={newImage} alt="Part preview" fill className="object-cover rounded-md" />
+                            {imagePreview ? (
+                                <Image src={imagePreview} alt="Part preview" fill className="object-cover rounded-md" />
                             ) : (
                                 <span className="text-xs text-muted-foreground">Item Image</span>
                             )}
                         </div>
-                        <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button type="button" variant="outline" disabled={!storage}>
-                                    <Upload className="w-4 h-4 mr-2" />
-                                    Upload Image
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Upload Item Image</DialogTitle>
-                                </DialogHeader>
-                                <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
-                                    onUploadStart={() => setIsUploading(true)}
-                                    onUploadComplete={() => setIsUploading(false)}
-                                    aspect={1}
-                                />
-                            </DialogContent>
-                        </Dialog>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            accept="image/jpeg, image/png, image/gif"
+                            className="hidden"
+                        />
+                        <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
+                            <Upload className="w-4 h-4 mr-2" />
+                            Upload Image
+                        </Button>
                     </div>
 
                     <FormField
@@ -496,3 +466,5 @@ export default function AddPartPage() {
         </Suspense>
     )
 }
+
+    

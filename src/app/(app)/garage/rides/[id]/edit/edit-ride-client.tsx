@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,9 +32,8 @@ import type { Ride } from '@/lib/types';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -50,12 +49,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
 
 const formSchema = z.object({
   name: z.string().min(1, "Ride name is required"),
@@ -81,10 +74,10 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const [open, setOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(ride?.photoURL || null);
+  const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(ride?.photoURL || null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -112,50 +105,34 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     notFound();
   }
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage || !user) {
-        toast({
-            variant: "destructive",
-            title: "Upload Prerequisites Missing",
-            description: "User not authenticated or storage not configured.",
-        });
-        return;
-    }
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${ride.id}/${Date.now()}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      setNewImage(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-
-      toast({
-        title: "Image Uploaded",
-        description: "The image is ready. Save the form to apply changes.",
-      });
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was a problem uploading your image.",
-      });
-      throw error;
-    } finally {
-        setIsUploading(false);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setNewImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({ variant: "destructive", title: "Not Authenticated" });
+        return;
+    }
     setIsSaving(true);
-    const rideRef = doc(db, 'rides', ride.id);
+    
+    let imageUrl = ride.photoURL;
 
     try {
+        if (newImageFile) {
+            const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${ride.id}`);
+            const snapshot = await uploadBytes(storageRef, newImageFile);
+            imageUrl = await getDownloadURL(snapshot.ref);
+        }
+
+        const rideRef = doc(db, 'rides', ride.id);
         const updatedRideData = {
           ...values,
-          photoURL: newImage || ride.photoURL,
+          photoURL: imageUrl,
           manufacturedDate: values.manufacturedDate?.toISOString(),
           purchasedDate: values.purchasedDate?.toISOString(),
           specs: {
@@ -165,7 +142,6 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
           }
         };
 
-        // Remove the fields that are not part of the main ride document structure in this form
         const { engine, avgSpeed, fuelConsumption, ...mainData } = updatedRideData;
 
         await updateDoc(rideRef, mainData);
@@ -188,17 +164,14 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
   }
 
   const handleDelete = async () => {
-    // Immediately navigate away to prevent the current page from trying to re-render with deleted data
     router.push(`/garage/rides`);
     
-    // Use a short timeout to allow the navigation to complete before starting deletion
     setTimeout(async () => {
       setIsSaving(true);
       try {
           const collectionsToDelete = ['maintenanceItems', 'tasks', 'customizations', 'adventurePosts'];
           const batch = writeBatch(db);
 
-          // Delete documents in associated collections
           for (const collectionName of collectionsToDelete) {
               const q = query(collection(db, collectionName), where("rideId", "==", ride.id));
               const snapshot = await getDocs(q);
@@ -284,32 +257,23 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                     )}
                     <div className="flex flex-col items-center gap-4">
                         <div className="relative w-full aspect-square max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                            {newImage ? (
-                                <Image src={newImage} alt="Ride preview" fill className="object-cover" />
+                            {imagePreview ? (
+                                <Image src={imagePreview} alt="Ride preview" fill className="object-cover" />
                             ) : (
                                 <span className="text-sm text-muted-foreground">Ride Image</span>
                             )}
                         </div>
-                         <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button type="button" variant="outline" disabled={!storage}>
-                                    <Upload className="w-4 h-4 mr-2" />
-                                    Upload New Image
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Upload Ride Image</DialogTitle>
-                                </DialogHeader>
-                                <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
-                                    onUploadStart={() => setIsUploading(true)}
-                                    onUploadComplete={() => setIsUploading(false)}
-                                    aspect={1}
-                                />
-                            </DialogContent>
-                        </Dialog>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            accept="image/jpeg, image/png, image/gif"
+                            className="hidden"
+                        />
+                         <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
+                            <Upload className="w-4 h-4 mr-2" />
+                            Upload New Image
+                        </Button>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-8">

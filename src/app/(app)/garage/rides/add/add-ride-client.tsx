@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,21 +32,14 @@ import { cn } from "@/lib/utils"
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
 
 const formSchema = z.object({
   name: z.string().min(1, "Ride name is required"),
@@ -74,10 +67,10 @@ export default function AddRideClient() {
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
 
-  const [open, setOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(null);
+  const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -112,40 +105,12 @@ export default function AddRideClient() {
         }
     }
   }, [brand, model, form]);
-
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage || !user) {
-        toast({
-            variant: "destructive",
-            title: "Upload Prerequisites Missing",
-            description: "User not authenticated or storage not configured.",
-        });
-        return;
-    }
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${Date.now()}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      setNewImage(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-
-      toast({
-        title: "Image Uploaded",
-        description: "The image is ready. Save the form to create your ride.",
-      });
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was a problem uploading your image.",
-      });
-      throw error;
-    } finally {
-        setIsUploading(false);
+  
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+        setNewImageFile(file);
+        setImagePreview(URL.createObjectURL(file));
     }
   };
 
@@ -159,9 +124,15 @@ export default function AddRideClient() {
         return;
     }
     setIsSaving(true);
+    let imageUrl = `https://picsum.photos/seed/ride-${Date.now()}/600/600`;
 
     try {
-        const imageUrl = newImage || `https://picsum.photos/seed/ride-${Date.now()}/600/600`;
+        if (newImageFile) {
+            const storageRef = ref(storage, `user-content/${user.uid}/ride-photos/${Date.now()}-${newImageFile.name}`);
+            const snapshot = await uploadBytes(storageRef, newImageFile);
+            imageUrl = await getDownloadURL(snapshot.ref);
+        }
+
         const newRideData = {
           ...values,
           ownerId: user.uid,
@@ -176,13 +147,11 @@ export default function AddRideClient() {
           }
         };
         
-        // Remove fields not part of the main ride document structure for the ride itself
         const { engine, avgSpeed, fuelConsumption, autoPostToFeed, postCaption, ...mainData } = newRideData;
 
         const rideDocRef = await addDoc(collection(db, 'rides'), mainData);
         const rideId = rideDocRef.id;
 
-        // Auto-create "Ownership started" post
         const storyPostData = {
             author: {
                 uid: user.uid,
@@ -290,32 +259,23 @@ export default function AddRideClient() {
                     )}
                     <div className="flex flex-col items-center gap-4">
                         <div className="relative w-full aspect-square max-w-sm rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                            {newImage ? (
-                                <Image src={newImage} alt="Ride preview" fill className="object-cover" />
+                            {imagePreview ? (
+                                <Image src={imagePreview} alt="Ride preview" fill className="object-cover" />
                             ) : (
                                 <span className="text-sm text-muted-foreground">Ride Image</span>
                             )}
                         </div>
-                         <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button type="button" variant="outline" disabled={!storage}>
-                                    <Upload className="w-4 h-4 mr-2" />
-                                    Upload Image
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Upload Ride Image</DialogTitle>
-                                </DialogHeader>
-                                <ImageCropper 
-                                    onCrop={handleImageUpload}
-                                    isUploading={isUploading}
-                                    onUploadStart={() => setIsUploading(true)}
-                                    onUploadComplete={() => setIsUploading(false)}
-                                    aspect={1}
-                                />
-                            </DialogContent>
-                        </Dialog>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            accept="image/jpeg, image/png, image/gif"
+                            className="hidden"
+                        />
+                         <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
+                            <Upload className="w-4 h-4 mr-2" />
+                            Upload Image
+                        </Button>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-8">
@@ -652,3 +612,5 @@ export default function AddRideClient() {
     </div>
   )
 }
+
+    

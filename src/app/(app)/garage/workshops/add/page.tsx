@@ -15,19 +15,12 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import React, { useState, useRef } from 'react';
 import { storage, db } from '@/lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import dynamic from 'next/dynamic';
-
-const ImageCropper = dynamic(() => import('@/components/image-cropper'), {
-  ssr: false,
-  loading: () => <div className="flex justify-center items-center h-48"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-});
 
 const mechanicSchema = z.object({
     id: z.string(),
@@ -49,10 +42,10 @@ const formSchema = z.object({
 export default function AddWorkshopPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [newImage, setNewImage] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -72,26 +65,11 @@ export default function AddWorkshopPage() {
     name: "mechanics",
   });
 
-  const handleImageUpload = async (imageDataUrl: string) => {
-    if (!storage) {
-        toast({ variant: "destructive", title: "Storage Not Configured" });
-        return;
-    }
-    setIsUploading(true);
-    try {
-      const workshopId = `ws-img-${Date.now()}`;
-      const storageRef = ref(storage, `workshop-photos/${workshopId}`);
-      await uploadString(storageRef, imageDataUrl, 'data_url');
-      const downloadURL = await getDownloadURL(storageRef);
-      setNewImage(downloadURL);
-      form.setValue('photoURL', downloadURL);
-      setOpen(false);
-      toast({ title: "Image Uploaded", description: "Image is ready. Save the form to finish." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Upload Failed" });
-      console.error(error);
-    } finally {
-        setIsUploading(false);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setNewImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
@@ -103,9 +81,15 @@ export default function AddWorkshopPage() {
         return;
     }
     
-    const photo = newImage || `https://picsum.photos/seed/ws-${Date.now()}/600/400`;
+    let photo = `https://picsum.photos/seed/ws-${Date.now()}/600/400`;
 
     try {
+        if (newImageFile) {
+            const storageRef = ref(storage, `workshop-photos/${Date.now()}-${newImageFile.name}`);
+            const snapshot = await uploadBytes(storageRef, newImageFile);
+            photo = await getDownloadURL(snapshot.ref);
+        }
+
         await addDoc(collection(db, "workshops"), {
             ...values,
             photoURL: photo,
@@ -161,32 +145,23 @@ export default function AddWorkshopPage() {
                         )}
                         <div className="flex flex-col items-center gap-4">
                             <div className="relative w-full aspect-video rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                                {newImage ? (
-                                    <Image src={newImage} alt="Workshop preview" fill className="object-cover rounded-md" />
+                                {imagePreview ? (
+                                    <Image src={imagePreview} alt="Workshop preview" fill className="object-cover rounded-md" />
                                 ) : (
                                     <span className="text-sm text-muted-foreground">Workshop Image</span>
                                 )}
                             </div>
-                            <Dialog open={open} onOpenChange={setOpen}>
-                                <DialogTrigger asChild>
-                                    <Button type="button" variant="outline" disabled={!storage}>
-                                        <Upload className="w-4 h-4 mr-2" />
-                                        Upload Image
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Upload Workshop Image</DialogTitle>
-                                    </DialogHeader>
-                                    <ImageCropper 
-                                        onCrop={handleImageUpload}
-                                        isUploading={isUploading}
-                                        onUploadStart={() => setIsUploading(true)}
-                                        onUploadComplete={() => setIsUploading(false)}
-                                        aspect={16/9}
-                                    />
-                                </DialogContent>
-                            </Dialog>
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                accept="image/jpeg, image/png, image/gif"
+                                className="hidden"
+                            />
+                            <Button type="button" variant="outline" disabled={!storage} onClick={() => fileInputRef.current?.click()}>
+                                <Upload className="w-4 h-4 mr-2" />
+                                Upload Image
+                            </Button>
                         </div>
                         <div className="grid md:grid-cols-2 gap-6">
                             <FormField
@@ -358,3 +333,5 @@ export default function AddWorkshopPage() {
     </div>
   );
 }
+
+    
