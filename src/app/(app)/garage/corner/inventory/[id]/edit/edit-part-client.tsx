@@ -31,7 +31,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
-import type { Customization, Vehicle } from '@/lib/types';
+import type { Customization, Ride } from '@/lib/types';
 import React, { useState, useEffect } from 'react';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
@@ -70,7 +70,7 @@ const formSchema = z.object({
   buyURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   notes: z.string().optional(),
   photoURL: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  vehicleId: z.string().optional(),
+  rideId: z.string().optional(),
 });
 
 export default function EditCustomizationClient({ part }: { part: Customization }) {
@@ -82,13 +82,13 @@ export default function EditCustomizationClient({ part }: { part: Customization 
   const [imagePreview, setImagePreview] = useState<string | null>(part?.photoURL || null);
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const [openCropDialog, setOpenCropDialog] = useState(false);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [rides, setRides] = useState<Ride[]>([]);
 
   useEffect(() => {
     if (!user) return;
-    const q = query(collection(db, "vehicles"), where("ownerId", "==", user.uid));
+    const q = query(collection(db, "rides"), where("ownerId", "==", user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      setVehicles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)));
+      setRides(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ride)));
     });
     return () => unsubscribe();
   }, [user]);
@@ -104,7 +104,7 @@ export default function EditCustomizationClient({ part }: { part: Customization 
       buyURL: part?.buyURL || '',
       notes: part?.notes || '',
       photoURL: part?.photoURL || '',
-      vehicleId: part?.vehicleId || 'none',
+      rideId: part?.rideId || 'none',
     },
   });
 
@@ -129,14 +129,14 @@ export default function EditCustomizationClient({ part }: { part: Customization 
         }
 
         const partRef = doc(db, 'customizations', part.id);
-        const finalVehicleId = values.vehicleId === 'none' ? undefined : values.vehicleId;
+        const finalRideId = values.rideId === 'none' ? undefined : values.rideId;
         
         await updateDoc(partRef, {
             ...values,
             photoURL: finalPhotoURL,
-            vehicleId: finalVehicleId,
+            rideId: finalRideId,
             purchasedAt: values.purchasedAt.toISOString(),
-            status: finalVehicleId ? 'Installed' : 'Available',
+            status: finalRideId ? 'Installed' : 'Available',
         });
 
         toast({
@@ -381,10 +381,10 @@ export default function EditCustomizationClient({ part }: { part: Customization 
                     
                      <FormField
                         control={form.control}
-                        name="vehicleId"
+                        name="rideId"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Install on Vehicle (Optional)</FormLabel>
+                            <FormLabel>Install on Ride (Optional)</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
@@ -393,7 +393,7 @@ export default function EditCustomizationClient({ part }: { part: Customization 
                                 </FormControl>
                                 <SelectContent>
                                     <SelectItem value="none">None (Keep in inventory)</SelectItem>
-                                    {vehicles.map(v => (
+                                    {rides.map(v => (
                                         <SelectItem key={v.id} value={v.id}>{v.brand} {v.model}</SelectItem>
                                     ))}
                                 </SelectContent>
@@ -434,3 +434,5 @@ export default function EditCustomizationClient({ part }: { part: Customization 
     </div>
   )
 }
+
+    
