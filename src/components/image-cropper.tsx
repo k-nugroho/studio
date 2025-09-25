@@ -123,6 +123,7 @@ export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCrop
       />
       {!imgSrc && (
         <Button
+          type="button"
           variant="outline"
           className="w-full"
           onClick={() => fileInputRef.current?.click()}
@@ -151,10 +152,10 @@ export default function ImageCropper({ onUploadComplete, aspect = 1 }: ImageCrop
             </ReactCrop>
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => { setImgSrc(''); fileInputRef.current!.value = ''; }}>
+            <Button variant="outline" type="button" onClick={() => { setImgSrc(''); fileInputRef.current!.value = ''; }}>
                 Change Image
             </Button>
-            <Button onClick={handleCropAndUpload} disabled={!completedCrop || isUploading}>
+            <Button onClick={handleCropAndUpload} disabled={!completedCrop || isUploading} type="button">
               {isUploading ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
