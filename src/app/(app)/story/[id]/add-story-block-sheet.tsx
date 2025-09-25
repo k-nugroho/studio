@@ -144,21 +144,16 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
     
     setIsSubmitting(true);
 
-    let caption = '';
-    if (composerType === 'Note') {
-        caption = values.story || '';
-    } else {
-        caption = values.title || '';
-    }
+    const caption = composerType === 'Note' ? values.story || '' : values.title || '';
 
-    if (!caption) {
+    if (!caption && composerType !== 'Media') {
         toast({ variant: 'destructive', title: 'Content is empty', description: 'Please write a caption or note.' });
         setIsSubmitting(false);
         return;
     }
 
     try {
-      const postData = {
+      const postData: any = {
         author: {
           uid: user.uid,
           name: user.name,
@@ -167,14 +162,17 @@ export function AddStoryBlockSheet({ ride, children }: AddStoryBlockSheetProps) 
         },
         rideId: ride.id,
         caption: caption,
-        type: composerType === 'Media' ? 'photo' as const : 'text' as const,
-        mediaURL: imagePreview || undefined,
+        type: composerType === 'Media' ? 'photo' : 'text',
         privacy: values.privacy,
         createdAt: serverTimestamp(),
         lastActivityAt: serverTimestamp(),
         likeCount: 0,
         commentCount: 0,
       };
+
+      if (composerType === 'Media') {
+          postData.mediaURL = imagePreview;
+      }
 
       await addDoc(collection(db, 'adventurePosts'), postData);
       toast({ title: 'Story Updated!', description: 'Your new entry has been added.' });
