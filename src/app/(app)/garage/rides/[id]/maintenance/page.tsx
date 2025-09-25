@@ -1,17 +1,16 @@
 
 'use client';
 
-import { notFound } from 'next/navigation';
 import ManageMaintenanceClient from './maintenance-client';
 import React, { useState, useEffect } from 'react';
 import { doc, onSnapshot }from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth.tsx';
+import { notFound } from 'next/navigation';
 
 export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
-  const resolvedParams = React.use(params);
-  const rideId = resolvedParams.id;
+  const rideId = params.id;
   const { user, isLoading: isAuthLoading } = useAuth();
   const [rideExists, setRideExists] = useState<boolean | null>(null);
 

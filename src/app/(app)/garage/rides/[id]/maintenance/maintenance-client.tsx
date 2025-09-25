@@ -21,13 +21,12 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { notFound } from 'next/navigation';
 import FormattedDate from '@/components/FormattedDate';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
-
+import { notFound } from 'next/navigation';
 
 export default function ManageMaintenanceClient({ rideId }: { rideId: string }) {
   const router = useRouter();
@@ -38,7 +37,6 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
   const [maintenanceLogs, setMaintenanceLogs] = useState<Maintenance[]>([]);
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
 
   useEffect(() => {
     if (!user) {
@@ -51,7 +49,7 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
         if (doc.exists() && doc.data().ownerId === user.uid) {
             setRide({ id: doc.id, ...doc.data() } as Ride);
         } else {
-            setRide(null); // Triggers notFound()
+            setRide(null); // This will be caught by the check below
         }
     });
 
@@ -63,6 +61,7 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
         setIsLoading(false);
     });
 
+    // Fetch all workshops once
     const qWorkshops = query(collection(db, "workshops"));
     const unsubWorkshops = onSnapshot(qWorkshops, (snapshot) => {
         setWorkshops(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Workshop)));
@@ -126,11 +125,11 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
         <Card key={item.id} className="flex flex-col">
             <div className="flex-grow">
               <Link href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`} className="block hover:bg-muted/50 rounded-t-lg">
-                <CardHeader className="p-3">
+                <CardHeader className="p-4">
                     <div className="flex justify-between items-start">
                         <div>
-                            <CardTitle className="text-base">{item.type}</CardTitle>
-                            <CardDescription className="text-xs">
+                            <CardTitle className="text-lg">{item.type}</CardTitle>
+                            <CardDescription className="text-sm">
                                 {item.status !== 'Done' 
                                     ? `Planned for: ${format(new Date(item.plannedDate), 'MMM d, yyyy')}`
                                     : `Completed on: ${item.completionDate ? format(new Date(item.completionDate), 'MMM d, yyyy') : 'N/A'}`
@@ -140,20 +139,20 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
                         {getStatusBadge(item.status)}
                     </div>
                 </CardHeader>
-                <CardContent className="space-y-2 p-3 pt-0">
+                <CardContent className="space-y-2 p-4 pt-0">
                     {item.status !== 'Done' ? (
-                        item.planNotes && <p className="text-xs text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
+                        item.planNotes && <p className="text-sm text-muted-foreground line-clamp-2">Notes: {item.planNotes}</p>
                     ) : (
-                        item.experienceNotes && <p className="text-xs text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
+                        item.experienceNotes && <p className="text-sm text-muted-foreground line-clamp-2">Feedback: {item.experienceNotes}</p>
                     )}
                 </CardContent>
               </Link>
                {workshop && (
-                <CardContent className="p-3 pt-0">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-                        <HardHat className="w-3 h-3" />
+                <CardContent className="p-4 pt-0">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground border-t pt-3">
+                        <HardHat className="w-4 h-4" />
                         <span>{workshop.name}</span>
-                        <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs" onClick={(e) => e.stopPropagation()}>
+                        <Button size="sm" variant="link" asChild className="h-auto p-0 text-xs ml-auto" onClick={(e) => e.stopPropagation()}>
                             <a href={generateGoogleMapsUrl(workshop.address)} target="_blank" rel="noopener noreferrer">
                                 <MapPin className="w-3 h-3 mr-1" />
                                 Go Now
@@ -163,7 +162,7 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
                 </CardContent>
                 )}
             </div>
-            <CardFooter className="flex justify-end gap-2 p-3 pt-0">
+            <CardFooter className="flex justify-end gap-2 p-4 border-t">
                  <Button variant="outline" size="sm" asChild>
                     <Link href={`/garage/rides/${ride.id}/maintenance/${item.id}/edit`}>
                         <Pencil className="w-4 h-4 mr-2" /> Edit
@@ -198,10 +197,10 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
   const MaintenanceHistoryItem = ({ item }: { item: Maintenance }) => {
     return (
       <Link href={`/garage/rides/${ride?.id}/maintenance/${item.id}/edit`}>
-        <div className="border p-2 rounded-lg hover:bg-muted/50">
+        <div className="border p-3 rounded-lg hover:bg-muted/50">
           <div className="flex justify-between items-start">
               <div>
-                  <p className="font-semibold text-xs">{item.type}</p>
+                  <p className="font-semibold text-sm">{item.type}</p>
                    {ride && <p className="text-xs text-muted-foreground flex items-center gap-1"><Bike className="w-3 h-3"/> {ride.brand} {ride.model}</p>}
               </div>
               <Badge className="bg-green-600 hover:bg-green-700 text-xs">
@@ -209,12 +208,11 @@ export default function ManageMaintenanceClient({ rideId }: { rideId: string }) 
               </Badge>
           </div>
           <p className="text-xs text-muted-foreground mb-1">Completed on: <FormattedDate dateString={item.completionDate} /></p>
-          {item.experienceNotes && <p className="text-xs text-muted-foreground italic line-clamp-1">"{item.experienceNotes}"</p>}
+          {item.experienceNotes && <p className="text-sm text-muted-foreground italic line-clamp-1">"{item.experienceNotes}"</p>}
         </div>
       </Link>
     )
   }
-
 
   return (
     <div className="space-y-8">

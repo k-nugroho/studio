@@ -146,6 +146,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                 author: { uid: user.uid, name: user.name, username: user.username, photoURL: user.photoURL },
                 caption: finalCaption,
                 type: 'text',
+                rideId: rideId,
                 createdAt: time,
                 lastActivityAt: time,
                 likeCount: 0,
@@ -167,12 +168,34 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
     }
   }
 
-  function handleDuplicate() {
-    // This part can remain using mock data or be converted to Firestore as well
-    toast({
-      title: "Feature Not Implemented",
-      description: `Duplication logic needs to be migrated to Firestore.`,
-    });
+  async function handleDuplicate() {
+    if (!user || !log || !ride) return;
+    setIsSubmitting(true);
+
+    const { type, planNotes, workshopId } = form.getValues();
+
+    try {
+        await addDoc(collection(db, 'maintenanceItems'), {
+            rideId: rideId,
+            ownerId: user.uid,
+            type: type,
+            planNotes: planNotes,
+            workshopId: workshopId,
+            status: 'Not Yet',
+            plannedDate: new Date().toISOString(),
+            createdAt: serverTimestamp(),
+        });
+        toast({
+            title: "Plan Duplicated",
+            description: "A new maintenance plan has been created from this log.",
+        });
+        router.push(`/garage/rides/${rideId}/maintenance`);
+    } catch(error) {
+        console.error("Error duplicating log:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not duplicate the plan.' });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -209,7 +232,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Plan Type</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                         <SelectTrigger><SelectValue placeholder="Select plan type" /></SelectTrigger>
                                         </FormControl>
@@ -258,7 +281,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                                     render={({ field }) => (
                                         <FormItem>
                                         <FormLabel>Status</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Set the status" /></SelectTrigger>
                                             </FormControl>
@@ -345,7 +368,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Workshop (Optional)</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select a workshop" />
@@ -407,7 +430,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
                          {log.status === 'Done' && (
-                            <Button type="button" variant="secondary" onClick={handleDuplicate}>
+                            <Button type="button" variant="secondary" onClick={handleDuplicate} disabled={isSubmitting}>
                                 <Copy className="w-4 h-4 mr-2" />
                                 Duplicate
                             </Button>
