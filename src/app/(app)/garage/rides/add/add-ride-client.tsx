@@ -37,7 +37,7 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -59,7 +59,7 @@ const formSchema = z.object({
   vin: z.string().optional(),
   engineNumber: z.string().optional(),
   fuelBrand: z.enum(['Pertamina', 'Shell', 'BP', 'Vivo', 'Other']),
-  photoURL: z.string().url('A photo is required.').optional().or(z.literal('')),
+  photoURL: z.string().url('A photo is required.').min(1, 'A photo is required.'),
   manufacturedDate: z.date().optional(),
   purchasedDate: z.date().optional(),
   engine: z.string().optional(),
@@ -146,6 +146,7 @@ export default function AddRideClient() {
           ownerId: user.uid,
           createdAt: serverTimestamp(),
           photoURL: imageUrl,
+          gallery: [imageUrl],
           manufacturedDate: values.manufacturedDate?.toISOString(),
           purchasedDate: values.purchasedDate?.toISOString(),
           specs: {
@@ -284,7 +285,7 @@ export default function AddRideClient() {
                                 <DialogHeader>
                                     <DialogTitle>Crop Your Ride Image</DialogTitle>
                                 </DialogHeader>
-                                <ImageCropper onCrop={handleCrop} aspect={1} />
+                                <ImageCropper onCrop={handleCrop} />
                             </DialogContent>
                         </Dialog>
                     </div>

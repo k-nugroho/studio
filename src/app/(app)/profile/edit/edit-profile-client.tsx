@@ -30,7 +30,7 @@ import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
 import React, { useEffect, useState, useRef } from 'react';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
@@ -240,5 +240,3 @@ export default function EditProfileClient() {
     </div>
   )
 }
-
-    

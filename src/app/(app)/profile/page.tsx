@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Pencil, Bike, Loader2, AtSign } from 'lucide-react';
 import Link from 'next/link';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function ProfilePage() {
   const { user, isLoading } = useAuth();

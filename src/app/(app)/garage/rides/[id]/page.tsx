@@ -8,7 +8,7 @@ import { doc, onSnapshot }from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Ride } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function RideDetailPage({ params }: { params: { id: string } }) {
   const [ride, setRide] = useState<Ride | null>(null);

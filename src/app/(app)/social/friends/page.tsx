@@ -8,7 +8,7 @@ import { placeholderImages } from "@/lib/placeholder-images";
 import { UserPlus, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
 import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth.tsx";
+import { useAuth } from "@/hooks/use-auth";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import Link from "next/link";

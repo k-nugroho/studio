@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { notFound, useParams } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 import { collection, query, where, getDocs, updateDoc, arrayUnion, arrayRemove, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { User, AdventurePost, Ride } from '@/lib/types';

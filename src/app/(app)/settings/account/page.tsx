@@ -19,7 +19,7 @@ import { ArrowLeft, Loader2 } from "lucide-react"
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState } from 'react';
 
 const formSchema = z.object({
