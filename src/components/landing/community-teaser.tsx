@@ -45,7 +45,7 @@ export default function CommunityTeaser() {
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="relative max-w-sm mx-auto h-48 flex items-center justify-center">
-        <Droppable droppableId="community-teaser" direction="horizontal">
+        <Droppable droppableId="community-teaser" direction="horizontal" isDropDisabled={false}>
           {(provided) => (
             <div
               {...provided.droppableProps}
