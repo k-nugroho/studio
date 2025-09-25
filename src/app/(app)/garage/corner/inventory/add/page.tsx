@@ -244,6 +244,7 @@ function AddPartForm() {
                                 </DialogHeader>
                                 <ImageCropper 
                                     onCrop={handleCrop}
+                                    aspect={1}
                                 />
                             </DialogContent>
                         </Dialog>

@@ -284,7 +284,7 @@ export default function AddRideClient() {
                                 <DialogHeader>
                                     <DialogTitle>Crop Your Ride Image</DialogTitle>
                                 </DialogHeader>
-                                <ImageCropper onCrop={handleCrop} />
+                                <ImageCropper onCrop={handleCrop} aspect={1} />
                             </DialogContent>
                         </Dialog>
                     </div>

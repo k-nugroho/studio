@@ -147,7 +147,7 @@ export default function EditMoodboardItemPage() {
                                 </DialogTrigger>
                                 <DialogContent>
                                     <DialogHeader><DialogTitle>Crop Image</DialogTitle></DialogHeader>
-                                    <ImageCropper onCrop={handleCrop} />
+                                    <ImageCropper onCrop={handleCrop} aspect={1} />
                                 </DialogContent>
                             </Dialog>
                         </div>

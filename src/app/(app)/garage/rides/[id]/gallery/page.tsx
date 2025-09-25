@@ -126,7 +126,7 @@ function RideGalleryClient({ rideId }: { rideId: string }) {
                 <DialogHeader>
                     <DialogTitle>Upload & Crop Image</DialogTitle>
                 </DialogHeader>
-                <ImageCropper onCrop={handleImageUpload} isUploading={isUploading} />
+                <ImageCropper onCrop={handleImageUpload} isUploading={isUploading} aspect={1} />
             </DialogContent>
         </Dialog>
       </div>
@@ -186,5 +186,3 @@ export default function RideGalleryPage({ params }: { params: { id: string } }) 
     const rideId = resolvedParams.id;
     return <RideGalleryClient rideId={rideId} />;
 }
-
-    
