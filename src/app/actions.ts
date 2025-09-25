@@ -19,7 +19,7 @@ import {
     favoriteSpots as mockFavoriteSpots,
     comments as mockComments
 } from '@/lib/data';
-import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { doc, writeBatch, updateDoc, arrayUnion, arrayRemove, increment, collection, addDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
 import type { User } from '@/lib/types';
 import { cookies } from 'next/headers'
 
@@ -127,6 +127,21 @@ export async function addComment(postId: string, author: User, text: string, rep
     } catch (error) {
         console.error("Error adding comment:", error);
         return { success: false, message: "Failed to add comment." };
+    }
+}
+
+export async function deletePost(postId: string) {
+    if (!db) throw new Error("Firestore not initialized");
+    const postRef = doc(db, "adventurePosts", postId);
+    
+    try {
+        await deleteDoc(postRef);
+        // In a real app, you would also delete associated comments, likes, notifications etc.
+        // This is often best handled by a Firebase Function.
+        return { success: true, message: "Post deleted" };
+    } catch (error) {
+        console.error("Error deleting post:", error);
+        return { success: false, message: "Failed to delete post." };
     }
 }
 

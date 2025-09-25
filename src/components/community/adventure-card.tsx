@@ -8,13 +8,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Heart, MessageCircle, MapPin, MoreHorizontal } from 'lucide-react';
-import LoginPromptDialog from '../auth/login-prompt-dialog';
+import { Heart, MessageCircle, MapPin, MoreHorizontal, Trash2, Pencil } from 'lucide-react';
+import LoginPromptDialog, { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import FormattedDate from '../FormattedDate';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/hooks/use-auth.tsx';
 import { useToast } from '@/hooks/use-toast';
-import { toggleLike, addComment } from '@/app/actions';
+import { toggleLike, addComment, deletePost } from '@/app/actions';
 import { Textarea } from '../ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -23,6 +23,23 @@ import { db } from '@/lib/firebase';
 import CommentCard from './comment-card';
 import Link from 'next/link';
 import QuickCommentSheet from './quick-comment-sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 interface AdventureCardProps {
   post: AdventurePost;
@@ -34,11 +51,13 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
   const { user } = useAuth();
   const { toast } = useToast();
   const [isLiking, setIsLiking] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   
   const authorImageHint = placeholderImages.find(p => p.imageUrl === post.author.photoURL)?.imageHint || 'profile person';
   const postImageHint = post.mediaURL ? (placeholderImages.find(p => p.imageUrl === post.mediaURL)?.imageHint || 'mountain landscape') : '';
 
   const isLiked = user && post.likes?.includes(user.uid);
+  const isAuthor = user?.uid === post.author.uid;
 
   const handleLike = async () => {
     if (!user) return;
@@ -52,6 +71,18 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
       setIsLiking(false);
     }
   };
+
+  const handleDelete = async () => {
+      setIsDeleting(true);
+      try {
+          await deletePost(post.id);
+          toast({ title: 'Post Deleted', description: 'Your post has been removed.' });
+          // No need to remove from local state as Firestore listener will do it
+      } catch (error) {
+          toast({ variant: 'destructive', title: 'Error', description: 'Could not delete post.' });
+          setIsDeleting(false);
+      }
+  }
   
   const handleFeatureNotImplemented = () => {
     toast({
@@ -142,16 +173,43 @@ export default function AdventureCard({ post, isDetailPage = false, onCommentCli
                         )}
                     </Link>
                 </div>
-                {user ? (
-                    <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1" onClick={handleFeatureNotImplemented}>
-                        <MoreHorizontal className="w-4 h-4" />
-                    </Button>
-                ) : (
-                <LoginPromptDialog>
-                    <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1">
-                        <MoreHorizontal className="w-4 h-4" />
-                    </Button>
-                </LoginPromptDialog>
+                {isAuthor && !isDeleting ? (
+                  <AlertDialog>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground -mt-1">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={handleFeatureNotImplemented}>
+                          <Pencil className="w-4 h-4 mr-2" />
+                          Edit Post
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <AlertDialogTrigger asChild>
+                          <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Delete Post
+                          </DropdownMenuItem>
+                        </AlertDialogTrigger>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete your post.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                ) : isDeleting && (
+                  <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                 )}
             </div>
             <p className="text-sm">{post.caption}</p>
