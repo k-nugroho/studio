@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
         // Clear any mock user cookie to avoid conflicts
         Cookies.remove('currentUserUid');
         
-        onSnapshot(userRef, async (docSnap) => {
+        const unsubUserDoc = onSnapshot(userRef, async (docSnap) => {
             if (docSnap.exists()) {
                 setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             } else {
@@ -62,12 +62,13 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
             }
             setIsLoading(false);
         });
+        return () => unsubUserDoc();
       } else {
         // Handle mock user login (from cookie)
         const mockUid = Cookies.get('currentUserUid');
         if (mockUid) {
             const userRef = doc(db, 'users', mockUid);
-            const unsub = onSnapshot(userRef, (docSnap) => {
+            const unsubMockUser = onSnapshot(userRef, (docSnap) => {
                 if (docSnap.exists()) {
                     setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
                 } else {
@@ -83,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode, initialUser?: 
                 setIsLoading(false);
             });
             // Return this specific snapshot listener's cleanup function
-            return () => unsub();
+            return () => unsubMockUser();
         } else {
             // No real user, no mock cookie
             setUserState(null);
