@@ -36,6 +36,7 @@ const menuItems = [
     { href: '/garage/corner', label: 'Corner', icon: Package },
     { href: '/garage/workshops', label: 'Workshops', icon: HardHat },
   ] },
+  { href: '/spots', label: 'Spots', icon: MapPin },
   { href: '/social', label: 'Social', icon: Users, subItems: [
     { href: '/social', label: 'Feed', icon: Newspaper },
     { href: '/social/friends', label: 'Friends', icon: UserPlus },
@@ -46,15 +47,14 @@ const menuItems = [
     { href: '/plan/list', label: 'Plan List', icon: List },
     { href: '/plan/logbook', label: 'Adventure Log', icon: Notebook },
   ] },
-  { href: '/spots', label: 'Spots', icon: MapPin },
 ];
 
 const mobileMenuItems = [
   { href: '/home', label: 'Home', icon: Home },
   { href: '/garage/rides', label: 'Garage', icon: Wrench },
+  { href: '/spots', label: 'Spots', icon: MapPin },
   { href: '/social', label: 'Social', icon: Users },
   { href: '/plan', label: 'Plan', icon: Map },
-  { href: '/spots', label: 'Spots', icon: MapPin },
 ];
 
 function MobileBottomNav() {
