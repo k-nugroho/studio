@@ -3,13 +3,13 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Bike, Package, HardHat, Loader2, Wrench, CircleAlert, CheckCircle2 } from "lucide-react"
+import { ArrowRight, Bike, Package, HardHat, Loader2, Wrench, CircleAlert, CheckCircle2, MapPin } from "lucide-react"
 import Link from "next/link"
 import { collection, query, where, onSnapshot, orderBy, limit } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { useAuth } from "@/hooks/use-auth.tsx";
 import { useState, useEffect } from "react";
-import type { Ride, Maintenance, Task, Customization, Workshop } from "@/lib/types";
+import type { Ride, Maintenance, Task, Customization, Workshop, FavoriteSpot } from "@/lib/types";
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import FormattedDate from "@/components/FormattedDate"
@@ -100,6 +100,7 @@ export default function GarageDashboardClient() {
     const [tasks, setTasks] = useState<Task[]>([]);
     const [customizations, setCustomizations] = useState<Customization[]>([]);
     const [workshops, setWorkshops] = useState<Workshop[]>([]);
+    const [spots, setSpots] = useState<FavoriteSpot[]>([]);
 
     const [isLoading, setIsLoading] = useState(true);
 
@@ -122,8 +123,11 @@ export default function GarageDashboardClient() {
             onSnapshot(query(collection(db, "customizations"), where("ownerId", "==", currentUser.uid)), snap => {
                 setCustomizations(snap.docs.map(d => ({id: d.id, ...d.data()}) as Customization));
             }),
-            onSnapshot(collection(db, "workshops"), snap => {
+            onSnapshot(query(collection(db, "workshops"), where("ownerId", "==", currentUser.uid)), snap => {
                 setWorkshops(snap.docs.map(d => ({id: d.id, ...d.data()}) as Workshop));
+            }),
+            onSnapshot(query(collection(db, "favoriteSpots"), where("ownerId", "==", currentUser.uid)), snap => {
+                setSpots(snap.docs.map(d => ({id: d.id, ...d.data()}) as FavoriteSpot));
             }),
         ];
         
@@ -170,7 +174,7 @@ export default function GarageDashboardClient() {
             </p>
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card className="flex flex-col">
                 <CardHeader className="flex-grow">
                     <div className="flex items-center gap-3 mb-4">
@@ -180,7 +184,7 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>My Rides</CardTitle>
                     <CardDescription>
-                        Manage details, maintenance, and customizations for your {rides.length} ride(s).
+                        Manage details for your {rides.length} ride(s).
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
@@ -200,7 +204,7 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>Corner</CardTitle>
                     <CardDescription>
-                        Keep track of your {customizations.length} owned parts, whether installed or in inventory.
+                        Manage your {customizations.length} owned parts and tasks.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
@@ -220,13 +224,33 @@ export default function GarageDashboardClient() {
                     </div>
                     <CardTitle>Workshops</CardTitle>
                     <CardDescription>
-                        Access your list of {workshops.length} saved favorite workshops and service centers.
+                        Access your {workshops.length} saved workshops.
                     </CardDescription>
                 </CardHeader>
                 <CardFooter>
                     <Button asChild className="w-full">
                         <Link href="/garage/workshops">
                             View Workshops <ArrowRight className="w-4 h-4 ml-2" />
+                        </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
+            <Card className="flex flex-col">
+                <CardHeader className="flex-grow">
+                     <div className="flex items-center gap-3 mb-4">
+                        <div className="flex-shrink-0 bg-primary/10 text-primary p-2 sm:p-3 rounded-full">
+                            <MapPin className="w-6 h-6 sm:w-8 sm:h-8" />
+                        </div>
+                    </div>
+                    <CardTitle>Favorite Spots</CardTitle>
+                    <CardDescription>
+                        View your collection of {spots.length} saved spots.
+                    </CardDescription>
+                </CardHeader>
+                <CardFooter>
+                    <Button asChild className="w-full">
+                        <Link href="/garage/spots">
+                            View Spots <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </Button>
                 </CardFooter>
@@ -259,7 +283,7 @@ export default function GarageDashboardClient() {
                     <CardContent>
                         {combinedUpcoming.length > 0 ? (
                             <div className="divide-y divide-border -mx-6">
-                                {combinedUpcoming.map(item => <UpcomingTask key={item.id} item={item} />)}
+                                {combinedUpcoming.map(item => <UpcomingTask key={item.data.id} item={item} />)}
                             </div>
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-4">No upcoming tasks. You're all clear!</p>

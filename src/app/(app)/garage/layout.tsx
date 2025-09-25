@@ -4,11 +4,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { HardHat, MapPin, Package } from 'lucide-react';
 
 const subNavItems = [
   { href: '/garage/rides', label: 'Rides' },
   { href: '/garage/corner', label: 'Corner' },
   { href: '/garage/workshops', label: 'Workshops' },
+  { href: '/garage/spots', label: 'Spots', icon: MapPin },
 ];
 
 function GarageSubNav() {
@@ -46,7 +48,7 @@ function GarageSubNav() {
 export default function GarageLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Only show subnav on deeper garage pages
-  const showSubNav = pathname.startsWith('/garage/rides') || pathname.startsWith('/garage/corner') || pathname.startsWith('/garage/workshops');
+  const showSubNav = pathname.startsWith('/garage/rides') || pathname.startsWith('/garage/corner') || pathname.startsWith('/garage/workshops') || pathname.startsWith('/garage/spots');
 
   return (
     <>

@@ -200,13 +200,13 @@ export type FavoriteSpot = {
     ownerId: string;
     spot: {
       name: string;
-      category: 'gas' | 'cafe' | 'mosque' | 'workshop' | 'scenic';
-      geo: { lat: number; lng: number };
+      category: 'gas' | 'cafe' | 'mosque' | 'workshop' | 'scenic' | 'other';
+      geo?: { lat: number; lng: number };
+      address?: string;
       photoURL: string;
       notes?: string;
-      rating?: number;
-      address?: string;
-      openHours?: string;
+      rating?: 'favorite' | 'avoid';
+      wazeLink?: string;
     };
     createdAt: string;
 }
@@ -239,7 +239,7 @@ export type Workshop = {
   name:string;
   address: string;
   category: 'general' | 'custom' | 'official_dealer' | 'paint';
-  geo: { lat: number; lng: number };
+  geo?: { lat: number; lng: number };
   photoURL: string;
   whatsapp?: string;
   notes?: string;
