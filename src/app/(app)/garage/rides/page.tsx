@@ -1,4 +1,6 @@
 
+'use client';
+
 import GarageClient from "../garage-client";
 
 export default function RidesPage() {

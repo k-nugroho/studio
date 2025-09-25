@@ -47,7 +47,7 @@
     --subnav-background: 0 0% 100%;
     --subnav-border: 0 0% 89.8%;
     --subnav-foreground: 240 3.8% 46.1%;
-    --subnav-active-foreground: 240 10% 3.9%;
+    --subnav-active-foreground: 16 100% 63%;
     --subnav-active-border: 16 100% 63%;
   }
 
@@ -93,7 +93,7 @@
     --subnav-background: 240 6% 10%;
     --subnav-border: 240 3.7% 15.9%;
     --subnav-foreground: 240 5% 64.9%;
-    --subnav-active-foreground: 0 0% 98%;
+    --subnav-active-foreground: 16 100% 63%;
     --subnav-active-border: 16 100% 63%;
   }
 }
