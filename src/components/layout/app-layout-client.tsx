@@ -162,7 +162,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   
   useEffect(() => {
     if (!isLoading && !user) {
-        router.push('/login');
+      router.push('/login');
     }
   }, [isLoading, user, router]);
 

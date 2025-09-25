@@ -49,7 +49,8 @@ export default function LoginClient() {
         return;
     }
     
-    // The server action will set the cookie and redirect.
+    // The server action will set the cookie.
+    // The useAuth hook will detect the cookie and handle the redirect via its useEffect.
     await switchUser(selectedUserId);
   }
   
