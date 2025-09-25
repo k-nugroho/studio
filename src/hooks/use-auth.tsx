@@ -5,7 +5,7 @@ import { useState, useEffect, useContext, createContext, type ReactNode, useCall
 import { useRouter } from 'next/navigation';
 import type { User } from '@/lib/types';
 import { db, auth } from '@/lib/firebase';
-import { doc, setDoc, onSnapshot, getDoc, serverTimestamp, FieldValue } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp, FieldValue } from 'firebase/firestore';
 import { 
     onAuthStateChanged, 
     type User as FirebaseUser,
@@ -65,21 +65,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await firebaseSignOut(auth);
       Cookies.remove('currentUserUid');
       setUserState(null);
-      router.push('/login');
+      // No router.push here, let the consuming components decide
     } catch (error) {
       console.error("Error signing out:", error);
     }
-  }, [router]);
-  
-  const recheckAuthState = useCallback(() => {
-    setIsLoading(true);
-    // This function will trigger the useEffect to run again by changing its dependency.
-    // However, the core logic is now self-contained in the useEffect.
-    const firebaseUser = auth.currentUser;
-    handleAuthState(firebaseUser);
   }, []);
+  
+  const handleAuthState = useCallback(async () => {
+    setIsLoading(true);
+    const firebaseUser = auth.currentUser;
 
-  const handleAuthState = useCallback(async (firebaseUser: FirebaseUser | null) => {
     if (firebaseUser) {
       Cookies.remove('currentUserUid');
       const userRef = doc(db, 'users', firebaseUser.uid);
@@ -102,7 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await setDoc(userRef, newUser);
         setUserState(newUser);
       }
-      setIsLoading(false);
     } else {
       const demoUid = Cookies.get('currentUserUid');
       if (demoUid) {
@@ -123,18 +117,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setUserState(null);
       }
-      setIsLoading(false);
     }
+    setIsLoading(false);
   }, []);
-
+  
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, handleAuthState);
-    return () => unsubscribe();
+    handleAuthState(); // Initial check
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        // This listener only handles real auth state changes from Firebase
+        handleAuthState();
+    });
+    
+    // Also listen for storage events to sync across tabs (optional but good practice)
+    const handleStorageChange = (event: StorageEvent) => {
+        if (event.key === 'currentUserUid') {
+            handleAuthState();
+        }
+    };
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+        unsubscribe();
+        window.removeEventListener('storage', handleStorageChange);
+    };
   }, [handleAuthState]);
 
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState: handleAuthState }}>
       {children}
     </AuthContext.Provider>
   );

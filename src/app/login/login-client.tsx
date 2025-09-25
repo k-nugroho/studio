@@ -50,7 +50,7 @@ export default function LoginClient() {
     }
     
     await switchUser(selectedUserId);
-    recheckAuthState(); // Force the auth hook to re-check the cookie
+    recheckAuthState();
     router.push('/home');
   }
   

@@ -161,8 +161,6 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   
   useEffect(() => {
-    // This effect now correctly waits for the definitive auth state.
-    // If loading is finished and there's no user, then redirect.
     if (!isLoading && !user) {
       router.push('/login');
     }
