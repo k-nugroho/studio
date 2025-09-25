@@ -25,6 +25,7 @@ interface AuthContextType {
     setUser: (user: User) => Promise<void>;
     signInWithGoogle: () => Promise<void>;
     signOut: () => Promise<void>;
+    recheckAuthState: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -69,18 +70,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error("Error signing out:", error);
     }
   }, [router]);
+  
+  const checkDemoUser = useCallback(async () => {
+    const demoUid = Cookies.get('currentUserUid');
+    if (demoUid) {
+      const demoUserRef = doc(db, 'users', demoUid);
+      try {
+        const docSnap = await getDoc(demoUserRef);
+        if (docSnap.exists()) {
+          setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
+        } else {
+          // Cookie is invalid, clear it
+          Cookies.remove('currentUserUid');
+          setUserState(null);
+        }
+      } catch (error) {
+        console.error("Error fetching demo user:", error);
+        Cookies.remove('currentUserUid');
+        setUserState(null);
+      }
+    } else {
+      setUserState(null);
+    }
+    setIsLoading(false);
+  }, []);
+
+  const recheckAuthState = useCallback(() => {
+    setIsLoading(true);
+    const firebaseUser = auth.currentUser;
+    if (!firebaseUser) {
+        checkDemoUser();
+    }
+    // If firebaseUser exists, onAuthStateChanged will handle it.
+  }, [checkDemoUser]);
 
   useEffect(() => {
-    let firestoreUnsubscribe: (() => void) | undefined;
-
+    let isMounted = true;
     const authUnsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firestoreUnsubscribe) firestoreUnsubscribe();
+      if (!isMounted) return;
 
       if (firebaseUser) {
         Cookies.remove('currentUserUid');
         const userRef = doc(db, 'users', firebaseUser.uid);
         
-        firestoreUnsubscribe = onSnapshot(userRef, (docSnap) => {
+        onSnapshot(userRef, (docSnap) => {
+          if (!isMounted) return;
           if (docSnap.exists()) {
             setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
             setIsLoading(false);
@@ -97,65 +131,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 createdAt: serverTimestamp() as FieldValue,
             };
             setDoc(userRef, newUser).then(() => {
-                setUserState(newUser);
-                setIsLoading(false);
+                if(isMounted) {
+                    setUserState(newUser);
+                    setIsLoading(false);
+                }
             });
           }
         });
       } else {
-        // No real Firebase user, check for demo user cookie.
-        const demoUid = Cookies.get('currentUserUid');
-        if (demoUid) {
-          const demoUserRef = doc(db, 'users', demoUid);
-          firestoreUnsubscribe = onSnapshot(demoUserRef, (docSnap) => {
-            if (docSnap.exists()) {
-              setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-            } else {
-              // Cookie is invalid
-              setUserState(null);
-              Cookies.remove('currentUserUid');
-            }
-            setIsLoading(false);
-          });
-        } else {
-          // No real user and no demo user
-          setUserState(null);
-          setIsLoading(false);
-        }
+        checkDemoUser();
       }
     });
 
-    // This handles the case where the cookie is changed by another tab.
-    const handleCookieChange = () => {
-        if (!auth.currentUser) {
-            const demoUid = Cookies.get('currentUserUid');
-            if (demoUid && user?.uid !== demoUid) {
-                const demoUserRef = doc(db, 'users', demoUid);
-                getDoc(demoUserRef).then(docSnap => {
-                    if (docSnap.exists()) {
-                        setUserState({ uid: docSnap.id, ...docSnap.data() } as User);
-                    }
-                });
-            } else if (!demoUid && user) {
-                setUserState(null);
-            }
-        }
-    };
-    
-    window.addEventListener('storage', handleCookieChange);
-
-
     return () => {
-      authUnsubscribe();
-      if (firestoreUnsubscribe) {
-        firestoreUnsubscribe();
-      }
-      window.removeEventListener('storage', handleCookieChange);
+        isMounted = false;
+        authUnsubscribe();
     };
-  }, []);
+  }, [checkDemoUser]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, signInWithGoogle, signOut, recheckAuthState }}>
       {children}
     </AuthContext.Provider>
   );

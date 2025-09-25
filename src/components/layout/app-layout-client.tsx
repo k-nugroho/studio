@@ -161,6 +161,8 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   
   useEffect(() => {
+    // This effect ensures that if the auth state finishes loading and there is NO user,
+    // we redirect to the login page. This is the main gatekeeper for the app.
     if (!isLoading && !user) {
       router.push('/login');
     }

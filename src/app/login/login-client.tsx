@@ -33,7 +33,7 @@ export default function LoginClient() {
   const [showDemoLogin, setShowDemoLogin] = useState(false);
   const router = useRouter()
   const { toast } = useToast()
-  const { user, signInWithGoogle, isLoading: isAuthLoading } = useAuth();
+  const { user, signInWithGoogle, isLoading: isAuthLoading, recheckAuthState } = useAuth();
   
   useEffect(() => {
     if (user && !isAuthLoading) {
@@ -50,6 +50,7 @@ export default function LoginClient() {
     }
     
     await switchUser(selectedUserId);
+    recheckAuthState(); // Force the auth hook to re-check the cookie
     router.push('/home');
   }
   
