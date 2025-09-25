@@ -15,12 +15,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth.tsx';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import AddStoryBlockDialog from './add-story-block-dialog';
 
-type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' };
+type TimelineItem = (Maintenance | Customization | AdventurePost) & { eventType: 'maintenance' | 'customization' | 'post' | 'milestone' | 'trip' | 'mod' | 'spot' | 'note' | 'divider' };
 
 function groupAndSortTimeline(items: TimelineItem[]) {
     const grouped = items.reduce((acc, item) => {
@@ -33,8 +30,7 @@ function groupAndSortTimeline(items: TimelineItem[]) {
             case 'customization':
                 date = (item as Customization).purchasedAt;
                 break;
-            case 'post':
-            case 'milestone':
+            default:
                 date = (item as AdventurePost).createdAt;
                 break;
         }
@@ -59,12 +55,12 @@ function groupAndSortTimeline(items: TimelineItem[]) {
             switch (a.eventType) {
                 case 'maintenance': dateA = new Date((a as Maintenance).completionDate!); break;
                 case 'customization': dateA = new Date((a as Customization).purchasedAt); break;
-                case 'post': case 'milestone': dateA = (a as AdventurePost).createdAt as any; break;
+                default: dateA = (a as AdventurePost).createdAt as any; break;
             }
              switch (b.eventType) {
                 case 'maintenance': dateB = new Date((b as Maintenance).completionDate!); break;
                 case 'customization': dateB = new Date((b as Customization).purchasedAt); break;
-                case 'post': case 'milestone': dateB = (b as AdventurePost).createdAt as any; break;
+                default: dateB = (b as AdventurePost).createdAt as any; break;
             }
 
             const dA = typeof dateA === 'object' && 'toDate' in dateA ? dateA.toDate() : new Date(dateA);
@@ -97,11 +93,23 @@ function TimelineCard({ item }: { item: TimelineItem }) {
             break;
         case 'milestone':
         case 'post':
-            title = (item as AdventurePost).caption;
-            notes = (item as AdventurePost).story;
+        case 'trip':
+        case 'mod':
+        case 'spot':
+        case 'note':
+        case 'divider':
+            title = (item as AdventurePost).title || (item as AdventurePost).caption;
+            notes = (item as AdventurePost).story || ( (item as AdventurePost).type !== 'milestone' ? (item as AdventurePost).caption : undefined);
             date = (item as AdventurePost).createdAt;
-            Icon = (item as AdventurePost).type === 'milestone' ? Bike : (item.mediaURL ? Camera : FileText);
             photoURL = (item as AdventurePost).mediaURL;
+            switch(item.type){
+                case 'milestone': Icon = Bike; break;
+                case 'trip': Icon = Map; break;
+                case 'mod': Icon = Wrench; break;
+                case 'note': Icon = FileText; break;
+                case 'divider': Icon = Minus; break;
+                default: Icon = Camera; break;
+            }
             break;
     }
 
@@ -151,7 +159,6 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     
     const router = useRouter();
     const { user } = useAuth();
-    const { toast } = useToast();
 
     useEffect(() => {
         if (!rideId) return;
@@ -202,7 +209,7 @@ function RideStoryPage({ params }: { params: { id: string } }) {
     const timelineItems: TimelineItem[] = [
         ...maintenance.map(m => ({ ...m, eventType: 'maintenance' as const })),
         ...customizations.map(c => ({ ...c, eventType: 'customization' as const })),
-        ...posts.map(p => ({ ...p, eventType: p.type === 'milestone' ? 'milestone' : 'post' as const })),
+        ...posts.map(p => ({ ...p, eventType: p.type as any })),
     ];
 
     const groupedTimeline = groupAndSortTimeline(timelineItems);

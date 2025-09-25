@@ -54,6 +54,9 @@ export type Maintenance = {
   // Completion fields
   completionDate?: string; // ISO Date string
   experienceNotes?: string;
+  cost?: number;
+  mileage?: number;
+  parts?: string[];
   
   workshopId?: string;
 };
@@ -77,8 +80,11 @@ export type Customization = {
   type: 'performance' | 'cosmetic' | 'accessory' | 'gear' | 'other' | 'customization';
   status: 'Available' | 'Installed';
   purchasedAt: string;
+  installNotes?: string;
   notes?: string;
   photoURL?: string;
+  beforePhotoURL?: string;
+  afterPhotoURL?: string;
   price?: number;
   storeName?: string;
   buyURL?: string;
@@ -126,7 +132,9 @@ export type AdventurePost = {
   };
   rideId?: string;
   mediaURL?: string;
-  type: 'photo' | 'video' | 'text' | 'milestone';
+  gallery?: string[];
+  type: 'photo' | 'video' | 'text' | 'milestone' | 'trip' | 'maintenance' | 'mod' | 'spot' | 'note' | 'divider';
+  title?: string;
   caption: string;
   story?: string;
   createdAt: Timestamp | FieldValue | string;
@@ -140,6 +148,36 @@ export type AdventurePost = {
     avgKph: number;
   };
   privacy?: 'private' | 'followers' | 'public';
+  tags?: string[];
+  location?: string;
+  contributors?: string[];
+  maintenanceDetails?: {
+    serviceType: string;
+    mileage: number;
+    cost: number;
+    vendorId: string;
+    parts: string[];
+    nextDueDate?: string;
+  };
+  modDetails?: {
+    category: string;
+    vendorId: string;
+    price: number;
+    beforePhotoURL: string;
+    afterPhotoURL: string;
+  };
+  tripDetails?: {
+    routeId: string;
+  };
+  spotDetails?: {
+    spotId: string;
+  };
+  noteDetails?: {
+    richText: string;
+  };
+  dividerDetails?: {
+    icon: string;
+  }
 };
 
 export type FavoriteSpot = {
@@ -151,6 +189,9 @@ export type FavoriteSpot = {
       geo: { lat: number; lng: number };
       photoURL: string;
       notes?: string;
+      rating?: number;
+      address?: string;
+      openHours?: string;
     };
     createdAt: string;
 }
