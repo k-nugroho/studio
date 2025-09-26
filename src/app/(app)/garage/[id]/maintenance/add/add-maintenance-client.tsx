@@ -139,7 +139,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
           status: values.status,
           plannedDate: values.plannedDate.toISOString(),
           planNotes: values.planNotes,
-          workshopId: values.workshopId,
+          workshopId: values.workshopId || null,
           cost: values.cost,
           photoURL: imageUrl,
           ownerId: user.uid,
@@ -442,3 +442,5 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
     </div>
   )
 }
+
+    
