@@ -353,7 +353,7 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                         <CardContent>
                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                             <DragDropContext onDragEnd={onDragEnd}>
-                                <Droppable droppableId="gallery" direction="horizontal" isDropDisabled={false}>
+                                <Droppable droppableId="gallery" direction="horizontal" isDropDisabled={false} isCombineEnabled={true}>
                                     {(provided) => (
                                         <div ref={provided.innerRef} {...provided.droppableProps} className="contents">
                                             {galleryImages.map((url, index) => (
@@ -731,3 +731,5 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
     </div>
   )
 }
+
+    
