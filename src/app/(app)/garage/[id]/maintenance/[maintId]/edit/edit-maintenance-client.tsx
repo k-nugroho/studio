@@ -82,6 +82,7 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
     defaultValues: {
         autoPostToFeed: false,
         postCaption: '',
+        cost: 0,
     },
   });
   
@@ -520,3 +521,5 @@ export default function EditMaintenanceClient({ rideId, maintId }: { rideId: str
     </div>
   )
 }
+
+    
