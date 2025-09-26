@@ -16,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2, Notebook, MapPin } from 'lucide-react';
+import { Home, Bike, Map, Users, Wrench, LogOut, HardHat, Package, User, Settings, Bot, Construction, List, Newspaper, UserPlus, Loader2, Notebook, MapPin, Bell } from 'lucide-react';
 import { Button } from '../ui/button';
 import { LogoutConfirmationDialog } from '../auth/login-prompt-dialog';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -171,8 +171,8 @@ function MobileHeader() {
                 </div>
                 <div className="flex justify-end">
                      <Button variant="ghost" size="icon" asChild>
-                        <Link href="/settings">
-                            <Settings className="w-5 h-5" />
+                        <Link href="/notifications">
+                            <Bell className="w-5 h-5" />
                         </Link>
                     </Button>
                 </div>
