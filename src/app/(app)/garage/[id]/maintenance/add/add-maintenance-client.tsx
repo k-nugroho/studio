@@ -57,7 +57,6 @@ const formSchema = z.object({
   status: z.enum(['Not Yet', 'Ongoing', 'Done']),
   autoPostToFeed: z.boolean(),
   postCaption: z.string().optional(),
-  photoURL: z.string().optional(),
 });
 
 
@@ -81,7 +80,6 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
       status: 'Not Yet',
       autoPostToFeed: false,
       postCaption: '',
-      photoURL: '',
       cost: 0,
       workshopId: undefined,
     },
@@ -110,7 +108,6 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
   const handleCrop = (imageDataUrl: string) => {
     setCroppedImage(imageDataUrl);
     setImagePreview(imageDataUrl);
-    form.setValue('photoURL', imageDataUrl);
     setOpenCropDialog(false);
   };
 
@@ -125,9 +122,9 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || !ride) return;
     setIsSubmitting(true);
-    let imageUrl = '';
     
     try {
+        let imageUrl = '';
         if (croppedImage) {
             const storageRef = ref(storage, `user-content/${user.uid}/maintenance-photos/${Date.now()}`);
             await uploadString(storageRef, croppedImage, 'data_url');
@@ -136,6 +133,8 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
 
         const newLog = {
           rideId: rideId,
+          ownerId: user.uid,
+          createdAt: serverTimestamp(),
           type: values.type,
           status: values.status,
           plannedDate: values.plannedDate.toISOString(),
@@ -143,8 +142,6 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
           workshopId: values.workshopId || null,
           cost: values.cost || 0,
           photoURL: imageUrl,
-          ownerId: user.uid,
-          createdAt: serverTimestamp(),
         };
         
         await addDoc(collection(db, 'maintenanceItems'), newLog);
@@ -444,4 +441,3 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
   )
 }
 
-    
