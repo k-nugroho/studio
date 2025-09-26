@@ -51,7 +51,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
-import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -171,15 +170,6 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
         form.setValue('gallery', galleryImages);
         toast({ variant: 'destructive', title: 'Deletion failed from storage' });
     }
-  }
-  
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
-    const items = Array.from(galleryImages);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-    setGalleryImages(items);
-    form.setValue('gallery', items);
   }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -348,37 +338,24 @@ export default function EditRideClient({ ride }: { ride: Ride }) {
                     <Card>
                         <CardHeader>
                             <CardTitle>Image Gallery</CardTitle>
-                            <CardDescription>Add, remove, and reorder images for your ride. Select one as the primary photo.</CardDescription>
+                            <CardDescription>Add, remove, and select a primary photo for your ride.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            <DragDropContext onDragEnd={onDragEnd}>
-                                <Droppable droppableId="gallery" direction="horizontal" isDropDisabled={false} isCombineEnabled={true}>
-                                    {(provided) => (
-                                        <div ref={provided.innerRef} {...provided.droppableProps} className="contents">
-                                            {galleryImages.map((url, index) => (
-                                                <Draggable key={url} draggableId={url} index={index}>
-                                                   {(provided) => (
-                                                        <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps} className="relative aspect-square group">
-                                                           <Image src={url} alt={`Ride image ${index + 1}`} fill className="object-cover rounded-md" />
-                                                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
-                                                                <Button size="sm" variant="destructive" onClick={() => handleDeleteImage(url)}><Trash2 className="w-4 h-4"/></Button>
-                                                                <Button size="sm" onClick={() => setAsPrimary(url)}><Star className="w-4 h-4"/></Button>
-                                                            </div>
-                                                            {form.getValues('photoURL') === url && (
-                                                                <div className="absolute top-1 right-1 bg-primary text-primary-foreground rounded-full p-1">
-                                                                    <CheckCircle className="w-4 h-4"/>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                   )}
-                                                </Draggable>
-                                            ))}
-                                            {provided.placeholder}
+                                {galleryImages.map((url, index) => (
+                                    <div key={url} className="relative aspect-square group">
+                                        <Image src={url} alt={`Ride image ${index + 1}`} fill className="object-cover rounded-md" />
+                                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
+                                            <Button size="sm" variant="destructive" onClick={() => handleDeleteImage(url)}><Trash2 className="w-4 h-4"/></Button>
+                                            <Button size="sm" onClick={() => setAsPrimary(url)}><Star className="w-4 h-4"/></Button>
                                         </div>
-                                    )}
-                                </Droppable>
-                            </DragDropContext>
+                                        {form.getValues('photoURL') === url && (
+                                            <div className="absolute top-1 right-1 bg-primary text-primary-foreground rounded-full p-1">
+                                                <CheckCircle className="w-4 h-4"/>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
                              <Dialog open={openCropDialog} onOpenChange={setOpenCropDialog}>
                                 <DialogTrigger asChild>
                                     <button type="button" className="aspect-square bg-muted rounded-md flex flex-col items-center justify-center text-muted-foreground hover:bg-muted/90 transition-colors">
