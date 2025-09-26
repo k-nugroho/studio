@@ -11,7 +11,8 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 export default function EditMaintenancePage({ params }: { params: { id: string, maintId: string } }) {
-  const { id: rideId, maintId } = params;
+  const resolvedParams = React.use(params);
+  const { id: rideId, maintId } = resolvedParams;
   const { user, isLoading: isAuthLoading } = useAuth();
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
 

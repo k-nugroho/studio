@@ -12,7 +12,8 @@ import { notFound } from 'next/navigation';
 export default function AddMaintenancePage({ params }: { params: { id: string } }) {
   const [isLoading, setIsLoading] = useState(true);
   const [rideExists, setRideExists] = useState(false);
-  const rideId = params.id;
+  const resolvedParams = React.use(params);
+  const rideId = resolvedParams.id;
   
   useEffect(() => {
     if (!rideId) {

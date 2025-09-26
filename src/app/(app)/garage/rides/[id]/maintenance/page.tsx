@@ -10,7 +10,8 @@ import { useAuth } from '@/hooks/use-auth.tsx';
 import { notFound } from 'next/navigation';
 
 export default function ManageMaintenancePage({ params }: { params: { id: string } }) {
-  const rideId = params.id;
+  const resolvedParams = React.use(params);
+  const rideId = resolvedParams.id;
   const { user, isLoading: isAuthLoading } = useAuth();
   const [rideExists, setRideExists] = useState<boolean | null>(null);
 
