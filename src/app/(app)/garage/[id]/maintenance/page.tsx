@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { notFound } from 'next/navigation';
@@ -27,7 +26,7 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
       return;
     }
 
-    const docRef = doc(db, 'vehicles', vehicleId);
+    const docRef = doc(db, 'rides', vehicleId);
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists() && docSnap.data().ownerId === user.uid) {
         setVehicleExists(true);
@@ -50,5 +49,5 @@ export default function ManageMaintenancePage({ params }: { params: { id: string
     notFound();
   }
   
-  return <ManageMaintenanceClient vehicleId={vehicleId} />;
+  return <ManageMaintenanceClient rideId={vehicleId} />;
 }

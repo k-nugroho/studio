@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import AddMaintenanceClient from './add-maintenance-client';
@@ -12,29 +11,29 @@ import { notFound } from 'next/navigation';
 
 export default function AddMaintenancePage({ params }: { params: { id: string } }) {
   const [isLoading, setIsLoading] = useState(true);
-  const [vehicleExists, setVehicleExists] = useState(false);
+  const [rideExists, setRideExists] = useState(false);
   const resolvedParams = React.use(params);
-  const vehicleId = resolvedParams.id;
+  const rideId = resolvedParams.id;
   
   useEffect(() => {
-    if (!vehicleId) {
+    if (!rideId) {
         setIsLoading(false);
         return;
     }
-    const docRef = doc(db, 'vehicles', vehicleId);
+    const docRef = doc(db, 'rides', rideId);
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
-        setVehicleExists(docSnap.exists());
+        setRideExists(docSnap.exists());
         setIsLoading(false);
     });
     return () => unsubscribe();
-  }, [vehicleId]);
+  }, [rideId]);
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="w-8 h-8 animate-spin" /></div>;
   }
-  if (!vehicleExists) {
+  if (!rideExists) {
     notFound();
   }
 
-  return <AddMaintenanceClient vehicleId={vehicleId} />;
+  return <AddMaintenanceClient rideId={rideId} />;
 }

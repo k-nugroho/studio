@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -39,10 +38,12 @@ export default function RideDetailPage({ params }: { params: { id: string } }) {
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         const rideData = { id: docSnap.id, ...docSnap.data() } as Ride;
-        // The ownerId check should be done with security rules, not on the client.
-        // This client-side check can fail due to race conditions with the auth state.
-        setRide(rideData);
-        setError(null);
+        if (rideData.ownerId === user.uid) {
+            setRide(rideData);
+            setError(null);
+        } else {
+            setError("You do not have permission to view this ride.");
+        }
       } else {
         setError("Ride not found.");
       }
