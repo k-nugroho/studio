@@ -83,6 +83,7 @@ export default function AddMaintenanceClient({ rideId }: { rideId: string }) {
       postCaption: '',
       photoURL: '',
       cost: 0,
+      workshopId: undefined,
     },
   });
 
